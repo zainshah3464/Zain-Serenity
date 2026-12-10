@@ -461,6 +461,7 @@ const ErrorScreen = memo(function ErrorScreen() {
 export default function StoryHero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const isVisibleRef = useRef(false);
   const [activeScene, setActiveScene] = useState(0);
   const [videoStatus, setVideoStatus] = useState<
     "loading" | "ready" | "error"
@@ -541,7 +542,28 @@ export default function StoryHero() {
         const video = videoRef.current;
         if (!video) return;
 
-        if (entry.isIntersecting && videoStatus === "ready") {
+        isVisibleRef.current = entry.isIntersecting;
+        if (!entry.isIntersecting) {
+          video.pause();
+          return;
+        }
+
+        // Respect reduced-motion preferences and keep the large background video unloaded.
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          setVideoStatus("ready");
+          return;
+        }
+
+        if (!video.getAttribute("src")) {
+          const deferredSource = video.dataset.src;
+          if (deferredSource) {
+            video.src = deferredSource;
+            video.load();
+          }
+          return;
+        }
+
+        if (videoStatus === "ready") {
           if (hasEnded) {
             video.currentTime = 0;
             setHasEnded(false);
@@ -579,7 +601,7 @@ export default function StoryHero() {
 
     const onLoadedData = () => {
       setVideoStatus("ready");
-      video.play().catch(() => {});
+      if (isVisibleRef.current) video.play().catch(() => {});
     };
     const onError = () => setVideoStatus("error");
 
@@ -588,7 +610,7 @@ export default function StoryHero() {
 
     if (video.readyState >= 2) {
       setVideoStatus("ready");
-      video.play().catch(() => {});
+      if (isVisibleRef.current) video.play().catch(() => {});
     }
 
     return () => {
@@ -616,11 +638,10 @@ export default function StoryHero() {
         <video
           ref={videoRef}
           className="absolute inset-0 w-full h-full object-cover"
-          src="/videos/hero-video.mp4"
+          data-src="/videos/hero-video.mp4"
           muted
           playsInline
-          autoPlay
-          preload="auto"
+          preload="none"
           loop={false}
           poster="/images/hero-fallback.jpg"
         />

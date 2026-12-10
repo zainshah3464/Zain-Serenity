@@ -1,73 +1,64 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
 import Booking from "@/models/Booking";
-import Review from "@/models/Review";
+import { parseBookingDate } from "@/lib/bookingValidation";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const checkIn = searchParams.get("checkIn");
-  const checkOut = searchParams.get("checkOut");
+  const checkInParam = searchParams.get("checkIn");
+  const checkOutParam = searchParams.get("checkOut");
   const featured = searchParams.get("featured");
-  const page = parseInt(searchParams.get("page") || "1", 10);
-  const limit = parseInt(searchParams.get("limit") || "10", 10);
+  const pageValue = Number(searchParams.get("page") || 1);
+  const limitValue = Number(searchParams.get("limit") || 10);
+  const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1;
+  const limit = Number.isSafeInteger(limitValue) && limitValue > 0 ? Math.min(limitValue, 50) : 10;
+
+  let checkIn: Date | null = null;
+  let checkOut: Date | null = null;
+  if (checkInParam || checkOutParam) {
+    checkIn = parseBookingDate(checkInParam);
+    checkOut = parseBookingDate(checkOutParam);
+    if (!checkIn || !checkOut || checkOut <= checkIn) {
+      return NextResponse.json({ error: "Provide valid check-in and check-out dates." }, { status: 400 });
+    }
+  }
 
   await dbConnect();
-
-  // Filter: active + maintenance rooms (inactive excluded)
-  const filter: any = { status: { $in: ["active", "maintenance"] } };
-  if (featured === "true") {
-    filter.isFeatured = true;
-  }
-
-  let rooms = await Room.find(filter).lean();
-
-  // If dates provided, filter out booked rooms
+  const filter: Record<string, any> = { status: { $in: ["active", "maintenance"] } };
+  if (featured === "true") filter.isFeatured = true;
   if (checkIn && checkOut) {
-    const checkInDate = new Date(checkIn);
-    const checkOutDate = new Date(checkOut);
-
-    const overlappingBookings = await Booking.find({
+    const overlappingRoomIds = await Booking.find({
       status: { $ne: "cancelled" },
-      checkIn: { $lt: checkOutDate },
-      checkOut: { $gt: checkInDate },
-    }).lean();
-
-    const bookedRoomIds = new Set(
-      overlappingBookings.map((b) => b.roomId.toString())
-    );
-    rooms = rooms.filter(
-      (room: any) => !bookedRoomIds.has(room._id.toString())
-    );
+      checkIn: { $lt: checkOut },
+      checkOut: { $gt: checkIn },
+    }).distinct("roomId");
+    filter._id = {
+      $nin: overlappingRoomIds
+        .filter((id): id is string => typeof id === "string" && mongoose.isValidObjectId(id))
+        .map((id) => new mongoose.Types.ObjectId(id)),
+    };
   }
 
-  // Attach average rating
-  for (const room of rooms) {
-    const reviews = await Review.find({ roomId: room._id.toString() }).lean();
-    const avg =
-      reviews.reduce((sum, r) => sum + r.rating, 0) / (reviews.length || 1);
-    room.rating = Math.round(avg * 10) / 10;
-  }
-
-  // Sort: active first, then maintenance, then featured, new, rating, createdAt
-  rooms.sort((a: any, b: any) => {
-    const statusOrder = (status: string) => (status === "active" ? 0 : 1);
-    if (statusOrder(a.status) !== statusOrder(b.status))
-      return statusOrder(a.status) - statusOrder(b.status);
-    if ((a.isFeatured ? 1 : 0) !== (b.isFeatured ? 1 : 0))
-      return (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
-    if ((a.isNewRoom ? 1 : 0) !== (b.isNewRoom ? 1 : 0))
-      return (b.isNewRoom ? 1 : 0) - (a.isNewRoom ? 1 : 0);
-    if ((a.rating || 0) !== (b.rating || 0))
-      return (b.rating || 0) - (a.rating || 0);
-    const dateA = new Date(a.createdAt).getTime();
-    const dateB = new Date(b.createdAt).getTime();
-    return dateB - dateA;
-  });
-
-  // Paginate
-  const start = (page - 1) * limit;
-  const paginatedRooms = rooms.slice(start, start + limit);
-
-  return NextResponse.json(paginatedRooms);
+  const rooms = await Room.aggregate([
+    { $match: filter },
+    {
+      $lookup: {
+        from: "reviews",
+        let: { roomId: { $toString: "$_id" } },
+        pipeline: [
+          { $match: { $expr: { $eq: ["$roomId", "$$roomId"] } } },
+          { $group: { _id: null, average: { $avg: "$rating" } } },
+        ],
+        as: "reviewStats",
+      },
+    },
+    { $addFields: { rating: { $round: [{ $ifNull: [{ $arrayElemAt: ["$reviewStats.average", 0] }, 0] }, 1] } } },
+    { $project: { reviewStats: 0, bookingLockToken: 0, bookingLockUntil: 0 } },
+    { $sort: { status: 1, isFeatured: -1, isNewRoom: -1, rating: -1, createdAt: -1 } },
+    { $skip: (page - 1) * limit },
+    { $limit: limit },
+  ]);
+  return NextResponse.json(rooms);
 }

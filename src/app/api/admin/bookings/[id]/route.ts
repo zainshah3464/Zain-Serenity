@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import dbConnect from "@/lib/dbConnect";
 import Booking from "@/models/Booking";
 import Room from "@/models/Room";
@@ -53,33 +54,27 @@ export async function PATCH(
   }
 
   const { id } = await params;
-  const { status } = await req.json();
-
-  if (!status || !["confirmed", "cancelled"].includes(status)) {
-    return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+  let payload: { status?: unknown };
+  try { payload = await req.json(); }
+  catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
+  const status = payload.status;
+  if (!mongoose.isValidObjectId(id) || (status !== "confirmed" && status !== "cancelled")) {
+    return NextResponse.json({ error: "Invalid booking ID or status." }, { status: 400 });
   }
 
   await dbConnect();
-
-  const currentBooking = await Booking.findById(id);
-  if (!currentBooking) {
-    return NextResponse.json({ error: "Booking not found" }, { status: 404 });
-  }
-  if (currentBooking.status !== "pending") {
-    return NextResponse.json(
-      { error: "Booking is already finalized." },
-      { status: 400 }
-    );
-  }
-
-  const updatedBooking = await Booking.findByIdAndUpdate(
-    id,
-    { status },
-    { new: true }
+  // Atomic compare-and-set prevents two admins finalizing the same pending booking.
+  const updatedBooking = await Booking.findOneAndUpdate(
+    { _id: id, status: "pending" },
+    { $set: { status } },
+    { new: true, runValidators: true }
   );
-
   if (!updatedBooking) {
-    return NextResponse.json({ error: "Booking not found after update." }, { status: 404 });
+    const exists = await Booking.exists({ _id: id });
+    return NextResponse.json(
+      { error: exists ? "Booking is already finalized." : "Booking not found." },
+      { status: exists ? 409 : 404 }
+    );
   }
 
   // Send email notification

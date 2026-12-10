@@ -51,7 +51,7 @@ const heroPhases = [
     heading: "The First Stone",
     sub: "From bamboo pavilion to a dream",
     quote:
-      "“I didn’t want to compete with nature. I wanted to become part of it.” — Zain Shah",
+      "“I didn’t want to compete with nature. I wanted to become part of it.” — Sample brand voice (illustrative)",
     image: "/images/about/first-stone.jpg",
   },
   {
@@ -118,7 +118,7 @@ const storyChapters = [
     chapterImage: "/images/about/discovery.jpg",
     title: "The Discovery",
     paragraphs: [
-      `It was the summer of 2009. <strong>Zain Shah</strong>, fresh out of university with a degree in architecture and a heart full of wanderlust, set out on a solo backpacking trip along the unexplored coastline of what is now called <strong>Crystal Cove</strong>. Armed with a sketchbook and an old compass, he trekked through dense mangroves, crossed hidden waterfalls, and finally emerged onto a crescent‑shaped beach that seemed untouched by time. Turquoise waves whispered against volcanic rock; palm trees swayed as if guarding a secret. In that instant, Zain felt a calling – not just to build a hotel, but to create a sanctuary where nature, culture, and luxury could coexist.`,
+      `The concept for this sample property begins with a familiar hospitality ambition: to create a calm retreat where thoughtful architecture, local character, and considered service feel connected. The fictional Crystal Cove setting gives the design team a visual language of turquoise water, tropical greenery, and natural textures. In this illustrative story, the brief is not to compete with nature, but to design a guest experience that feels in harmony with it.`,
       `For three days he camped under the stars, sketching plans on the sand. The cove had no road, no electricity, no name – only the rhythm of the ocean. But Zain saw what others couldn’t: an entrance framed by natural coral cliffs, a shallow lagoon perfect for snorkeling, and a gentle slope where the sun set directly over the horizon. He promised himself that one day he would return and build a home that honoured the land.`,
     ],
   },
@@ -128,7 +128,7 @@ const storyChapters = [
     title: "The First Stone",
     paragraphs: [
       `Returning to the city, Zain sold his startup – a small web design firm he had built during college – and poured every rupee into the dream. With the help of local fishermen and artisans from the nearby village, he spent two years carving a narrow road through the cliffs. The first structure they raised was a simple bamboo pavilion named <strong>“Sunrise Hut”</strong> – a single room with woven palm‑leaf walls and a bed that faced the sea. There was no electricity; candles lit the dinners, and rainwater was collected in ceramic jars. Yet the first guests, who stumbled upon the place by word of mouth, described it as “the closest thing to paradise.”`,
-      `“I didn’t want to compete with nature. I wanted to become part of it.” — Zain Shah, Founder`,
+      `“I didn’t want to compete with nature. I wanted to become part of it.” — Sample brand voice (illustrative)`,
       `Word spread quickly among eco‑tourists and honeymooners. Soon, Zain was hosting storytellers, marine biologists, and yoga retreats. Each guest left a small stone on the beach, which eventually became the foundation for the second villa.`,
     ],
   },
@@ -660,18 +660,25 @@ function FinalQuote() {
           “This place is not just my life’s work; it’s a love letter to the sea, the mountains, and every
           traveller who dares to dream. Welcome to our home.”
         </p>
-        <p className="mt-6 md:mt-8 text-teal-700 text-base md:text-lg font-medium tracking-wide">— Zain Shah</p>
+        <p className="mt-6 md:mt-8 text-teal-700 text-base md:text-lg font-medium tracking-wide">— Sample brand statement</p>
       </RevealSection>
     </div>
   );
 }
 
 /* ────────────────────────────────────
-   Main About Page – unchanged
+   Main About Page — illustrative demo content
    ──────────────────────────────────── */
 export default function AboutContent() {
   return (
     <main className="bg-white overflow-x-hidden">
+      <section role="note" aria-label="Portfolio demonstration disclaimer" className="mx-auto w-full max-w-7xl px-4 pt-8">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-relaxed text-amber-950">
+          <strong className="block mb-1">Portfolio demonstration — fictional property</strong>
+          Zain’s Serenity is a fictional sample property created to demonstrate a hospitality website. The destination, timeline, facilities, awards, staff, guest experiences, quotations, and operational claims on this page are illustrative placeholders, not factual claims about a real hotel or resort. Replace them with verified property information before client launch.
+        </div>
+      </section>
+      
       <HeroCarousel />
       <VerticalTimeline />
       <StoryChapters />
