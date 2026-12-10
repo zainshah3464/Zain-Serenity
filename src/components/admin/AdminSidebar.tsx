@@ -17,6 +17,8 @@ import {
   Anchor,
   Home,
   ClipboardCheck,
+  Settings,
+  CalendarX,
 } from "lucide-react";
 
 const navItems = [
@@ -24,6 +26,8 @@ const navItems = [
   { href: "/admin/rooms", label: "Rooms", icon: DoorOpen },
   { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
   { href: "/admin/housekeeping", label: "Housekeeping", icon: ClipboardCheck },
+  { href: "/admin/settings", label: "Property Settings", icon: Settings },
+  { href: "/admin/cancellations", label: "Cancellation Requests", icon: CalendarX },
   { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/rooms/new", label: "Add Room", icon: PlusCircle },
@@ -43,26 +47,26 @@ export default function AdminSidebar({
   const closeSidebar = parentOnClose || (() => setInternalOpen(false));
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-gradient-to-b from-white/90 to-sky-50/80 backdrop-blur-xl border-r border-sky-100/40 shadow-xl shadow-sky-100/30 text-slate-700">
+    <div className="flex flex-col h-full bg-gradient-to-b from-white/90 to-cyan-50/80 backdrop-blur-xl border-r border-cyan-100/40 shadow-xl shadow-cyan-100/30 text-slate-700">
       {/* Decorative top gradient */}
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-sky-700 via-sky-500 to-sky-400 rounded-b-full" />
+      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-700 via-cyan-500 to-cyan-400 rounded-b-full" />
 
       {/* Header */}
-      <div className="p-5 flex items-center justify-between border-b border-sky-100/50">
+      <div className="p-5 flex items-center justify-between border-b border-cyan-100/50">
         <Link href="/admin" className="flex items-center gap-2 group" onClick={closeSidebar}>
           <motion.div
             whileHover={{ rotate: 12 }}
-            className="relative text-sky-600"
+            className="relative text-cyan-600"
           >
             <Anchor className="w-6 h-6" />
-            <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-sky-400 rounded-full animate-ping" />
+            <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
           </motion.div>
-          <span className="text-xl font-bold bg-gradient-to-r from-sky-800 to-sky-500 bg-clip-text text-transparent">
+          <span className="text-xl font-bold bg-gradient-to-r from-cyan-800 to-cyan-500 bg-clip-text text-transparent">
             Zain's Serenity
           </span>
         </Link>
         <button
-          className="lg:hidden text-slate-400 hover:text-sky-600 transition"
+          className="lg:hidden text-slate-400 hover:text-cyan-600 transition"
           onClick={closeSidebar}
         >
           <X size={24} />
@@ -80,14 +84,14 @@ export default function AdminSidebar({
               onClick={closeSidebar}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all group relative ${
                 active
-                  ? "bg-gradient-to-r from-sky-600/10 to-sky-400/10 text-sky-800 font-semibold shadow-inner"
-                  : "hover:bg-sky-50/60 text-slate-600 hover:text-sky-700"
+                  ? "bg-gradient-to-r from-cyan-600/10 to-cyan-400/10 text-cyan-800 font-semibold shadow-inner"
+                  : "hover:bg-cyan-50/60 text-slate-600 hover:text-cyan-700"
               }`}
             >
               <motion.div
                 whileHover={{ scale: 1.1 }}
                 className={`p-1 rounded-lg transition-colors ${
-                  active ? "bg-sky-100" : "bg-transparent group-hover:bg-sky-50"
+                  active ? "bg-cyan-100" : "bg-transparent group-hover:bg-cyan-50"
                 }`}
               >
                 <item.icon size={20} />
@@ -96,7 +100,7 @@ export default function AdminSidebar({
               {active && (
                 <motion.div
                   layoutId="adminActive"
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-gradient-to-b from-sky-600 to-sky-400 rounded-r-full"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-gradient-to-b from-cyan-600 to-cyan-400 rounded-r-full"
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 />
               )}
@@ -106,10 +110,10 @@ export default function AdminSidebar({
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-sky-100/50 space-y-2">
+      <div className="p-4 border-t border-cyan-100/50 space-y-2">
         <Link
           href="/"
-          className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-all"
+          className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-slate-600 hover:bg-cyan-50 hover:text-cyan-700 transition-all"
         >
           <Home size={18} />
           <span className="text-sm">Go to Site</span>

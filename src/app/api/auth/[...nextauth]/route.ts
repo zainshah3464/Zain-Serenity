@@ -6,6 +6,7 @@ import dbConnect from "@/lib/dbConnect";
 import User from "@/models/User";
 import nodemailer from "nodemailer";
 import { welcomeNewAccountEmail, welcomeBackEmail } from "@/lib/emailTemplates";
+import { rateLimit } from "@/lib/rateLimiter";
 
 export const authOptions: AuthOptions = {
   providers: [
@@ -24,8 +25,12 @@ export const authOptions: AuthOptions = {
         if (!credentials?.email || !credentials?.password) {
           throw new Error("Please enter email and password");
         }
+        const normalizedEmail = credentials.email.trim().toLowerCase();
+        if (!(await rateLimit(`login:${normalizedEmail}`, 5, 15 * 60_000)).ok) {
+          throw new Error("Too many login attempts. Please wait before trying again.");
+        }
         await dbConnect();
-        const user = await User.findOne({ email: credentials.email });
+        const user = await User.findOne({ email: normalizedEmail });
         if (!user) throw new Error("Invalid email or password");
 
         if (!user.isVerified) {

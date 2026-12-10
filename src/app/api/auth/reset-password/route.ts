@@ -6,8 +6,8 @@ import { hashAuthToken } from "@/lib/authTokens";
 import { rateLimit } from "@/lib/rateLimiter";
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!rateLimit(`reset:${ip}`, 5, 60_000).ok) return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
+  const ip = req.headers.get("x-real-ip")?.trim() || req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!(await rateLimit(`reset:${ip}`, 5, 60_000)).ok) return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
   let body: { email?: unknown; token?: unknown; newPassword?: unknown };
   try { body = await req.json(); }
   catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }

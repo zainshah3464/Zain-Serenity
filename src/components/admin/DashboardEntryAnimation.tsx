@@ -158,12 +158,12 @@ export default function DashboardEntryAnimation({
               transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
             />
             <motion.div
-              className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-teal-200/80 via-teal-100/40 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
+              className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-cyan-200/80 via-cyan-100/40 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
               animate={{ opacity: [0.5, 0.9, 0.5], x: [25, -25, 25] }}
               transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1 }}
             />
             <motion.div
-              className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-sky-200/80 via-sky-100/40 to-transparent blur-2xl rotate-6 pointer-events-none"
+              className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-cyan-200/80 via-cyan-100/40 to-transparent blur-2xl rotate-6 pointer-events-none"
               animate={{ opacity: [0.45, 0.8, 0.45], x: [-40, 15, -40] }}
               transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
             />
@@ -320,7 +320,7 @@ export default function DashboardEntryAnimation({
             {/* Water fill progress bar */}
             <motion.div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-48 h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-gradient-to-r from-cyan-500 to-teal-500 rounded-full"
+                className="h-full bg-gradient-to-r from-cyan-500 to-cyan-500 rounded-full"
                 initial={{ width: "0%" }}
                 animate={{ width: ["0%", "100%"] }}
                 transition={{ duration: 1.8, ease: "easeInOut" }}

@@ -1,28 +1,39 @@
-type RateRecord = { count: number; start: number };
-const rateMap = new Map<string, RateRecord>();
-const MAX_KEYS = 10_000;
+import { hashRateLimitKey, getRateLimitWindowStart } from "@/lib/rateLimitPrimitives";
+export { hashRateLimitKey, getRateLimitWindowStart } from "@/lib/rateLimitPrimitives";
+import dbConnect from "@/lib/dbConnect";
+import RateLimitCounter from "@/models/RateLimitCounter";
 
 /**
- * Best-effort per-process limiter. It is not shared across serverless instances;
- * production deployments should also enforce limits at the edge or with a shared store.
+ * MongoDB-backed fixed-window limiter shared by every application instance.
+ * The compound unique index serializes first-use races; TTL removes expired windows.
+ * Fail closed when the shared store is unavailable instead of silently disabling protection.
  */
-export function rateLimit(key: string, limit = 5, windowMs = 60_000): { ok: boolean; remaining: number } {
-  const now = Date.now();
-  const record = rateMap.get(key);
-  if (!record || now - record.start >= windowMs) {
-    if (rateMap.size >= MAX_KEYS) {
-      for (const [storedKey, storedRecord] of rateMap) {
-        if (now - storedRecord.start >= windowMs) rateMap.delete(storedKey);
-      }
-      if (rateMap.size >= MAX_KEYS) {
-        const oldestKey = rateMap.keys().next().value;
-        if (oldestKey) rateMap.delete(oldestKey);
-      }
-    }
-    rateMap.set(key, { count: 1, start: now });
-    return { ok: true, remaining: Math.max(0, limit - 1) };
+export async function rateLimit(key: string, limit = 5, windowMs = 60_000): Promise<{ ok: boolean; remaining: number }> {
+  if (!key || !Number.isInteger(limit) || limit < 1 || !Number.isFinite(windowMs) || windowMs < 1) {
+    return { ok: false, remaining: 0 };
   }
-  if (record.count >= limit) return { ok: false, remaining: 0 };
-  record.count += 1;
-  return { ok: true, remaining: Math.max(0, limit - record.count) };
+  const now = Date.now();
+  const windowStart = getRateLimitWindowStart(now, windowMs);
+  const expiresAt = new Date(windowStart.getTime() + windowMs * 2);
+  const filter = { key: hashRateLimitKey(key), windowStart };
+  try {
+    await dbConnect();
+    let counter;
+    try {
+      counter = await RateLimitCounter.findOneAndUpdate(
+        filter,
+        { $inc: { count: 1 }, $setOnInsert: { expiresAt } },
+        { upsert: true, new: true, setDefaultsOnInsert: true },
+      ).lean();
+    } catch (error) {
+      if ((error as { code?: number })?.code !== 11000) throw error;
+      counter = await RateLimitCounter.findOneAndUpdate(filter, { $inc: { count: 1 } }, { new: true }).lean();
+    }
+    if (!counter) return { ok: false, remaining: 0 };
+    const remaining = Math.max(0, limit - counter.count);
+    return { ok: counter.count <= limit, remaining };
+  } catch (error) {
+    console.error("Shared rate limiter unavailable:", error);
+    return { ok: false, remaining: 0 };
+  }
 }

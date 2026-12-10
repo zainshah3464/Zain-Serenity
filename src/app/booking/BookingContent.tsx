@@ -41,6 +41,8 @@ export default function BookingContent() {
   const requestedRoomRating = Number(searchParams.get("rating")) || 0;
   const [roomDetails, setRoomDetails] = useState<{ name: string; price: number; discount?: number; image?: string; images?: string[]; capacity: number; rating?: number; amenities?: string[] } | null>(null);
   const [roomLoading, setRoomLoading] = useState(true);
+  const [propertySettings, setPropertySettings] = useState<{ taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean }[] }>({ taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] });
+  const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!roomId) { setRoomLoading(false); return; }
@@ -56,6 +58,12 @@ export default function BookingContent() {
       .finally(() => setRoomLoading(false));
     return () => controller.abort();
   }, [roomId]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then(async (response) => { if (!response.ok) throw new Error("Settings unavailable"); return response.json(); }).then((data) => setPropertySettings((current) => ({ ...current, ...data }))).catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   const roomName = roomDetails?.name || requestedRoomName;
   const roomImage = roomDetails?.image || roomDetails?.images?.[0] || requestedRoomImage;
@@ -83,9 +91,13 @@ export default function BookingContent() {
       ? Math.max(0, Math.ceil((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24)))
       : 0;
 
-  const subtotal = nights * pricePerNight;
-  const tax = Math.round(subtotal * 0.1);
-  const total = subtotal + tax;
+  const roomSubtotal = nights * pricePerNight;
+  const selectedAddOns = propertySettings.addOns.filter((item) => item.active && selectedAddOnIds.includes(item.id));
+  const addOnTotal = selectedAddOns.reduce((sum, item) => sum + item.price * (item.pricingType === "per_night" ? nights : item.pricingType === "per_guest_per_night" ? (guests + children) * nights : 1), 0);
+  const subtotal = roomSubtotal + addOnTotal;
+  const tax = Math.round(subtotal * propertySettings.taxRate) / 100;
+  const total = Math.round((subtotal + tax + Number.EPSILON) * 100) / 100;
+  const money = (amount: number) => `${propertySettings.currency} ${amount.toFixed(2)}`;
 
   // GA4 Tracking: begin_checkout on page load
   useEffect(() => {
@@ -186,6 +198,7 @@ export default function BookingContent() {
           guests,
           children,
           specialRequests: combinedSpecialRequests,
+          addOnIds: selectedAddOnIds,
         }),
       });
       if (res.ok) {
@@ -233,7 +246,7 @@ export default function BookingContent() {
                 <span className="text-sm text-gray-500 ml-2">({roomRating}/5)</span>
               </div>
               <p className="text-teal-600 font-bold text-2xl mt-2">
-                ${pricePerNight}
+                {money(pricePerNight)}
                 <span className="text-sm text-gray-500 font-normal"> / night</span>
               </p>
               <div className="flex flex-wrap gap-3 mt-3">
@@ -331,6 +344,9 @@ export default function BookingContent() {
             </div>
           </div>
 
+          {propertySettings.addOns.some((item) => item.active) && <section className="space-y-3"><div><h3 className="font-semibold text-gray-800">Enhance your stay</h3><p className="text-sm text-gray-500">Optional services priced by the property.</p></div><div className="grid gap-3 sm:grid-cols-2">{propertySettings.addOns.filter((item) => item.active).map((item) => { const selected = selectedAddOnIds.includes(item.id); return <label key={item.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${selected ? "border-cyan-400 bg-cyan-50/70" : "border-gray-200 bg-white hover:border-cyan-200"}`}><input type="checkbox" checked={selected} onChange={() => setSelectedAddOnIds((current) => selected ? current.filter((id) => id !== item.id) : [...current, item.id])} className="mt-1 accent-cyan-700"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-gray-800">{item.name}</span><span className="mt-1 block text-xs text-gray-500">{item.description}</span><span className="mt-2 block text-sm font-bold text-cyan-800">${item.price.toFixed(2)}{item.pricingType === "per_night" ? " / night" : item.pricingType === "per_guest_per_night" ? " / guest / night" : " / stay"}</span></span></label>; })}</div></section>}
+          {propertySettings.arrivalInstructions && <aside className="rounded-xl border border-cyan-100 bg-cyan-50/60 p-4"><h3 className="text-sm font-semibold text-cyan-900">Arrival information</h3><p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-cyan-900/80">{propertySettings.arrivalInstructions}</p><p className="mt-2 text-xs text-cyan-800">Check-in: {propertySettings.checkInTime} · Check-out: {propertySettings.checkOutTime}</p></aside>}
+
           <div>
             <label className="block text-gray-700 mb-2 font-medium flex items-center gap-2">
               <MessageSquare size={18} className="text-teal-600" /> Special Requests
@@ -368,17 +384,18 @@ export default function BookingContent() {
               className="bg-teal-50/60 backdrop-blur-sm border border-teal-100 rounded-2xl p-5 space-y-3"
             >
               <div className="flex justify-between text-gray-600">
-                <span>${pricePerNight} × {nights} night{nights !== 1 ? "s" : ""}</span>
-                <span>${subtotal}</span>
+                <span>{money(pricePerNight)} × {nights} night{nights !== 1 ? "s" : ""}</span>
+                <span>{money(roomSubtotal)}</span>
               </div>
+              {selectedAddOns.map((item) => <div key={item.id} className="flex justify-between text-gray-600"><span>{item.name}</span><span>{money(item.price * (item.pricingType === "per_night" ? nights : item.pricingType === "per_guest_per_night" ? (guests + children) * nights : 1))}</span></div>)}
               <div className="flex justify-between text-gray-600">
-                <span>Taxes & fees (10%)</span>
-                <span>${tax}</span>
+                <span>Taxes & fees ({propertySettings.taxRate}%)</span>
+                <span>{money(tax)}</span>
               </div>
               <hr className="border-teal-200" />
               <div className="flex justify-between font-bold text-lg text-teal-800">
                 <span>Total</span>
-                <span>${total}</span>
+                <span>{money(total)}</span>
               </div>
             </motion.div>
           )}
@@ -403,7 +420,7 @@ export default function BookingContent() {
                   exit={{ opacity: 0, height: 0 }}
                   className="text-sm text-amber-600 mt-2 leading-relaxed"
                 >
-                  Free cancellation up to 48 hours before check‑in. After that, the first night is non‑refundable.
+                  {propertySettings.cancellationPolicy}
                 </motion.p>
               )}
             </AnimatePresence>

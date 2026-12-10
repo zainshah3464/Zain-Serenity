@@ -148,12 +148,12 @@ export default function AdminDashboard() {
 
   return (
     <DashboardEntryAnimation>
-      <div className="relative min-h-screen bg-sky-50 pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+      <div className="relative min-h-screen bg-cyan-50 pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
         <div className="relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
           {/* Header with refresh button */}
           <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-sky-600">
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cyan-600">
                 Admin Dashboard
               </h1>
               <p className="text-sm text-slate-500 mt-1 font-medium">
@@ -166,7 +166,7 @@ export default function AdminDashboard() {
               whileTap={{ scale: 0.95 }}
               onClick={() => fetchDashboard(chartRange, customStart, customEnd, true)}
               disabled={refreshing}
-              className="flex items-center gap-2 px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-2xl shadow-lg shadow-slate-900/30 hover:shadow-xl hover:shadow-slate-900/40 transition disabled:opacity-60"
+              className="flex items-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl shadow-lg shadow-slate-900/30 hover:shadow-xl hover:shadow-slate-900/40 transition disabled:opacity-60"
               title="Refresh dashboard"
             >
               <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} />
@@ -180,8 +180,8 @@ export default function AdminDashboard() {
               title="Today Revenue"
               value={`$${data.todayRevenue.toLocaleString()}`}
               icon={DollarSign}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Today's Revenue Breakdown",
@@ -197,8 +197,8 @@ export default function AdminDashboard() {
               title="Today Check-ins"
               value={data.todayCheckins}
               icon={CalendarCheck}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Today's Check-ins",
@@ -221,8 +221,8 @@ export default function AdminDashboard() {
               title="Today Check-outs"
               value={data.todayCheckouts}
               icon={DoorOpen}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Today's Check-outs",
@@ -245,8 +245,8 @@ export default function AdminDashboard() {
               title="New Users"
               value={data.todayNewUsers}
               icon={UserPlus}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "New Users Today",
@@ -267,8 +267,8 @@ export default function AdminDashboard() {
               title="Today Reviews"
               value={data.todayReviews}
               icon={Star}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Today's Reviews",
@@ -291,8 +291,8 @@ export default function AdminDashboard() {
               title="Pending Bookings"
               value={data.pendingBookings}
               icon={Clock}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Pending Bookings",
@@ -321,8 +321,8 @@ export default function AdminDashboard() {
               title="Total Bookings"
               value={data.totalBookings}
               icon={List}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Total Bookings (Recent)",
@@ -345,8 +345,8 @@ export default function AdminDashboard() {
               title="Total Revenue"
               value={`$${data.totalRevenue.toLocaleString()}`}
               icon={DollarSign}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Total Revenue (All Time)",
@@ -362,8 +362,8 @@ export default function AdminDashboard() {
               title="Occupancy"
               value={`${data.occupiedCount}/${data.totalRooms} (${data.occupancyRate}%)`}
               icon={Building}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Current Occupancy Detail",
@@ -382,8 +382,8 @@ export default function AdminDashboard() {
               title="Available Rooms"
               value={data.availableRooms}
               icon={BedDouble}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Available Rooms",
@@ -398,8 +398,8 @@ export default function AdminDashboard() {
               title="Active Rooms"
               value={data.activeRooms}
               icon={BadgeCheck}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Active Rooms",
@@ -412,8 +412,8 @@ export default function AdminDashboard() {
               title="Maintenance"
               value={data.maintenanceRooms}
               icon={AlertTriangle}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               onClick={() =>
                 openModal(
                   "Maintenance Rooms",
@@ -426,16 +426,16 @@ export default function AdminDashboard() {
 
           {/* Row 3: Revenue & Booking Status Charts */}
           <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-sky-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
+            <div className="bg-white border border-cyan-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
               <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-sky-500 rounded-full" />
+                <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
                 Revenue Over Time
               </h2>
               <RevenueChart data={data.revenueData} onRangeChange={handleRangeChange} currentRange={chartRange} />
             </div>
-            <div className="bg-white border border-sky-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
+            <div className="bg-white border border-cyan-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
               <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-sky-500 rounded-full" />
+                <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
                 Booking Status
               </h2>
               <ResponsiveContainer width="100%" height={250}>
@@ -461,9 +461,9 @@ export default function AdminDashboard() {
 
           {/* Row 4: Room Status Pie & Revenue by Room Type */}
           <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-sky-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
+            <div className="bg-white border border-cyan-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
               <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-sky-500 rounded-full" />
+                <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
                 Room Status
               </h2>
               <ResponsiveContainer width="100%" height={220}>
@@ -485,9 +485,9 @@ export default function AdminDashboard() {
                 ))}
               </div>
             </div>
-            <div className="bg-white border border-sky-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
+            <div className="bg-white border border-cyan-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
               <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-sky-500 rounded-full" />
+                <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
                 Revenue by Room Type
               </h2>
               <RevenueByRoomTypeChart data={data.roomRevenue} />
@@ -495,9 +495,9 @@ export default function AdminDashboard() {
           </motion.div>
 
           {/* Row 5: Room Availability Grid */}
-          <motion.div variants={itemVariants} className="bg-white border border-sky-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
+          <motion.div variants={itemVariants} className="bg-white border border-cyan-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
             <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-              <span className="h-6 w-1.5 bg-sky-500 rounded-full" />
+              <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
               Room Availability (Next 14 Days)
             </h2>
             <RoomAvailabilityGrid data={roomAvailability} />
@@ -505,14 +505,14 @@ export default function AdminDashboard() {
 
           {/* Row 6: Recent Bookings & Upcoming Arrivals */}
           <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-sky-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
+            <div className="bg-white border border-cyan-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
               <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-sky-500 rounded-full" />
+                <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
                 Recent Bookings
               </h2>
-              <div className="overflow-x-auto rounded-2xl border border-sky-100">
+              <div className="overflow-x-auto rounded-2xl border border-cyan-100">
                 <table className="min-w-full text-sm">
-                  <thead className="bg-sky-50 text-slate-700">
+                  <thead className="bg-cyan-50 text-slate-700">
                     <tr>
                       <th className="text-left py-3 px-4 font-semibold">Guest</th>
                       <th className="text-left py-3 px-4 font-semibold">Room</th>
@@ -527,7 +527,7 @@ export default function AdminDashboard() {
                       </tr>
                     ) : (
                       data.recentBookings.map((b) => (
-                        <tr key={b._id} className="border-t border-sky-100 hover:bg-sky-50/60 transition-colors">
+                        <tr key={b._id} className="border-t border-cyan-100 hover:bg-cyan-50/60 transition-colors">
                           <td className="py-3 px-4 font-medium text-slate-800">{b.guestName}</td>
                           <td className="py-3 px-4">{b.roomName}</td>
                           <td className="py-3 px-4 whitespace-nowrap text-slate-600">
@@ -541,14 +541,14 @@ export default function AdminDashboard() {
                 </table>
               </div>
             </div>
-            <div className="bg-white border border-sky-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
+            <div className="bg-white border border-cyan-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
               <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <span className="h-6 w-1.5 bg-sky-500 rounded-full" />
+                <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
                 Upcoming Arrivals
               </h2>
-              <div className="overflow-x-auto rounded-2xl border border-sky-100">
+              <div className="overflow-x-auto rounded-2xl border border-cyan-100">
                 <table className="min-w-full text-sm">
-                  <thead className="bg-sky-50 text-slate-700">
+                  <thead className="bg-cyan-50 text-slate-700">
                     <tr>
                       <th className="text-left py-3 px-4 font-semibold">Guest</th>
                       <th className="text-left py-3 px-4 font-semibold">Room</th>
@@ -562,7 +562,7 @@ export default function AdminDashboard() {
                       </tr>
                     ) : (
                       data.upcomingArrivals.map((a, i) => (
-                        <tr key={i} className="border-t border-sky-100 hover:bg-sky-50/60 transition-colors">
+                        <tr key={i} className="border-t border-cyan-100 hover:bg-cyan-50/60 transition-colors">
                           <td className="py-3 px-4 font-medium text-slate-800">{a.guestName}</td>
                           <td className="py-3 px-4">{a.roomName}</td>
                           <td className="py-3 px-4 text-slate-600">{new Date(a.checkIn).toLocaleDateString()}</td>
@@ -581,8 +581,8 @@ export default function AdminDashboard() {
               title="Total Reviews"
               value={data.totalReviewsCount}
               icon={MessageSquare}
-              color="text-sky-600"
-              bg="bg-sky-50"
+              color="text-cyan-600"
+              bg="bg-cyan-50"
               sub={`Last 7 days: ${data.lastWeekReviews}`}
               onClick={() =>
                 openModal(

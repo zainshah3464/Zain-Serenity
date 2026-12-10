@@ -270,7 +270,7 @@ export default function PrivateAdminLayout({
         content="Admin dashboard for Zain's Serenity – manage bookings, users, gallery and more."
       />
 
-      <div className="flex h-screen bg-gradient-to-br from-stone-50 via-white to-teal-50/20">
+      <div className="admin-theme flex h-screen">
         <AdminSidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}

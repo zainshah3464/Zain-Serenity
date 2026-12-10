@@ -208,14 +208,14 @@ export default function EditRoom() {
   if (loading)
     return (
       <div className="flex justify-center items-center h-screen">
-        <Loader2 className="animate-spin text-sky-600" size={40} />
+        <Loader2 className="animate-spin text-cyan-600" size={40} />
       </div>
     );
   if (error && !form.name)
     return (
       <div className="text-center py-20">
         <p className="text-red-500">{error}</p>
-        <button onClick={() => router.back()} className="mt-4 text-sky-600 hover:underline">
+        <button onClick={() => router.back()} className="mt-4 text-cyan-600 hover:underline">
           Go back
         </button>
       </div>
@@ -229,12 +229,12 @@ export default function EditRoom() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => router.back()}
-          className="text-slate-500 hover:text-sky-600 p-2 rounded-full bg-white/50 backdrop-blur-sm border border-slate-200 transition"
+          className="text-slate-500 hover:text-cyan-600 p-2 rounded-full bg-white/50 backdrop-blur-sm border border-slate-200 transition"
         >
           <ArrowLeft size={20} />
         </motion.button>
         <div>
-          <h1 className="text-3xl font-bold text-sky-600">Edit Room</h1>
+          <h1 className="text-3xl font-bold text-cyan-600">Edit Room</h1>
           <p className="text-slate-500 text-sm mt-0.5">Update room details and images</p>
         </div>
       </div>
@@ -283,7 +283,7 @@ export default function EditRoom() {
               <input
                 type="text"
                 required
-                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition-all"
+                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition-all"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
@@ -295,7 +295,7 @@ export default function EditRoom() {
               <input
                 type="number"
                 required
-                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition-all"
+                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition-all"
                 value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
               />
@@ -307,7 +307,7 @@ export default function EditRoom() {
             <textarea
               required
               rows={4}
-              className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 resize-none transition-all"
+              className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 resize-none transition-all"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
@@ -328,7 +328,7 @@ export default function EditRoom() {
                   setForm({ ...form, view: val });
                 }
               }}
-              className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition"
+              className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition"
             >
               <option value="">None</option>
               {VIEW_OPTIONS.map((opt) => (
@@ -344,7 +344,7 @@ export default function EditRoom() {
                   placeholder="Enter custom view"
                   value={form.customView}
                   onChange={(e) => setForm({ ...form, customView: e.target.value })}
-                  className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition-all"
+                  className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition-all"
                 />
               </div>
             )}
@@ -356,7 +356,7 @@ export default function EditRoom() {
               <select
                 value={form.capacity}
                 onChange={(e) => setForm({ ...form, capacity: e.target.value })}
-                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition"
+                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition"
               >
                 {[1,2,3,4,5,6].map(n => (
                   <option key={n} value={n}>{n} {n > 1 ? 'Guests' : 'Guest'}</option>
@@ -368,7 +368,7 @@ export default function EditRoom() {
               <select
                 value={form.roomType}
                 onChange={(e) => setForm({ ...form, roomType: e.target.value })}
-                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition"
+                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition"
               >
                 <option value="standard">Standard</option>
                 <option value="deluxe">Deluxe</option>
@@ -381,7 +381,7 @@ export default function EditRoom() {
               <select
                 value={form.bedType}
                 onChange={(e) => setForm({ ...form, bedType: e.target.value })}
-                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition"
+                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition"
               >
                 <option value="single">Single</option>
                 <option value="double">Double</option>
@@ -394,7 +394,7 @@ export default function EditRoom() {
               <input
                 type="text"
                 placeholder="350"
-                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition-all"
+                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition-all"
                 value={form.size}
                 onChange={(e) => setForm({ ...form, size: e.target.value })}
               />
@@ -408,7 +408,7 @@ export default function EditRoom() {
               placeholder="10"
               min="0"
               max="100"
-              className="w-full md:w-48 bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition-all"
+              className="w-full md:w-48 bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition-all"
               value={form.discount}
               onChange={(e) => setForm({ ...form, discount: e.target.value })}
             />
@@ -431,7 +431,7 @@ export default function EditRoom() {
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition"
+                className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -462,8 +462,8 @@ export default function EditRoom() {
                   whileHover={{ scale: 1.02 }}
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl border cursor-pointer transition ${
                     form.isNewRoom
-                      ? "bg-sky-50 border-sky-300 text-sky-700"
-                      : "bg-white border-slate-200 text-slate-500 hover:border-sky-200"
+                      ? "bg-cyan-50 border-cyan-300 text-cyan-700"
+                      : "bg-white border-slate-200 text-slate-500 hover:border-cyan-200"
                   }`}
                 >
                   <input
@@ -472,7 +472,7 @@ export default function EditRoom() {
                     onChange={(e) => setForm({ ...form, isNewRoom: e.target.checked })}
                     className="sr-only"
                   />
-                  <Sparkles size={16} className={form.isNewRoom ? "text-sky-500" : "text-slate-400"} />
+                  <Sparkles size={16} className={form.isNewRoom ? "text-cyan-500" : "text-slate-400"} />
                   Mark as New
                 </motion.label>
               </div>
@@ -515,7 +515,7 @@ export default function EditRoom() {
                       </motion.button>
                     </div>
                     {idx === 0 && (
-                      <span className="absolute bottom-1 left-1 bg-sky-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
+                      <span className="absolute bottom-1 left-1 bg-cyan-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
                         Main
                       </span>
                     )}
@@ -533,7 +533,7 @@ export default function EditRoom() {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               className={`relative flex flex-col items-center justify-center w-full h-36 border-2 border-dashed rounded-xl cursor-pointer transition-all ${
-                dragOver ? "border-sky-500 bg-sky-50/50" : "border-slate-300 bg-white/50 hover:border-sky-400"
+                dragOver ? "border-cyan-500 bg-cyan-50/50" : "border-slate-300 bg-white/50 hover:border-cyan-400"
               }`}
             >
               <input
@@ -544,9 +544,9 @@ export default function EditRoom() {
                 className="absolute inset-0 opacity-0 cursor-pointer"
                 onChange={(e) => handleNewFiles(e.target.files)}
               />
-              <Upload className={`mb-1 ${dragOver ? "text-sky-600" : "text-slate-400"}`} size={24} />
+              <Upload className={`mb-1 ${dragOver ? "text-cyan-600" : "text-slate-400"}`} size={24} />
               <p className="text-sm text-slate-500">
-                <span className="text-sky-600 font-medium">Click to upload</span> or drag and drop
+                <span className="text-cyan-600 font-medium">Click to upload</span> or drag and drop
               </p>
             </div>
             {newPreviews.length > 0 && (
@@ -590,7 +590,7 @@ export default function EditRoom() {
             placeholder="Search amenities..."
             value={searchAmenity}
             onChange={(e) => setSearchAmenity(e.target.value)}
-            className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition"
+            className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition"
           />
           <div className="flex flex-wrap gap-2">
             {filteredAmenities.map((amenity) => (
@@ -602,8 +602,8 @@ export default function EditRoom() {
                 onClick={() => toggleAmenity(amenity)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition border ${
                   form.amenities.includes(amenity)
-                    ? "bg-sky-600 text-white border-sky-600 shadow-sm"
-                    : "bg-white text-slate-600 border-slate-200 hover:border-sky-300"
+                    ? "bg-cyan-600 text-white border-cyan-600 shadow-sm"
+                    : "bg-white text-slate-600 border-slate-200 hover:border-cyan-300"
                 }`}
               >
                 {form.amenities.includes(amenity) ? "✓ " : "+ "}{amenity}
@@ -614,7 +614,7 @@ export default function EditRoom() {
             <input
               type="text"
               placeholder="Add custom amenity..."
-              className="flex-1 bg-white/80 border border-slate-200 rounded-xl px-4 py-2 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 transition"
+              className="flex-1 bg-white/80 border border-slate-200 rounded-xl px-4 py-2 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition"
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
@@ -650,7 +650,7 @@ export default function EditRoom() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35 }}
-          className="bg-sky-50/50 rounded-xl p-5 space-y-2 border border-sky-100"
+          className="bg-cyan-50/50 rounded-xl p-5 space-y-2 border border-cyan-100"
         >
           <h3 className="font-semibold text-slate-800 text-sm">Room Summary</h3>
           <ul className="text-sm text-slate-600 space-y-1">
@@ -672,7 +672,7 @@ export default function EditRoom() {
           <button
             type="submit"
             disabled={uploading}
-            className="w-full flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-700 text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-slate-300/50 hover:shadow-xl transition disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-slate-300/50 hover:shadow-xl transition disabled:opacity-50"
           >
             {uploading ? <Loader2 size={20} className="animate-spin" /> : <Save size={20} />}
             {uploading ? "Updating Room..." : "Update Room"}

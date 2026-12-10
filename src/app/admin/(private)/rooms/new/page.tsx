@@ -170,7 +170,7 @@ export default function NewRoom() {
             <ArrowLeft size={20} />
           </motion.button>
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-sky-600">
+            <h1 className="text-3xl font-extrabold tracking-tight text-cyan-600">
               Add New Room
             </h1>
             <p className="text-slate-500 text-sm mt-0.5">Fill in the details to create a new room listing</p>
@@ -187,7 +187,7 @@ export default function NewRoom() {
               onClick={() => setStep(s)}
               className={`w-10 h-10 rounded-full font-bold text-sm flex items-center justify-center transition-all ${
                 step >= s
-                  ? "bg-sky-600 text-white shadow-md shadow-slate-300/50"
+                  ? "bg-cyan-600 text-white shadow-md shadow-slate-300/50"
                   : "bg-slate-100 text-slate-400"
               }`}
             >
@@ -388,7 +388,7 @@ export default function NewRoom() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setStep(2)}
-                  className="bg-sky-600 hover:bg-sky-700 text-white px-6 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition"
+                  className="bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition"
                 >
                   Next Step →
                 </motion.button>
@@ -507,7 +507,7 @@ export default function NewRoom() {
                       onClick={() => toggleAmenity(amenity)}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium transition border ${
                         form.amenities.includes(amenity)
-                          ? "bg-sky-600 text-white border-transparent shadow-md shadow-slate-300/50"
+                          ? "bg-cyan-600 text-white border-transparent shadow-md shadow-slate-300/50"
                           : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
                       }`}
                     >
@@ -580,7 +580,7 @@ export default function NewRoom() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setStep(3)}
-                  className="bg-sky-600 hover:bg-sky-700 text-white px-6 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition"
+                  className="bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition"
                 >
                   Next Step →
                 </motion.button>
@@ -654,8 +654,8 @@ export default function NewRoom() {
                       whileHover={{ scale: 1.02 }}
                       className={`flex items-center gap-2 px-4 py-2 rounded-2xl border cursor-pointer transition ${
                         form.isNewRoom
-                          ? "bg-sky-50 border-sky-300 text-sky-700"
-                          : "bg-white border-slate-200 text-slate-500 hover:border-sky-200"
+                          ? "bg-cyan-50 border-cyan-300 text-cyan-700"
+                          : "bg-white border-slate-200 text-slate-500 hover:border-cyan-200"
                       }`}
                     >
                       <input
@@ -668,7 +668,7 @@ export default function NewRoom() {
                       />
                       <Sparkles
                         size={16}
-                        className={form.isNewRoom ? "text-sky-500" : "text-slate-400"}
+                        className={form.isNewRoom ? "text-cyan-500" : "text-slate-400"}
                       />
                       Mark as New
                     </motion.label>
@@ -721,7 +721,7 @@ export default function NewRoom() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   disabled={uploading}
-                  className="flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white px-8 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition disabled:opacity-50"
+                  className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white px-8 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition disabled:opacity-50"
                 >
                   {uploading ? (
                     <Loader2 size={18} className="animate-spin" />

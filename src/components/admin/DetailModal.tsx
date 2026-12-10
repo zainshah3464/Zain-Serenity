@@ -39,11 +39,11 @@ export default function DetailModal({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="relative bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] sm:max-h-[85vh] flex flex-col overflow-hidden border border-sky-100"
+            className="relative bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] sm:max-h-[85vh] flex flex-col overflow-hidden border border-cyan-100"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header - BRIGHT sky/cyan gradient */}
-            <div className="flex-shrink-0 flex items-center justify-between px-5 sm:px-6 py-4 bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-lg">
+            <div className="flex-shrink-0 flex items-center justify-between px-5 sm:px-6 py-4 bg-gradient-to-r from-cyan-500 to-cyan-500 text-white shadow-lg">
               <h2 className="text-lg font-bold tracking-tight truncate pr-2">
                 {title}
               </h2>
@@ -64,11 +64,11 @@ export default function DetailModal({
                 </div>
               ) : (
                 /* Horizontal scroll wrapper */
-                <div className="overflow-x-auto rounded-2xl border border-sky-100 shadow-sm">
+                <div className="overflow-x-auto rounded-2xl border border-cyan-100 shadow-sm">
                   {/* Table with min-width for mobile horizontal scroll */}
                   <table className="min-w-[600px] w-full text-sm">
-                    <thead className="bg-gradient-to-r from-sky-50 to-cyan-50 sticky top-0 z-10">
-                      <tr className="border-b border-sky-100">
+                    <thead className="bg-gradient-to-r from-cyan-50 to-cyan-50 sticky top-0 z-10">
+                      <tr className="border-b border-cyan-100">
                         {columns.map((col) => (
                           <th
                             key={col.key}
@@ -86,7 +86,7 @@ export default function DetailModal({
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.02 }}
                           key={idx}
-                          className="border-t border-sky-100 even:bg-sky-50/40 hover:bg-sky-50/60 transition-colors"
+                          className="border-t border-cyan-100 even:bg-cyan-50/40 hover:bg-cyan-50/60 transition-colors"
                         >
                           {columns.map((col) => (
                             <td

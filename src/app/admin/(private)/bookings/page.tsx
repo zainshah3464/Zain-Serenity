@@ -195,12 +195,12 @@ export default function AdminBookings() {
           transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-teal-100/60 via-teal-50/30 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
+          className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
           animate={{ opacity: [0.4, 0.8, 0.4], x: [25, -25, 25] }}
           transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1 }}
         />
         <motion.div
-          className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-sky-100/60 via-sky-50/30 to-transparent blur-2xl rotate-6 pointer-events-none"
+          className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-6 pointer-events-none"
           animate={{ opacity: [0.35, 0.6, 0.35], x: [-40, 15, -40] }}
           transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
         />
@@ -394,7 +394,7 @@ export default function AdminBookings() {
 
           {/* Loading text */}
           <motion.h2
-            className="text-xl sm:text-2xl md:text-3xl font-bold text-sky-600 tracking-wide drop-shadow-sm text-center"
+            className="text-xl sm:text-2xl md:text-3xl font-bold text-cyan-600 tracking-wide drop-shadow-sm text-center"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -445,7 +445,7 @@ export default function AdminBookings() {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
         >
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-sky-600">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cyan-600">
             Bookings
           </h1>
           <p className="text-sm text-slate-500 mt-1 font-medium">Manage guest reservations</p>
@@ -842,7 +842,7 @@ export default function AdminBookings() {
                   onClick={() => setCurrentPage(i + 1)}
                   className={`w-9 h-9 rounded-xl text-sm font-medium transition active:scale-95 ${
                     currentPage === i + 1
-                      ? "bg-sky-600 text-white shadow-md shadow-slate-300/50"
+                      ? "bg-cyan-600 text-white shadow-md shadow-slate-300/50"
                       : "bg-white/80 border border-slate-200 text-slate-600 hover:bg-cyan-50"
                   }`}
                 >

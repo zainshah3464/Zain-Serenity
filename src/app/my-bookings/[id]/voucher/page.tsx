@@ -65,7 +65,7 @@ export default async function BookingVoucherPage({
         </div>
         <div className="mx-8 border-t border-dashed border-stone-300 sm:mx-12" />
         <footer className="flex flex-col gap-3 px-8 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-12">
-          <div><p className="text-xs uppercase tracking-wider text-stone-500">Total paid / due</p><p className="mt-1 text-2xl font-bold text-teal-800">${Number(booking.totalPrice).toFixed(2)}</p></div>
+          <div><p className="text-xs uppercase tracking-wider text-stone-500">Total paid / due</p><p className="mt-1 text-2xl font-bold text-teal-800">{booking.currency || "USD"} {Number(booking.totalPrice).toFixed(2)}</p></div>
           <p className="max-w-sm text-xs leading-relaxed text-stone-500">Please present this voucher at arrival. This is a demonstration template; replace contact and arrival instructions with verified property details before a live client launch.</p>
         </footer>
       </article>

@@ -32,12 +32,12 @@ const DashboardLoader = () => (
       transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
     />
     <motion.div
-      className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-teal-100/60 via-teal-50/30 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
+      className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
       animate={{ opacity: [0.4, 0.8, 0.4], x: [25, -25, 25] }}
       transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1 }}
     />
     <motion.div
-      className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-sky-100/60 via-sky-50/30 to-transparent blur-2xl rotate-6 pointer-events-none"
+      className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-6 pointer-events-none"
       animate={{ opacity: [0.35, 0.6, 0.35], x: [-40, 15, -40] }}
       transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
     />
@@ -269,7 +269,7 @@ const DashboardLoader = () => (
         <div key={i} className="space-y-1">
           <div className="h-1.5 rounded-full bg-slate-200/50 overflow-hidden relative">
             <motion.div
-              className="h-full bg-gradient-to-r from-cyan-300/60 via-teal-300/70 to-cyan-300/60 rounded-full relative"
+              className="h-full bg-gradient-to-r from-cyan-300/60 via-cyan-300/70 to-cyan-300/60 rounded-full relative"
               initial={{ width: "0%" }}
               animate={{ width: ["0%", "100%", "0%"] }}
               transition={{
