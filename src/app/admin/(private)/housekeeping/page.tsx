@@ -1,0 +1,161 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { ClipboardCheck, RefreshCw, Sparkles } from "lucide-react";
+
+type RoomOption = { _id: string; name: string };
+type Task = {
+  _id: string;
+  roomId: string;
+  roomName: string;
+  status: "needs_cleaning" | "in_progress" | "inspected" | "maintenance";
+  notes: string;
+  dueAt?: string;
+  updatedAt: string;
+};
+
+const statusLabels: Record<Task["status"], string> = {
+  needs_cleaning: "Needs cleaning",
+  in_progress: "In progress",
+  inspected: "Inspected",
+  maintenance: "Maintenance",
+};
+
+const statusStyles: Record<Task["status"], string> = {
+  needs_cleaning: "bg-amber-50 text-amber-800 border-amber-200",
+  in_progress: "bg-sky-50 text-sky-800 border-sky-200",
+  inspected: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  maintenance: "bg-rose-50 text-rose-800 border-rose-200",
+};
+
+export default function HousekeepingPage() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [rooms, setRooms] = useState<RoomOption[]>([]);
+  const [roomId, setRoomId] = useState("");
+  const [notes, setNotes] = useState("");
+  const [dueAt, setDueAt] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [taskResponse, roomResponse] = await Promise.all([
+        fetch("/api/admin/housekeeping", { cache: "no-store" }),
+        fetch("/api/admin/rooms?limit=50", { cache: "no-store" }),
+      ]);
+      if (!taskResponse.ok || !roomResponse.ok) throw new Error("Unable to load housekeeping data.");
+      const [taskData, roomData] = await Promise.all([taskResponse.json(), roomResponse.json()]);
+      setTasks(Array.isArray(taskData) ? taskData : []);
+      setRooms(Array.isArray(roomData) ? roomData : []);
+      if (!roomId && Array.isArray(roomData) && roomData[0]?._id) setRoomId(roomData[0]._id);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to load housekeeping data.");
+    } finally {
+      setLoading(false);
+    }
+  }, [roomId]);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  async function createTask(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setSuccess("");
+    try {
+      const response = await fetch("/api/admin/housekeeping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomId, notes, dueAt: dueAt || undefined }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not create task.");
+      setTasks((current) => [data, ...current]);
+      setNotes("");
+      setDueAt("");
+      setSuccess("Housekeeping task created.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not create task.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function updateStatus(id: string, status: Task["status"]) {
+    setError("");
+    setSuccess("");
+    const response = await fetch("/api/admin/housekeeping", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      setError(data.error || "Could not update task.");
+      return;
+    }
+    setTasks((current) => current.map((task) => task._id === id ? data : task));
+    setSuccess("Task status updated.");
+  }
+
+  const openTasks = tasks.filter((task) => task.status !== "inspected").length;
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-7">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-teal-700">Property operations</p>
+          <h1 className="mt-2 text-3xl font-semibold text-slate-900">Housekeeping</h1>
+          <p className="mt-2 max-w-2xl text-sm text-slate-500">Track room turnover, cleaning progress, inspections and maintenance hand-offs.</p>
+        </div>
+        <div className="flex items-center gap-3 rounded-2xl border border-teal-100 bg-white px-4 py-3 shadow-sm">
+          <ClipboardCheck className="text-teal-700" size={20} />
+          <div><p className="text-2xl font-semibold text-slate-900">{openTasks}</p><p className="text-xs text-slate-500">Open tasks</p></div>
+        </div>
+      </header>
+
+      {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
+      {success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
+
+      <form onSubmit={createTask} className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-[1fr_1.5fr_1fr_auto] md:items-end">
+        <label className="block text-sm font-medium text-slate-700">Room
+          <select required value={roomId} onChange={(event) => setRoomId(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-teal-500">
+            {rooms.map((room) => <option key={room._id} value={room._id}>{room.name}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm font-medium text-slate-700">Task notes
+          <input value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} placeholder="e.g. Turnover clean, replenish towels..." className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-teal-500" />
+        </label>
+        <label className="block text-sm font-medium text-slate-700">Due by
+          <input type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-teal-500" />
+        </label>
+        <button disabled={saving || !roomId} className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-900 disabled:opacity-50">
+          <Sparkles size={16} /> {saving ? "Saving..." : "Add task"}
+        </button>
+      </form>
+
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div><h2 className="font-semibold text-slate-900">Room task board</h2><p className="mt-1 text-xs text-slate-500">{tasks.length} recent tasks · showing up to 100</p></div>
+          <button type="button" onClick={() => void refresh()} disabled={loading} aria-label="Refresh tasks" className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={16} className={loading ? "animate-spin" : ""} /></button>
+        </div>
+        {loading ? <p className="px-5 py-10 text-center text-sm text-slate-500">Loading tasks...</p> : tasks.length === 0 ? <p className="px-5 py-12 text-center text-sm text-slate-500">No housekeeping tasks yet. Add the first room task above.</p> : (
+          <div className="divide-y divide-slate-100">
+            {tasks.map((task) => (
+              <article key={task._id} className="grid gap-3 px-5 py-4 md:grid-cols-[1fr_1.5fr_190px] md:items-center">
+                <div><h3 className="font-semibold text-slate-900">{task.roomName}</h3><p className="mt-1 text-xs text-slate-500">Updated {new Date(task.updatedAt).toLocaleString()}</p></div>
+                <div><p className="text-sm text-slate-700">{task.notes || "No additional notes"}</p>{task.dueAt && <p className="mt-1 text-xs text-slate-500">Due {new Date(task.dueAt).toLocaleString()}</p>}</div>
+                <div className="flex items-center gap-2"><span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusStyles[task.status]}`}>{statusLabels[task.status]}</span><select aria-label={`Update status for ${task.roomName}`} value={task.status} onChange={(event) => void updateStatus(task._id, event.target.value as Task["status"])} className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700"><option value="needs_cleaning">Needs cleaning</option><option value="in_progress">In progress</option><option value="inspected">Inspected</option><option value="maintenance">Maintenance</option></select></div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+      <p className="text-xs leading-relaxed text-slate-500">Operational note: this module records manual housekeeping tasks. It does not automatically mark rooms unavailable or dispatch staff notifications; connect those workflows to the property's operating process before live use.</p>
+    </div>
+  );
+}

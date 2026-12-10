@@ -7,7 +7,7 @@ import User from "@/models/User";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import nodemailer from "nodemailer";
-import { getEmailWrapper, styledButton, styledDivider } from "@/lib/emailTemplates";
+import { getEmailWrapper, styledButton, styledDivider, escapeEmailHtml, escapeEmailAttribute } from "@/lib/emailTemplates";
 
 // ---------- Refined Professional Badge System ----------
 const AMENITY_BADGES: Record<string, string> = {
@@ -95,8 +95,10 @@ export async function PATCH(
         weekday: "long", year: "numeric", month: "long", day: "numeric",
       });
       const price = updatedBooking.totalPrice;
-      const mainPhoto = room?.images?.[0] || null;
+      const mainPhoto = room?.images?.[0] && /^https:\/\//i.test(room.images[0]) ? room.images[0] : null;
       const amenities: string[] = room?.amenities || [];
+      const safeRoomName = escapeEmailHtml(roomName);
+      const safeGuestName = escapeEmailHtml(user.name || "Guest");
 
       // --- Build amenities HTML (polished badges + text) ---
       let amenitiesHtml = "";
@@ -106,7 +108,7 @@ export async function PATCH(
             const badge = getAmenityBadge(a);
             return `<span style="display:inline-block; margin-right:14px; margin-bottom:10px; white-space:nowrap; vertical-align:middle;">
               ${badge}
-              <span style="font-size:14px; color:#374151; vertical-align:middle; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">${a}</span>
+              <span style="font-size:14px; color:#374151; vertical-align:middle; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">${escapeEmailHtml(a)}</span>
             </span>`;
           })
           .join("");
@@ -120,7 +122,7 @@ export async function PATCH(
 
       // --- Build photo HTML ---
       const photoHtml = mainPhoto
-        ? `<img src="${mainPhoto}" alt="${roomName}" style="width:100%; max-width:200px; height:auto; border-radius:12px; margin-bottom:16px; display:block;" />`
+        ? `<img src="${escapeEmailAttribute(mainPhoto)}" alt="${safeRoomName}" style="width:100%; max-width:200px; height:auto; border-radius:12px; margin-bottom:16px; display:block;" />`
         : "";
 
       let subject: string;
@@ -132,14 +134,14 @@ export async function PATCH(
         subject = "Booking Confirmed – Zain's Serenity";
         title = "Your Booking is Confirmed!";
         message = `
-          <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Dear ${user.name || "Guest"},</p>
+          <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Dear ${safeGuestName},</p>
           <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Great news! Your stay at <strong>Zain's Serenity</strong> has been confirmed.</p>
           ${photoHtml}
           <p style="font-size:15px; color:#374151; margin-top:16px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><strong>Booking Summary:</strong></p>
           <table cellpadding="0" cellspacing="0" style="width:100%; margin:12px 0; border-collapse:collapse; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937; width:40%;">Room</td>
-              <td style="color:#4b5563;">${roomName}</td>
+              <td style="color:#4b5563;">${safeRoomName}</td>
             </tr>
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937;">Check-in</td>

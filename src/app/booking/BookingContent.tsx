@@ -35,10 +35,32 @@ const SPECIAL_REQUEST_OPTIONS = [
 export default function BookingContent() {
   const searchParams = useSearchParams();
   const roomId = searchParams.get("roomId") || "";
-  const roomName = searchParams.get("roomName") || "";
-  const roomImage = searchParams.get("image") || "/images/room-placeholder.jpg";
-  const pricePerNight = Number(searchParams.get("price")) || 0;
-  const roomRating = Number(searchParams.get("rating")) || 0;
+  const requestedRoomName = searchParams.get("roomName") || "";
+  const requestedRoomImage = searchParams.get("image") || "/images/room-placeholder.jpg";
+  const requestedPricePerNight = Number(searchParams.get("price")) || 0;
+  const requestedRoomRating = Number(searchParams.get("rating")) || 0;
+  const [roomDetails, setRoomDetails] = useState<{ name: string; price: number; discount?: number; image?: string; images?: string[]; capacity: number; rating?: number; amenities?: string[] } | null>(null);
+  const [roomLoading, setRoomLoading] = useState(true);
+
+  useEffect(() => {
+    if (!roomId) { setRoomLoading(false); return; }
+    const controller = new AbortController();
+    setRoomLoading(true);
+    fetch(`/api/rooms/${roomId}`, { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("This room is no longer available.");
+        return response.json();
+      })
+      .then((data) => setRoomDetails(data))
+      .catch((cause) => { if (cause.name !== "AbortError") setError(cause.message || "Unable to verify room details."); })
+      .finally(() => setRoomLoading(false));
+    return () => controller.abort();
+  }, [roomId]);
+
+  const roomName = roomDetails?.name || requestedRoomName;
+  const roomImage = roomDetails?.image || roomDetails?.images?.[0] || requestedRoomImage;
+  const pricePerNight = roomDetails ? Number(roomDetails.price) * (1 - Math.min(100, Math.max(0, Number(roomDetails.discount || 0))) / 100) : requestedPricePerNight;
+  const roomRating = roomDetails?.rating ?? requestedRoomRating;
 
   const { data: session } = useSession();
   const router = useRouter();
@@ -127,6 +149,14 @@ export default function BookingContent() {
     e.preventDefault();
     setError("");
 
+    if (!roomDetails) {
+      setError("Room details are still loading or unavailable. Please refresh and try again.");
+      return;
+    }
+    if (guests + children > roomDetails.capacity) {
+      setError(`This room accommodates up to ${roomDetails.capacity} guests.`);
+      return;
+    }
     if (!checkIn || !checkOut) {
       setError("Please select both dates.");
       return;
@@ -226,6 +256,7 @@ export default function BookingContent() {
           className="bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-xl space-y-6"
         >
           <h2 className="text-xl font-bold text-gray-800 mb-1">Reservation Details</h2>
+          {roomLoading && <p className="text-sm text-teal-700">Verifying current room price and availability details…</p>}
           <p className="text-gray-500 text-sm -mt-2 mb-4">Fill in the details to confirm your stay.</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -396,7 +427,7 @@ export default function BookingContent() {
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.99 }}
             type="submit"
-            disabled={loading || nights <= 0}
+            disabled={loading || roomLoading || !roomDetails || nights <= 0}
             className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white py-4 rounded-xl font-bold text-lg shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
           >
             {loading ? (
