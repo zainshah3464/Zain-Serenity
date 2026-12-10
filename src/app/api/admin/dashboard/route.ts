@@ -38,17 +38,12 @@ export async function GET(req: Request) {
       filter.createdAt.$lte = endDate;
     }
 
-    const bookings = await Booking.find(filter).select("createdAt totalPrice").lean();
-    const dailyMap: Record<string, number> = {};
-
-    bookings.forEach((b) => {
-      const date = new Date(b.createdAt).toISOString().split("T")[0];
-      dailyMap[date] = (dailyMap[date] || 0) + b.totalPrice;
-    });
-
-    return Object.entries(dailyMap)
-      .map(([date, total]) => ({ date, total }))
-      .sort((a, b) => a.date.localeCompare(b.date));
+    const dailyTotals = await Booking.aggregate([
+      { $match: filter },
+      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "UTC" } }, total: { $sum: "$totalPrice" } } },
+      { $sort: { _id: 1 } },
+    ]);
+    return dailyTotals.map((item) => ({ date: item._id as string, total: item.total as number }));
   };
 
   let revenueData: { date: string; total: number }[] = [];
@@ -106,22 +101,25 @@ export async function GET(req: Request) {
     .sort({ createdAt: -1 })
     .lean();
 
-  // Helper to populate booking room and user
-  const populateBooking = async (b: any) => {
-    const [room, user] = await Promise.all([
-      Room.findById(b.roomId).select("name roomType").lean(),
-      User.findById(b.userId).select("name email").lean(),
+  // Batch-enrich booking rows to avoid one room and user lookup per booking.
+  const populateBookings = async (bookings: any[]) => {
+    if (bookings.length === 0) return [];
+    const roomIds = [...new Set(bookings.map((booking) => String(booking.roomId)))];
+    const userIds = [...new Set(bookings.map((booking) => String(booking.userId)))];
+    const [rooms, users] = await Promise.all([
+      Room.find({ _id: { $in: roomIds } }).select("name roomType").lean(),
+      User.find({ _id: { $in: userIds } }).select("name email").lean(),
     ]);
-    return {
-      ...b,
-      roomName: room?.name || "Deleted",
-      roomType: room?.roomType || "",
-      user,
-    };
+    const roomById = new Map(rooms.map((room) => [room._id.toString(), room]));
+    const userById = new Map(users.map((user) => [user._id.toString(), user]));
+    return bookings.map((booking) => {
+      const room = roomById.get(String(booking.roomId));
+      return { ...booking, roomName: room?.name || "Deleted", roomType: room?.roomType || "", user: userById.get(String(booking.userId)) || null };
+    });
   };
 
-  const todayCheckinsPopulated = await Promise.all(todayCheckinsList.map(populateBooking));
-  const todayCheckoutsPopulated = await Promise.all(todayCheckoutsList.map(populateBooking));
+  const todayCheckinsPopulated = await populateBookings(todayCheckinsList);
+  const todayCheckoutsPopulated = await populateBookings(todayCheckoutsList);
 
   const todayReviewsPopulated = await Promise.all(
     todayReviewsList.map(async (r) => {
@@ -136,24 +134,15 @@ export async function GET(req: Request) {
   // ---------- TOTAL STATS ----------
   const totalBookings = await Booking.countDocuments();
 
-  const allNonCancelledBookings = await Booking.find({ status: { $ne: "cancelled" } })
-    .select("roomId totalPrice")
-    .lean();
-
-  const totalRevenue = allNonCancelledBookings.reduce((sum, b) => sum + b.totalPrice, 0);
-
-  // All-time revenue breakdown by room (solid)
-  const allTimeRevenueAgg: Record<string, number> = {};
-  allNonCancelledBookings.forEach((b) => {
-    const roomId = b.roomId.toString();
-    allTimeRevenueAgg[roomId] = (allTimeRevenueAgg[roomId] || 0) + b.totalPrice;
-  });
-
+  const allTimeRevenueRows = await Booking.aggregate([
+    { $match: { status: { $ne: "cancelled" } } },
+    { $group: { _id: "$roomId", total: { $sum: "$totalPrice" } } },
+  ]);
+  const totalRevenue = allTimeRevenueRows.reduce((sum, row) => sum + Number(row.total || 0), 0);
   const totalRevenueBreakdownAll: Record<string, number> = {};
-  for (const [roomId, total] of Object.entries(allTimeRevenueAgg)) {
-    const roomInfo = roomMap.get(roomId);
-    const roomName = roomInfo?.name || "Deleted Room";
-    totalRevenueBreakdownAll[roomName] = total;
+  for (const row of allTimeRevenueRows) {
+    const roomInfo = roomMap.get(String(row._id));
+    totalRevenueBreakdownAll[roomInfo?.name || "Deleted Room"] = Number(row.total || 0);
   }
 
   const statusCountsRaw = await Booking.aggregate([
@@ -185,28 +174,29 @@ export async function GET(req: Request) {
   const pendingBookingsList = await Booking.find({ status: "pending" })
     .sort({ createdAt: -1 })
     .lean();
-  const pendingPopulated = await Promise.all(pendingBookingsList.map(populateBooking));
+  const pendingPopulated = await populateBookings(pendingBookingsList);
 
   // ---------- RECENT BOOKINGS ----------
   const recentBookings = await Booking.find().sort({ createdAt: -1 }).limit(10).lean();
-  const recentPopulated = await Promise.all(
-    recentBookings.map(async (b) => {
-      const roomInfo = roomMap.get(b.roomId.toString());
-      const user = await User.findById(b.userId).select("name email").lean();
-      return {
-        _id: b._id,
-        guestName: user?.name || "Unknown",
-        guestEmail: user?.email,
-        roomName: roomInfo?.name || "Deleted",
-        roomType: roomInfo?.roomType || "",
-        checkIn: b.checkIn,
-        checkOut: b.checkOut,
-        status: b.status,
-        totalPrice: b.totalPrice,
-        createdAt: b.createdAt,
-      };
-    })
-  );
+  const recentUserIds = [...new Set(recentBookings.map((booking) => String(booking.userId)))];
+  const recentUsers = await User.find({ _id: { $in: recentUserIds } }).select("name email").lean();
+  const recentUserById = new Map(recentUsers.map((user) => [user._id.toString(), user]));
+  const recentPopulated = recentBookings.map((booking) => {
+    const roomInfo = roomMap.get(String(booking.roomId));
+    const user = recentUserById.get(String(booking.userId));
+    return {
+      _id: booking._id,
+      guestName: user?.name || "Unknown",
+      guestEmail: user?.email,
+      roomName: roomInfo?.name || "Deleted",
+      roomType: roomInfo?.roomType || "",
+      checkIn: booking.checkIn,
+      checkOut: booking.checkOut,
+      status: booking.status,
+      totalPrice: booking.totalPrice,
+      createdAt: booking.createdAt,
+    };
+  });
 
   // ---------- UPCOMING ARRIVALS ----------
   const upcomingArrivals = await Booking.find({
@@ -217,17 +207,14 @@ export async function GET(req: Request) {
     .limit(10)
     .lean();
 
-  const upcomingPopulated = await Promise.all(
-    upcomingArrivals.map(async (b) => {
-      const roomInfo = roomMap.get(b.roomId.toString());
-      const user = await User.findById(b.userId).select("name").lean();
-      return {
-        guestName: user?.name || "Unknown",
-        roomName: roomInfo?.name || "Deleted",
-        checkIn: b.checkIn,
-      };
-    })
-  );
+  const upcomingUserIds = [...new Set(upcomingArrivals.map((booking) => String(booking.userId)))];
+  const upcomingUsers = await User.find({ _id: { $in: upcomingUserIds } }).select("name").lean();
+  const upcomingUserById = new Map(upcomingUsers.map((user) => [user._id.toString(), user.name]));
+  const upcomingPopulated = upcomingArrivals.map((booking) => ({
+    guestName: upcomingUserById.get(String(booking.userId)) || "Unknown",
+    roomName: roomMap.get(String(booking.roomId))?.name || "Deleted",
+    checkIn: booking.checkIn,
+  }));
 
   // ---------- REVENUE BY ROOM TYPE (THIS MONTH vs LAST MONTH) ----------
   const firstDayThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -282,37 +269,30 @@ export async function GET(req: Request) {
   const gridEnd = new Date(todayStart);
   gridEnd.setDate(todayStart.getDate() + 14);
 
-  const roomAvailability = await Promise.all(
-    allRooms.map(async (room) => {
-      const roomId = room._id.toString();
-      const bookings = await Booking.find({
-        roomId,
-        status: { $ne: "cancelled" },
-        checkIn: { $lt: gridEnd },
-        checkOut: { $gt: todayStart },
-      })
-        .select("checkIn checkOut")
-        .lean();
-
-      const dayStatus = next14Days.map((day) => {
-        const dayStart = new Date(day);
-        const dayEnd = new Date(day.getTime() + 86400000);
-
-        if (room.status !== "active") return "inactive";
-        const isBooked = bookings.some(
-          (b) => new Date(b.checkIn) < dayEnd && new Date(b.checkOut) > dayStart
-        );
-        return isBooked ? "booked" : "available";
-      });
-
-      return {
-        roomId,
-        roomName: room.name,
-        status: room.status,
-        dayStatus,
-      };
-    })
-  );
+  const gridBookings = await Booking.find({
+    status: { $ne: "cancelled" },
+    checkIn: { $lt: gridEnd },
+    checkOut: { $gt: todayStart },
+  }).select("roomId checkIn checkOut").lean();
+  const gridBookingsByRoom = new Map<string, typeof gridBookings>();
+  for (const booking of gridBookings) {
+    const key = String(booking.roomId);
+    const rows = gridBookingsByRoom.get(key) || [];
+    rows.push(booking);
+    gridBookingsByRoom.set(key, rows);
+  }
+  const roomAvailability = allRooms.map((room) => {
+    const roomId = room._id.toString();
+    const bookings = gridBookingsByRoom.get(roomId) || [];
+    const dayStatus = next14Days.map((day) => {
+      const dayStart = new Date(day);
+      const dayEnd = new Date(day.getTime() + 86400000);
+      if (room.status !== "active") return "inactive";
+      const isBooked = bookings.some((booking) => new Date(booking.checkIn) < dayEnd && new Date(booking.checkOut) > dayStart);
+      return isBooked ? "booked" : "available";
+    });
+    return { roomId, roomName: room.name, status: room.status, dayStatus };
+  });
 
   // ---------- TODAY REVENUE BREAKDOWN (BY ROOM) ----------
   const todayRevenueBreakdown: Record<string, number> = {};

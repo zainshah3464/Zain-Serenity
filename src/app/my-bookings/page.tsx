@@ -12,6 +12,7 @@ import {
   MessageSquare,
   RefreshCw,
   Filter,
+  Ticket,
 } from "lucide-react";
 
 interface Booking {
@@ -223,6 +224,11 @@ export default function MyBookingsPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
+                      {booking.status === "confirmed" && (
+                        <a href={`/my-bookings/${booking._id}/voucher`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-teal-200 px-3 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-50">
+                          <Ticket size={14} /> Voucher
+                        </a>
+                      )}
                       <motion.span
                         whileHover={{ scale: 1.05 }}
                         className={`px-4 py-2 rounded-full text-xs font-bold capitalize tracking-wide ${

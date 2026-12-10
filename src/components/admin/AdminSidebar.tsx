@@ -16,12 +16,14 @@ import {
   X,
   Anchor,
   Home,
+  ClipboardCheck,
 } from "lucide-react";
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/rooms", label: "Rooms", icon: DoorOpen },
   { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
+  { href: "/admin/housekeeping", label: "Housekeeping", icon: ClipboardCheck },
   { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/rooms/new", label: "Add Room", icon: PlusCircle },
