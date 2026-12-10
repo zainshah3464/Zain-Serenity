@@ -334,7 +334,7 @@ export default function AdminRooms() {
           </div>
 
           <motion.h2
-            className="text-xl sm:text-2xl md:text-3xl font-bold text-sky-600 tracking-wide drop-shadow-sm text-center"
+            className="text-xl sm:text-2xl md:text-3xl font-bold text-cyan-600 tracking-wide drop-shadow-sm text-center"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -392,7 +392,7 @@ export default function AdminRooms() {
             <StatCard title="Inactive" value={stats.inactive} icon={EyeOff} color="text-slate-500" bg="bg-slate-100" />
             <StatCard title="Maintenance" value={stats.maintenance} icon={Wrench} color="text-amber-600" bg="bg-amber-50" />
             <StatCard title="Featured" value={stats.featured} icon={Star} color="text-yellow-600" bg="bg-yellow-50" />
-            <StatCard title="New Rooms" value={stats.newRooms} icon={Sparkles} color="text-sky-600" bg="bg-sky-50" />
+            <StatCard title="New Rooms" value={stats.newRooms} icon={Sparkles} color="text-cyan-600" bg="bg-cyan-50" />
             <StatCard title="Booked Now" value={stats.booked} icon={BedDouble} color="text-purple-600" bg="bg-purple-50" />
             <StatCard title="Available" value={stats.availableRooms} icon={TrendingUp} color="text-emerald-600" bg="bg-emerald-50" />
           </motion.div>
@@ -406,7 +406,7 @@ export default function AdminRooms() {
           className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-sky-600">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cyan-600">
               Room Management
             </h1>
             <p className="text-sm text-slate-500 mt-1 font-medium">Manage your guesthouse rooms</p>
@@ -415,7 +415,7 @@ export default function AdminRooms() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => router.push("/admin/rooms/new")}
-            className="flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white px-5 py-3 rounded-2xl font-semibold shadow-lg shadow-slate-300/50 hover:shadow-xl transition self-start sm:self-auto"
+            className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white px-5 py-3 rounded-2xl font-semibold shadow-lg shadow-slate-300/50 hover:shadow-xl transition self-start sm:self-auto"
           >
             <PlusCircle size={18} /> Add New Room
           </motion.button>
@@ -463,7 +463,7 @@ export default function AdminRooms() {
                     {/* Fade overlay removed for clear image */}
                     <div className="absolute top-3 left-3 flex gap-1.5">
                       {room.isFeatured && (
-                        <span className="flex items-center gap-1 bg-sky-500/90 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
+                        <span className="flex items-center gap-1 bg-cyan-500/90 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
                           <Star size={10} className="sm:w-3 sm:h-3" /> Featured
                         </span>
                       )}
@@ -487,7 +487,7 @@ export default function AdminRooms() {
                     <h3 className="font-bold text-lg text-slate-800 truncate">
                       {room.name}
                     </h3>
-                    <p className="text-sky-600 font-bold text-xl mt-1">
+                    <p className="text-cyan-600 font-bold text-xl mt-1">
                       ${room.price}
                       <span className="text-sm text-slate-400 font-normal">/night</span>
                     </p>
@@ -513,7 +513,7 @@ export default function AdminRooms() {
                         }
                         className={`text-xs px-3 py-1.5 rounded-xl font-medium transition ${
                           room.isFeatured
-                            ? "bg-sky-600 text-white shadow-md"
+                            ? "bg-cyan-600 text-white shadow-md"
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                         }`}
                       >
@@ -541,7 +541,7 @@ export default function AdminRooms() {
                         onClick={() =>
                           router.push(`/admin/rooms/${room._id}/edit`)
                         }
-                        className="flex items-center gap-1.5 text-sm text-sky-600 hover:text-sky-700 font-medium transition"
+                        className="flex items-center gap-1.5 text-sm text-cyan-600 hover:text-cyan-700 font-medium transition"
                       >
                         <Pencil size={16} /> Edit
                       </button>

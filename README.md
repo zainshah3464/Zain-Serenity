@@ -25,13 +25,15 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 ### Guest experience
 - Responsive landing page, property story, gallery, and contact form.
 - Room catalogue and detail pages with galleries, amenities, ratings, and optional 3D room viewer.
-- Date-based room search and reservation requests.
+- Date-based room search and reservation requests, with server-priced optional services such as breakfast, parking, and airport transfers.
+- Guest cancellation requests with an admin review and approval workflow.
 - Email/password authentication, email verification, Google OAuth, and password reset.
 - Guest booking history, verified-stay room reviews, and printable booking vouchers for confirmed reservations.
 
 ### Property administration
 - Admin dashboard with booking and room insights.
 - Room and gallery management, including Cloudinary-backed image uploads.
+- Property settings for tax rate, currency, check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services.
 - Booking status management, guest/user administration, and a housekeeping task board for cleaning, inspection, and maintenance status.
 - Google Analytics 4 integration when configured.
 
@@ -110,7 +112,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 The GitHub Actions workflow in `.github/workflows/quality.yml` runs on pushes and pull requests targeting this repository's `main` branch. It installs locked dependencies, runs unit tests and TypeScript checks, audits production dependencies, and creates a production build using Node.js 22 and MongoDB 7.
 
-The automated suite covers booking-input/date validation, authentication-token hashing, and branded email rendering/escaping. Browser-level end-to-end testing of complete guest/admin journeys is still required before a real deployment.
+The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, and branded email rendering/escaping. Browser-level end-to-end testing of complete guest/admin journeys is still required before a real deployment.
 
 ## Before adapting this for a real property
 
@@ -119,8 +121,8 @@ The automated suite covers booking-input/date validation, authentication-token h
 3. Configure a dedicated production MongoDB database, NextAuth secret, OAuth application, email sender, Cloudinary account, and canonical public URL.
 4. Configure an administrator account securely; never expose admin credentials or seed passwords in source control.
 5. Review booking, cancellation, tax, currency, occupancy, and local consumer-protection requirements. The current demo checkout applies a fixed 10% tax estimate; replace it with the property's actual tax and fee rules. The unique review index may require deduplicating existing duplicate user/room reviews before first deployment.
-6. Configure production rate limiting at the hosting/network layer. The included in-process limiter is best-effort and is not distributed across serverless instances.
-7. Review housekeeping task ownership/notifications and connect the manual task board to the property's real operating process.
+6. Configure edge/WAF protection for volumetric abuse. Application-level rate limits are shared through MongoDB, but should complement rather than replace network-layer controls.
+7. Review housekeeping task ownership/notifications and connect the manual task board to the property's real operating process. Cancellation requests are reviewed by an administrator; connect approval to the property's refund/payment policy before accepting prepaid bookings.
 8. Run lint, typecheck, unit tests, production build, and end-to-end booking/authentication tests in the target environment.
 9. Add backups, monitoring, error reporting, privacy/cookie notices, retention rules, and an incident process.
 

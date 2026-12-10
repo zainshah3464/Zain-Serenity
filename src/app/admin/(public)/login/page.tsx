@@ -43,13 +43,13 @@ export default function AdminLoginPage() {
   if (status === "loading") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
-        <Loader2 className="w-8 h-8 text-teal-600 animate-spin" />
+        <Loader2 className="w-8 h-8 text-cyan-600 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-teal-50/20 to-white flex items-center justify-center py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-white via-cyan-50/20 to-white flex items-center justify-center py-12 px-4">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -66,13 +66,13 @@ export default function AdminLoginPage() {
             <label
               className={`absolute left-10 transition-all duration-200 pointer-events-none ${
                 focusedField === "email" || email
-                  ? "-top-3 text-xs text-teal-600 bg-white/80 px-1 rounded"
+                  ? "-top-3 text-xs text-cyan-600 bg-white/80 px-1 rounded"
                   : "top-1/2 -translate-y-1/2 text-gray-400"
               }`}
             >
               Admin Email
             </label>
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-600 w-5 h-5" />
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-600 w-5 h-5" />
             <input
               type="email"
               required
@@ -80,7 +80,7 @@ export default function AdminLoginPage() {
               onFocus={() => setFocusedField("email")}
               onBlur={() => setFocusedField(null)}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full pl-10 pr-4 py-3.5 bg-white/80 border border-gray-200 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 text-gray-700"
+              className="w-full pl-10 pr-4 py-3.5 bg-white/80 border border-gray-200 rounded-xl focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 text-gray-700"
             />
           </div>
 
@@ -88,13 +88,13 @@ export default function AdminLoginPage() {
             <label
               className={`absolute left-10 transition-all duration-200 pointer-events-none ${
                 focusedField === "password" || password
-                  ? "-top-3 text-xs text-teal-600 bg-white/80 px-1 rounded"
+                  ? "-top-3 text-xs text-cyan-600 bg-white/80 px-1 rounded"
                   : "top-1/2 -translate-y-1/2 text-gray-400"
               }`}
             >
               Password
             </label>
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-600 w-5 h-5" />
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-600 w-5 h-5" />
             <input
               type={showPassword ? "text" : "password"}
               required
@@ -102,12 +102,12 @@ export default function AdminLoginPage() {
               onFocus={() => setFocusedField("password")}
               onBlur={() => setFocusedField(null)}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-10 pr-12 py-3.5 bg-white/80 border border-gray-200 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 text-gray-700"
+              className="w-full pl-10 pr-12 py-3.5 bg-white/80 border border-gray-200 rounded-xl focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 text-gray-700"
             />
             <motion.button
               whileTap={{ scale: 0.9 }}
               type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-teal-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-cyan-600"
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -132,7 +132,7 @@ export default function AdminLoginPage() {
             whileTap={{ scale: 0.99 }}
             type="submit"
             disabled={loading}
-            className="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition shadow-md"
+            className="w-full bg-cyan-600 hover:bg-cyan-700 disabled:opacity-60 text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition shadow-md"
           >
             {loading ? <Loader2 size={20} className="animate-spin" /> : null}
             {loading ? "Signing in..." : "Sign In"}

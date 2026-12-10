@@ -160,7 +160,7 @@ export const RoomAvailabilityGrid = ({ data }: { data: any[] }) => {
     <div className="overflow-x-auto rounded-2xl border border-cyan-100/60">
       <table className="min-w-full text-xs">
         <thead>
-          <tr className="bg-gradient-to-r from-cyan-50 to-sky-50 text-slate-600">
+          <tr className="bg-gradient-to-r from-cyan-50 to-cyan-50 text-slate-600">
             <th className="text-left py-3 px-4 font-semibold sticky left-0 bg-cyan-50/80 backdrop-blur">Room</th>
             {days.map((day, idx) => (
               <th
@@ -203,7 +203,7 @@ export const RoomAvailabilityGrid = ({ data }: { data: any[] }) => {
           ))}
         </tbody>
       </table>
-      <div className="flex gap-4 p-3 text-xs font-medium text-slate-600 bg-gradient-to-r from-cyan-50 to-sky-50 border-t border-cyan-100/60">
+      <div className="flex gap-4 p-3 text-xs font-medium text-slate-600 bg-gradient-to-r from-cyan-50 to-cyan-50 border-t border-cyan-100/60">
         <span className="flex items-center gap-1.5">
           <span className="w-4 h-4 bg-cyan-400/80 rounded ring-1 ring-cyan-300" /> Available
         </span>
@@ -226,7 +226,7 @@ export const RevenueByRoomTypeChart = ({ data }: { data: any[] }) => {
   return (
     <div className="overflow-x-auto rounded-2xl border border-cyan-100/60">
       <table className="min-w-full text-sm">
-        <thead className="bg-gradient-to-r from-cyan-50 to-sky-50 text-slate-700">
+        <thead className="bg-gradient-to-r from-cyan-50 to-cyan-50 text-slate-700">
           <tr>
             <th className="text-left py-3 px-4 font-semibold">Room Type</th>
             <th className="text-right py-3 px-4 font-semibold">This Month</th>

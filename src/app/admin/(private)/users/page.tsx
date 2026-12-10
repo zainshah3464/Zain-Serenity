@@ -194,12 +194,12 @@ export default function AdminUsers() {
           transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-teal-100/60 via-teal-50/30 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
+          className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
           animate={{ opacity: [0.4, 0.8, 0.4], x: [25, -25, 25] }}
           transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1 }}
         />
         <motion.div
-          className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-sky-100/60 via-sky-50/30 to-transparent blur-2xl rotate-6 pointer-events-none"
+          className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-6 pointer-events-none"
           animate={{ opacity: [0.35, 0.6, 0.35], x: [-40, 15, -40] }}
           transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
         />
@@ -393,7 +393,7 @@ export default function AdminUsers() {
 
           {/* Loading text */}
           <motion.h2
-            className="text-xl sm:text-2xl md:text-3xl font-bold text-sky-600 tracking-wide drop-shadow-sm text-center"
+            className="text-xl sm:text-2xl md:text-3xl font-bold text-cyan-600 tracking-wide drop-shadow-sm text-center"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -443,14 +443,14 @@ export default function AdminUsers() {
     <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
       {/* Subtle decorative blobs (very light) */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
-      <div className="absolute top-40 right-0 w-96 h-96 bg-sky-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
+      <div className="absolute top-40 right-0 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
       <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-blue-100/20 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto space-y-6 sm:space-y-8">
         {/* Stats Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
           <StatCard title="Total Users" value={stats.total} icon={Users} color="text-slate-600" bg="bg-slate-50" />
-          <StatCard title="New This Month" value={stats.newThisMonth} icon={UserPlus} color="text-sky-600" bg="bg-sky-50" />
+          <StatCard title="New This Month" value={stats.newThisMonth} icon={UserPlus} color="text-cyan-600" bg="bg-cyan-50" />
           <StatCard title="Admins" value={stats.admins} icon={Shield} color="text-purple-600" bg="bg-purple-50" />
           <StatCard title="Customers" value={stats.customers} icon={Users} color="text-cyan-600" bg="bg-cyan-50" />
           <StatCard title="Verified" value={stats.verified} icon={BadgeCheck} color="text-emerald-600" bg="bg-emerald-50" />
@@ -463,7 +463,7 @@ export default function AdminUsers() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
           >
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-sky-600">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cyan-600">
               Users
             </h1>
             <p className="text-sm text-slate-500 mt-1 font-medium">Manage your community</p>
@@ -609,7 +609,7 @@ export default function AdminUsers() {
         {/* Users Table */}
         <div className="overflow-x-auto rounded-3xl border border-slate-200/60 bg-white/80 backdrop-blur-xl shadow-md shadow-slate-200/50">
           <table className="min-w-full text-sm">
-            <thead className="bg-gradient-to-r from-cyan-50 to-sky-50 text-slate-600 uppercase text-xs tracking-wider">
+            <thead className="bg-gradient-to-r from-cyan-50 to-cyan-50 text-slate-600 uppercase text-xs tracking-wider">
               <tr>
                 <th className="py-4 px-5 text-left font-semibold">Name</th>
                 <th className="py-4 px-5 text-left font-semibold">Email</th>

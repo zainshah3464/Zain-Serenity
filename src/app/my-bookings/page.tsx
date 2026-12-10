@@ -25,8 +25,10 @@ interface Booking {
   children?: number;
   specialRequests?: string;
   totalPrice: number;
+  currency?: string;
   status: string;
   createdAt: string;
+  cancellationRequest?: { status: "pending" | "approved" | "rejected"; reason: string; requestedAt: string };
 }
 
 export default function MyBookingsPage() {
@@ -36,6 +38,10 @@ export default function MyBookingsPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [cancellationId, setCancellationId] = useState<string | null>(null);
+  const [cancellationReason, setCancellationReason] = useState("");
+  const [cancellationBusy, setCancellationBusy] = useState(false);
+  const [actionMessage, setActionMessage] = useState("");
 
   // Fetch bookings from API
   const fetchBookings = useCallback(async () => {
@@ -135,6 +141,8 @@ export default function MyBookingsPage() {
           </div>
         </div>
 
+        {actionMessage && <p role="status" className="mb-4 rounded-xl border border-cyan-100 bg-cyan-50 px-4 py-3 text-sm text-cyan-900">{actionMessage}</p>}
+
         {/* Bookings list */}
         {filteredBookings.length === 0 ? (
           <motion.div
@@ -201,7 +209,7 @@ export default function MyBookingsPage() {
                         <div className="flex items-center gap-2">
                           <DollarSign size={16} className="text-teal-500" />
                           <span className="font-bold text-teal-700">
-                            ${booking.totalPrice}
+                            ${booking.currency || "USD"} ${booking.totalPrice.toFixed(2)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -232,16 +240,17 @@ export default function MyBookingsPage() {
                       <motion.span
                         whileHover={{ scale: 1.05 }}
                         className={`px-4 py-2 rounded-full text-xs font-bold capitalize tracking-wide ${
-                          booking.status === "confirmed"
-                            ? "bg-green-100 text-green-700"
-                            : booking.status === "cancelled"
-                            ? "bg-red-100 text-red-700"
-                            : "bg-yellow-100 text-yellow-700"
+                          booking.status === "confirmed" ? "bg-green-100 text-green-700" : booking.status === "cancelled" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
                         }`}
-                      >
-                        {booking.status}
-                      </motion.span>
+                      >{booking.status}</motion.span>
+                      {booking.cancellationRequest?.status === "pending" && <span className="rounded-full bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Cancellation pending</span>}
+                      {booking.cancellationRequest?.status === "rejected" && <span className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600">Request declined</span>}
+                      {(booking.status === "confirmed" || booking.status === "pending") && new Date(booking.checkIn) > new Date() && (!booking.cancellationRequest || booking.cancellationRequest.status === "rejected") && <button type="button" onClick={() => { setCancellationId(booking._id); setCancellationReason(""); setActionMessage(""); }} className="rounded-full border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Request cancellation</button>}
                     </div>
+                    {cancellationId === booking._id && <div className="mt-4 space-y-2 rounded-xl border border-rose-100 bg-rose-50/50 p-4">
+                      <label className="block text-xs font-semibold text-slate-700">Reason for cancellation request<textarea rows={2} maxLength={500} value={cancellationReason} onChange={(event) => setCancellationReason(event.target.value)} placeholder="Please tell us why you need to cancel." className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-cyan-500"/></label>
+                      <div className="flex justify-end gap-2"><button type="button" onClick={() => setCancellationId(null)} className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600">Keep booking</button><button type="button" disabled={cancellationBusy || !cancellationReason.trim()} onClick={async () => { setCancellationBusy(true); setActionMessage(""); try { const response = await fetch(`/api/bookings/${booking._id}/cancellation`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: cancellationReason }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Unable to submit request."); setActionMessage("Cancellation request submitted for property review."); setCancellationId(null); await fetchBookings(); } catch (cause) { setActionMessage(cause instanceof Error ? cause.message : "Unable to submit request."); } finally { setCancellationBusy(false); } }} className="rounded-lg bg-cyan-800 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{cancellationBusy ? "Submitting…" : "Submit request"}</button></div>
+                    </div>}
                   </div>
                 </motion.div>
               ))}

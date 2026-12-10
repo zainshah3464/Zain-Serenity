@@ -11,7 +11,7 @@ function escapeHtml(value: string) {
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!rateLimit(`contact:${ip}`, 5, 60_000).ok) {
+  if (!(await rateLimit(`contact:${ip}`, 5, 60_000)).ok) {
     return NextResponse.json({ error: "Too many messages. Please try again later." }, { status: 429 });
   }
 

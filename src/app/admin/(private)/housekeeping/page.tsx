@@ -108,12 +108,12 @@ export default function HousekeepingPage() {
     <div className="mx-auto max-w-6xl space-y-7">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-teal-700">Property operations</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-700">Property operations</p>
           <h1 className="mt-2 text-3xl font-semibold text-slate-900">Housekeeping</h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-500">Track room turnover, cleaning progress, inspections and maintenance hand-offs.</p>
         </div>
-        <div className="flex items-center gap-3 rounded-2xl border border-teal-100 bg-white px-4 py-3 shadow-sm">
-          <ClipboardCheck className="text-teal-700" size={20} />
+        <div className="flex items-center gap-3 rounded-2xl border border-cyan-100 bg-white px-4 py-3 shadow-sm">
+          <ClipboardCheck className="text-cyan-700" size={20} />
           <div><p className="text-2xl font-semibold text-slate-900">{openTasks}</p><p className="text-xs text-slate-500">Open tasks</p></div>
         </div>
       </header>
@@ -123,17 +123,17 @@ export default function HousekeepingPage() {
 
       <form onSubmit={createTask} className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-[1fr_1.5fr_1fr_auto] md:items-end">
         <label className="block text-sm font-medium text-slate-700">Room
-          <select required value={roomId} onChange={(event) => setRoomId(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-teal-500">
+          <select required value={roomId} onChange={(event) => setRoomId(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-cyan-500">
             {rooms.map((room) => <option key={room._id} value={room._id}>{room.name}</option>)}
           </select>
         </label>
         <label className="block text-sm font-medium text-slate-700">Task notes
-          <input value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} placeholder="e.g. Turnover clean, replenish towels..." className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-teal-500" />
+          <input value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} placeholder="e.g. Turnover clean, replenish towels..." className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-cyan-500" />
         </label>
         <label className="block text-sm font-medium text-slate-700">Due by
-          <input type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-teal-500" />
+          <input type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-cyan-500" />
         </label>
-        <button disabled={saving || !roomId} className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-900 disabled:opacity-50">
+        <button disabled={saving || !roomId} className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-cyan-900 disabled:opacity-50">
           <Sparkles size={16} /> {saving ? "Saving..." : "Add task"}
         </button>
       </form>

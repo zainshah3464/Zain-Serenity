@@ -95,6 +95,7 @@ export async function PATCH(
         weekday: "long", year: "numeric", month: "long", day: "numeric",
       });
       const price = updatedBooking.totalPrice;
+      const currency = updatedBooking.currency || "USD";
       const mainPhoto = room?.images?.[0] && /^https:\/\//i.test(room.images[0]) ? room.images[0] : null;
       const amenities: string[] = room?.amenities || [];
       const safeRoomName = escapeEmailHtml(roomName);
@@ -157,7 +158,7 @@ export async function PATCH(
             </tr>
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937;">Total</td>
-              <td style="color:#0d9488; font-weight:700; font-size:16px;">$${price}</td>
+              <td style="color:#0d9488; font-weight:700; font-size:16px;">${currency} ${price}</td>
             </tr>
           </table>
           ${amenitiesHtml}
@@ -168,12 +169,12 @@ export async function PATCH(
         subject = "Booking Cancelled – Zain's Serenity";
         title = "Booking Cancellation";
         message = `
-          <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Dear ${user.name || "Guest"},</p>
+          <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Dear ${safeGuestName},</p>
           <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">We're sorry to inform you that your booking at <strong>Zain's Serenity</strong> has been cancelled.</p>
           <table cellpadding="0" cellspacing="0" style="width:100%; margin:12px 0; border-collapse:collapse; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937; width:40%;">Room</td>
-              <td style="color:#4b5563;">${roomName}</td>
+              <td style="color:#4b5563;">${safeRoomName}</td>
             </tr>
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937;">Check-in</td>
@@ -185,7 +186,7 @@ export async function PATCH(
             </tr>
             <tr>
               <td style="padding:8px 0; font-weight:600; color:#1f2937;">Total</td>
-              <td style="color:#0d9488; font-weight:700; font-size:16px;">$${price}</td>
+              <td style="color:#0d9488; font-weight:700; font-size:16px;">${currency} ${price}</td>
             </tr>
           </table>
           <p style="font-size:15px; color:#374151; margin-top:16px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">If you have any questions or would like to rebook, please feel free to contact us.</p>

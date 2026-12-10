@@ -9,7 +9,7 @@ import { getEmailWrapper, styledButton } from "@/lib/emailTemplates";
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!rateLimit(`forgot:${ip}`, 3, 60_000).ok) {
+  if (!(await rateLimit(`forgot:${ip}`, 3, 60_000)).ok) {
     return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
   }
   let body: { email?: unknown };

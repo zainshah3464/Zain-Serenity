@@ -203,12 +203,12 @@ export default function AdminGallery() {
           transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-teal-100/60 via-teal-50/30 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
+          className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
           animate={{ opacity: [0.4, 0.8, 0.4], x: [25, -25, 25] }}
           transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1 }}
         />
         <motion.div
-          className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-sky-100/60 via-sky-50/30 to-transparent blur-2xl rotate-6 pointer-events-none"
+          className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-6 pointer-events-none"
           animate={{ opacity: [0.35, 0.6, 0.35], x: [-40, 15, -40] }}
           transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
         />
@@ -410,7 +410,7 @@ export default function AdminGallery() {
           </div>
 
           <motion.h2
-            className="text-xl sm:text-2xl md:text-3xl font-bold text-sky-600 tracking-wide drop-shadow-sm text-center"
+            className="text-xl sm:text-2xl md:text-3xl font-bold text-cyan-600 tracking-wide drop-shadow-sm text-center"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -441,7 +441,7 @@ export default function AdminGallery() {
     <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
       {/* Decorative light blobs (subtle cyan) */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
-      <div className="absolute top-40 right-0 w-96 h-96 bg-sky-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
+      <div className="absolute top-40 right-0 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
       <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-blue-100/20 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto space-y-6 sm:space-y-8">
@@ -453,7 +453,7 @@ export default function AdminGallery() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
-                className="text-2xl sm:text-3xl font-extrabold tracking-tight text-sky-600"
+                className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cyan-600"
               >
                 Gallery Management
               </motion.h1>
@@ -490,7 +490,7 @@ export default function AdminGallery() {
               </div>
             </div>
             <div className="flex items-center gap-2 bg-white/80 backdrop-blur border border-cyan-100/60 rounded-2xl px-3 sm:px-4 py-2 shadow-lg shadow-cyan-100/40">
-              <Images size={18} className="text-sky-500" />
+              <Images size={18} className="text-cyan-500" />
               <div>
                 <p className="text-[10px] sm:text-xs text-slate-400">Rooms</p>
                 <p className="text-base sm:text-lg font-bold text-slate-800">{stats.rooms}</p>
@@ -506,7 +506,7 @@ export default function AdminGallery() {
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="bg-white/90 backdrop-blur-xl border border-cyan-100/60 rounded-3xl shadow-lg shadow-cyan-100/40 overflow-hidden"
         >
-          <div className="bg-gradient-to-r from-cyan-500/10 to-sky-500/10 px-5 sm:px-6 py-3 sm:py-4 border-b border-cyan-100/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div className="bg-gradient-to-r from-cyan-500/10 to-cyan-500/10 px-5 sm:px-6 py-3 sm:py-4 border-b border-cyan-100/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Upload className="text-cyan-600" size={20} />
               <h2 className="font-semibold text-slate-800 text-base sm:text-lg">Add New Image</h2>
@@ -604,7 +604,7 @@ export default function AdminGallery() {
                   whileTap={{ scale: 0.98 }}
                   onClick={handleUpload}
                   disabled={!file || uploading}
-                  className="w-full lg:w-auto flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-700 text-white px-6 py-3 rounded-2xl font-semibold shadow-lg shadow-cyan-200/50 hover:shadow-xl transition disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+                  className="w-full lg:w-auto flex items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-3 rounded-2xl font-semibold shadow-lg shadow-cyan-200/50 hover:shadow-xl transition disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   {uploading ? (
                     <>
@@ -682,7 +682,7 @@ export default function AdminGallery() {
                       fill
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-sky-600/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-cyan-600/20 to-transparent" />
                     <span
                       className={`absolute top-2 left-2 text-xs px-2 py-0.5 rounded-full capitalize font-medium shadow-sm ${
                         categoryColors[img.category] || "bg-gray-100 text-gray-700"
