@@ -1,10 +1,9 @@
-// app/about/page.tsx
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import AboutContent from "@/components/AboutContent";
 
 export const metadata: Metadata = {
-  title: "About Us | Zain's Serenity",
-  description: "Our story – Zain's Serenity on the Crystal Coast of Mauritius.",
+  title: "About This Demo | Zain's Serenity",
+  description: "The illustrative story and design direction behind this single-property hospitality website demo.",
 };
 
 export default function AboutPage() {

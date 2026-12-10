@@ -8,7 +8,7 @@ import { User, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 // Password strength checker
 const getStrength = (pwd: string) => {
   let score = 0;
-  if (pwd.length >= 6) score++;
+  if (pwd.length >= 10) score++;
   if (pwd.match(/[a-z]+/)) score++;
   if (pwd.match(/[A-Z]+/)) score++;
   if (pwd.match(/[0-9]+/)) score++;
@@ -33,8 +33,8 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
 
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (form.password.length < 10 || !/[A-Z]/.test(form.password) || !/[a-z]/.test(form.password) || !/[0-9]/.test(form.password)) {
+      setError("Password must be at least 10 characters and include uppercase, lowercase, and a number.");
       return;
     }
 
@@ -130,6 +130,8 @@ export default function RegisterPage() {
             <input
               type={showPassword ? "text" : "password"}
               required
+              minLength={10}
+              maxLength={128}
               value={form.password}
               onFocus={() => setFocusedField("password")}
               onBlur={() => setFocusedField(null)}

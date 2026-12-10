@@ -33,7 +33,7 @@ export function getEmailWrapper(title: string, content: string): string {
         }
 
         .email-header {
-          background-image: url('https://odtdyudkgkwcruoseujv.supabase.co/storage/v1/object/sign/gallery/email-header.jpg?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV82ZTVkNjVjNi1lYWMwLTRiNWQtYTc0MS04NjNhNWVkODRkZGYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJnYWxsZXJ5L2VtYWlsLWhlYWRlci5qcGciLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzg2ODIzNDU0LCJleHAiOjIxMDIxODM0NTR9.2-E31J79mukxPuXBvxJrfpnMnEKs9rGx3h1vljpl5bo');
+          background: linear-gradient(135deg, #0f766e, #134e4a);
           background-size: cover;
           background-position: center;
           padding: 60px 36px 50px;
@@ -274,12 +274,11 @@ export function getEmailWrapper(title: string, content: string): string {
               <div class="email-footer">
                 <p style="font-size:16px; font-weight:600; color:#e2e8f0; margin-bottom:8px;">Zain's Serenity</p>
                 <p>
-                  Coastal Road, Crystal Cove<br>
-                  Grand Gaube, Mauritius<br>
-                  <a href="mailto:reservations@zainsserenity.com">reservations@zainsserenity.com</a>
+                  Demonstration website template<br>
+                  Replace this footer with the property's verified contact details.
                 </p>
                 <p class="footer-copyright">
-                  &copy; ${new Date().getFullYear()} Zain's Serenity. All rights reserved.
+                  &copy; ${new Date().getFullYear()} Zain's Serenity demo. Illustrative content.
                 </p>
               </div>
             </div>

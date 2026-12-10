@@ -84,6 +84,8 @@ export default function ResetPasswordContent() {
               <input
                 type="password"
                 required
+                minLength={10}
+                maxLength={128}
                 value={password}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
@@ -92,7 +94,7 @@ export default function ResetPasswordContent() {
               />
             </div>
             <p className="text-xs text-gray-500">
-              Min 6 chars, include uppercase, lowercase, number
+              At least 10 characters; include uppercase, lowercase, and a number.
             </p>
 
             <AnimatePresence>
@@ -112,7 +114,7 @@ export default function ResetPasswordContent() {
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
               type="submit"
-              disabled={loading}
+              disabled={loading || password.length < 10 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)}
               className="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition shadow-md"
             >
               {loading ? <Loader2 size={20} className="animate-spin" /> : <KeyRound size={18} />}

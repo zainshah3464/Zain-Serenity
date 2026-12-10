@@ -17,6 +17,8 @@ export interface IRoom extends Document {
   bedType: string;
   size: string;            // e.g., "350 sq ft"
   discount?: number;       // optional percentage
+  bookingLockToken?: string;
+  bookingLockUntil?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -43,6 +45,8 @@ const RoomSchema = new Schema<IRoom>(
     bedType: { type: String, default: "queen" },
     size: { type: String, default: "" },
     discount: { type: Number, default: 0 },
+    bookingLockToken: { type: String, select: false },
+    bookingLockUntil: { type: Date, select: false },
   },
   { timestamps: true }   // automatically manages createdAt / updatedAt
 );

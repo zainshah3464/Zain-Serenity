@@ -50,88 +50,35 @@ const appleIconDataUrl = `data:image/svg+xml;utf8,${encodeURIComponent(appleIcon
 
 // ─── Professional Metadata ───────────────────────────────
 export const metadata: Metadata = {
-  metadataBase: new URL("https://zainserenity.vercel.app"),
-  title: {
-    default: "Zain's Serenity | Luxury Coastal Retreat in Crystal Cove",
-    template: "%s | Zain's Serenity",
-  },
-  description:
-    "Experience timeless elegance at Zain's Serenity – a luxury eco‑resort on the Crystal Coast of Mauritius. Overwater spa, private beach, and world‑class dining await.",
-  keywords: [
-    "luxury resort Mauritius",
-    "Zain's Serenity",
-    "Crystal Cove",
-    "eco resort",
-    "beach villa",
-    "overwater spa",
-    "private marina",
-    "5 star hotel Mauritius",
-    "Zain Shah",
-  ],
-  authors: [{ name: "Zain Shah", url: "https://zain-main-web.vercel.app/" }],
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"),
+  title: { default: "Zain's Serenity | Hospitality Website Demo", template: "%s | Zain's Serenity Demo" },
+  description: "A fictional single-property hospitality website demo and software development portfolio project. Property details and content are illustrative placeholders.",
+  keywords: ["hospitality website demo", "hotel website template", "single-property booking website", "Zain's Serenity demo"],
+  authors: [{ name: "Zain Shah" }],
   creator: "Zain Shah",
-  publisher: "Zain's Serenity",
-  alternates: {
-    canonical: "/",
-    languages: {
-      "en-US": "/en-US",
-    },
-  },
+  publisher: "Ceylivo Studio",
   openGraph: {
     type: "website",
-    url: "https://zainserenity.vercel.app",
-    siteName: "Zain's Serenity",
-    title: "Zain's Serenity | Luxury Coastal Retreat",
-    description:
-      "A luxury eco‑resort on the Crystal Coast of Mauritius. Overwater spa, private beach, and world‑class dining.",
-    images: [
-      {
-        // Absolute URL to ensure it works even if metadataBase is ignored
-        url: "https://zainserenity.vercel.app/images/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Zain's Serenity – Luxury Coastal Retreat",
-      },
-    ],
+    siteName: "Zain's Serenity Demo",
+    title: "Zain's Serenity | Hospitality Website Demo",
+    description: "A fictional single-property hospitality website demonstration.",
+    images: [{ url: "/images/og-image.jpg", width: 1200, height: 630, alt: "Zain's Serenity hospitality website demo" }],
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Zain's Serenity | Luxury Coastal Retreat",
-    description:
-      "Luxury eco‑resort in Mauritius with overwater spa, private beach, and world‑class dining.",
-    site: "@serenity",
-    creator: "@zainshah",
-    images: ["https://zainserenity.vercel.app/images/og-image.jpg"],
+    title: "Zain's Serenity | Hospitality Website Demo",
+    description: "A fictional single-property hospitality website demonstration.",
+    images: ["/images/og-image.jpg"],
   },
   icons: {
-    icon: [
-      { url: faviconDataUrl, type: "image/svg+xml", sizes: "any" },
-      { url: faviconDataUrl, type: "image/svg+xml", sizes: "16x16" },
-      { url: faviconDataUrl, type: "image/svg+xml", sizes: "32x32" },
-      { url: faviconDataUrl, type: "image/svg+xml", sizes: "48x48" },
-      { url: faviconDataUrl, type: "image/svg+xml", sizes: "192x192" },
-      { url: faviconDataUrl, type: "image/svg+xml", sizes: "512x512" },
-    ],
-    apple: [
-      { url: appleIconDataUrl, sizes: "180x180", type: "image/svg+xml" },
-    ],
+    icon: [{ url: faviconDataUrl, type: "image/svg+xml", sizes: "any" }],
+    apple: [{ url: appleIconDataUrl, sizes: "180x180", type: "image/svg+xml" }],
     shortcut: faviconDataUrl,
   },
   manifest: "/images/favicon/manifest.json",
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  category: "travel",
-  classification: "Luxury Resort",
+  robots: { index: true, follow: true },
+  category: "technology",
 };
 
 // ─── Viewport & Theme ────────────────────────────────────
@@ -152,21 +99,24 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-gradient-to-b from-white via-green-50/10 to-gray-50 text-gray-800 antialiased">
-        {/* GA4 Tracking Scripts */}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="ga4-init" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
-              page_path: window.location.pathname,
-            });
-          `}
-        </Script>
+        {process.env.NEXT_PUBLIC_GA_ID ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
+                  page_path: window.location.pathname,
+                });
+              `}
+            </Script>
+          </>
+        ) : null}
 
         <HeroLoadingProvider>
           <Providers>
