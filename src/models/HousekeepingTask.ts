@@ -7,6 +7,9 @@ export interface IHousekeepingTask extends Document {
   status: HousekeepingStatus;
   notes: string;
   dueAt?: Date;
+  assignedToName?: string;
+  assignedToEmail?: string;
+  roomWasActive?: boolean;
   updatedBy: string;
   createdAt: Date;
   updatedAt: Date;
@@ -22,6 +25,9 @@ const HousekeepingTaskSchema = new Schema<IHousekeepingTask>({
   },
   notes: { type: String, default: "", maxlength: 500 },
   dueAt: { type: Date },
+  assignedToName: { type: String, default: "", maxlength: 100 },
+  assignedToEmail: { type: String, default: "", maxlength: 254 },
+  roomWasActive: { type: Boolean, default: false },
   updatedBy: { type: String, required: true },
 }, { timestamps: true });
 

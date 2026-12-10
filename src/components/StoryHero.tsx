@@ -468,6 +468,16 @@ export default function StoryHero() {
   >("loading");
   const [hasEnded, setHasEnded] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
+  const [heroCopy, setHeroCopy] = useState({ heroTitle: "Aerial Awakening", heroDescription: "Drone cameras rise over Crystal Cove — turquoise shallows, volcanic cliffs and a sky that never ends." });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (data) setHeroCopy((current) => ({ ...current, heroTitle: data.heroTitle || current.heroTitle, heroDescription: data.heroDescription || current.heroDescription })); })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   const { setIsHeroLoading } = useHeroLoading(); // 👈 context
 
@@ -626,7 +636,7 @@ export default function StoryHero() {
     return () => video.removeEventListener("ended", handleVideoEnded);
   }, [handleVideoEnded]);
 
-  const activeSceneData = scenes[activeScene];
+  const activeSceneData = activeScene === 0 ? { ...scenes[0], heading: heroCopy.heroTitle, subtext: heroCopy.heroDescription } : scenes[activeScene];
 
   return (
     <>

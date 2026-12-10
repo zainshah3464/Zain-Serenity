@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { Plus, Save, Trash2, Settings2 } from "lucide-react";
 
 type AddOn = { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean };
-type Settings = { propertyName: string; tagline: string; description: string; address: string; contactPhone: string; contactEmail: string; taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: AddOn[] };
-const initial: Settings = { propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com", taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] };
+type Settings = { propertyName: string; tagline: string; description: string; heroTitle: string; heroDescription: string; address: string; contactPhone: string; contactEmail: string; taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: AddOn[] };
+const initial: Settings = { propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", heroTitle: "Aerial Awakening", heroDescription: "Drone cameras rise over Crystal Cove — turquoise shallows, volcanic cliffs and a sky that never ends.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com", taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] };
 const field = "mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100";
 export default function PropertySettingsPage() {
   const [settings, setSettings] = useState<Settings>(initial);
@@ -33,6 +33,13 @@ export default function PropertySettingsPage() {
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
     {success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
     <form onSubmit={save} className="space-y-6">
+      <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="font-semibold text-slate-900">Homepage hero content</h2><p className="mt-1 text-sm text-slate-500">Edit the first scene headline and supporting copy shown over the hero video.</p>
+        <div className="mt-5 grid gap-4">
+          <label className="text-sm font-medium text-slate-700">Hero headline<input className={field} required maxLength={100} value={settings.heroTitle} onChange={(e) => update("heroTitle", e.target.value)}/></label>
+          <label className="text-sm font-medium text-slate-700">Hero supporting text<textarea className={field} rows={3} maxLength={240} value={settings.heroDescription} onChange={(e) => update("heroDescription", e.target.value)}/></label>
+        </div>
+      </section>
       <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-6">
         <h2 className="font-semibold text-slate-900">Property profile & contact</h2><p className="mt-1 text-sm text-slate-500">These details are shown in the public-site footer and contact area.</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">

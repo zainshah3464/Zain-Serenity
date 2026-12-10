@@ -4,9 +4,10 @@ import User from "@/models/User";
 import bcrypt from "bcryptjs";
 import { hashAuthToken } from "@/lib/authTokens";
 import { rateLimit } from "@/lib/rateLimiter";
+import { getClientIp } from "@/lib/requestIp";
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-real-ip")?.trim() || req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = getClientIp(req);
   if (!(await rateLimit(`reset:${ip}`, 5, 60_000)).ok) return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
   let body: { email?: unknown; token?: unknown; newPassword?: unknown };
   try { body = await req.json(); }

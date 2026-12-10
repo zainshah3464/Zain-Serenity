@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { getEmailWrapper, styledButton, styledDivider } from "@/lib/emailTemplates";
 import { rateLimit } from "@/lib/rateLimiter";
+import { getClientIp } from "@/lib/requestIp";
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -10,7 +11,7 @@ function escapeHtml(value: string) {
 }
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = getClientIp(request);
   if (!(await rateLimit(`contact:${ip}`, 5, 60_000)).ok) {
     return NextResponse.json({ error: "Too many messages. Please try again later." }, { status: 429 });
   }
