@@ -26,7 +26,7 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - Responsive landing page, property story, gallery, and contact form.
 - Room catalogue and detail pages with galleries, amenities, ratings, and optional 3D room viewer.
 - Date-based room search and reservation requests, with server-priced optional services such as breakfast, parking, and airport transfers.
-- Guest cancellation requests with an admin review and approval workflow.
+- Guest cancellation requests with admin review, atomic approval/decline, and optional guest/property email notifications.
 - Email/password authentication, email verification, Google OAuth, and password reset.
 - Guest booking history, verified-stay room reviews, and printable booking vouchers for confirmed reservations.
 
@@ -34,7 +34,7 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - Admin dashboard with booking and room insights.
 - Room and gallery management, including Cloudinary-backed image uploads.
 - Property settings for tax rate, currency, check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services.
-- Booking status management, guest/user administration, and a housekeeping task board for cleaning, inspection, and maintenance status.
+- Booking status management, guest/user administration, and a housekeeping task board with assignees, optional SMTP dispatch, and room availability blocking during maintenance.
 - Google Analytics 4 integration when configured.
 
 ## Technology
@@ -51,6 +51,18 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - npm
 - MongoDB connection string
 - Optional: Google OAuth credentials, Gmail SMTP/app password, Cloudinary account, Google Analytics measurement ID
+
+## Vercel deployment
+
+This repository remains a standard Next.js application for deployment on **Vercel with the Node.js runtime**. No Cloudflare adapter, Worker runtime, or alternate hosting platform is required.
+
+1. Import this GitHub repository into Vercel and keep the detected Next.js framework settings.
+2. Use the repository's Node.js-compatible Next.js build: `npm run build`. Do not override the output directory or add a custom server.
+3. Configure the production environment variables listed below in Vercel Project Settings. At minimum, configure `MONGODB_URI`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and `NEXT_PUBLIC_BASE_URL`; configure Google OAuth, SMTP, Cloudinary, and analytics values only when those integrations are enabled.
+4. Set `NEXTAUTH_URL` and `NEXT_PUBLIC_BASE_URL` to the final HTTPS deployment domain, and add the matching Google OAuth callback URL if Google sign-in is enabled.
+5. Deploy through Vercel's normal Git integration. Preview deployments can use separate preview environment variables and a non-production database.
+
+The application uses MongoDB through Mongoose. Ensure the MongoDB provider allows connections from the deployed application and use a dedicated production database. Never commit credentials or copy production secrets into preview environments.
 
 ## Local setup
 
@@ -112,7 +124,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 The GitHub Actions workflow in `.github/workflows/quality.yml` runs on pushes and pull requests targeting this repository's `main` branch. It installs locked dependencies, runs unit tests and TypeScript checks, audits production dependencies, and creates a production build using Node.js 22 and MongoDB 7.
 
-The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, and branded email rendering/escaping. Browser-level end-to-end testing of complete guest/admin journeys is still required before a real deployment.
+The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, trusted proxy IP parsing, and branded email rendering/escaping. Playwright browser tests cover public routes, anonymous booking protection, admin sign-in, property-settings edits, housekeeping maintenance availability, and cancellation approval. OAuth, SMTP delivery, Cloudinary uploads, and the final Vercel deployment still require environment-specific acceptance tests.
 
 ## Before adapting this for a real property
 
@@ -120,9 +132,9 @@ The automated suite covers booking-input/date validation, authentication-token h
 2. Replace sample testimonials only with reviews collected with the property's consent.
 3. Configure a dedicated production MongoDB database, NextAuth secret, OAuth application, email sender, Cloudinary account, and canonical public URL.
 4. Configure an administrator account securely; never expose admin credentials or seed passwords in source control.
-5. Review booking, cancellation, tax, currency, occupancy, and local consumer-protection requirements. The current demo checkout applies a fixed 10% tax estimate; replace it with the property's actual tax and fee rules. The unique review index may require deduplicating existing duplicate user/room reviews before first deployment.
+5. Review booking, cancellation, tax, currency, occupancy, and local consumer-protection requirements. Tax rate and currency are configurable in Property Settings; configure them to the property's actual tax and fee rules. The unique review index may require deduplicating existing duplicate user/room reviews before first deployment.
 6. Configure edge/WAF protection for volumetric abuse. Application-level rate limits are shared through MongoDB, but should complement rather than replace network-layer controls.
-7. Review housekeeping task ownership/notifications and connect the manual task board to the property's real operating process. Cancellation requests are reviewed by an administrator; connect approval to the property's refund/payment policy before accepting prepaid bookings.
+7. Configure housekeeping assignees and SMTP delivery, and establish a real staff process for task updates and inspections. Cancellation requests are reviewed by an administrator; this demo has no payment processor or refund ledger, so approval changes booking status but does not move money. Do not accept prepaid bookings until a payment/refund provider and reconciliation process are integrated.
 8. Run lint, typecheck, unit tests, production build, and end-to-end booking/authentication tests in the target environment.
 9. Add backups, monitoring, error reporting, privacy/cookie notices, retention rules, and an incident process.
 
@@ -130,7 +142,7 @@ The automated suite covers booking-input/date validation, authentication-token h
 
 - Booking totals are calculated from the room's server-side rate; browser-supplied totals are ignored.
 - Booking creation takes a short-lived, atomic per-room MongoDB lease before checking overlaps and inserting a reservation. The lease is released after the request and expires automatically after two minutes if the process stops unexpectedly. This reduces ordinary simultaneous booking races, but it is not a substitute for a durable inventory/transaction design under high concurrency.
-- The in-memory rate limiter is process-local. It is not a substitute for shared-store or edge/WAF rate limiting in a horizontally scaled deployment.
+- Authentication, booking, registration, password-reset, and contact throttles use hashed MongoDB fixed-window counters shared across application instances. Keep edge/WAF protection in front of the application for volumetric abuse; database-backed application limits do not replace network-layer controls.
 - `.npmrc` enables legacy peer resolution because NextAuth v4 advertises Nodemailer 7 as an optional peer for its unused Email provider; this app uses Credentials/Google providers and calls Nodemailer 10 directly for SMTP.
 - Optional integrations require their corresponding environment variables.
 - Never present demo content as real property marketing or imply that this fictional property exists.

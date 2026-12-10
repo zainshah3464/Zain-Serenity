@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       mongodb:
         image: mongo:7
@@ -28,6 +28,8 @@ jobs:
       NEXTAUTH_SECRET: ci-only-secret-do-not-use-in-production
       NEXTAUTH_URL: http://localhost:3000
       NEXT_PUBLIC_BASE_URL: http://localhost:3000
+      E2E_ADMIN_EMAIL: e2e-admin@example.test
+      E2E_ADMIN_PASSWORD: E2E-Admin-Only-Password-2026!
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -42,10 +44,21 @@ jobs:
         run: npm test
       - name: Type check
         run: npm run typecheck
+      - name: ESLint audit (non-blocking baseline)
+        run: npm run lint
+        continue-on-error: true
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
       - name: Production build
         run: npm run build
+      - name: Install browser test runner
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Seed isolated browser-test fixtures
+        run: node scripts/seed-e2e.mjs
+      - name: Browser smoke and admin workflow tests
+        run: npx playwright test
       - name: Report full dependency advisories
         if: always()
         run: |

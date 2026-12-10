@@ -1,0 +1,34 @@
+import { test, expect } from "@playwright/test";
+
+test("home page renders the hospitality demo", async ({ page }) => {
+  const response = await page.goto("/");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("body")).toContainText(/Zain|Serenity|Rooms/i);
+});
+
+test("room catalogue renders its primary heading", async ({ page }) => {
+  const response = await page.goto("/rooms");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: /our rooms/i })).toBeVisible();
+});
+
+test("contact page renders a usable page heading", async ({ page }) => {
+  const response = await page.goto("/contact");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("h1").first()).toBeVisible();
+});
+
+test("public property settings endpoint returns safe defaults and no-store", async ({ request }) => {
+  const response = await request.get("/api/property-settings");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  const settings = await response.json();
+  expect(settings).toHaveProperty("propertyName");
+  expect(settings).toHaveProperty("currency");
+  expect(settings).toHaveProperty("taxRate");
+});
+
+test("booking API rejects anonymous booking attempts", async ({ request }) => {
+  const response = await request.post("/api/bookings", { data: {} });
+  expect(response.status()).toBe(401);
+});

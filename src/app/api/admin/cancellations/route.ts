@@ -6,6 +6,7 @@ import dbConnect from "@/lib/dbConnect";
 import Booking from "@/models/Booking";
 import Room from "@/models/Room";
 import User from "@/models/User";
+import nodemailer from "nodemailer";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
@@ -45,5 +46,15 @@ export async function PATCH(request: Request) {
     { $set: set }, { new: true, runValidators: true },
   );
   if (!booking) return NextResponse.json({ error: "Request was already reviewed or booking no longer eligible." }, { status: 409 });
+  if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+    try {
+      const user = await User.findById(booking.userId).select("name email").lean();
+      if (user?.email) {
+        const transporter = nodemailer.createTransport({ service: "gmail", auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS } });
+        const decisionText = approved ? "Your cancellation request has been approved and the booking is now cancelled." : "Your cancellation request was not approved. Please contact the property if you need help.";
+        await transporter.sendMail({ from: process.env.EMAIL_USER, to: user.email, subject: approved ? "Booking cancellation approved" : "Booking cancellation update", text: ["Hello " + (user.name || "Guest") + ",", decisionText, "Booking: " + booking._id.toString(), "This demo does not process payment refunds automatically. Contact the property for any payment-related follow-up."].join("\n") });
+      }
+    } catch (error) { console.error("Cancellation decision email failed:", error); }
+  }
   return NextResponse.json({ success: true, booking });
 }

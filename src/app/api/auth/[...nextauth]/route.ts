@@ -82,31 +82,33 @@ export const authOptions: AuthOptions = {
       const dbUser = await User.findOne({ email: user.email });
       if (dbUser) {
         const isFirstLogin = !dbUser.lastLogin;
-        const transporter = nodemailer.createTransport({
-          service: "gmail",
-          auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS,
-          },
-        });
+        // Email is optional for local previews and CI; never construct an unauthenticated SMTP transport.
+        if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+          const transporter = nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+              user: process.env.EMAIL_USER,
+              pass: process.env.EMAIL_PASS,
+            },
+          });
+          const loginUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/my-bookings`;
 
-        const loginUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/my-bookings`;
-
-        // Fire email asynchronously so login doesn't wait
-        if (isFirstLogin) {
-          transporter.sendMail({
-            from: `"Zain's Serenity" <${process.env.EMAIL_USER}>`,
-            to: dbUser.email,
-            subject: "Welcome to Zain's Serenity!",
-            html: welcomeNewAccountEmail(dbUser.name, loginUrl),
-          }).catch(err => console.error("Welcome email failed:", err));
-        } else {
-          transporter.sendMail({
-            from: `"Zain's Serenity" <${process.env.EMAIL_USER}>`,
-            to: dbUser.email,
-            subject: "Welcome Back to Zain's Serenity",
-            html: welcomeBackEmail(dbUser.name, loginUrl),
-          }).catch(err => console.error("Welcome back email failed:", err));
+          // Fire email asynchronously so login doesn't wait.
+          if (isFirstLogin) {
+            transporter.sendMail({
+              from: `"Zain's Serenity" <${process.env.EMAIL_USER}>`,
+              to: dbUser.email,
+              subject: "Welcome to Zain's Serenity!",
+              html: welcomeNewAccountEmail(dbUser.name, loginUrl),
+            }).catch(err => console.error("Welcome email failed:", err));
+          } else {
+            transporter.sendMail({
+              from: `"Zain's Serenity" <${process.env.EMAIL_USER}>`,
+              to: dbUser.email,
+              subject: "Welcome Back to Zain's Serenity",
+              html: welcomeBackEmail(dbUser.name, loginUrl),
+            }).catch(err => console.error("Welcome back email failed:", err));
+          }
         }
 
         // Update lastLogin

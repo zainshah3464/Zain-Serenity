@@ -36,12 +36,12 @@ function AdminLoadingScreen() {
         transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
-        className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-teal-200/60 via-teal-300/20 to-transparent blur-2xl rotate-[-10deg] pointer-events-none mix-blend-screen"
+        className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-cyan-200/60 via-cyan-300/20 to-transparent blur-2xl rotate-[-10deg] pointer-events-none mix-blend-screen"
         animate={{ opacity: [0.35, 0.8, 0.35], x: [25, -25, 25] }}
         transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1 }}
       />
       <motion.div
-        className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-sky-200/60 via-sky-300/20 to-transparent blur-2xl rotate-6 pointer-events-none mix-blend-screen"
+        className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-cyan-200/60 via-cyan-300/20 to-transparent blur-2xl rotate-6 pointer-events-none mix-blend-screen"
         animate={{ opacity: [0.25, 0.6, 0.25], x: [-40, 15, -40] }}
         transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
       />

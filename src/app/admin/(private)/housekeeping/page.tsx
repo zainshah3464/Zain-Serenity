@@ -11,6 +11,8 @@ type Task = {
   status: "needs_cleaning" | "in_progress" | "inspected" | "maintenance";
   notes: string;
   dueAt?: string;
+  assignedToName?: string;
+  assignedToEmail?: string;
   updatedAt: string;
 };
 
@@ -34,6 +36,8 @@ export default function HousekeepingPage() {
   const [roomId, setRoomId] = useState("");
   const [notes, setNotes] = useState("");
   const [dueAt, setDueAt] = useState("");
+  const [assignedToName, setAssignedToName] = useState("");
+  const [assignedToEmail, setAssignedToEmail] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -70,14 +74,16 @@ export default function HousekeepingPage() {
       const response = await fetch("/api/admin/housekeeping", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomId, notes, dueAt: dueAt || undefined }),
+        body: JSON.stringify({ roomId, notes, dueAt: dueAt || undefined, assignedToName, assignedToEmail }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not create task.");
       setTasks((current) => [data, ...current]);
       setNotes("");
       setDueAt("");
-      setSuccess("Housekeeping task created.");
+      setAssignedToName("");
+      setAssignedToEmail("");
+      setSuccess(data.notificationSent ? "Task created and assignment email sent." : "Task created. Configure SMTP to enable assignment emails.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not create task.");
     } finally {
@@ -121,7 +127,7 @@ export default function HousekeepingPage() {
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
       {success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
 
-      <form onSubmit={createTask} className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-[1fr_1.5fr_1fr_auto] md:items-end">
+      <form onSubmit={createTask} className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-[1fr_1.2fr_1fr_1fr_1fr_auto] md:items-end">
         <label className="block text-sm font-medium text-slate-700">Room
           <select required value={roomId} onChange={(event) => setRoomId(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-cyan-500">
             {rooms.map((room) => <option key={room._id} value={room._id}>{room.name}</option>)}
@@ -130,6 +136,8 @@ export default function HousekeepingPage() {
         <label className="block text-sm font-medium text-slate-700">Task notes
           <input value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} placeholder="e.g. Turnover clean, replenish towels..." className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-cyan-500" />
         </label>
+        <label className="block text-sm font-medium text-slate-700">Assigned to<input value={assignedToName} onChange={(event) => setAssignedToName(event.target.value)} maxLength={100} placeholder="Staff member name" className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-cyan-500" /></label>
+        <label className="block text-sm font-medium text-slate-700">Staff email<input type="email" value={assignedToEmail} onChange={(event) => setAssignedToEmail(event.target.value)} maxLength={254} placeholder="staff@example.com" className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-cyan-500" /></label>
         <label className="block text-sm font-medium text-slate-700">Due by
           <input type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-cyan-500" />
         </label>
@@ -148,14 +156,14 @@ export default function HousekeepingPage() {
             {tasks.map((task) => (
               <article key={task._id} className="grid gap-3 px-5 py-4 md:grid-cols-[1fr_1.5fr_190px] md:items-center">
                 <div><h3 className="font-semibold text-slate-900">{task.roomName}</h3><p className="mt-1 text-xs text-slate-500">Updated {new Date(task.updatedAt).toLocaleString()}</p></div>
-                <div><p className="text-sm text-slate-700">{task.notes || "No additional notes"}</p>{task.dueAt && <p className="mt-1 text-xs text-slate-500">Due {new Date(task.dueAt).toLocaleString()}</p>}</div>
+                <div><p className="text-sm text-slate-700">{task.notes || "No additional notes"}</p>{task.assignedToName && <p className="mt-1 text-xs text-slate-600">Assigned to {task.assignedToName}{task.assignedToEmail ? " · " + task.assignedToEmail : ""}</p>}{task.dueAt && <p className="mt-1 text-xs text-slate-500">Due {new Date(task.dueAt).toLocaleString()}</p>}</div>
                 <div className="flex items-center gap-2"><span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusStyles[task.status]}`}>{statusLabels[task.status]}</span><select aria-label={`Update status for ${task.roomName}`} value={task.status} onChange={(event) => void updateStatus(task._id, event.target.value as Task["status"])} className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700"><option value="needs_cleaning">Needs cleaning</option><option value="in_progress">In progress</option><option value="inspected">Inspected</option><option value="maintenance">Maintenance</option></select></div>
               </article>
             ))}
           </div>
         )}
       </section>
-      <p className="text-xs leading-relaxed text-slate-500">Operational note: this module records manual housekeeping tasks. It does not automatically mark rooms unavailable or dispatch staff notifications; connect those workflows to the property's operating process before live use.</p>
+      <p className="text-xs leading-relaxed text-slate-500">Maintenance tasks automatically take the room out of booking availability until the task is marked inspected. Assignment emails are sent when SMTP is configured; staff status updates remain an admin-managed workflow.</p>
     </div>
   );
 }
