@@ -1,12 +1,12 @@
 const CACHE_NAME = "zain-serenity-public-v1";
 const OFFLINE_URL = "/offline.html";
-const STATIC_ASSETS = [OFFLINE_URL, "/images/hero-fallback.jpg", "/images/favicon/icon-192.png"];
+const STATIC_ASSETS = [OFFLINE_URL];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("zain-serenity-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (event) => {
   const request = event.request;
@@ -18,8 +18,14 @@ self.addEventListener("fetch", (event) => {
       url.pathname.startsWith("/reset-password")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(async () => {
-      const cached = await caches.match(request);
+    event.respondWith(fetch(request).then((response) => {
+      if (response.ok && response.type === "basic" && !url.search) {
+        const copy = response.clone();
+        void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      }
+      return response;
+    }).catch(async () => {
+      const cached = !url.search ? await caches.match(request) : null;
       return cached || caches.match(OFFLINE_URL);
     }));
     return;
