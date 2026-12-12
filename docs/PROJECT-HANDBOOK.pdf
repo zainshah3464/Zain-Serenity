@@ -1,5 +1,5 @@
 %PDF-1.4
-%ASCII generated project handbook
+%ASCII project handbook
 1 0 obj
 << /Type /Catalog /Pages 2 0 R >>
 endobj
@@ -7,162 +7,191 @@ endobj
 << /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>
 endobj
 3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 7 0 R >>
 endobj
 4 0 obj
-<< /Length 1623 >>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 8 0 R >>
+endobj
+7 0 obj
+<< /Length 1954 >>
 stream
 BT
-/F1 20 Tf
-52 788 Td
-(Zain's Serenity | Project handbook) Tj
-/F1 10 Tf
-0 -18 Td
-(Single-property hospitality website and operations template) Tj
-0 -18 Td
-() Tj
-0 -18 Td
-(Project author: Zain Shah) Tj
-0 -18 Td
-(Maintained by: Ceylivo Studio) Tj
-0 -18 Td
-(License: MIT) Tj
-0 -18 Td
-() Tj
-0 -18 Td
-(PRODUCT) Tj
-0 -18 Td
-(Guest website: property story, rooms, date-based booking and account pages.) Tj
-0 -18 Td
-(Operations: reservations, room management, housekeeping and enquiry inbox.) Tj
-0 -18 Td
-(Guest/admin booking details include reservation-scoped conversation tools.) Tj
-0 -18 Td
-(Authorized invoice download produces a local PDF from the saved price snapshot.) Tj
-0 -18 Td
-() Tj
-0 -18 Td
-(ENGINEERING) Tj
-0 -18 Td
-(Next.js 16.5.1 · React 19 · TypeScript · Tailwind CSS 4) Tj
-0 -18 Td
-(MongoDB / Mongoose · NextAuth.js 4 · Node.js · Vercel) Tj
-0 -18 Td
-(Existing integrations: Cloudinary media uploads and Nodemailer SMTP.) Tj
-0 -18 Td
-(Optional GA4 is consent-gated; first-party analytics is also consent-gated.) Tj
-0 -18 Td
-() Tj
-0 -18 Td
+/F2 20 Tf
+48 790 Td
+(ZAIN'S SERENITY | PROJECT HANDBOOK) Tj
+/F1 9 Tf
+0 -19 Td
+/F2 12 Tf
+(PROJECT SUMMARY) Tj
+/F1 9 Tf
+0 -14 Td
+(Single-property hospitality website and operations template.) Tj
+0 -14 Td
+(Fictional demo property for client presentations, developer portfolio and MIT-licensed adaptation.) Tj
+0 -14 Td
+(Project author: Zain Shah. Maintained by Ceylivo Studio. License: MIT.) Tj
+0 -6 Td
+0 -19 Td
+/F2 12 Tf
+(TECHNOLOGY) Tj
+/F1 9 Tf
+0 -14 Td
+(Next.js 16.5.1, React 19, TypeScript and Tailwind CSS 4.) Tj
+0 -14 Td
+(MongoDB and Mongoose persistence; NextAuth.js 4 authentication.) Tj
+0 -14 Td
+(Standard Node.js runtime on Vercel. Existing providers: Cloudinary and Nodemailer SMTP.) Tj
+0 -14 Td
+(Optional Google OAuth and GA4 remain environment-configured; GA4 is consent-gated.) Tj
+0 -6 Td
+0 -19 Td
+/F2 12 Tf
+(GUEST EXPERIENCE) Tj
+/F1 9 Tf
+0 -14 Td
+(Property story, room discovery, gallery, room details and date-based reservations.) Tj
+0 -14 Td
+(Registration, email verification, sign-in, password reset and guest booking history.) Tj
+0 -14 Td
+(Cancellation requests, booking conversation, reservation voucher and PDF invoice.) Tj
+0 -14 Td
+(Contact enquiries, moderated reviews and opt-in newsletter subscription.) Tj
+0 -6 Td
+0 -19 Td
+/F2 12 Tf
+(PROPERTY OPERATIONS) Tj
+/F1 9 Tf
+0 -14 Td
+(Admin reservation lifecycle, room/settings management and property content tools.) Tj
+0 -14 Td
+(Housekeeping, maintenance, enquiry inbox, staff audit history and email activity.) Tj
+0 -14 Td
+(Analytics, pseudonymous visitor/session explorer, operating reports and CSV export.) Tj
+0 -14 Td
+(Manual payment ledger and booking-scoped guest/admin conversation workspace.) Tj
+0 -6 Td
+0 -19 Td
+/F2 12 Tf
 (RUN LOCALLY) Tj
-0 -18 Td
-(1. Install Node.js 22 and npm.) Tj
-0 -18 Td
-(2. Run npm ci.) Tj
-0 -18 Td
-(3. Copy .env.example to .env.local and configure MongoDB + NextAuth.) Tj
-0 -18 Td
-(4. Run npm test, npm run typecheck, npm run build.) Tj
-0 -18 Td
-(5. Run npm run dev and open http://localhost:3000.) Tj
-0 -18 Td
-() Tj
-0 -18 Td
-(DEPLOYMENT) Tj
-0 -18 Td
-(Use the standard Next.js Node.js runtime on Vercel.) Tj
-0 -18 Td
-(Use separate preview/production databases and environment secrets.) Tj
-0 -18 Td
-(Keep credentials out of source control and public client variables.) Tj
+/F1 9 Tf
+0 -14 Td
+(Use Node.js 22 and npm. Run: npm ci.) Tj
+0 -14 Td
+(Copy .env.example to .env.local; configure MongoDB and NEXTAUTH_SECRET.) Tj
+0 -14 Td
+(Run: npm test, npm run typecheck, npm run build, then npm run dev.) Tj
+0 -6 Td
 ET
 endstream
 endobj
-5 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
-endobj
-6 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>
-endobj
-7 0 obj
-<< /Length 1853 >>
+8 0 obj
+<< /Length 2764 >>
 stream
 BT
-/F1 20 Tf
-52 788 Td
-(Operations, privacy and release notes) Tj
-/F1 10 Tf
-0 -18 Td
-(BOOKING AND MESSAGING) Tj
-0 -18 Td
-(Server-side pricing and availability checks are authoritative.) Tj
-0 -18 Td
-(Guests can read and message only reservations belonging to their account.) Tj
-0 -18 Td
-(Admins can manage a booking through the protected admin workspace.) Tj
-0 -18 Td
-(Email is a notification channel; the in-app conversation is the record.) Tj
-0 -18 Td
-() Tj
-0 -18 Td
+/F2 20 Tf
+48 790 Td
+(OPERATIONS, PRIVACY AND RELEASE) Tj
+/F1 9 Tf
+0 -19 Td
+/F2 12 Tf
+(ARCHITECTURE) Tj
+/F1 9 Tf
+0 -14 Td
+(Guest/admin UI calls same-origin Next.js route handlers; domain rules stay server-side.) Tj
+0 -14 Td
+(Mongoose models persist users, rooms, bookings, messages, email logs, analytics and payments.) Tj
+0 -14 Td
+(Booking price snapshots and ownership checks are authoritative; browser totals are untrusted.) Tj
+0 -6 Td
+0 -19 Td
+/F2 12 Tf
 (ANALYTICS AND PRIVACY) Tj
-0 -18 Td
-(First-party event persistence starts only after optional consent.) Tj
-0 -18 Td
-(Visitor and session IDs are pseudonymous, not account identities.) Tj
-0 -18 Td
-(Query strings, admin/API paths and unsafe event properties are rejected.) Tj
-0 -18 Td
-(Raw IP addresses are not stored in analytics event records.) Tj
-0 -18 Td
-(Email audit metadata does not store message bodies or reset tokens.) Tj
-0 -18 Td
-(The PWA excludes account, booking, admin and API data from its cache.) Tj
-0 -18 Td
-() Tj
-0 -18 Td
+/F1 9 Tf
+0 -14 Td
+(First-party events are collected only after optional analytics consent is accepted.) Tj
+0 -14 Td
+(Visitor and tab-session identifiers are random pseudonyms, not account identities.) Tj
+0 -14 Td
+(Query strings, API/admin paths and unapproved event properties are rejected.) Tj
+0 -14 Td
+(Raw IP addresses are not stored in analytics event records; retention is 365 days.) Tj
+0 -14 Td
+(Email audits store recipient, subject, template, status and safe error summary, not bodies.) Tj
+0 -14 Td
+(The service worker excludes authentication, account, booking, admin and API data.) Tj
+0 -6 Td
+0 -19 Td
+/F2 12 Tf
 (PAYMENT BOUNDARY) Tj
-0 -18 Td
-(The payment page records offline amounts entered by staff.) Tj
-0 -18 Td
-(External refunds can be recorded after they are arranged elsewhere.) Tj
-0 -18 Td
-(No gateway, card capture, payout, settlement or automated refund exists.) Tj
-0 -18 Td
-(An invoice is a reservation/payment record, not proof of settlement.) Tj
-0 -18 Td
-() Tj
-0 -18 Td
+/F1 9 Tf
+0 -14 Td
+(The admin payment page records offline cash, bank or externally recorded terminal entries.) Tj
+0 -14 Td
+(Refund entries record an externally issued refund; they do not move money.) Tj
+0 -14 Td
+(No gateway, card capture, settlement, payout or automatic refund exists.) Tj
+0 -14 Td
+(An invoice reflects reservation values and recorded entries, not proof of processor settlement.) Tj
+0 -6 Td
+0 -19 Td
+/F2 12 Tf
+(DEPLOYMENT) Tj
+/F1 9 Tf
+0 -14 Td
+(Keep standard Next.js Node.js deployment on Vercel; no Cloudflare Worker conversion.) Tj
+0 -14 Td
+(Use separate preview/production databases and secrets; keep credentials server-side.) Tj
+0 -14 Td
+(Set NEXTAUTH_URL and NEXT_PUBLIC_BASE_URL to the canonical HTTPS host.) Tj
+0 -14 Td
+(Validate SMTP, Cloudinary and OAuth only where configured; external delivery needs testing.) Tj
+0 -6 Td
+0 -19 Td
+/F2 12 Tf
 (RELEASE CHECKLIST) Tj
-0 -18 Td
-(Run unit tests, TypeScript, lint review and production build.) Tj
-0 -18 Td
-(Exercise booking authorization, SMTP failure and PWA cache exclusions.) Tj
-0 -18 Td
-(Review privacy/terms and replace all fictional property content.) Tj
-0 -18 Td
-(Set up MongoDB backups, Vercel monitoring and restoration tests.) Tj
-0 -18 Td
-() Tj
-0 -18 Td
-(Documentation: docs/README.md) Tj
-0 -18 Td
+/F1 9 Tf
+0 -14 Td
+(Run unit tests, type checks, lint review and a production build.) Tj
+0 -14 Td
+(Test booking ownership, messaging, invoice access, payment concurrency and email failures.) Tj
+0 -14 Td
+(Verify consent acceptance/revocation and ensure private data never enters offline cache.) Tj
+0 -14 Td
+(Replace fictional property details, reviews, awards, imagery, policies and contact data.) Tj
+0 -14 Td
+(Configure MongoDB backups, monitoring, restoration tests and incident contacts.) Tj
+0 -6 Td
+0 -19 Td
+/F2 12 Tf
+(DOCUMENTATION) Tj
+/F1 9 Tf
+0 -14 Td
+(Start at docs/README.md for API, architecture, data, security, deployment and contributor guides.) Tj
+0 -14 Td
 (Repository: github.com/ceylivo/Zain-Serenity-single-vendor) Tj
+0 -6 Td
 ET
 endstream
 endobj
 xref
-0 8
+0 9
 0000000000 65535 f 
-0000000043 00000 n 
-0000000092 00000 n 
-0000000155 00000 n 
+0000000033 00000 n 
+0000000082 00000 n 
+0000000145 00000 n 
 0000000281 00000 n 
-0000001956 00000 n 
-0000002026 00000 n 
-0000002152 00000 n 
+0000000351 00000 n 
+0000000426 00000 n 
+0000000562 00000 n 
+0000002568 00000 n 
 trailer
-<< /Size 8 /Root 1 0 R >>
+<< /Size 9 /Root 1 0 R >>
 startxref
-4057
+5384
 %%EOF
