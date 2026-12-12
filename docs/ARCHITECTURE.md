@@ -4,7 +4,9 @@
 
 Zain's Serenity is a single-property hospitality application. It is not a multi-tenant SaaS control plane. One installation represents one property, one configuration workspace and one MongoDB database.
 
-![System architecture](./system-architecture.svg)
+![Zain's Serenity system architecture](./system-architecture.svg)
+
+[Open the SVG source](./system-architecture.svg)
 
 ## Runtime layers
 

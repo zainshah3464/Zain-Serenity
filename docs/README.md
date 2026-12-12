@@ -28,12 +28,23 @@ This documentation set describes the single-property hospitality demo, its guest
 | [Changelog](./CHANGELOG.md) | Release-level changes and compatibility notes |
 | [Roadmap](./ROADMAP.md) | Completed work, next priorities and deferred scope |
 
-## Visual references
+## Visual diagrams
 
-- [System architecture](./system-architecture.svg)
-- [Booking lifecycle](./booking-lifecycle.svg)
-- [Analytics data flow](./analytics-data-flow.svg)
-- [Project handbook PDF](./PROJECT-HANDBOOK.pdf)
+The diagrams below are embedded as inline SVG previews. Open each SVG in a new tab to zoom or download the original vector.
+
+### System architecture
+
+![Zain's Serenity system architecture](./system-architecture.svg)
+
+### Reservation lifecycle
+
+![Reservation lifecycle and operational transitions](./booking-lifecycle.svg)
+
+### First-party analytics flow
+
+![Consent-aware first-party analytics flow](./analytics-data-flow.svg)
+
+[Download the project handbook PDF](./PROJECT-HANDBOOK.pdf)
 
 ## Documentation conventions
 
