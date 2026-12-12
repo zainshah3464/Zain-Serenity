@@ -6,7 +6,7 @@ import Room from "@/models/Room";
 import User from "@/models/User";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import nodemailer from "nodemailer";
+import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
 import { getEmailWrapper, styledButton, styledDivider, escapeEmailHtml, escapeEmailAttribute } from "@/lib/emailTemplates";
 import AdminAuditLog from "@/models/AdminAuditLog";
 import HousekeepingTask from "@/models/HousekeepingTask";
@@ -250,19 +250,11 @@ export async function PATCH(
         actionHtml = styledButton(`${process.env.NEXT_PUBLIC_BASE_URL}/rooms`, "Browse Rooms");
       }
 
-      const transporter = nodemailer.createTransport({
-        service: "gmail",
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
-        },
-      });
-
-      await transporter.sendMail({
-        from: `"Zain's Serenity" <${process.env.EMAIL_USER}>`,
-        to: user.email,
-        subject,
+      await sendTrackedEmail({
+        to: user.email, subject,
         html: getEmailWrapper(title, `${message}${styledDivider()}${actionHtml}`),
+        template: status === "confirmed" ? "booking_confirmation" : "booking_cancellation",
+        bookingId: id, actorId: session.user.id,
       });
     }
   } catch (emailError) {
