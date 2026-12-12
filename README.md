@@ -154,7 +154,7 @@ The automated suite covers booking-input/date validation, authentication-token h
 6. Configure edge/WAF protection for volumetric abuse. Application-level rate limits are shared through MongoDB, but should complement rather than replace network-layer controls.
 7. Configure housekeeping assignees and SMTP delivery, and establish a real staff process for task updates and inspections. Cancellation requests are reviewed by an administrator; this demo has no payment processor or refund ledger, so approval changes booking status but does not move money. Do not accept prepaid bookings until a payment/refund provider and reconciliation process are integrated.
 8. Run lint, typecheck, unit tests, production build, and end-to-end booking/authentication tests in the target environment.
-9. Add backups, monitoring, error reporting, privacy/cookie notices, retention rules, and an incident process.
+9. Configure automated database backups, external uptime checks against `/api/health`, production error reporting, data-retention rules and an incident process. Have the sample privacy and terms content reviewed for the property's actual jurisdiction before launch.
 
 ## Important implementation notes
 
