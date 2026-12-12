@@ -17,6 +17,8 @@ function identifyDevice(userAgent: string) {
 export async function POST(request: Request) {
   const ip = getClientIp(request);
   if (!(await rateLimit("analytics:" + ip, 180, 60_000)).ok) return NextResponse.json({ error: "Analytics event limit reached." }, { status: 429 });
+  const analyticsConsent = request.headers.get("cookie")?.split(";").some((item) => item.trim() === "analytics_consent=accepted");
+  if (!analyticsConsent) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   let body: Record<string, unknown>;
   try { body = await request.json(); }
   catch { return NextResponse.json({ error: "Invalid event payload." }, { status: 400 }); }
@@ -38,8 +40,8 @@ export async function POST(request: Request) {
     } catch { /* Ignore malformed referrers. */ }
   }
   const durationMs = typeof body.durationMs === "number" && Number.isFinite(body.durationMs) ? Math.max(0, Math.min(3_600_000, body.durationMs)) : undefined;
-  const secret = process.env.NEXTAUTH_SECRET || "zain-serenity-analytics";
-  const ipHash = createHash("sha256").update(secret + ":" + ip).digest("hex");
+  const secret = process.env.NEXTAUTH_SECRET;
+  const ipHash = secret ? createHash("sha256").update(secret + ":" + ip).digest("hex") : undefined;
 
   await dbConnect();
   await AnalyticsEvent.create({
