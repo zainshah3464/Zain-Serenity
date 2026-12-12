@@ -66,6 +66,7 @@ export default function Footer() {
       setSubscribed(true);
       setNewsletterMessage(data.message || "You are subscribed.");
       setEmail("");
+      setNewsletterConsent(false);
     } catch (error) {
       setSubscribed(false);
       setNewsletterMessage(error instanceof Error ? error.message : "Unable to subscribe right now.");
