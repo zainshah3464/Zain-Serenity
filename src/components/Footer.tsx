@@ -254,7 +254,6 @@ export default function Footer() {
             <span>Built by</span>
             <a href="https://github.com/ceylivo" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-600 hover:text-teal-700 transition">Ceylivo Studio</a>
             <span className="text-gray-400">·</span>
-            <span>Developed by</span>
             <a href="https://github.com/zainshah3464" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-600 hover:text-teal-700 transition">Zain Shah</a>
             <div className="flex items-center gap-2 ml-2">
               {[

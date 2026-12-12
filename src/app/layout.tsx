@@ -55,7 +55,6 @@ export const metadata: Metadata = {
   description: "A fictional single-property hospitality website demo and software development portfolio project. Property details and content are illustrative placeholders.",
   keywords: ["hospitality website demo", "hotel website template", "single-property booking website", "Zain's Serenity demo"],
   authors: [{ name: "Zain Shah", url: "https://github.com/zainshah3464" }, { name: "Ceylivo Studio", url: "https://github.com/ceylivo" }],
-  creator: "Zain Shah",
   publisher: "Ceylivo Studio",
   openGraph: {
     type: "website",
