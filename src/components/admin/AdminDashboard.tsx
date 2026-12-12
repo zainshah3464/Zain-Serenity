@@ -27,6 +27,7 @@ import {
 import DetailModal from "@/components/admin/DetailModal";
 import DashboardLoader from "@/components/admin/DashboardLoader";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import { formatCurrency } from "@/lib/formatCurrency";
 import {
   DashboardData,
   RatingStars,
@@ -48,6 +49,10 @@ const itemVariants: Variants = {
 };
 
 // ---------- Main Dashboard Component ----------
+function formatStayDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(value));
+}
+
 export default function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -143,8 +148,9 @@ export default function AdminDashboard() {
     { name: "Active", value: data.activeRooms },
     { name: "Inactive", value: data.inactiveRooms },
     { name: "Maintenance", value: data.maintenanceRooms },
+    { name: "Housekeeping", value: data.housekeepingRooms || 0 },
   ];
-  const ROOM_STATUS_COLORS = ["#0EA5E9", "#94A3B8", "#F97316"];
+  const ROOM_STATUS_COLORS = ["#0EA5E9", "#94A3B8", "#F97316", "#A78BFA"];
 
   return (
     <DashboardEntryAnimation>
@@ -178,7 +184,7 @@ export default function AdminDashboard() {
           <motion.div variants={itemVariants} className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
             <SummaryCard
               title="Today Revenue"
-              value={`$${data.todayRevenue.toLocaleString()}`}
+              value={formatCurrency(data.todayRevenue, data.currency || "USD")}
               icon={DollarSign}
               color="text-cyan-600"
               bg="bg-cyan-50"
@@ -188,7 +194,7 @@ export default function AdminDashboard() {
                   [{ key: "room", label: "Room" }, { key: "revenue", label: "Revenue" }],
                   Object.entries(totalRevenueBreakdown).map(([room, rev]) => ({
                     room,
-                    revenue: `$${rev}`,
+                    revenue: formatCurrency(rev, data.currency || "USD"),
                   }))
                 )
               }
@@ -211,7 +217,7 @@ export default function AdminDashboard() {
                   data.todayCheckinsList.map((b) => ({
                     guest: b.user?.name || "Guest",
                     room: b.roomName,
-                    checkIn: new Date(b.checkIn).toLocaleString(),
+                    checkIn: formatStayDate(b.checkIn),
                     status: <StatusBadge status={b.status} />,
                   }))
                 )
@@ -235,7 +241,7 @@ export default function AdminDashboard() {
                   data.todayCheckoutsList.map((b) => ({
                     guest: b.user?.name || "Guest",
                     room: b.roomName,
-                    checkOut: new Date(b.checkOut).toLocaleString(),
+                    checkOut: formatStayDate(b.checkOut),
                     status: <StatusBadge status={b.status} />,
                   }))
                 )
@@ -306,8 +312,8 @@ export default function AdminDashboard() {
                   data.pendingBookingsList.map((b) => ({
                     guest: b.user?.name || "Guest",
                     room: b.roomName,
-                    dates: `${new Date(b.checkIn).toLocaleDateString()} - ${new Date(b.checkOut).toLocaleDateString()}`,
-                    price: `$${b.totalPrice}`,
+                    dates: `${formatStayDate(b.checkIn)} - ${formatStayDate(b.checkOut)}`,
+                    price: formatCurrency(b.totalPrice, b.currency || data.currency || "USD"),
                     status: <StatusBadge status={b.status} />,
                   }))
                 )
@@ -343,7 +349,7 @@ export default function AdminDashboard() {
             />
             <SummaryCard
               title="Total Revenue"
-              value={`$${data.totalRevenue.toLocaleString()}`}
+              value={formatCurrency(data.totalRevenue, data.currency || "USD")}
               icon={DollarSign}
               color="text-cyan-600"
               bg="bg-cyan-50"
@@ -353,7 +359,7 @@ export default function AdminDashboard() {
                   [{ key: "room", label: "Room" }, { key: "revenue", label: "Revenue" }],
                   Object.entries(totalRevenueBreakdownAll).map(([room, rev]) => ({
                     room,
-                    revenue: `$${rev}`,
+                    revenue: formatCurrency(rev, data.currency || "USD"),
                   }))
                 )
               }
@@ -431,7 +437,7 @@ export default function AdminDashboard() {
                 <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
                 Revenue Over Time
               </h2>
-              <RevenueChart data={data.revenueData} onRangeChange={handleRangeChange} currentRange={chartRange} />
+              <RevenueChart data={data.revenueData} onRangeChange={handleRangeChange} currentRange={chartRange} currency={data.currency || "USD"} />
             </div>
             <div className="bg-white border border-cyan-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
               <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
@@ -490,7 +496,7 @@ export default function AdminDashboard() {
                 <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
                 Revenue by Room Type
               </h2>
-              <RevenueByRoomTypeChart data={data.roomRevenue} />
+              <RevenueByRoomTypeChart data={data.roomRevenue} currency={data.currency || "USD"} />
             </div>
           </motion.div>
 

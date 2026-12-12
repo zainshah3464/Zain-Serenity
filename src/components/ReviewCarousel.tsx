@@ -286,7 +286,7 @@ export default function ReviewCarousel() {
             className="inline-flex items-center gap-2 text-teal-600 text-xs sm:text-sm uppercase tracking-[0.25em] mb-4 font-semibold bg-teal-50/80 backdrop-blur-sm px-4 py-1.5 rounded-full border border-teal-100"
           >
             <Sparkles size={14} className="text-teal-500" />
-            Testimonials
+            Illustrative Testimonials
           </motion.span>
           <motion.h2
             initial={{ opacity: 0, y: 10 }}
@@ -295,7 +295,7 @@ export default function ReviewCarousel() {
             transition={{ delay: 0.2, duration: 0.5 }}
             className={`${playfair.className} text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-800 mb-4 leading-tight`}
           >
-            What Our{" "}
+            What{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-600">
               Guests Say
             </span>
@@ -314,7 +314,7 @@ export default function ReviewCarousel() {
             transition={{ delay: 0.4, duration: 0.5 }}
             className="text-gray-500 max-w-xl mx-auto text-sm sm:text-base font-light leading-relaxed"
           >
-            Real stories from travellers who experienced Zain's Serenity.
+            Illustrative sample testimonials only. Replace these examples with verified guest feedback before a live property launch.
           </motion.p>
         </motion.div>
 

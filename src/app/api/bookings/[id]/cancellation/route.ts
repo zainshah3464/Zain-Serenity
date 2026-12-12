@@ -6,6 +6,7 @@ import dbConnect from "@/lib/dbConnect";
 import Booking from "@/models/Booking";
 import User from "@/models/User";
 import PropertySettings from "@/models/PropertySettings";
+import { getPropertyDateBounds } from "@/lib/propertyTime";
 import nodemailer from "nodemailer";
 import { rateLimit } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/requestIp";
@@ -21,8 +22,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const reason = typeof body.reason === "string" ? body.reason.trim() : "";
   if (!reason || reason.length > 500) return NextResponse.json({ error: "Provide a cancellation reason of up to 500 characters." }, { status: 400 });
   await dbConnect();
+  const settings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
+  const propertyToday = getPropertyDateBounds(new Date(), settings?.timezone || "Indian/Mauritius").start;
   const booking = await Booking.findOneAndUpdate(
-    { _id: id, userId: session.user.id, status: { $in: ["pending", "confirmed"] }, checkIn: { $gt: new Date() }, "cancellationRequest.status": { $ne: "pending" } },
+    { _id: id, userId: session.user.id, status: { $in: ["pending", "confirmed"] }, checkIn: { $gt: propertyToday }, "cancellationRequest.status": { $ne: "pending" } },
     { $set: { cancellationRequest: { status: "pending", reason, requestedAt: new Date() } } },
     { new: true, runValidators: true },
   ).select("_id status cancellationRequest");

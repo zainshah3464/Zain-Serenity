@@ -3,7 +3,7 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 import PublicLayoutWrapper from "@/components/PublicLayoutWrapper";
 import { HeroLoadingProvider } from "@/components/HeroLoadingContext";
-import Script from "next/script";
+import Analytics from "@/components/Analytics";
 
 // ─── Custom SVG Icons (Simple Hut, Teal Theme Colors) ───
 // Favicon SVG (scalable, transparent background)
@@ -54,8 +54,8 @@ export const metadata: Metadata = {
   title: { default: "Zain's Serenity | Hospitality Website Demo", template: "%s | Zain's Serenity Demo" },
   description: "A fictional single-property hospitality website demo and software development portfolio project. Property details and content are illustrative placeholders.",
   keywords: ["hospitality website demo", "hotel website template", "single-property booking website", "Zain's Serenity demo"],
-  authors: [{ name: "Zain Shah" }],
-  creator: "Zain Shah",
+  authors: [{ name: "Ceylivo Studio" }],
+  creator: "Ceylivo Studio",
   publisher: "Ceylivo Studio",
   openGraph: {
     type: "website",
@@ -99,24 +99,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-gradient-to-b from-white via-green-50/10 to-gray-50 text-gray-800 antialiased">
-        {process.env.NEXT_PUBLIC_GA_ID ? (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
-              strategy="afterInteractive"
-            />
-            <Script id="ga4-init" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
-                  page_path: window.location.pathname,
-                });
-              `}
-            </Script>
-          </>
-        ) : null}
+        <Analytics measurementId={process.env.NEXT_PUBLIC_GA_ID || ""} />
 
         <HeroLoadingProvider>
           <Providers>

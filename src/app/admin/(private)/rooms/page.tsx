@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatCurrency } from "@/lib/formatCurrency";
 import { motion } from "framer-motion";
 import {
   Pencil,
@@ -40,6 +41,7 @@ interface RoomStats {
   newRooms: number;
   booked: number;
   availableRooms: number;
+  currency?: string;
 }
 
 // ---------- Status config (Ocean themed - bright) ----------
@@ -76,6 +78,7 @@ export default function AdminRooms() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [stats, setStats] = useState<RoomStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const formatPrice = (amount: number) => formatCurrency(amount, stats?.currency || "USD");
 
   const fetchData = async () => {
     setLoading(true);
@@ -100,9 +103,14 @@ export default function AdminRooms() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this room permanently?")) return;
-    await fetch(`/api/admin/rooms/${id}`, { method: "DELETE" });
-    fetchData();
+    if (!confirm("Archive this room? It will be removed from guest availability while its records are preserved.")) return;
+    const response = await fetch(`/api/admin/rooms/${id}`, { method: "DELETE" });
+    const data = await response.json();
+    if (!response.ok) {
+      alert(data.error || "Unable to archive this room right now.");
+      return;
+    }
+    await fetchData();
   };
 
   const toggleStatus = async (id: string, field: string, value: any) => {
@@ -488,7 +496,7 @@ export default function AdminRooms() {
                       {room.name}
                     </h3>
                     <p className="text-cyan-600 font-bold text-xl mt-1">
-                      ${room.price}
+                      {formatPrice(room.price)}
                       <span className="text-sm text-slate-400 font-normal">/night</span>
                     </p>
 

@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import ReviewForm from "@/components/ReviewForm";
 import Room3DViewer from "@/components/Room3DViewer";
 import { trackViewItem } from "@/lib/ga4";
+import { formatCurrency } from "@/lib/formatCurrency";
+import { getPropertyDateKey } from "@/lib/propertyTime";
 import {
   Star, Check, ChevronRight, ChevronLeft,
   Users, BedDouble, Ruler, Wifi, Tv, Wind, Mountain, Coffee,
@@ -36,11 +38,10 @@ interface ReviewData {
   rating: number;
   comment: string;
   createdAt: string;
-  user?: { name?: string; email?: string };
+  user?: { name?: string; email?: string } | null;
 }
 
 interface BookingData {
-  _id: string;
   checkIn: string;
   checkOut: string;
   status: string;
@@ -56,44 +57,40 @@ function formatDate(dateString: string) {
   return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
-// ---------- BOOKED CALENDAR (check‑out day included) ----------
-function BookedCalendar({ bookings }: { bookings: BookingData[] }) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const [viewDate, setViewDate] = useState(
-    new Date(today.getFullYear(), today.getMonth(), 1)
-  );
+// ---------- BOOKED CALENDAR (check‑out day excluded) ----------
+function BookedCalendar({ bookings, timezone }: { bookings: BookingData[]; timezone: string }) {
+  const todayKey = getPropertyDateKey(new Date(), timezone);
+  const [todayYear, todayMonth, todayDay] = todayKey.split("-").map(Number);
+  const today = new Date(Date.UTC(todayYear, todayMonth - 1, todayDay));
+  const [viewDate, setViewDate] = useState(new Date(Date.UTC(todayYear, todayMonth - 1, 1)));
 
   const bookedDates = useMemo(() => {
     const set = new Set<string>();
     bookings.forEach((b) => {
       const start = new Date(b.checkIn);
       const end = new Date(b.checkOut);
-      const current = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-      const endDate = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-      while (current <= endDate) {
-        const localStr = `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, "0")}-${String(current.getDate()).padStart(2, "0")}`;
-        set.add(localStr);
-        current.setDate(current.getDate() + 1);
+      const current = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()));
+      const endDate = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()));
+      while (current < endDate) {
+        set.add(current.toISOString().slice(0, 10));
+        current.setUTCDate(current.getUTCDate() + 1);
       }
     });
     return set;
   }, [bookings]);
 
-  const year = viewDate.getFullYear();
-  const month = viewDate.getMonth();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const firstDayOfWeek = new Date(year, month, 1).getDay();
+  const year = viewDate.getUTCFullYear();
+  const month = viewDate.getUTCMonth();
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const firstDayOfWeek = new Date(Date.UTC(year, month, 1)).getUTCDay();
 
-  const prevMonth = () => setViewDate(new Date(year, month - 1, 1));
-  const nextMonth = () => setViewDate(new Date(year, month + 1, 1));
+  const prevMonth = () => setViewDate(new Date(Date.UTC(year, month - 1, 1)));
+  const nextMonth = () => setViewDate(new Date(Date.UTC(year, month + 1, 1)));
 
   const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   const isToday = (day: number) => {
-    const d = new Date(year, month, day);
-    d.setHours(0, 0, 0, 0);
+    const d = new Date(Date.UTC(year, month, day));
     return d.getTime() === today.getTime();
   };
 
@@ -104,7 +101,7 @@ function BookedCalendar({ bookings }: { bookings: BookingData[] }) {
           <ChevronLeft size={18} />
         </button>
         <h4 className="text-base sm:text-lg font-bold text-gray-800">
-          {viewDate.toLocaleString("default", { month: "long", year: "numeric" })}
+          {viewDate.toLocaleString("default", { month: "long", year: "numeric", timeZone: "UTC" })}
         </h4>
         <button onClick={nextMonth} className="text-teal-600 hover:text-teal-800 p-1 sm:p-1.5 rounded-full hover:bg-teal-50 transition">
           <ChevronRight size={18} />
@@ -172,11 +169,19 @@ export default function RoomDetailContent({
   room,
   reviews,
   upcomingBookings,
+  propertyTimezone = "UTC",
+  propertyCurrency = "USD",
 }: {
   room: RoomData;
   reviews: ReviewData[];
   upcomingBookings: BookingData[];
+  propertyTimezone?: string;
+  propertyCurrency?: string;
 }) {
+  const discountPercent = Math.min(100, Math.max(0, Number(room.discount || 0)));
+  const discountedPrice = room.price * (1 - discountPercent / 100);
+  const formattedPrice = formatCurrency(discountedPrice, propertyCurrency);
+  const originalPrice = formatCurrency(room.price, propertyCurrency);
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [readMoreOpen, setReadMoreOpen] = useState(false);
@@ -197,10 +202,11 @@ export default function RoomDetailContent({
     trackViewItem({
       item_id: room._id,
       item_name: room.name,
-      price: room.price,
+      price: discountedPrice,
+      currency: propertyCurrency,
       item_category: room.roomType,
     });
-  }, [room]);
+  }, [room, propertyCurrency, discountedPrice]);
 
   const avgRating =
     reviews.length > 0
@@ -391,7 +397,7 @@ export default function RoomDetailContent({
               </div>
             )}
             <div className="mt-4 flex items-baseline gap-2">
-              <p className="text-3xl sm:text-4xl font-bold text-teal-600">${room.price}</p>
+              <div className="flex flex-wrap items-baseline gap-2"><p className="text-3xl sm:text-4xl font-bold text-teal-600">{formattedPrice}</p>{discountPercent > 0 && <p className="text-sm font-medium text-slate-400 line-through">{originalPrice}</p>}</div>
               <span className="text-base sm:text-lg text-gray-400 font-normal">/ night</span>
               {room.discount && room.discount > 0 && (
                 <span className="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded-full ml-2">
@@ -477,7 +483,7 @@ export default function RoomDetailContent({
               className="mt-auto pt-4 sm:pt-6 w-full"
             >
               <Link
-                href={`/booking?roomId=${room._id}&roomName=${encodeURIComponent(room.name)}&price=${room.price}&image=${encodeURIComponent(room.image)}&rating=${avgRating || 0}`}
+                href={`/booking?roomId=${room._id}&roomName=${encodeURIComponent(room.name)}&price=${discountedPrice}&image=${encodeURIComponent(room.image)}&rating=${avgRating || 0}`}
                 className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white py-3.5 sm:py-4 rounded-2xl font-bold text-base sm:text-lg shadow-lg hover:shadow-xl transition-all min-h-[48px] whitespace-nowrap"
               >
                 Book Now <ChevronRight size={20} />
@@ -498,7 +504,7 @@ export default function RoomDetailContent({
             <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6 flex items-center gap-2">
               <CalendarDays className="text-teal-600" /> Availability
             </h2>
-            <BookedCalendar bookings={upcomingBookings} />
+            <BookedCalendar bookings={upcomingBookings} timezone={propertyTimezone} />
           </div>
 
           <div className="flex flex-col w-full min-w-0">

@@ -6,9 +6,10 @@ import nodemailer from "nodemailer";
 import { rateLimit } from "@/lib/rateLimiter";
 import { hashAuthToken } from "@/lib/authTokens";
 import { getEmailWrapper, styledButton } from "@/lib/emailTemplates";
+import { getClientIp } from "@/lib/requestIp";
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = getClientIp(req);
   if (!(await rateLimit(`forgot:${ip}`, 3, 60_000)).ok) {
     return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
   }

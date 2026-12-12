@@ -2,6 +2,8 @@
 import { useSession } from "next-auth/react";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { formatStayDate } from "@/lib/formatStayDate";
+import { formatCurrency } from "@/lib/formatCurrency";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar,
@@ -32,7 +34,7 @@ interface Booking {
 }
 
 export default function MyBookingsPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,6 +44,22 @@ export default function MyBookingsPage() {
   const [cancellationReason, setCancellationReason] = useState("");
   const [cancellationBusy, setCancellationBusy] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
+  const [propertyTodayKey, setPropertyTodayKey] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/property-settings", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((settings) => {
+        if (!active) return;
+        const timezone = settings?.timezone || "Indian/Mauritius";
+        const parts = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+        const part = (type: string) => parts.find((item) => item.type === type)?.value || "";
+        setPropertyTodayKey(part("year") + "-" + part("month") + "-" + part("day"));
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   // Fetch bookings from API
   const fetchBookings = useCallback(async () => {
@@ -52,7 +70,7 @@ export default function MyBookingsPage() {
       const list = Array.isArray(data) ? data : [];
       setBookings(list);
       setLoading(false);
-    } catch (err) {
+    } catch {
       setLoading(false);
     } finally {
       setRefreshing(false);
@@ -65,10 +83,27 @@ export default function MyBookingsPage() {
       router.push("/login");
       return;
     }
-    if (status === "authenticated") {
-      fetchBookings();
+    if (status !== "authenticated") return;
+    const controller = new AbortController();
+    async function loadInitialBookings() {
+      setRefreshing(true);
+      try {
+        const response = await fetch("/api/bookings", { cache: "no-store", signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Unable to load bookings.");
+        if (!controller.signal.aborted) setBookings(Array.isArray(data) ? data : []);
+      } catch {
+        if (!controller.signal.aborted) setBookings([]);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
     }
-  }, [status, router, fetchBookings]);
+    void loadInitialBookings();
+    return () => controller.abort();
+  }, [status, router]);
 
   // Derived filtered list (immediate, no extra state)
   const filteredBookings = useMemo(() => {
@@ -121,6 +156,10 @@ export default function MyBookingsPage() {
                 <option value="confirmed">Confirmed</option>
                 <option value="cancelled">Cancelled</option>
                 <option value="pending">Pending</option>
+                <option value="checked_in">Checked in</option>
+                <option value="checked_out">Checked out</option>
+                <option value="no_show">No-show</option>
+                <option value="expired">Expired</option>
               </select>
             </div>
 
@@ -188,8 +227,8 @@ export default function MyBookingsPage() {
                         <div className="flex items-center gap-2">
                           <Calendar size={16} className="text-teal-500" />
                           <span>
-                            {new Date(booking.checkIn).toLocaleDateString()} –{" "}
-                            {new Date(booking.checkOut).toLocaleDateString()}
+                            {formatStayDate(booking.checkIn)} –{" "}
+                            {formatStayDate(booking.checkOut)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -209,7 +248,7 @@ export default function MyBookingsPage() {
                         <div className="flex items-center gap-2">
                           <DollarSign size={16} className="text-teal-500" />
                           <span className="font-bold text-teal-700">
-                            ${booking.currency || "USD"} ${booking.totalPrice.toFixed(2)}
+                            {formatCurrency(booking.totalPrice, booking.currency || "USD")}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -232,7 +271,7 @@ export default function MyBookingsPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      {booking.status === "confirmed" && (
+                      {["confirmed", "checked_in", "checked_out"].includes(booking.status) && (
                         <a href={`/my-bookings/${booking._id}/voucher`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-teal-200 px-3 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-50">
                           <Ticket size={14} /> Voucher
                         </a>
@@ -240,12 +279,12 @@ export default function MyBookingsPage() {
                       <motion.span
                         whileHover={{ scale: 1.05 }}
                         className={`px-4 py-2 rounded-full text-xs font-bold capitalize tracking-wide ${
-                          booking.status === "confirmed" ? "bg-green-100 text-green-700" : booking.status === "cancelled" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
+                          ["confirmed", "checked_in", "checked_out"].includes(booking.status) ? "bg-green-100 text-green-700" : ["cancelled", "no_show", "expired"].includes(booking.status) ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
                         }`}
                       >{booking.status}</motion.span>
                       {booking.cancellationRequest?.status === "pending" && <span className="rounded-full bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Cancellation pending</span>}
                       {booking.cancellationRequest?.status === "rejected" && <span className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600">Request declined</span>}
-                      {(booking.status === "confirmed" || booking.status === "pending") && new Date(booking.checkIn) > new Date() && (!booking.cancellationRequest || booking.cancellationRequest.status === "rejected") && <button type="button" onClick={() => { setCancellationId(booking._id); setCancellationReason(""); setActionMessage(""); }} className="rounded-full border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Request cancellation</button>}
+                      {(booking.status === "confirmed" || booking.status === "pending") && propertyTodayKey && new Date(booking.checkIn).toISOString().slice(0, 10) > propertyTodayKey && (!booking.cancellationRequest || booking.cancellationRequest.status === "rejected") && <button type="button" onClick={() => { setCancellationId(booking._id); setCancellationReason(""); setActionMessage(""); }} className="rounded-full border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Request cancellation</button>}
                     </div>
                     {cancellationId === booking._id && <div className="mt-4 space-y-2 rounded-xl border border-rose-100 bg-rose-50/50 p-4">
                       <label className="block text-xs font-semibold text-slate-700">Reason for cancellation request<textarea rows={2} maxLength={500} value={cancellationReason} onChange={(event) => setCancellationReason(event.target.value)} placeholder="Please tell us why you need to cancel." className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-cyan-500"/></label>

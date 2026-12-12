@@ -30,6 +30,12 @@ jobs:
       NEXT_PUBLIC_BASE_URL: http://localhost:3000
       E2E_ADMIN_EMAIL: e2e-admin@example.test
       E2E_ADMIN_PASSWORD: E2E-Admin-Only-Password-2026!
+      E2E_ADMIN_EMAIL_2: e2e-admin-2@example.test
+      E2E_ADMIN_PASSWORD_2: E2E-Admin-Only-Password-2026!
+      E2E_ADMIN_EMAIL_3: e2e-admin-3@example.test
+      E2E_ADMIN_PASSWORD_3: E2E-Admin-Only-Password-2026!
+      E2E_ADMIN_EMAIL_4: e2e-admin-4@example.test
+      E2E_ADMIN_PASSWORD_4: E2E-Admin-Only-Password-2026!
     steps:
       - name: Check out source
         uses: actions/checkout@v4

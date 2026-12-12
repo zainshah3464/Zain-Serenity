@@ -280,7 +280,10 @@ export default function PrivateAdminLayout({
             user={session.user}
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           />
-          <main className="flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
+          <main className="flex-1 overflow-y-auto p-4 md:p-8">
+            {process.env.NEXT_PUBLIC_DEMO_READ_ONLY === "true" && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">Read-only demonstration mode is active. Administrative changes are disabled.</div>}
+            {children}
+          </main>
         </div>
       </div>
     </>

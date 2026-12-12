@@ -6,6 +6,7 @@ import PrintButton from "@/components/PrintButton";
 import dbConnect from "@/lib/dbConnect";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import Booking from "@/models/Booking";
+import { formatCurrency } from "@/lib/formatCurrency";
 import Room from "@/models/Room";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export default async function BookingVoucherPage({
   await dbConnect();
 
   const booking = await Booking.findOne({ _id: id, userId: session.user.id }).lean();
-  if (!booking || booking.status !== "confirmed") notFound();
+  if (!booking || !["confirmed", "checked_in", "checked_out"].includes(booking.status)) notFound();
   const room = await Room.findById(booking.roomId).select("name image").lean();
   if (!room) notFound();
 
@@ -45,7 +46,7 @@ export default async function BookingVoucherPage({
       </div>
       <article className="mx-auto max-w-3xl overflow-hidden rounded-3xl bg-white shadow-xl print:rounded-none print:shadow-none">
         <header className="bg-gradient-to-r from-teal-950 via-teal-800 to-emerald-700 px-8 py-10 text-white sm:px-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-100">Confirmed reservation</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-100">Reservation voucher</p>
           <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">Zain's Serenity</h1>
           <p className="mt-2 text-sm text-teal-100">Guest booking voucher · Demonstration property</p>
         </header>
@@ -65,7 +66,7 @@ export default async function BookingVoucherPage({
         </div>
         <div className="mx-8 border-t border-dashed border-stone-300 sm:mx-12" />
         <footer className="flex flex-col gap-3 px-8 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-12">
-          <div><p className="text-xs uppercase tracking-wider text-stone-500">Total paid / due</p><p className="mt-1 text-2xl font-bold text-teal-800">{booking.currency || "USD"} {Number(booking.totalPrice).toFixed(2)}</p></div>
+          <div><p className="text-xs uppercase tracking-wider text-stone-500">Reservation total</p><p className="mt-1 text-2xl font-bold text-teal-800">{formatCurrency(Number(booking.totalPrice), booking.currency || "USD")}</p></div>
           <p className="max-w-sm text-xs leading-relaxed text-stone-500">Please present this voucher at arrival. This is a demonstration template; replace contact and arrival instructions with verified property details before a live client launch.</p>
         </footer>
       </article>

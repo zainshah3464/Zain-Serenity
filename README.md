@@ -1,21 +1,20 @@
 # Zain's Serenity — Hospitality Website Demo
 
-[![Quality checks](https://github.com/ceylivo/Zain-Serenity-single-vendor/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/ceylivo/Zain-Serenity-single-vendor/actions/workflows/quality.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 > **Portfolio project / demonstration template.** Zain's Serenity is a fictional sample property used to demonstrate a single-property hospitality website and booking-management experience. It is not an operating hotel, resort, or guesthouse. Property history, awards, facilities, reviews, prices, location details, and guest-facing claims are illustrative placeholders and must be replaced with verified client information before real-world use.
 
 ## Repository
 
-- **Maintained portfolio repository:** [ceylivo/Zain-Serenity-single-vendor](https://github.com/ceylivo/Zain-Serenity-single-vendor)
-- **Original upstream project:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)
-- **Default branch in this repository:** `main`
+- **Maintained by:** Ceylivo Studio (single-property hospitality showcase)
+- **Showcase repository:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)
+- **License:** MIT
 
-Clone this repository (not the upstream repository) to work with the portfolio-ready single-property version:
+Clone the showcase repository to work with the portfolio-ready single-property version:
 
 ```bash
-git clone https://github.com/ceylivo/Zain-Serenity-single-vendor.git
-cd Zain-Serenity-single-vendor
+git clone https://github.com/zainshah3464/Zain-Serenity.git
+cd Zain-Serenity
 ```
 
 This is a **single-property client-demo / portfolio template**, not a multi-tenant SaaS product. Each client deployment is intended for one property with its own branding, content, environment, and database.
@@ -28,14 +27,17 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - Date-based room search and reservation requests, with server-priced optional services such as breakfast, parking, and airport transfers.
 - Guest cancellation requests with admin review, atomic approval/decline, and optional guest/property email notifications.
 - Email/password authentication, email verification, Google OAuth, and password reset.
-- Guest booking history, verified-stay room reviews, and printable booking vouchers for confirmed reservations.
+- Guest booking history, verified-stay room reviews with admin moderation before public display, and printable booking vouchers for confirmed reservations.
 
 ### Property administration
 - Admin dashboard with booking and room insights.
 - Room and gallery management, including Cloudinary-backed image uploads.
-- Property settings for tax rate, currency, check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services.
-- Booking status management, guest/user administration, and a housekeeping task board with assignees, optional SMTP dispatch, and room availability blocking during maintenance.
-- Google Analytics 4 integration when configured.
+- Property settings for contact details, configurable social profiles, tax rate, currency, property time zone, configured check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services. Check-in and check-out transitions enforce the configured local property times.
+- Booking lifecycle management (pending expiry, confirmation, check-in, check-out and no-show), property-local stay-time validation, CSV exports, guest/user administration with reservation-history protection, and housekeeping with due dates, assignees, overdue visibility and maintenance availability blocking.
+- Enquiry inbox with follow-up statuses and internal notes, persistent contact submissions, newsletter registration with explicit opt-in and consent timestamps, and an administrative activity history.
+- Editable homepage hero and About introduction/timeline, property-local time-zone settings, and a guided demo workspace with an optional read-only switch.
+- Optional Google Analytics 4 integration with opt-in consent, browser preference controls, consent revocation, and client-side route tracking when configured.
+- Public `/api/health` readiness endpoint with a MongoDB ping, response timing, no-cache headers, and a generic degraded response that does not expose internal error details.
 
 ## Technology
 
@@ -72,7 +74,7 @@ Install the locked dependency versions:
 npm ci
 ```
 
-Create `.env.local` in the project root:
+Copy `.env.example` to `.env.local` in the project root and fill in the required values:
 
 ```env
 MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>
@@ -97,9 +99,23 @@ NEXT_PUBLIC_GA_ID=
 
 # Public origin used in email links
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
+
+# Optional initial administrator bootstrap
+BOOTSTRAP_ADMIN_NAME=
+BOOTSTRAP_ADMIN_EMAIL=
+BOOTSTRAP_ADMIN_PASSWORD=
+
+# Optional read-only client demonstration mode
+DEMO_READ_ONLY=false
 ```
 
 Generate a strong secret with `openssl rand -base64 32`. Never commit real credentials.
+
+For a fresh demo database, run `npm run seed:demo`. This seeds fictional sample rooms, property settings, a confirmed booking with a sample cancellation request, a housekeeping task and a contact enquiry only when the corresponding collections are empty. No reusable demo password is created. Create the first administrator once with `npm run create-admin`; the script refuses to run if an administrator already exists. Remove the bootstrap credentials from your environment after setup.
+
+Set both `DEMO_READ_ONLY=true` and `NEXT_PUBLIC_DEMO_READ_ONLY=true` in the deployment environment to block all mutating `/api/admin/*` requests and show a read-only banner while presenting the demo. This does not disable guest reservation requests.
+
+**Payment limitation:** This template does not include a payment gateway, automatic refunds or payment reconciliation. Do not represent a reservation as paid or accept real payments until a property-specific payment workflow is implemented and verified.
 
 Start the development server:
 
@@ -119,12 +135,14 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm test` | Run the Node.js unit tests |
 | `npm run build` | Create a production build |
 | `npm start` | Serve the production build |
+| `npm run seed:demo` | Insert fictional starter rooms, a sample reservation, housekeeping task and enquiry into empty collections |
+| `npm run create-admin` | Create the first administrator once using bootstrap environment values |
 
 ## CI checks
 
-The GitHub Actions workflow in `.github/workflows/quality.yml` runs on pushes and pull requests targeting this repository's `main` branch. It installs locked dependencies, runs unit tests and TypeScript checks, audits production dependencies, and creates a production build using Node.js 22 and MongoDB 7.
+The GitHub Actions workflow in `.github/workflows/quality.yml` runs on pushes and pull requests targeting this repository's `main` branch. It installs locked dependencies, runs unit tests and TypeScript checks, performs a non-blocking legacy ESLint audit, audits production dependencies, creates a production build, seeds isolated MongoDB 7 fixtures, and runs Playwright browser smoke and admin/guest workflow tests using Node.js 22.
 
-The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, trusted proxy IP parsing, and branded email rendering/escaping. Playwright browser tests cover public routes, anonymous booking protection, admin sign-in, property-settings edits, housekeeping maintenance availability, and cancellation approval. OAuth, SMTP delivery, Cloudinary uploads, and the final Vercel deployment still require environment-specific acceptance tests.
+The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, trusted proxy IP parsing, and branded email rendering/escaping. Playwright browser tests cover public routes and health/robots responses, anonymous booking protection, property settings and social links, housekeeping maintenance/audit events, cancellation approval, check-in/check-out guards, review moderation, newsletter and cookie consent, safe room archival, room validation, and active-booking lock conflicts. OAuth, SMTP delivery, Cloudinary uploads, and the final Vercel deployment still require environment-specific acceptance tests.
 
 ## Before adapting this for a real property
 
@@ -136,7 +154,7 @@ The automated suite covers booking-input/date validation, authentication-token h
 6. Configure edge/WAF protection for volumetric abuse. Application-level rate limits are shared through MongoDB, but should complement rather than replace network-layer controls.
 7. Configure housekeeping assignees and SMTP delivery, and establish a real staff process for task updates and inspections. Cancellation requests are reviewed by an administrator; this demo has no payment processor or refund ledger, so approval changes booking status but does not move money. Do not accept prepaid bookings until a payment/refund provider and reconciliation process are integrated.
 8. Run lint, typecheck, unit tests, production build, and end-to-end booking/authentication tests in the target environment.
-9. Add backups, monitoring, error reporting, privacy/cookie notices, retention rules, and an incident process.
+9. Configure automated database backups, external uptime checks against `/api/health`, production error reporting, data-retention rules and an incident process. Have the sample privacy and terms content reviewed for the property's actual jurisdiction before launch.
 
 ## Important implementation notes
 

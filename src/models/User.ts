@@ -10,7 +10,8 @@ export interface IUser extends Document {
   verificationTokenExpiry?: number;   // milliseconds timestamp
   resetToken?: string;                // ✅ new
   resetTokenExpiry?: number;          // ✅ new
-  lastLogin?: Date;                   // ✅ added
+  lastLogin?: Date;
+  sessionVersion: number;
 }
 
 const UserSchema = new Schema<IUser>(

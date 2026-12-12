@@ -3,7 +3,9 @@ import mongoose from "mongoose";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
 import Booking from "@/models/Booking";
+import HousekeepingTask from "@/models/HousekeepingTask";
 import { parseBookingDate } from "@/lib/bookingValidation";
+import { expireStalePendingBookings } from "@/lib/checkAvailability";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -26,21 +28,21 @@ export async function GET(req: Request) {
   }
 
   await dbConnect();
-  const filter: Record<string, any> = { status: { $in: ["active", "maintenance"] } };
+  await expireStalePendingBookings();
+  const filter: Record<string, any> = { status: "active" };
+  const housekeepingBlockedIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
+  const blockedIds = new Set(housekeepingBlockedIds.filter((id): id is string => typeof id === "string" && mongoose.isValidObjectId(id)));
   if (featured === "true") filter.isFeatured = true;
   if (checkIn && checkOut) {
     const overlappingRoomIds = await Booking.find({
-      status: { $ne: "cancelled" },
+      status: { $in: ["pending", "confirmed", "checked_in"] },
       checkIn: { $lt: checkOut },
       checkOut: { $gt: checkIn },
     }).distinct("roomId");
-    filter._id = {
-      $nin: overlappingRoomIds
-        .filter((id): id is string => typeof id === "string" && mongoose.isValidObjectId(id))
-        .map((id) => new mongoose.Types.ObjectId(id)),
-    };
+    overlappingRoomIds.forEach((id) => { if (typeof id === "string" && mongoose.isValidObjectId(id)) blockedIds.add(id); });
   }
 
+  filter._id = { $nin: [...blockedIds].map((id) => new mongoose.Types.ObjectId(id)) };
   const rooms = await Room.aggregate([
     { $match: filter },
     {
@@ -48,7 +50,7 @@ export async function GET(req: Request) {
         from: "reviews",
         let: { roomId: { $toString: "$_id" } },
         pipeline: [
-          { $match: { $expr: { $eq: ["$roomId", "$$roomId"] } } },
+          { $match: { $and: [{ $expr: { $eq: ["$roomId", "$$roomId"] } }, { $or: [{ moderationStatus: "approved" }, { moderationStatus: { $exists: false } }] }] } },
           { $group: { _id: null, average: { $avg: "$rating" } } },
         ],
         as: "reviewStats",

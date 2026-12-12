@@ -6,6 +6,10 @@ import Booking from "@/models/Booking";
 import Room from "@/models/Room";
 import User from "@/models/User";
 import Review from "@/models/Review";
+import { expireStalePendingBookings } from "@/lib/checkAvailability";
+import PropertySettings from "@/models/PropertySettings";
+import { getPropertyDateBounds, getPropertyDateKey, getPropertyInstantBounds } from "@/lib/propertyTime";
+import HousekeepingTask from "@/models/HousekeepingTask";
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -17,12 +21,29 @@ export async function GET(req: Request) {
   const range = searchParams.get("range") || "7d";
   const customStart = searchParams.get("start");
   const customEnd = searchParams.get("end");
+  if (range === "custom") {
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    if (!customStart || !customEnd || !datePattern.test(customStart) || !datePattern.test(customEnd)) {
+      return NextResponse.json({ error: "Custom reports require valid start and end dates." }, { status: 400 });
+    }
+    const startCheck = new Date(customStart + "T00:00:00.000Z");
+    const endCheck = new Date(customEnd + "T00:00:00.000Z");
+    if (!Number.isFinite(startCheck.getTime()) || !Number.isFinite(endCheck.getTime()) || startCheck > endCheck ||
+        startCheck.toISOString().slice(0, 10) !== customStart || endCheck.toISOString().slice(0, 10) !== customEnd) {
+      return NextResponse.json({ error: "Custom report start date must be on or before its valid end date." }, { status: 400 });
+    }
+  }
 
   await dbConnect();
+  await expireStalePendingBookings();
 
   const now = new Date();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+  const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone").lean();
+  const timezone = propertySettings?.timezone || "Indian/Mauritius";
+  const { start: todayStart, end: todayEnd } = getPropertyDateBounds(now, timezone);
+  const todayKey = getPropertyDateKey(now, timezone);
+  const propertyYear = Number(todayKey.slice(0, 4));
+  const propertyMonth = todayKey.slice(0, 7);
 
   // Load all rooms once for reuse
   const allRooms = await Room.find().lean();
@@ -31,16 +52,16 @@ export async function GET(req: Request) {
   // ---------- REVENUE DATA (Solid) ----------
   const buildRevenueData = async (startDate: Date, endDate?: Date) => {
     const filter: any = {
-      status: { $ne: "cancelled" },
+      status: { $in: ["confirmed", "checked_in", "checked_out"] },
       createdAt: { $gte: startDate },
     };
     if (endDate) {
-      filter.createdAt.$lte = endDate;
+      filter.createdAt.$lt = endDate;
     }
 
     const dailyTotals = await Booking.aggregate([
       { $match: filter },
-      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "UTC" } }, total: { $sum: "$totalPrice" } } },
+      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone } }, total: { $sum: "$totalPrice" } } },
       { $sort: { _id: 1 } },
     ]);
     return dailyTotals.map((item) => ({ date: item._id as string, total: item.total as number }));
@@ -51,39 +72,46 @@ export async function GET(req: Request) {
   if (range === "all") {
     revenueData = await buildRevenueData(new Date(0));
   } else if (range === "thisYear") {
-    revenueData = await buildRevenueData(new Date(now.getFullYear(), 0, 1));
+    const start = getPropertyInstantBounds(propertyYear + "-01-01", timezone).start;
+    revenueData = await buildRevenueData(start);
   } else if (range === "lastYear") {
-    const start = new Date(now.getFullYear() - 1, 0, 1);
-    const end = new Date(now.getFullYear() - 1, 11, 31, 23, 59, 59);
+    const lastYear = propertyYear - 1;
+    const start = getPropertyInstantBounds(lastYear + "-01-01", timezone).start;
+    const end = getPropertyInstantBounds(propertyYear + "-01-01", timezone).start;
     revenueData = await buildRevenueData(start, end);
   } else if (range === "thisMonth") {
-    revenueData = await buildRevenueData(new Date(now.getFullYear(), now.getMonth(), 1));
+    const start = getPropertyInstantBounds(propertyMonth + "-01", timezone).start;
+    revenueData = await buildRevenueData(start);
   } else if (range === "custom") {
-    const start = customStart ? new Date(customStart) : new Date(0);
-    const end = customEnd ? new Date(customEnd) : now;
-    end.setHours(23, 59, 59, 999);
+    const start = customStart ? getPropertyInstantBounds(customStart, timezone).start : new Date(0);
+    const endDate = customEnd ? new Date(customEnd + "T00:00:00.000Z") : null;
+    if (endDate) endDate.setUTCDate(endDate.getUTCDate() + 1);
+    const end = endDate ? getPropertyInstantBounds(endDate.toISOString().slice(0, 10), timezone).start : undefined;
     revenueData = await buildRevenueData(start, end);
   } else {
-    // default 7 days
-    const start = new Date(now);
-    start.setDate(now.getDate() - 6);
-    start.setHours(0, 0, 0, 0);
+    // default 7 days, using the property's real local midnight rather than UTC midnight
+    const startKey = new Date(todayStart.getTime() - 6 * 86_400_000).toISOString().slice(0, 10);
+    const start = getPropertyInstantBounds(startKey, timezone).start;
     revenueData = await buildRevenueData(start);
   }
 
   // ---------- TODAY CHECK-INS & REVENUE (FIXED) ----------
   const todayCheckinsList = await Booking.find({
     checkIn: { $gte: todayStart, $lt: todayEnd },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in", "checked_out"] },
   })
     .sort({ checkIn: 1 })
     .lean();
 
-  const todayRevenue = todayCheckinsList.reduce((sum, b) => sum + b.totalPrice, 0);
+  const todayRevenueRows = await Booking.aggregate([
+    { $match: { checkIn: { $gte: todayStart, $lt: todayEnd }, status: { $in: ["confirmed", "checked_in", "checked_out"] } } },
+    { $group: { _id: "$roomId", total: { $sum: "$totalPrice" } } },
+  ]);
+  const todayRevenue = todayRevenueRows.reduce((sum, row) => sum + Number(row.total || 0), 0);
 
   const todayCheckoutsList = await Booking.find({
     checkOut: { $gte: todayStart, $lt: todayEnd },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in", "checked_out"] },
   })
     .sort({ checkOut: 1 })
     .lean();
@@ -135,7 +163,7 @@ export async function GET(req: Request) {
   const totalBookings = await Booking.countDocuments();
 
   const allTimeRevenueRows = await Booking.aggregate([
-    { $match: { status: { $ne: "cancelled" } } },
+    { $match: { status: { $in: ["confirmed", "checked_in", "checked_out"] } } },
     { $group: { _id: "$roomId", total: { $sum: "$totalPrice" } } },
   ]);
   const totalRevenue = allTimeRevenueRows.reduce((sum, row) => sum + Number(row.total || 0), 0);
@@ -156,19 +184,25 @@ export async function GET(req: Request) {
 
   // ---------- ROOM STATS ----------
   const totalRooms = allRooms.length;
-  const activeRooms = allRooms.filter((r) => r.status === "active").length;
+  const openHousekeepingRoomIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
+  const openHousekeepingSet = new Set(openHousekeepingRoomIds.map(String));
+  const readyRoomIds = new Set(allRooms.filter((r) => r.status === "active" && !openHousekeepingSet.has(r._id.toString())).map((r) => r._id.toString()));
+  const activeRooms = readyRoomIds.size;
   const inactiveRooms = allRooms.filter((r) => r.status === "inactive").length;
   const maintenanceRooms = allRooms.filter((r) => r.status === "maintenance").length;
+  const housekeepingRooms = allRooms.filter((r) => r.status === "active" && openHousekeepingSet.has(r._id.toString())).length;
 
   const overlapping = await Booking.find({
     checkIn: { $lt: todayEnd },
     checkOut: { $gt: todayStart },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in"] },
   }).distinct("roomId");
 
-  const occupiedCount = overlapping.length;
-  const availableRooms = totalRooms - occupiedCount;
-  const occupancyRate = totalRooms > 0 ? Math.round((occupiedCount / totalRooms) * 100) : 0;
+  const eligibleRoomIds = readyRoomIds;
+  const occupiedActiveRooms = overlapping.filter((id) => eligibleRoomIds.has(String(id)));
+  const occupiedCount = occupiedActiveRooms.length;
+  const availableRooms = Math.max(0, activeRooms - occupiedCount);
+  const occupancyRate = activeRooms > 0 ? Math.round((occupiedCount / activeRooms) * 100) : 0;
 
   // ---------- PENDING BOOKINGS ----------
   const pendingBookingsList = await Booking.find({ status: "pending" })
@@ -223,14 +257,14 @@ export async function GET(req: Request) {
 
   const thisMonthBookings = await Booking.find({
     createdAt: { $gte: firstDayThisMonth },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in", "checked_out"] },
   })
     .select("roomId totalPrice")
     .lean();
 
   const lastMonthBookings = await Booking.find({
     createdAt: { $gte: firstDayLastMonth, $lte: lastDayLastMonth },
-    status: { $ne: "cancelled" },
+    status: { $in: ["confirmed", "checked_in", "checked_out"] },
   })
     .select("roomId totalPrice")
     .lean();
@@ -270,7 +304,7 @@ export async function GET(req: Request) {
   gridEnd.setDate(todayStart.getDate() + 14);
 
   const gridBookings = await Booking.find({
-    status: { $ne: "cancelled" },
+    status: { $in: ["pending", "confirmed", "checked_in"] },
     checkIn: { $lt: gridEnd },
     checkOut: { $gt: todayStart },
   }).select("roomId checkIn checkOut").lean();
@@ -287,6 +321,7 @@ export async function GET(req: Request) {
     const dayStatus = next14Days.map((day) => {
       const dayStart = new Date(day);
       const dayEnd = new Date(day.getTime() + 86400000);
+      if (openHousekeepingSet.has(roomId)) return "housekeeping";
       if (room.status !== "active") return "inactive";
       const isBooked = bookings.some((booking) => new Date(booking.checkIn) < dayEnd && new Date(booking.checkOut) > dayStart);
       return isBooked ? "booked" : "available";
@@ -296,9 +331,9 @@ export async function GET(req: Request) {
 
   // ---------- TODAY REVENUE BREAKDOWN (BY ROOM) ----------
   const todayRevenueBreakdown: Record<string, number> = {};
-  todayCheckinsPopulated.forEach((b) => {
-    const room = b.roomName || "Deleted";
-    todayRevenueBreakdown[room] = (todayRevenueBreakdown[room] || 0) + b.totalPrice;
+  todayRevenueRows.forEach((row) => {
+    const roomName = roomMap.get(String(row._id))?.name || "Deleted";
+    todayRevenueBreakdown[roomName] = (todayRevenueBreakdown[roomName] || 0) + Number(row.total || 0);
   });
 
   // ---------- ALL REVIEWS ----------
@@ -323,11 +358,13 @@ export async function GET(req: Request) {
     todayReviews: todayReviewsList.length,
     totalBookings,
     totalRevenue,
+    currency: propertySettings?.currency || "USD",
     statusCounts,
     totalRooms,
     activeRooms,
     inactiveRooms,
     maintenanceRooms,
+    housekeepingRooms,
     occupiedCount,
     availableRooms,
     occupancyRate,
@@ -352,5 +389,5 @@ export async function GET(req: Request) {
     totalRevenueBreakdownAll, // ⬅️ Added for Total Revenue modal
     totalReviewsCount: totalReviews,
     allReviewsList: allReviewsPopulated,
-  });
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }

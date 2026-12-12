@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { formatCurrency } from "@/lib/formatCurrency";
 import {
   LineChart,
   Line,
@@ -28,6 +29,7 @@ export interface DashboardData {
   todayCheckins: number;
   todayCheckouts: number;
   todayRevenue: number;
+  currency?: string;
   todayNewUsers: number;
   todayReviews: number;
   totalBookings: number;
@@ -37,6 +39,7 @@ export interface DashboardData {
   activeRooms: number;
   inactiveRooms: number;
   maintenanceRooms: number;
+  housekeepingRooms: number;
   occupiedCount: number;
   availableRooms: number;
   occupancyRate: number;
@@ -192,6 +195,8 @@ export const RoomAvailabilityGrid = ({ data }: { data: any[] }) => {
                           ? "bg-cyan-400/80 ring-1 ring-cyan-300"
                           : status === "booked"
                           ? "bg-rose-400/80 ring-1 ring-rose-300"
+                          : status === "housekeeping"
+                          ? "bg-violet-400/80 ring-1 ring-violet-300"
                           : "bg-slate-300/80 ring-1 ring-slate-200"
                       }`}
                       title={`${room.roomName}: ${status}`}
@@ -219,7 +224,7 @@ export const RoomAvailabilityGrid = ({ data }: { data: any[] }) => {
 };
 
 // ---------- Revenue by Room Type Table ----------
-export const RevenueByRoomTypeChart = ({ data }: { data: any[] }) => {
+export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: any[]; currency?: string }) => {
   if (!data || data.length === 0)
     return <p className="text-sm text-slate-500 py-4 text-center">No revenue data available.</p>;
 
@@ -249,8 +254,8 @@ export const RevenueByRoomTypeChart = ({ data }: { data: any[] }) => {
                   {item.roomName}
                   {item.roomType && <span className="text-xs text-slate-400 ml-1">({item.roomType})</span>}
                 </td>
-                <td className="text-right py-3 px-4">${item.thisMonthRevenue.toLocaleString()}</td>
-                <td className="text-right py-3 px-4">${item.lastMonthRevenue.toLocaleString()}</td>
+                <td className="text-right py-3 px-4">{formatCurrency(item.thisMonthRevenue, currency)}</td>
+                <td className="text-right py-3 px-4">{formatCurrency(item.lastMonthRevenue, currency)}</td>
                 <td className={`text-right py-3 px-4 font-medium ${
                   change >= 0 ? "text-emerald-600" : "text-rose-600"
                 }`}>
@@ -269,7 +274,7 @@ export const RevenueByRoomTypeChart = ({ data }: { data: any[] }) => {
 };
 
 // ---------- Custom Tooltip for Revenue Chart ----------
-export const CustomTooltip = ({ active, payload, label }: any) => {
+export const CustomTooltip = ({ active, payload, label, currency = "USD" }: any) => {
   if (active && payload && payload.length) {
     const date = new Date(label + "T00:00:00");
     const formatted = date.toLocaleDateString("en-US", {
@@ -282,7 +287,7 @@ export const CustomTooltip = ({ active, payload, label }: any) => {
       <div className="bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl border border-cyan-100 text-sm">
         <p className="font-medium text-slate-700 mb-1">{formatted}</p>
         <p className="text-cyan-700 font-bold">
-          ${(payload[0]?.value ?? 0).toLocaleString()}
+          {formatCurrency(payload[0]?.value ?? 0, currency)}
         </p>
       </div>
     );
@@ -291,7 +296,7 @@ export const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 // ---------- Revenue Chart (Ocean Styled with Area Gradient) ----------
-export const RevenueChart = ({ data, onRangeChange, currentRange }: any) => {
+export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "USD" }: any) => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
@@ -388,9 +393,9 @@ export const RevenueChart = ({ data, onRangeChange, currentRange }: any) => {
               tick={{ fontSize: 12, fill: "#64748b" }}
               axisLine={false}
               tickLine={false}
-              tickFormatter={(value) => `$${value}`}
+              tickFormatter={(value) => formatCurrency(value, currency)}
             />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={<CustomTooltip currency={currency} />} />
             <Area
               type="monotone"
               dataKey="total"

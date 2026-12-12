@@ -559,7 +559,10 @@ export default function StoryHero() {
         }
 
         // Respect reduced-motion preferences and keep the large background video unloaded.
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const constrainedNetwork = connection?.saveData === true || ["slow-2g", "2g"].includes(connection?.effectiveType || "");
+        if (reducedMotion || constrainedNetwork) {
           setVideoStatus("ready");
           return;
         }

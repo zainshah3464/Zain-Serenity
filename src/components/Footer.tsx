@@ -41,16 +41,36 @@ function GitHubIcon({ size = 18, className = "" }: { size?: number; className?: 
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
-  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com" });
+  const [newsletterConsent, setNewsletterConsent] = useState(false);
+  const [newsletterMessage, setNewsletterMessage] = useState("");
+  const [newsletterBusy, setNewsletterBusy] = useState(false);
+  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com", facebookUrl: "", instagramUrl: "", xUrl: "" });
   useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then((response) => response.ok ? response.json() : null).then((data) => { if (data) setProperty((current) => ({ ...current, ...data })); }).catch(() => undefined); return () => controller.abort(); }, []);
+  const socialLinks = [
+    { icon: FacebookIcon, href: property.facebookUrl, label: "Facebook" },
+    { icon: InstagramIcon, href: property.instagramUrl, label: "Instagram" },
+    { icon: TwitterIcon, href: property.xUrl, label: "X" },
+  ].filter((item) => typeof item.href === "string" && /^https:\/\//i.test(item.href));
   const footerRef = useRef<HTMLElement>(null);
   const isInView = useInView(footerRef, { once: true, margin: "-50px" });
 
-  const handleNewsletter = (e: React.FormEvent) => {
+  const handleNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubscribed(true);
-    setTimeout(() => setSubscribed(false), 3000);
-    setEmail("");
+    if (newsletterBusy) return;
+    setNewsletterBusy(true);
+    setNewsletterMessage("");
+    try {
+      const response = await fetch("/api/newsletter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, consent: newsletterConsent }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to subscribe right now.");
+      setSubscribed(true);
+      setNewsletterMessage(data.message || "You are subscribed.");
+      setEmail("");
+      setNewsletterConsent(false);
+    } catch (error) {
+      setSubscribed(false);
+      setNewsletterMessage(error instanceof Error ? error.message : "Unable to subscribe right now.");
+    } finally { setNewsletterBusy(false); }
   };
 
   // ✅ Staggered fade‑in for columns – ab type-safe hai
@@ -103,6 +123,9 @@ export default function Footer() {
               { href: "/gallery", label: "Gallery" },
               { href: "/about", label: "Our Story" },
               { href: "/contact", label: "Contact" },
+              { href: "/privacy", label: "Privacy" },
+              { href: "/terms", label: "Terms" },
+              { href: "/cookie-preferences", label: "Cookie preferences" },
             ].map((link) => (
               <li key={link.href}>
                 <Link
@@ -147,14 +170,14 @@ export default function Footer() {
         {/* Newsletter & Social */}
         <motion.div custom={3} variants={columnVariants}>
           <h5 className="font-semibold text-gray-800 mb-3">Stay Updated</h5>
-          <form onSubmit={handleNewsletter} className="flex gap-2 mb-4">
+          <form onSubmit={handleNewsletter} className="flex flex-wrap gap-2 mb-4">
             <input
               type="email"
               required
               placeholder="Your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="flex-1 bg-white/60 backdrop-blur-sm border border-white/80 rounded-xl px-3 py-2 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-teal-500 transition-all"
+              className="min-w-0 flex-1 bg-white/60 backdrop-blur-sm border border-white/80 rounded-xl px-3 py-2 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-teal-500 transition-all"
             />
             <motion.button
               whileHover={{ scale: 1.1 }}
@@ -162,7 +185,7 @@ export default function Footer() {
               type="submit"
               className="bg-teal-600 hover:bg-teal-700 text-white p-2 rounded-xl transition shadow relative overflow-hidden"
             >
-              <Send size={16} />
+              {newsletterBusy ? <span className="text-xs">…</span> : <Send size={16} />}
               <motion.div
                 className="absolute inset-0 bg-white/20 rounded-xl"
                 initial={{ scale: 0, opacity: 0 }}
@@ -170,37 +193,46 @@ export default function Footer() {
                 transition={{ duration: 0.4 }}
               />
             </motion.button>
+            <label className="w-full flex items-start gap-2 text-xs leading-5 text-gray-500">
+              <input type="checkbox" required checked={newsletterConsent} onChange={(event) => setNewsletterConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-teal-700" />
+              <span>I agree to receive occasional property updates by email. I can unsubscribe at any time.</span>
+            </label>
           </form>
-          {subscribed && (
+          {newsletterMessage && (
             <motion.p
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="text-xs text-teal-600 mb-2"
+              role="status"
+              aria-live="polite"
+              className={`text-xs mb-2 ${subscribed ? "text-teal-600" : "text-rose-600"}`}
             >
-              🎉 Subscribed!
+              {newsletterMessage}
             </motion.p>
           )}
 
-          <h5 className="font-semibold text-gray-800 mb-2 mt-4">Follow Us</h5>
-          <div className="flex gap-3 text-teal-600">
-            {[
-              { icon: FacebookIcon, href: "#", label: "Facebook" },
-              { icon: InstagramIcon, href: "#", label: "Instagram" },
-              { icon: TwitterIcon, href: "#", label: "Twitter" },
-            ].map(({ icon: Icon, href, label }) => (
-              <motion.a
-                key={label}
-                href={href}
-                className="hover:text-teal-800 transition bg-white/50 p-2 rounded-full"
-                whileHover={{ scale: 1.2, rotate: 5 }}
-                whileTap={{ scale: 0.9 }}
-                title={label}
-              >
-                <Icon size={18} />
-              </motion.a>
-            ))}
-          </div>
+          {socialLinks.length > 0 && (
+            <>
+              <h5 className="font-semibold text-gray-800 mb-2 mt-4">Follow Us</h5>
+              <div className="flex gap-3 text-teal-600">
+                {socialLinks.map(({ icon: Icon, href, label }) => (
+                  <motion.a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="hover:text-teal-800 transition bg-white/50 p-2 rounded-full"
+                    whileHover={{ scale: 1.2, rotate: 5 }}
+                    whileTap={{ scale: 0.9 }}
+                    title={label}
+                  >
+                    <Icon size={18} />
+                  </motion.a>
+                ))}
+              </div>
+            </>
+          )}
         </motion.div>
       </div>
 
@@ -217,23 +249,23 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-3 text-gray-500">
             <Terminal size={16} className="text-teal-600" />
-            <span>Developed by</span>
+            <span>Built by</span>
             <a
-              href="https://zain-main-web.vercel.app/"
+              href="https://github.com/ceylivo"
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-teal-600 hover:text-teal-700 transition relative group"
             >
-              Zain Shah
+              Ceylivo Studio
               <motion.span
                 className="absolute left-0 bottom-0 h-[1px] bg-teal-500 w-0 group-hover:w-full transition-all duration-300"
               />
             </a>
             <div className="flex items-center gap-2 ml-2">
               {[
-                { icon: GitHubIcon, href: "https://github.com/zainshah3464", label: "GitHub" },
-                { icon: InstagramIcon, href: "https://www.instagram.com/zainshah3464", label: "Instagram" },
-                { icon: Mail, href: "mailto:zainshahzs110@gmail.com", label: "Email" },
+                { icon: GitHubIcon, href: "https://github.com/ceylivo", label: "GitHub" },
+                { icon: InstagramIcon, href: "mailto:hello.ceylivo@gmail.com", label: "Studio email" },
+                { icon: Mail, href: "mailto:hello.ceylivo@gmail.com", label: "Email" },
               ].map(({ icon: Icon, href, label }) => (
                 <motion.a
                   key={label}

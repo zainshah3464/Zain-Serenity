@@ -11,6 +11,7 @@ interface Room {
   _id: string;
   name: string;
   price: number;
+  discount?: number;
   image: string;
   isNew?: boolean;
   isFeatured?: boolean;

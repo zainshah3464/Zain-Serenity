@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { formatStayDate } from "@/lib/formatStayDate";
+import { formatCurrency } from "@/lib/formatCurrency";
 import {
   Search,
   ChevronDown,
@@ -21,6 +23,7 @@ interface Booking {
   checkIn: string;
   checkOut: string;
   totalPrice: number;
+  currency?: string;
   status: string;
   guests: number;
   children?: number;
@@ -47,6 +50,8 @@ export default function AdminBookings() {
   const [currentPage, setCurrentPage] = useState(1);
 
   // Fetch bookings
+  const exportBookings = () => { window.location.href = "/api/admin/bookings/export"; };
+
   const fetchBookings = async () => {
     setRefreshing(true);
     try {
@@ -83,10 +88,7 @@ export default function AdminBookings() {
   // Update booking status
   const updateStatus = async (id: string, newStatus: string) => {
     const booking = bookings.find((b) => b._id === id);
-    if (!booking || booking.status !== "pending") {
-      alert("Booking is already finalized.");
-      return;
-    }
+    if (!booking) return;
     try {
       const res = await fetch(`/api/admin/bookings/${id}`, {
         method: "PATCH",
@@ -499,6 +501,10 @@ export default function AdminBookings() {
                 <option value="pending">Pending</option>
                 <option value="confirmed">Confirmed</option>
                 <option value="cancelled">Cancelled</option>
+                <option value="checked_in">Checked in</option>
+                <option value="checked_out">Checked out</option>
+                <option value="no_show">No-show</option>
+                <option value="expired">Expired</option>
               </select>
             </div>
 
@@ -718,27 +724,27 @@ export default function AdminBookings() {
                         </h3>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold capitalize ${
-                            b.status === "confirmed"
+                            ["confirmed", "checked_in", "checked_out"].includes(b.status)
                               ? "bg-emerald-100 text-emerald-700"
-                              : b.status === "cancelled"
+                              : ["cancelled", "no_show", "expired"].includes(b.status)
                               ? "bg-rose-100 text-rose-700"
                               : "bg-amber-100 text-amber-700"
                           }`}
                         >
-                          {b.status}
+                          {b.status.replaceAll("_", " ")}
                         </span>
                       </div>
                       <p className="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">
                         {b.userEmail || "—"}
                       </p>
                       <p className="text-xs sm:text-sm text-slate-500">
-                        {new Date(b.checkIn).toLocaleDateString()} →{" "}
-                        {new Date(b.checkOut).toLocaleDateString()}
+                        {formatStayDate(b.checkIn)} →{" "}
+                        {formatStayDate(b.checkOut)}
                       </p>
                     </div>
                     <div className="flex items-center gap-4 mt-2 sm:mt-0">
                       <span className="text-cyan-700 font-bold text-lg sm:text-xl">
-                        ${b.totalPrice}
+                        {formatCurrency(b.totalPrice, b.currency || "USD")}
                       </span>
                       <motion.div
                         animate={{ rotate: expandedId === b._id ? 180 : 0 }}
@@ -787,9 +793,9 @@ export default function AdminBookings() {
                           </div>
                         </div>
 
-                        {b.status === "pending" && (
+                        {(b.status === "pending" || b.status === "confirmed" || b.status === "checked_in") && (
                           <div className="flex gap-2 pt-2">
-                            <motion.button
+                            {b.status === "pending" && <motion.button
                               whileHover={{ scale: 1.02 }}
                               whileTap={{ scale: 0.98 }}
                               onClick={(e) => {
@@ -799,8 +805,8 @@ export default function AdminBookings() {
                               className="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-md active:bg-emerald-700"
                             >
                               Confirm
-                            </motion.button>
-                            <motion.button
+                            </motion.button>}
+                            {b.status === "pending" && <motion.button
                               whileHover={{ scale: 1.02 }}
                               whileTap={{ scale: 0.98 }}
                               onClick={(e) => {
@@ -810,7 +816,12 @@ export default function AdminBookings() {
                               className="bg-rose-500 hover:bg-rose-600 text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition shadow-md active:bg-rose-700"
                             >
                               Cancel
-                            </motion.button>
+                            </motion.button>}
+                            {b.status === "confirmed" && <>
+                              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "checked_in"); }} className="rounded-xl bg-cyan-700 px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-cyan-800">Check in</motion.button>
+                              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "no_show"); }} className="rounded-xl bg-slate-600 px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-slate-700">Mark no-show</motion.button>
+                            </>}
+                            {b.status === "checked_in" && <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "checked_out"); }} className="rounded-xl bg-cyan-700 px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-cyan-800">Check out</motion.button>}
                           </div>
                         )}
                       </motion.div>
