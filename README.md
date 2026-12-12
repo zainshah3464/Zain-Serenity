@@ -32,11 +32,11 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 ### Property administration
 - Admin dashboard with booking and room insights.
 - Room and gallery management, including Cloudinary-backed image uploads.
-- Property settings for tax rate, currency, check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services.
-- Booking lifecycle management (pending expiry, confirmation, check-in, check-out and no-show), CSV exports, guest/user administration, and housekeeping with due dates, assignees, overdue visibility and maintenance availability blocking.
-- Enquiry inbox with follow-up statuses and internal notes, persistent contact submissions, newsletter registration, and an administrative activity history.
+- Property settings for tax rate, currency, property time zone, configured check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services. Check-in and check-out transitions enforce the configured local property times.
+- Booking lifecycle management (pending expiry, confirmation, check-in, check-out and no-show), property-local stay-time validation, CSV exports, guest/user administration with reservation-history protection, and housekeeping with due dates, assignees, overdue visibility and maintenance availability blocking.
+- Enquiry inbox with follow-up statuses and internal notes, persistent contact submissions, newsletter registration with explicit opt-in and consent timestamps, and an administrative activity history.
 - Editable homepage hero and About introduction/timeline, property-local time-zone settings, and a guided demo workspace with an optional read-only switch.
-- Google Analytics 4 integration when configured.
+- Optional Google Analytics 4 integration with opt-in consent, browser preference controls, consent revocation, and client-side route tracking when configured.
 
 ## Technology
 
@@ -139,7 +139,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## CI checks
 
-The GitHub Actions workflow in `.github/workflows/quality.yml` runs on pushes and pull requests targeting this repository's `main` branch. It installs locked dependencies, runs unit tests and TypeScript checks, audits production dependencies, and creates a production build using Node.js 22 and MongoDB 7.
+The GitHub Actions workflow in `.github/workflows/quality.yml` runs on pushes and pull requests targeting this repository's `main` branch. It installs locked dependencies, runs unit tests and TypeScript checks, performs a non-blocking legacy ESLint audit, audits production dependencies, creates a production build, seeds isolated MongoDB 7 fixtures, and runs Playwright browser smoke and admin/guest workflow tests using Node.js 22.
 
 The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, trusted proxy IP parsing, and branded email rendering/escaping. Playwright browser tests cover public routes, anonymous booking protection, admin sign-in, property-settings edits, housekeeping maintenance availability, and cancellation approval. OAuth, SMTP delivery, Cloudinary uploads, and the final Vercel deployment still require environment-specific acceptance tests.
 
