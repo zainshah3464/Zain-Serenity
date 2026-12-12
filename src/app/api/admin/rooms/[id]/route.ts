@@ -73,8 +73,15 @@ export async function PUT(
     if (typeof safeUpdate.name === "string") safeUpdate.name = safeUpdate.name.trim();
     if (typeof safeUpdate.description === "string") safeUpdate.description = safeUpdate.description.trim();
     if (safeUpdate.status === "active" && await HousekeepingTask.exists({ roomId: id, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } })) return NextResponse.json({ error: "Complete all open housekeeping tasks before making this room available." }, { status: 409 });
-    const room = await Room.findByIdAndUpdate(id, { $set: safeUpdate }, { new: true, runValidators: true });
-    if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
+    const room = await Room.findOneAndUpdate(
+      { _id: id, $or: [{ bookingLockUntil: { $lte: new Date() } }, { bookingLockUntil: { $exists: false } }] },
+      { $set: safeUpdate },
+      { new: true, runValidators: true },
+    );
+    if (!room) {
+      const exists = await Room.exists({ _id: id });
+      return NextResponse.json({ error: exists ? "A booking is being processed for this room. Retry the edit shortly." : "Room not found." }, { status: exists ? 409 : 404 });
+    }
     await AdminAuditLog.create({ actorId: (await getServerSession(authOptions))?.user?.id || "unknown", action: "room.updated", entityType: "room", entityId: id, summary: "Room details updated" });
     return NextResponse.json(room, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
@@ -95,7 +102,7 @@ export async function DELETE(
   await dbConnect();
 
   try {
-    const room = await Room.findById(id);
+    const room = await Room.findById(id).select("_id");
     if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
     const [hasBookings, hasReviews, hasHousekeeping] = await Promise.all([
       Booking.exists({ roomId: id }),
@@ -103,11 +110,13 @@ export async function DELETE(
       HousekeepingTask.exists({ roomId: id }),
     ]);
     const hasHistory = Boolean(hasBookings || hasReviews || hasHousekeeping);
+    const unlockedFilter = { _id: id, $or: [{ bookingLockUntil: { $lte: new Date() } }, { bookingLockUntil: { $exists: false } }] };
     if (hasHistory) {
-      room.status = "inactive";
-      await room.save();
+      const result = await Room.updateOne(unlockedFilter, { $set: { status: "inactive" } });
+      if (!result.matchedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the archive shortly." }, { status: 409 });
     } else {
-      await Room.deleteOne({ _id: id });
+      const result = await Room.deleteOne(unlockedFilter);
+      if (!result.deletedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the deletion shortly." }, { status: 409 });
     }
     const actor = await getServerSession(authOptions);
     await AdminAuditLog.create({ actorId: actor?.user?.id || "unknown", action: hasHistory ? "room.archived" : "room.deleted", entityType: "room", entityId: id, summary: hasHistory ? "Room archived to preserve reservation history" : "Room deleted" });
@@ -143,8 +152,15 @@ export async function PATCH(
 
   try {
     if (!Object.keys(updateFields).length) return NextResponse.json({ error: "No changes supplied." }, { status: 400 });
-    const room = await Room.findByIdAndUpdate(id, { $set: updateFields }, { new: true, runValidators: true });
-    if (!room) return NextResponse.json({ error: "Room not found." }, { status: 404 });
+    const room = await Room.findOneAndUpdate(
+      { _id: id, $or: [{ bookingLockUntil: { $lte: new Date() } }, { bookingLockUntil: { $exists: false } }] },
+      { $set: updateFields },
+      { new: true, runValidators: true },
+    );
+    if (!room) {
+      const exists = await Room.exists({ _id: id });
+      return NextResponse.json({ error: exists ? "A booking is being processed for this room. Retry the update shortly." : "Room not found." }, { status: exists ? 409 : 404 });
+    }
     const actor = await getServerSession(authOptions);
     await AdminAuditLog.create({ actorId: actor?.user?.id || "unknown", action: "room.updated", entityType: "room", entityId: id, summary: "Room status or presentation flags updated", metadata: updateFields });
     return NextResponse.json(room, { headers: { "Cache-Control": "private, no-store" } });

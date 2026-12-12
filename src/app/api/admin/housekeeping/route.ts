@@ -50,8 +50,16 @@ export async function POST(request: Request) {
   await dbConnect();
   const room = await Room.findById(roomId).select("_id status").lean();
   if (!room) return NextResponse.json({ error: "Room not found." }, { status: 404 });
-  const roomBlock = await Room.updateOne({ _id: roomId, status: "active" }, { $set: { status: "maintenance" } });
-  const task = await HousekeepingTask.create({ roomId, notes, dueAt, assignedToName, assignedToEmail, updatedBy: session.user.id, status: "needs_cleaning", roomWasActive: roomBlock.modifiedCount > 0 });
+  let roomWasActive = false;
+  if (room.status === "active") {
+    const roomBlock = await Room.updateOne(
+      { _id: roomId, status: "active", $or: [{ bookingLockUntil: { $lte: new Date() } }, { bookingLockUntil: { $exists: false } }] },
+      { $set: { status: "maintenance" } },
+    );
+    if (!roomBlock.matchedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the housekeeping assignment shortly." }, { status: 409 });
+    roomWasActive = roomBlock.modifiedCount > 0;
+  }
+  const task = await HousekeepingTask.create({ roomId, notes, dueAt, assignedToName, assignedToEmail, updatedBy: session.user.id, status: "needs_cleaning", roomWasActive });
   await AdminAuditLog.create({ actorId: session.user.id, action: "housekeeping.task_created", entityType: "housekeeping_task", entityId: task._id.toString(), summary: "Housekeeping task created", metadata: { roomId, assignedToName, dueAt } });
   const roomName = (await Room.findById(roomId).select("name").lean())?.name || "Room";
   let notificationSent = false;
@@ -94,10 +102,18 @@ export async function PATCH(request: Request) {
   if (assignedToEmail !== undefined) updates.assignedToEmail = assignedToEmail;
   if (["needs_cleaning", "in_progress", "maintenance"].includes(String(status)) && currentTask.status === "inspected" && room?.status === "active") {
     updates.roomWasActive = true;
-    await Room.updateOne({ _id: currentTask.roomId, status: "active" }, { $set: { status: "maintenance" } });
+    const blocked = await Room.updateOne(
+      { _id: currentTask.roomId, status: "active", $or: [{ bookingLockUntil: { $lte: new Date() } }, { bookingLockUntil: { $exists: false } }] },
+      { $set: { status: "maintenance" } },
+    );
+    if (!blocked.matchedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the task update shortly." }, { status: 409 });
   } else if (status === "maintenance" && currentTask.status !== "maintenance" && room?.status === "active") {
     updates.roomWasActive = true;
-    await Room.updateOne({ _id: currentTask.roomId, status: "active" }, { $set: { status: "maintenance" } });
+    const blocked = await Room.updateOne(
+      { _id: currentTask.roomId, status: "active", $or: [{ bookingLockUntil: { $lte: new Date() } }, { bookingLockUntil: { $exists: false } }] },
+      { $set: { status: "maintenance" } },
+    );
+    if (!blocked.matchedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the task update shortly." }, { status: 409 });
   }
   const task = await HousekeepingTask.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true }).lean();
   if (!task) return NextResponse.json({ error: "Housekeeping task not found." }, { status: 404 });

@@ -172,3 +172,15 @@ test("admin archives rooms with reservation history instead of deleting linked r
   expect(room.ok()).toBeTruthy();
   expect((await room.json()).status).toBe("inactive");
 });
+
+
+test("admin room and housekeeping changes respect an active booking lock", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_4, process.env.E2E_ADMIN_PASSWORD_4);
+  const roomId = "650000000000000000000017";
+  const deletion = await page.request.delete(`/api/admin/rooms/${roomId}`);
+  expect(deletion.status()).toBe(409);
+  const edit = await page.request.put(`/api/admin/rooms/${roomId}`, { data: { status: "inactive" } });
+  expect(edit.status()).toBe(409);
+  const task = await page.request.post("/api/admin/housekeeping", { data: { roomId, notes: "E2E lock guard verification" } });
+  expect(task.status()).toBe(409);
+});
