@@ -32,7 +32,7 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 ### Property administration
 - Admin dashboard with booking and room insights.
 - Room and gallery management, including Cloudinary-backed image uploads.
-- Property settings for tax rate, currency, property time zone, configured check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services. Check-in and check-out transitions enforce the configured local property times.
+- Property settings for contact details, configurable social profiles, tax rate, currency, property time zone, configured check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services. Check-in and check-out transitions enforce the configured local property times.
 - Booking lifecycle management (pending expiry, confirmation, check-in, check-out and no-show), property-local stay-time validation, CSV exports, guest/user administration with reservation-history protection, and housekeeping with due dates, assignees, overdue visibility and maintenance availability blocking.
 - Enquiry inbox with follow-up statuses and internal notes, persistent contact submissions, newsletter registration with explicit opt-in and consent timestamps, and an administrative activity history.
 - Editable homepage hero and About introduction/timeline, property-local time-zone settings, and a guided demo workspace with an optional read-only switch.
