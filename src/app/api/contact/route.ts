@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   await dbConnect();
   const enquiry = await Enquiry.create({ name, email, message, subject: typeof body.subject === "string" ? body.subject.trim().slice(0, 160) : "", source: "contact-form" });
   const delivery = await sendTrackedEmail({
-    to: process.env.EMAIL_USER || "unconfigured@example.invalid",
+    to: process.env.EMAIL_USER || "",
     subject: `New enquiry from ${name.replace(/[\\r\\n]/g, " ")}`,
     text: ["Name: " + name, "Email: " + email, "Message:", message].join("\\n"),
     replyTo: email,

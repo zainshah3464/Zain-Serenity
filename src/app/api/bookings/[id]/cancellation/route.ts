@@ -36,7 +36,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       PropertySettings.findOne({ key: "default" }).select("contactEmail propertyName").lean(),
     ]);
     await sendTrackedEmail({
-      to: property?.contactEmail || process.env.EMAIL_USER || "unconfigured@example.invalid",
+      to: property?.contactEmail || process.env.EMAIL_USER || "",
       subject: "Cancellation request received · " + (property?.propertyName || "Property"),
       text: ["A guest has requested a booking cancellation.", "Booking: " + id, "Guest: " + (user?.name || "Guest") + " (" + (user?.email || "unknown") + ")", "Reason: " + reason].join("\\n"),
       template: "cancellation_request", bookingId: id, actorId: session.user.id,
