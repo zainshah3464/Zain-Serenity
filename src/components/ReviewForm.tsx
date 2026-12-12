@@ -64,7 +64,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
         body: JSON.stringify({ roomId, rating, comment }),
       });
       if (res.ok) {
-        setMessage("Review submitted! Thank you.");
+        setMessage("Review submitted. It will appear after the property team approves it. Thank you!");
         setMessageType("success");
         setComment("");
         setRating(0);

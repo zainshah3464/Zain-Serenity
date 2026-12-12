@@ -2,7 +2,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { trackSelectItem } from "@/lib/ga4"; // ← GA4 tracking import
+import { trackSelectItem } from "@/lib/ga4";
+import { formatCurrency } from "@/lib/formatCurrency";
+import { useEffect, useState } from "react";
+
+let propertyCurrencyPromise: Promise<string> | null = null;
+function loadPropertyCurrency() {
+  if (!propertyCurrencyPromise) {
+    propertyCurrencyPromise = fetch("/api/property-settings", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((settings) => settings?.currency && /^[A-Z]{3}$/i.test(settings.currency) ? settings.currency.toUpperCase() : "USD")
+      .catch(() => "USD");
+  }
+  return propertyCurrencyPromise;
+}
 
 interface RoomProps {
   _id: string;
@@ -13,18 +26,29 @@ interface RoomProps {
   isFeatured?: boolean;
   isNew?: boolean;
   rating?: number;
+  discount?: number;
   index?: number;
 }
 
 export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?: number }) {
   const isMaintenance = room.status === "maintenance";
+  const [currency, setCurrency] = useState("USD");
+  useEffect(() => {
+    let active = true;
+    loadPropertyCurrency().then((value) => { if (active) setCurrency(value); });
+    return () => { active = false; };
+  }, []);
+  const discount = Math.min(100, Math.max(0, Number(room.discount || 0)));
+  const displayPrice = room.price * (1 - discount / 100);
+  const formattedPrice = formatCurrency(displayPrice, currency);
 
   // GA4: select_item event handler
   const handleSelect = () => {
     trackSelectItem({
       item_id: room._id,
       item_name: room.name,
-      price: room.price,
+      price: displayPrice,
+      currency,
       item_category: (room as any).roomType || "room",
     });
   };
@@ -114,7 +138,8 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
               transition={{ delay: 0.2 }}
               className="text-teal-600 font-extrabold mt-1 text-lg md:text-xl"
             >
-              ${room.price}
+              {formattedPrice}
+              {discount > 0 && <span className="ml-2 text-xs font-medium text-slate-400 line-through">{formatCurrency(room.price, currency)}</span>}
               <span className="text-xs text-gray-500 font-normal ml-1">/night</span>
             </motion.p>
           </div>

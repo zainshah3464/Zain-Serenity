@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
+import { formatCurrency } from "@/lib/formatCurrency";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -21,6 +22,8 @@ const VIEW_OPTIONS = [
 export default function NewRoom() {
   const router = useRouter();
   const [step, setStep] = useState(1);
+  const [currency, setCurrency] = useState("USD");
+  useEffect(() => { let active = true; fetch("/api/property-settings", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((settings) => { if (active && settings?.currency) setCurrency(String(settings.currency).toUpperCase()); }).catch(() => undefined); return () => { active = false; }; }, []);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
@@ -243,7 +246,7 @@ export default function NewRoom() {
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
-                    <DollarSign size={16} className="text-cyan-500" /> Price per Night ($) <span className="text-red-400">*</span>
+                    <DollarSign size={16} className="text-cyan-500" /> Price per Night ({currency}) <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="number"
@@ -688,7 +691,7 @@ export default function NewRoom() {
                     {form.bedType}
                   </li>
                   <li>
-                    <span className="font-medium">Price:</span> ${form.price || 0}/night
+                    <span className="font-medium">Price:</span> {formatCurrency(Number(form.price) || 0, currency)}/night
                   </li>
                   <li>
                     <span className="font-medium">View:</span>{" "}

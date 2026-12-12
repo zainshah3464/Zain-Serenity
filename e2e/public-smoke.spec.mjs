@@ -32,3 +32,25 @@ test("booking API rejects anonymous booking attempts", async ({ request }) => {
   const response = await request.post("/api/bookings", { data: {} });
   expect(response.status()).toBe(401);
 });
+
+
+test("robots.txt keeps private guest and admin routes out of search indexing", async ({ request }) => {
+  const response = await request.get("/robots.txt");
+  expect(response.status()).toBe(200);
+  const body = await response.text();
+  expect(body).toContain("Disallow: /admin");
+  expect(body).toContain("Disallow: /my-bookings");
+  expect(body).toContain("Disallow: /api");
+  expect(body).toContain("Sitemap:");
+});
+
+
+test("health endpoint reports database readiness without caching", async ({ request }) => {
+  const response = await request.get("/api/health");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  const health = await response.json();
+  expect(health.status).toBe("ok");
+  expect(health.database).toBe("connected");
+  expect(health.responseTimeMs).toEqual(expect.any(Number));
+});

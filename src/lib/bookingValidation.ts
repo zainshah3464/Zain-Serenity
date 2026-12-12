@@ -11,11 +11,11 @@ export function validateBookingInput(input: {
   checkOut: unknown;
   guests: unknown;
   children?: unknown;
-}) {
+}, propertyToday = new Date()) {
   const errors: string[] = [];
   const checkIn = parseBookingDate(input.checkIn);
   const checkOut = parseBookingDate(input.checkOut);
-  const today = new Date();
+  const today = new Date(propertyToday);
   today.setUTCHours(0, 0, 0, 0);
 
   if (!checkIn) errors.push("Check-in date must be a valid YYYY-MM-DD date.");

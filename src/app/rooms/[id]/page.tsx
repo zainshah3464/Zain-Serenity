@@ -3,11 +3,19 @@ import Room from "@/models/Room";
 import Review from "@/models/Review";
 import User from "@/models/User";
 import Booking from "@/models/Booking";
+import mongoose from "mongoose";
+import type { Metadata } from "next";
+import PropertySettings from "@/models/PropertySettings";
+import { getPropertyDateBounds } from "@/lib/propertyTime";
+import { expireStalePendingBookings } from "@/lib/checkAvailability";
 import RoomDetailContent from "@/components/RoomDetailContent";
 
 async function getRoom(id: string) {
+  if (!mongoose.isValidObjectId(id)) return null;
   await dbConnect();
-  const room = await Room.findById(id).lean();
+  const room = await Room.findOne({ _id: id, status: "active" })
+    .select("name description price image images capacity amenities isFeatured isNewRoom view rating roomType bedType size discount")
+    .lean();
   if (!room) return null;
   const plain = JSON.parse(JSON.stringify(room));
   plain.isNew = plain.isNewRoom;
@@ -17,43 +25,59 @@ async function getRoom(id: string) {
 
 async function getReviews(roomId: string) {
   await dbConnect();
-  const reviews = await Review.find({ roomId })
+  const reviews = await Review.find({ roomId, $or: [{ moderationStatus: "approved" }, { moderationStatus: { $exists: false } }] })
+    .select("rating comment createdAt userId")
     .sort({ createdAt: -1 })
+    .limit(50)
     .lean();
-  const plain = JSON.parse(JSON.stringify(reviews));
-
-  // Fix: explicitly collect string userIds
   const userIds: string[] = [...new Set(
-    plain
-      .map((r: any) => r.userId?.toString())
-      .filter(Boolean)
-  )] as string[];
-
-  const users = userIds.length > 0
-    ? await User.find({ _id: { $in: userIds } }).select("name email").lean()
+    reviews.map((review) => String(review.userId || "")).filter(Boolean)
+  )];
+  const users = userIds.length
+    ? await User.find({ _id: { $in: userIds } }).select("name").lean()
     : [];
-  const userMap: Record<string, { name: string; email: string }> = {};
-  users.forEach((u: any) => {
-    userMap[u._id.toString()] = { name: u.name, email: u.email };
-  });
-
-  return plain.map((r: any) => ({
-    ...r,
-    user: r.userId ? userMap[r.userId.toString()] || null : null,
-    userId: r.userId?.toString(),
+  const userMap = new Map(users.map((user) => [user._id.toString(), user.name]));
+  return reviews.map((review) => ({
+    _id: review._id.toString(),
+    rating: review.rating,
+    comment: review.comment,
+    createdAt: review.createdAt.toISOString(),
+    user: review.userId ? { name: userMap.get(String(review.userId)) || "Guest" } : null,
   }));
 }
 
-async function getUpcomingBookings(roomId: string) {
+async function getUpcomingBookings(roomId: string, timezone: string) {
   await dbConnect();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  await expireStalePendingBookings();
+  const { start: today } = getPropertyDateBounds(new Date(), timezone);
   const bookings = await Booking.find({
     roomId,
     checkOut: { $gte: today },
-    status: { $ne: "cancelled" },
-  }).sort({ checkIn: 1 }).lean();
-  return JSON.parse(JSON.stringify(bookings));
+    status: { $in: ["pending", "confirmed", "checked_in"] },
+  })
+    .select("checkIn checkOut status")
+    .sort({ checkIn: 1 })
+    .limit(180)
+    .lean();
+  return bookings.map((booking) => ({
+    checkIn: booking.checkIn.toISOString(),
+    checkOut: booking.checkOut.toISOString(),
+    status: booking.status,
+  }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const room = await getRoom(id);
+  if (!room) return { title: "Room unavailable" };
+  const settings = await PropertySettings.findOne({ key: "default" }).select("propertyName").lean();
+  const propertyName = settings?.propertyName || "Zain’s Serenity";
+  const image = room.images?.[0] || room.image;
+  return {
+    title: `${room.name} | ${propertyName}`,
+    description: String(room.description || "Explore this room and check availability.").slice(0, 160),
+    openGraph: { title: `${room.name} | ${propertyName}`, description: String(room.description || "").slice(0, 160), ...(image ? { images: [image] } : {}) },
+  };
 }
 
 export default async function RoomDetailPage({
@@ -62,24 +86,17 @@ export default async function RoomDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-
   const room = await getRoom(id);
   if (!room) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white via-teal-50/20 to-white">
-        <p className="text-gray-500 text-xl">Room not found.</p>
+        <p className="text-gray-500 text-xl">Room not found or currently unavailable.</p>
       </div>
     );
   }
-
-  const reviews = await getReviews(id);
-  const upcomingBookings = await getUpcomingBookings(id);
-
-  return (
-    <RoomDetailContent
-      room={room}
-      reviews={reviews}
-      upcomingBookings={upcomingBookings}
-    />
-  );
+  const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone currency").lean();
+  const propertyTimezone = propertySettings?.timezone || "Indian/Mauritius";
+  const propertyCurrency = propertySettings?.currency || "USD";
+  const [reviews, upcomingBookings] = await Promise.all([getReviews(id), getUpcomingBookings(id, propertyTimezone)]);
+  return <RoomDetailContent room={room} reviews={reviews} upcomingBookings={upcomingBookings} propertyTimezone={propertyTimezone} propertyCurrency={propertyCurrency} />;
 }

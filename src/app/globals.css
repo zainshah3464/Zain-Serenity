@@ -64,3 +64,19 @@ body {
 /* Admin uses the existing ocean-blue / cyan dashboard palette. */
 .admin-theme { --admin-primary:#05668d; --admin-accent:#00a8cc; --admin-surface:#f3fbfd; --admin-border:#d8eef3; background:linear-gradient(135deg,#f3fbfd 0%,#fff 52%,#eef9fb 100%); }
 .admin-theme :where(button,a,input,select,textarea):focus-visible { outline:2px solid var(--admin-accent); outline-offset:2px; }
+
+
+/* Accessible focus and reduced-motion defaults for keyboard and vestibular comfort. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid rgba(8, 145, 178, 0.85);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

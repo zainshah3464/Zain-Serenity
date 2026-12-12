@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import dbConnect from "@/lib/dbConnect";
+import AdminAuditLog from "@/models/AdminAuditLog";
 
 export const runtime = "nodejs";
 cloudinary.config({
@@ -37,17 +39,23 @@ export async function POST(req: Request) {
   if (!validateSignature(buffer)) return NextResponse.json({ error: "The uploaded file content does not match its image type." }, { status: 415 });
 
   try {
-    const result = await new Promise<{ secure_url: string }>((resolve, reject) => {
+    const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
       cloudinary.uploader.upload_stream({
         folder: "guesthouse-rooms", resource_type: "image",
         allowed_formats: ["jpg", "jpeg", "png", "webp"],
         transformation: { quality: "auto", fetch_format: "auto" },
       }, (error, uploaded) => {
-        if (error || !uploaded?.secure_url) reject(error || new Error("Upload did not return a secure URL."));
-        else resolve({ secure_url: uploaded.secure_url });
+        if (error || !uploaded?.secure_url || !uploaded.public_id) reject(error || new Error("Upload did not return a secure URL and asset ID."));
+        else resolve({ secure_url: uploaded.secure_url, public_id: uploaded.public_id });
       }).end(buffer);
     });
-    return NextResponse.json({ url: result.secure_url });
+    await dbConnect();
+    try {
+      await AdminAuditLog.create({ actorId: session.user.id, action: "media.room_image_uploaded", entityType: "cloudinary_asset", entityId: result.public_id, summary: "Room image uploaded to media storage", metadata: { publicId: result.public_id } });
+    } catch (auditError) {
+      console.error("Room image upload audit record failed:", auditError);
+    }
+    return NextResponse.json({ url: result.secure_url, publicId: result.public_id });
   } catch (error) {
     console.error("Cloudinary upload failed:", error);
     return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 502 });

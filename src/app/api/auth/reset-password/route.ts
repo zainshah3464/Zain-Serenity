@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const passwordHash = await bcrypt.hash(newPassword, 12);
   const user = await User.findOneAndUpdate(
     { email, $or: [{ resetToken: hashAuthToken(token) }, { resetToken: token }], resetTokenExpiry: { $gt: Date.now() } },
-    { $set: { passwordHash }, $unset: { resetToken: 1, resetTokenExpiry: 1 } },
+    { $set: { passwordHash }, $inc: { sessionVersion: 1 }, $unset: { resetToken: 1, resetTokenExpiry: 1 } },
     { new: true }
   ).select("_id");
   if (!user) return NextResponse.json({ error: "Invalid or expired token." }, { status: 400 });

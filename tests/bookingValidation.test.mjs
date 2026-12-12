@@ -49,3 +49,10 @@ test("hashes auth tokens deterministically to SHA-256 hex", () => {
   assert.equal(hash, hashAuthToken("example-one-time-token"));
   assert.notEqual(hash, hashAuthToken("different-token"));
 });
+
+
+test("booking past-date validation follows the property's local calendar day", () => {
+  const propertyToday = new Date("2026-12-13T00:00:00.000Z");
+  assert.deepEqual(validateBookingInput({ checkIn: "2026-12-12", checkOut: "2026-12-14", guests: 1 }, propertyToday), ["Check-in date cannot be in the past."]);
+  assert.deepEqual(validateBookingInput({ checkIn: "2026-12-13", checkOut: "2026-12-14", guests: 1 }, propertyToday), []);
+});
