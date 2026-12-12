@@ -7,7 +7,6 @@ import HousekeepingTask from "@/models/HousekeepingTask";
 import Room from "@/models/Room";
 import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
 import AdminAuditLog from "@/models/AdminAuditLog";
-import AdminAuditLog from "@/models/AdminAuditLog";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
