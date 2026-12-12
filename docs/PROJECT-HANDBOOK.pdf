@@ -1,0 +1,168 @@
+%PDF-1.4
+%ASCII generated project handbook
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1623 >>
+stream
+BT
+/F1 20 Tf
+52 788 Td
+(Zain's Serenity | Project handbook) Tj
+/F1 10 Tf
+0 -18 Td
+(Single-property hospitality website and operations template) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(Project author: Zain Shah) Tj
+0 -18 Td
+(Maintained by: Ceylivo Studio) Tj
+0 -18 Td
+(License: MIT) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(PRODUCT) Tj
+0 -18 Td
+(Guest website: property story, rooms, date-based booking and account pages.) Tj
+0 -18 Td
+(Operations: reservations, room management, housekeeping and enquiry inbox.) Tj
+0 -18 Td
+(Guest/admin booking details include reservation-scoped conversation tools.) Tj
+0 -18 Td
+(Authorized invoice download produces a local PDF from the saved price snapshot.) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(ENGINEERING) Tj
+0 -18 Td
+(Next.js 16.5.1 · React 19 · TypeScript · Tailwind CSS 4) Tj
+0 -18 Td
+(MongoDB / Mongoose · NextAuth.js 4 · Node.js · Vercel) Tj
+0 -18 Td
+(Existing integrations: Cloudinary media uploads and Nodemailer SMTP.) Tj
+0 -18 Td
+(Optional GA4 is consent-gated; first-party analytics is also consent-gated.) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(RUN LOCALLY) Tj
+0 -18 Td
+(1. Install Node.js 22 and npm.) Tj
+0 -18 Td
+(2. Run npm ci.) Tj
+0 -18 Td
+(3. Copy .env.example to .env.local and configure MongoDB + NextAuth.) Tj
+0 -18 Td
+(4. Run npm test, npm run typecheck, npm run build.) Tj
+0 -18 Td
+(5. Run npm run dev and open http://localhost:3000.) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(DEPLOYMENT) Tj
+0 -18 Td
+(Use the standard Next.js Node.js runtime on Vercel.) Tj
+0 -18 Td
+(Use separate preview/production databases and environment secrets.) Tj
+0 -18 Td
+(Keep credentials out of source control and public client variables.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 1853 >>
+stream
+BT
+/F1 20 Tf
+52 788 Td
+(Operations, privacy and release notes) Tj
+/F1 10 Tf
+0 -18 Td
+(BOOKING AND MESSAGING) Tj
+0 -18 Td
+(Server-side pricing and availability checks are authoritative.) Tj
+0 -18 Td
+(Guests can read and message only reservations belonging to their account.) Tj
+0 -18 Td
+(Admins can manage a booking through the protected admin workspace.) Tj
+0 -18 Td
+(Email is a notification channel; the in-app conversation is the record.) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(ANALYTICS AND PRIVACY) Tj
+0 -18 Td
+(First-party event persistence starts only after optional consent.) Tj
+0 -18 Td
+(Visitor and session IDs are pseudonymous, not account identities.) Tj
+0 -18 Td
+(Query strings, admin/API paths and unsafe event properties are rejected.) Tj
+0 -18 Td
+(Raw IP addresses are not stored in analytics event records.) Tj
+0 -18 Td
+(Email audit metadata does not store message bodies or reset tokens.) Tj
+0 -18 Td
+(The PWA excludes account, booking, admin and API data from its cache.) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(PAYMENT BOUNDARY) Tj
+0 -18 Td
+(The payment page records offline amounts entered by staff.) Tj
+0 -18 Td
+(External refunds can be recorded after they are arranged elsewhere.) Tj
+0 -18 Td
+(No gateway, card capture, payout, settlement or automated refund exists.) Tj
+0 -18 Td
+(An invoice is a reservation/payment record, not proof of settlement.) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(RELEASE CHECKLIST) Tj
+0 -18 Td
+(Run unit tests, TypeScript, lint review and production build.) Tj
+0 -18 Td
+(Exercise booking authorization, SMTP failure and PWA cache exclusions.) Tj
+0 -18 Td
+(Review privacy/terms and replace all fictional property content.) Tj
+0 -18 Td
+(Set up MongoDB backups, Vercel monitoring and restoration tests.) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(Documentation: docs/README.md) Tj
+0 -18 Td
+(Repository: github.com/ceylivo/Zain-Serenity-single-vendor) Tj
+ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000043 00000 n 
+0000000092 00000 n 
+0000000155 00000 n 
+0000000281 00000 n 
+0000001956 00000 n 
+0000002026 00000 n 
+0000002152 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+4057
+%%EOF
