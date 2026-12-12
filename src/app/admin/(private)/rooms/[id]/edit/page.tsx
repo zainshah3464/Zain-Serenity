@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
+import { formatCurrency } from "@/lib/formatCurrency";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Upload, DollarSign, Users, List, FileText, Star,
@@ -42,6 +43,7 @@ export default function EditRoom() {
   const roomId = params.id as string;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [currency, setCurrency] = useState("USD");
   const [form, setForm] = useState({
     name: "",
     description: "",
@@ -68,6 +70,12 @@ export default function EditRoom() {
   const [success, setSuccess] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const [searchAmenity, setSearchAmenity] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/property-settings", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((settings) => { if (active && settings?.currency) setCurrency(String(settings.currency).toUpperCase()); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     fetch(`/api/admin/rooms/${roomId}`)
@@ -142,7 +150,7 @@ export default function EditRoom() {
     setUploading(true);
     setError("");
 
-    let finalImages = [...existingImages];
+    const finalImages = [...existingImages];
 
     if (newFiles.length > 0) {
       for (const file of newFiles) {
@@ -290,7 +298,7 @@ export default function EditRoom() {
             </div>
             <div className="space-y-1.5">
               <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
-                <DollarSign size={16} className="text-cyan-500" /> Price per Night ($)
+                <DollarSign size={16} className="text-cyan-500" /> Price per Night ({currency})
               </label>
               <input
                 type="number"
@@ -656,7 +664,7 @@ export default function EditRoom() {
           <ul className="text-sm text-slate-600 space-y-1">
             <li><span className="font-medium">Name:</span> {form.name || "—"}</li>
             <li><span className="font-medium">Type:</span> {form.roomType} | {form.bedType}</li>
-            <li><span className="font-medium">Price:</span> ${form.price || 0}/night</li>
+            <li><span className="font-medium">Price:</span> {formatCurrency(Number(form.price) || 0, currency)}/night</li>
             <li><span className="font-medium">View:</span> {form.view === "Custom..." ? form.customView || "—" : form.view || "—"}</li>
             <li><span className="font-medium">Images:</span> {existingImages.length} current + {newPreviews.length} new</li>
             <li><span className="font-medium">Amenities:</span> {form.amenities.length > 0 ? form.amenities.join(", ") : "None"}</li>

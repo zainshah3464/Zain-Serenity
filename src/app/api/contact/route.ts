@@ -3,6 +3,8 @@ import nodemailer from "nodemailer";
 import { getEmailWrapper, styledButton, styledDivider } from "@/lib/emailTemplates";
 import { rateLimit } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/requestIp";
+import dbConnect from "@/lib/dbConnect";
+import Enquiry from "@/models/Enquiry";
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -28,13 +30,14 @@ export async function POST(request: Request) {
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Please provide valid contact details and a message under 5,000 characters." }, { status: 400 });
   }
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    return NextResponse.json({ error: "Contact email is not configured." }, { status: 503 });
-  }
-
+  await dbConnect();
+  const enquiry = await Enquiry.create({ name, email, message, subject: typeof body.subject === "string" ? body.subject.trim().slice(0, 160) : "", source: "contact-form" });
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    return NextResponse.json({ success: "Your enquiry was saved. The property team will follow up shortly.", enquiryId: enquiry._id.toString(), notificationSent: false }, { status: 202 });
+  }
   try {
     const transporter = nodemailer.createTransport({
       service: "gmail", auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
@@ -54,9 +57,9 @@ export async function POST(request: Request) {
         ${styledButton(`mailto:${encodeURIComponent(email)}`, "Reply to enquiry")}
       `),
     });
-    return NextResponse.json({ success: "Message sent successfully!" });
+    return NextResponse.json({ success: "Message sent successfully!", enquiryId: enquiry._id.toString() });
   } catch (error) {
     console.error("Contact form delivery failed:", error);
-    return NextResponse.json({ error: "Failed to send message. Please try again later." }, { status: 500 });
+    return NextResponse.json({ success: "Your enquiry was saved. The property team will follow up shortly.", enquiryId: enquiry._id.toString(), notificationSent: false }, { status: 202 });
   }
 }

@@ -7,6 +7,7 @@ import Booking from "@/models/Booking";
 import Room from "@/models/Room";
 import User from "@/models/User";
 import nodemailer from "nodemailer";
+import AdminAuditLog from "@/models/AdminAuditLog";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
@@ -23,7 +24,7 @@ export async function GET() {
   ]);
   const roomMap = new Map(rooms.map((item) => [item._id.toString(), item.name]));
   const userMap = new Map(users.map((item) => [item._id.toString(), { name: item.name, email: item.email }]));
-  return NextResponse.json(bookings.map((item) => ({ ...item, roomName: roomMap.get(item.roomId) || "Deleted room", guest: userMap.get(item.userId) || null })));
+  return NextResponse.json(bookings.map((item) => ({ ...item, roomName: roomMap.get(item.roomId) || "Deleted room", guest: userMap.get(item.userId) || null })), { headers: { "Cache-Control": "private, no-store" } });
 }
 export async function PATCH(request: Request) {
   const session = await requireAdmin();
@@ -46,6 +47,7 @@ export async function PATCH(request: Request) {
     { $set: set }, { new: true, runValidators: true },
   );
   if (!booking) return NextResponse.json({ error: "Request was already reviewed or booking no longer eligible." }, { status: 409 });
+  await AdminAuditLog.create({ actorId: session.user.id, action: approved ? "booking.cancellation_approved" : "booking.cancellation_rejected", entityType: "booking", entityId: body.id, summary: approved ? "Guest cancellation request approved" : "Guest cancellation request rejected" });
   if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
     try {
       const user = await User.findById(booking.userId).select("name email").lean();
@@ -56,5 +58,5 @@ export async function PATCH(request: Request) {
       }
     } catch (error) { console.error("Cancellation decision email failed:", error); }
   }
-  return NextResponse.json({ success: true, booking });
+  return NextResponse.json({ success: true, booking }, { headers: { "Cache-Control": "private, no-store" } });
 }

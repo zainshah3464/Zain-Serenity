@@ -47,7 +47,8 @@ export const authOptions: AuthOptions = {
           id: user._id.toString(),
           email: user.email,
           role: user.role,
-        };
+          sessionVersion: user.sessionVersion || 0,
+        } as any;
       },
     }),
   ],
@@ -75,6 +76,7 @@ export const authOptions: AuthOptions = {
         if (dbUser) {
           user.id = dbUser._id.toString();
           user.role = dbUser.role;
+          (user as any).sessionVersion = dbUser.sessionVersion || 0;
         }
       }
 
@@ -123,14 +125,29 @@ export const authOptions: AuthOptions = {
       if (user) {
         token.id = user.id;
         token.role = user.role;
+        token.sessionVersion = (user as any).sessionVersion ?? 0;
+      } else if (typeof token.id === "string") {
+        try {
+          await dbConnect();
+          const currentUser = await User.findById(token.id).select("role sessionVersion isVerified").lean();
+          if (!currentUser || !currentUser.isVerified || Number(currentUser.sessionVersion || 0) !== Number(token.sessionVersion || 0)) {
+            token.id = "";
+            token.role = "guest";
+          } else {
+            token.role = currentUser.role;
+          }
+        } catch {
+          token.id = "";
+          token.role = "guest";
+        }
       }
       return token;
     },
 
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as string;
+        session.user.id = typeof token.id === "string" ? token.id : "";
+        session.user.role = typeof token.role === "string" ? token.role : "guest";
       }
       return session;
     },

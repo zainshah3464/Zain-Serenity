@@ -6,6 +6,7 @@ import dbConnect from "@/lib/dbConnect";
 import HousekeepingTask from "@/models/HousekeepingTask";
 import Room from "@/models/Room";
 import nodemailer from "nodemailer";
+import AdminAuditLog from "@/models/AdminAuditLog";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
@@ -24,7 +25,7 @@ export async function GET() {
   return NextResponse.json(tasks.map((task) => ({
     ...task,
     roomName: roomNames.get(task.roomId) || "Deleted room",
-  })));
+  })), { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {
@@ -47,10 +48,19 @@ export async function POST(request: Request) {
   }
 
   await dbConnect();
-  const room = await Room.findById(roomId).select("_id").lean();
+  const room = await Room.findById(roomId).select("_id status").lean();
   if (!room) return NextResponse.json({ error: "Room not found." }, { status: 404 });
-
-  const task = await HousekeepingTask.create({ roomId, notes, dueAt, assignedToName, assignedToEmail, updatedBy: session.user.id, status: "needs_cleaning" });
+  let roomWasActive = false;
+  if (room.status === "active") {
+    const roomBlock = await Room.updateOne(
+      { _id: roomId, status: "active", $or: [{ bookingLockUntil: { $lte: new Date() } }, { bookingLockUntil: { $exists: false } }] },
+      { $set: { status: "maintenance" } },
+    );
+    if (!roomBlock.matchedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the housekeeping assignment shortly." }, { status: 409 });
+    roomWasActive = roomBlock.modifiedCount > 0;
+  }
+  const task = await HousekeepingTask.create({ roomId, notes, dueAt, assignedToName, assignedToEmail, updatedBy: session.user.id, status: "needs_cleaning", roomWasActive });
+  await AdminAuditLog.create({ actorId: session.user.id, action: "housekeeping.task_created", entityType: "housekeeping_task", entityId: task._id.toString(), summary: "Housekeeping task created", metadata: { roomId, assignedToName, dueAt } });
   const roomName = (await Room.findById(roomId).select("name").lean())?.name || "Room";
   let notificationSent = false;
   if (assignedToEmail && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
@@ -60,7 +70,7 @@ export async function POST(request: Request) {
       notificationSent = true;
     } catch (error) { console.error("Housekeeping assignment email failed:", error); }
   }
-  return NextResponse.json({ ...task.toObject(), roomName, notificationSent }, { status: 201 });
+  return NextResponse.json({ ...task.toObject(), roomName, notificationSent }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function PATCH(request: Request) {
@@ -90,21 +100,39 @@ export async function PATCH(request: Request) {
   if (status !== undefined) updates.status = status;
   if (assignedToName !== undefined) updates.assignedToName = assignedToName;
   if (assignedToEmail !== undefined) updates.assignedToEmail = assignedToEmail;
-  if (status === "maintenance" && currentTask.status !== "maintenance" && room?.status === "active") {
+  if (["needs_cleaning", "in_progress", "maintenance"].includes(String(status)) && currentTask.status === "inspected" && room?.status === "active") {
     updates.roomWasActive = true;
-    await Room.updateOne({ _id: currentTask.roomId, status: "active" }, { $set: { status: "maintenance" } });
+    const blocked = await Room.updateOne(
+      { _id: currentTask.roomId, status: "active", $or: [{ bookingLockUntil: { $lte: new Date() } }, { bookingLockUntil: { $exists: false } }] },
+      { $set: { status: "maintenance" } },
+    );
+    if (!blocked.matchedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the task update shortly." }, { status: 409 });
+  } else if (status === "maintenance" && currentTask.status !== "maintenance" && room?.status === "active") {
+    updates.roomWasActive = true;
+    const blocked = await Room.updateOne(
+      { _id: currentTask.roomId, status: "active", $or: [{ bookingLockUntil: { $lte: new Date() } }, { bookingLockUntil: { $exists: false } }] },
+      { $set: { status: "maintenance" } },
+    );
+    if (!blocked.matchedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the task update shortly." }, { status: 409 });
   }
   const task = await HousekeepingTask.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true }).lean();
   if (!task) return NextResponse.json({ error: "Housekeeping task not found." }, { status: 404 });
-
   // Keep a room unavailable until every maintenance task for it has been inspected.
   // The first maintenance task records whether the room was active before the block.
-  if (status === "inspected" && currentTask.status === "maintenance") {
-    const otherMaintenance = await HousekeepingTask.exists({ roomId: currentTask.roomId, status: "maintenance", _id: { $ne: id } });
-    if (!otherMaintenance) {
+  if (status === "inspected" && ["needs_cleaning", "in_progress", "maintenance"].includes(currentTask.status)) {
+    const otherOpenTask = await HousekeepingTask.exists({ roomId: currentTask.roomId, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] }, _id: { $ne: id } });
+    if (!otherOpenTask) {
       const wasPreviouslyActive = task.roomWasActive || await HousekeepingTask.exists({ roomId: currentTask.roomId, status: "inspected", roomWasActive: true });
       if (wasPreviouslyActive) await Room.updateOne({ _id: currentTask.roomId, status: "maintenance" }, { $set: { status: "active" } });
     }
   }
-  return NextResponse.json({ ...task, roomName: room?.name || "Deleted room" });
+  await AdminAuditLog.create({
+    actorId: session.user.id,
+    action: "housekeeping.task_updated",
+    entityType: "housekeeping_task",
+    entityId: task._id.toString(),
+    summary: status ? "Housekeeping task moved to " + status : "Housekeeping assignment updated",
+    metadata: { roomId: currentTask.roomId, previousStatus: currentTask.status, status: task.status, assignmentChanged: assignedToName !== undefined || assignedToEmail !== undefined },
+  });
+  return NextResponse.json({ ...task, roomName: room?.name || "Deleted room" }, { headers: { "Cache-Control": "private, no-store" } });
 }

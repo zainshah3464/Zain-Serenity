@@ -41,9 +41,9 @@ const heroPhases = [
   {
     id: 1,
     heading: "The Discovery",
-    sub: "How a young architect found paradise",
+    sub: "A coastal setting designed around guest comfort",
     quote:
-      "“The cove had no road, no name – only the rhythm of the ocean. I knew I had found home.”",
+      "“A slower pace, thoughtful spaces and a closer connection to the coast.”",
     image: "/images/about/discovery.jpg",
   },
   {
@@ -66,50 +66,50 @@ const heroPhases = [
     heading: "More Than a Resort",
     sub: "A legacy of community and conservation",
     quote:
-      "“Today, our staff is our family. This place is a love letter to the sea.”",
+      "“Every detail should help guests feel welcome, comfortable and connected to the place.”",
     image: "/images/about/the-soul.jpg",
   },
 ];
 
 const milestones = [
-  { year: "2009", event: "Zain discovers the hidden cove while hiking.", icon: Mountain },
-  { year: "2011", event: "First bamboo pavilion – ‘Sunrise Hut’ – built.", icon: Home },
-  { year: "2013", event: "Volcanic stone villas constructed.", icon: Building2 },
-  { year: "2015", event: "Azure Breeze Turkish restaurant opens.", icon: UtensilsCrossed },
-  { year: "2017", event: "Best Eco‑Resort in South Asia award.", icon: Trophy },
-  { year: "2019", event: "Serenity Spa & Wellness launched.", icon: Sparkles },
-  { year: "2021", event: "Private marina and water‑sports centre added.", icon: Anchor },
-  { year: "2023", event: "Ocean Junior Suites debut.", icon: BedDouble },
-  { year: "2025", event: "Top 10 Luxury Resorts Worldwide by Global Traveler.", icon: Globe },
+  { year: "2009", event: "The fictional coastal property concept is introduced.", icon: Mountain },
+  { year: "2011", event: "The sample guest arrival and room experience is developed.", icon: Home },
+  { year: "2013", event: "Room categories and illustrative stay options are expanded.", icon: Building2 },
+  { year: "2015", event: "Dining and local-experience content is added to the showcase.", icon: UtensilsCrossed },
+  { year: "2017", event: "Guest service and property operations workflows are refined.", icon: Trophy },
+  { year: "2019", event: "Optional wellness and relaxation experiences are introduced.", icon: Sparkles },
+  { year: "2021", event: "Arrival, departure and activity information is expanded.", icon: Anchor },
+  { year: "2023", event: "Guest workspace and reservation tools are introduced.", icon: BedDouble },
+  { year: "2025", event: "The hospitality showcase receives a new feature and quality review.", icon: Globe },
 ];
 
 const values = [
   {
     icon: Shield,
-    label: "Uncompromising Cleanliness & Safety",
-    desc: "Hospital-grade protocols, 24/7 sanitization, and air purification in every suite.",
+    label: "Guest comfort & safety information",
+    desc: "Use this section to publish the property's verified cleanliness, accessibility and guest-safety procedures.",
   },
   {
     icon: Leaf,
     label: "Sustainable Luxury",
-    desc: "Solar energy, zero‑waste kitchen, and reforestation projects that protect Crystal Cove.",
+    desc: "Replace this sample copy with verified sustainability practices and measurable property initiatives.",
   },
   {
     icon: Heart,
     label: "Locally Inspired Cuisine",
-    desc: "Six signature restaurants sourcing from organic farms and local fishermen.",
+    desc: "Describe the dining venues, menus and local partnerships that the property actually offers.",
   },
   {
     icon: Star,
     label: "Around‑the‑Clock Personal Host",
-    desc: "Every guest is assigned a dedicated concierge before, during, and after the stay.",
+    desc: "Explain the real guest-support model, service hours and contact channels for this property.",
   },
 ];
 
 const extraHighlights = [
-  { icon: Sun, text: "Sunrise yoga sessions on the cliff edge every morning" },
-  { icon: Anchor, text: "Private sailing excursions to nearby uninhabited islands" },
-  { icon: Camera, text: "Underwater photography workshops with marine biologists" },
+  { icon: Sun, text: "Example experience: sunrise yoga or guided wellness sessions" },
+  { icon: Anchor, text: "Example experience: locally operated sailing or coastal excursions" },
+  { icon: Camera, text: "Example experience: guided marine or nature activities" },
 ];
 
 const storyChapters = [
@@ -119,7 +119,7 @@ const storyChapters = [
     title: "The Discovery",
     paragraphs: [
       `The concept for this sample property begins with a familiar hospitality ambition: to create a calm retreat where thoughtful architecture, local character, and considered service feel connected. The fictional Crystal Cove setting gives the design team a visual language of turquoise water, tropical greenery, and natural textures. In this illustrative story, the brief is not to compete with nature, but to design a guest experience that feels in harmony with it.`,
-      `For three days he camped under the stars, sketching plans on the sand. The cove had no road, no electricity, no name – only the rhythm of the ocean. But Zain saw what others couldn’t: an entrance framed by natural coral cliffs, a shallow lagoon perfect for snorkeling, and a gentle slope where the sun set directly over the horizon. He promised himself that one day he would return and build a home that honoured the land.`,
+      `This is an illustrative design narrative, not a documented founder biography or property history. Replace it with verified information about the real property, its location and the people who operate it.`,
     ],
   },
   {
@@ -127,9 +127,9 @@ const storyChapters = [
     chapterImage: "/images/about/first-stone.jpg",
     title: "The First Stone",
     paragraphs: [
-      `Returning to the city, Zain sold his startup – a small web design firm he had built during college – and poured every rupee into the dream. With the help of local fishermen and artisans from the nearby village, he spent two years carving a narrow road through the cliffs. The first structure they raised was a simple bamboo pavilion named <strong>“Sunrise Hut”</strong> – a single room with woven palm‑leaf walls and a bed that faced the sea. There was no electricity; candles lit the dinners, and rainwater was collected in ceramic jars. Yet the first guests, who stumbled upon the place by word of mouth, described it as “the closest thing to paradise.”`,
+      `Use this chapter to describe verified property origins, design choices, local craftsmanship and the actual guest experience. The current text is illustrative sample copy and should not be presented as a factual history.`,
       `“I didn’t want to compete with nature. I wanted to become part of it.” — Sample brand voice (illustrative)`,
-      `Word spread quickly among eco‑tourists and honeymooners. Soon, Zain was hosting storytellers, marine biologists, and yoga retreats. Each guest left a small stone on the beach, which eventually became the foundation for the second villa.`,
+      `Replace this example with authentic guest experiences, partnerships and milestones that the property can substantiate.`,
     ],
   },
   {
@@ -137,8 +137,8 @@ const storyChapters = [
     chapterImage: "/images/about/rising.jpg",
     title: "Rising from the Shore",
     paragraphs: [
-      `By 2015, Zain’s Serenity had grown into a collection of twelve villas, each designed by Zain himself using a blend of traditional coastal stonework and modernist glass. He insisted on leaving every existing palm tree untouched, so the buildings seemed to grow organically from the jungle. The resort became a living laboratory of sustainable luxury: greywater was recycled for the gardens, solar panels powered the kitchens, and the menu was sourced from the resort’s own organic farm.`,
-      `The culinary programme was perhaps the most audacious. Zain recruited chefs from Turkey, Peru, Japan, and Italy, convinced that a great resort should be a journey for the palate. The result was six extraordinary restaurants, including <strong>Cove Rouge</strong> on the sand, the Turkish‑inspired <strong> Azure Breeze</strong>, the cliff‑top Peruvian‑Argentinian fusion house <strong>Sol Kitchen</strong>, and the authentic island grill <strong>Ember & Salt</strong>. Each meal became a celebration of global flavours, yet rooted in local ingredients.`,
+      `Use this section to present verified accommodation details, architectural features and sustainability initiatives. Avoid publishing environmental or operational claims that have not been confirmed by the property.`,
+      `Replace this illustrative dining story with the actual restaurants, food and beverage options, and local suppliers offered by the property.`,
     ],
   },
   {
@@ -146,8 +146,8 @@ const storyChapters = [
     chapterImage: "/images/about/the-soul.jpg",
     title: "More Than a Resort",
     paragraphs: [
-      `Zain’s vision extended far beyond architecture and gastronomy. He believed that true luxury meant nurturing the spirit. The <strong>Serenity Spa & Wellness</strong> was built over the water, with glass panels in the floor so you could watch fish while enjoying a massage. He established a cinema under the stars, a library curated by travellers, and a kids’ club that taught marine conservation through play. A private marina offered sailing, kayaking, and snorkeling trips to the reef, while the cliff‑top yoga deck welcomed the sunrise with daily sessions.`,
-      `Today, Zain’s Serenity employs over 200 staff from the surrounding villages, many of whom have been with the resort since the bamboo pavilion days. The resort sponsors a local school, protects the adjacent coral reef, and has been recognised by the World Tourism Organisation for its community engagement. In 2025 it was named one of the <strong>Top 10 Luxury Resorts Worldwide</strong> by Global Traveler, a testament to the enduring power of a dream.`,
+      `Use this chapter to describe real facilities, services, accessibility, activities and guest support. Remove any item that is not actually available at the property.`,
+      `Publish only verified information about the property team, community programmes, certifications and awards. All figures, partnerships and recognitions in a client deployment must be confirmed and attributable.`,
     ],
   },
 ];
@@ -352,10 +352,12 @@ function HeroCarousel() {
 /* ────────────────────────────────────
    2) Milestones – modern horizontal scroll (mobile no buttons, PC with improved buttons)
    ──────────────────────────────────── */
-function VerticalTimeline() {
+function VerticalTimeline({ items }: { items?: { year: string; event: string }[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const timelineItems = items?.length ? items.map((item, index) => ({ ...milestones[index % milestones.length], ...item })) : milestones;
 
   const updateScrollState = useCallback(() => {
     const el = containerRef.current;
@@ -425,7 +427,7 @@ function VerticalTimeline() {
             ref={containerRef}
             className="flex overflow-x-auto overflow-y-hidden gap-4 md:gap-6 snap-x snap-mandatory scrollbar-hide scroll-smooth pb-6 md:pb-8 px-4 md:px-12"
           >
-            {milestones.map((m, i) => {
+            {timelineItems.map((m, i) => {
               const Icon = m.icon;
               return (
                 <motion.div
@@ -670,6 +672,8 @@ function FinalQuote() {
    Main About Page — illustrative demo content
    ──────────────────────────────────── */
 export default function AboutContent() {
+  const [editableContent, setEditableContent] = useState<{ aboutTitle?: string; aboutIntroduction?: string; aboutMilestones?: { year: string; event: string }[] }>({});
+  useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then(r => r.ok ? r.json() : null).then(data => { if (data) setEditableContent(data); }).catch(() => undefined); return () => controller.abort(); }, []);
   return (
     <main className="bg-white overflow-x-hidden">
       <section role="note" aria-label="Portfolio demonstration disclaimer" className="mx-auto w-full max-w-7xl px-4 pt-8">
@@ -680,7 +684,8 @@ export default function AboutContent() {
       </section>
       
       <HeroCarousel />
-      <VerticalTimeline />
+      <section className="mx-auto max-w-5xl px-5 py-14 text-center"><p className="text-xs font-semibold uppercase tracking-[0.25em] text-teal-700">The property story</p><h2 className="mt-3 text-3xl font-bold text-slate-900">{editableContent.aboutTitle || "A story shaped by the sea"}</h2><p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-slate-600">{editableContent.aboutIntroduction || "This single-property hospitality experience is shaped around thoughtful design, warm service and a strong connection to its surroundings."}</p><p className="mx-auto mt-4 max-w-3xl text-xs leading-6 text-slate-500">Demonstration content: property history, milestones, services, awards and experience descriptions are illustrative examples. Replace them with verified property information before launch.</p></section>
+      <VerticalTimeline items={editableContent.aboutMilestones} />
       <StoryChapters />
       <ValuesSection />
       <HighlightsSection />

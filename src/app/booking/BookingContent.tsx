@@ -1,6 +1,6 @@
 "use client";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react"; // ← useEffect added
+import { useState, useEffect, useRef } from "react"; // ← useEffect added
 import { useSession } from "next-auth/react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -14,6 +14,7 @@ import {
   Baby, Check
 } from "lucide-react";
 import Link from "next/link";
+import { formatCurrency } from "@/lib/formatCurrency";
 
 const amenities = [
   { icon: Wifi, label: "Free Wi-Fi" },
@@ -43,6 +44,7 @@ export default function BookingContent() {
   const [roomLoading, setRoomLoading] = useState(true);
   const [propertySettings, setPropertySettings] = useState<{ taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean }[] }>({ taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] });
   const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([]);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
 
   useEffect(() => {
     if (!roomId) { setRoomLoading(false); return; }
@@ -61,7 +63,7 @@ export default function BookingContent() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then(async (response) => { if (!response.ok) throw new Error("Settings unavailable"); return response.json(); }).then((data) => setPropertySettings((current) => ({ ...current, ...data }))).catch(() => undefined);
+    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then(async (response) => { if (!response.ok) throw new Error("Settings unavailable"); return response.json(); }) .then((data) => setPropertySettings((current) => ({ ...current, ...data }))).catch(() => undefined).finally(() => setSettingsLoaded(true));
     return () => controller.abort();
   }, []);
 
@@ -97,23 +99,9 @@ export default function BookingContent() {
   const subtotal = roomSubtotal + addOnTotal;
   const tax = Math.round(subtotal * propertySettings.taxRate) / 100;
   const total = Math.round((subtotal + tax + Number.EPSILON) * 100) / 100;
-  const money = (amount: number) => `${propertySettings.currency} ${amount.toFixed(2)}`;
+  const money = (amount: number) => formatCurrency(amount, propertySettings.currency);
 
-  // GA4 Tracking: begin_checkout on page load
-  useEffect(() => {
-    trackBeginCheckout({
-      value: total, // initially 0 (if no dates selected) or calculated total
-      currency: "USD",
-      items: [
-        {
-          item_id: roomId,
-          item_name: roomName,
-          price: pricePerNight,
-        },
-      ],
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // fire only once on mount
+  const checkoutTracked = useRef("");
 
   const handleGuestChange = (delta: number) => {
     setGuests((prev) => {
@@ -149,6 +137,18 @@ export default function BookingContent() {
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   };
+
+  useEffect(() => {
+    if (!settingsLoaded || !roomId || !roomDetails || !checkIn || !checkOut || nights < 1 || total <= 0) return;
+    const stayKey = `${roomId}:${toDateOnly(checkIn)}:${toDateOnly(checkOut)}`;
+    if (checkoutTracked.current === stayKey) return;
+    checkoutTracked.current = stayKey;
+    trackBeginCheckout({
+      value: total,
+      currency: propertySettings.currency,
+      items: [{ item_id: roomId, item_name: roomName, price: pricePerNight, quantity: nights }],
+    });
+  }, [settingsLoaded, roomId, roomDetails, checkIn, checkOut, nights, total, propertySettings.currency, roomName, pricePerNight]);
 
   const combinedSpecialRequests = [
     ...selectedRequests,
@@ -344,7 +344,7 @@ export default function BookingContent() {
             </div>
           </div>
 
-          {propertySettings.addOns.some((item) => item.active) && <section className="space-y-3"><div><h3 className="font-semibold text-gray-800">Enhance your stay</h3><p className="text-sm text-gray-500">Optional services priced by the property.</p></div><div className="grid gap-3 sm:grid-cols-2">{propertySettings.addOns.filter((item) => item.active).map((item) => { const selected = selectedAddOnIds.includes(item.id); return <label key={item.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${selected ? "border-cyan-400 bg-cyan-50/70" : "border-gray-200 bg-white hover:border-cyan-200"}`}><input type="checkbox" checked={selected} onChange={() => setSelectedAddOnIds((current) => selected ? current.filter((id) => id !== item.id) : [...current, item.id])} className="mt-1 accent-cyan-700"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-gray-800">{item.name}</span><span className="mt-1 block text-xs text-gray-500">{item.description}</span><span className="mt-2 block text-sm font-bold text-cyan-800">${item.price.toFixed(2)}{item.pricingType === "per_night" ? " / night" : item.pricingType === "per_guest_per_night" ? " / guest / night" : " / stay"}</span></span></label>; })}</div></section>}
+          {propertySettings.addOns.some((item) => item.active) && <section className="space-y-3"><div><h3 className="font-semibold text-gray-800">Enhance your stay</h3><p className="text-sm text-gray-500">Optional services priced by the property.</p></div><div className="grid gap-3 sm:grid-cols-2">{propertySettings.addOns.filter((item) => item.active).map((item) => { const selected = selectedAddOnIds.includes(item.id); return <label key={item.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${selected ? "border-cyan-400 bg-cyan-50/70" : "border-gray-200 bg-white hover:border-cyan-200"}`}><input type="checkbox" checked={selected} onChange={() => setSelectedAddOnIds((current) => selected ? current.filter((id) => id !== item.id) : [...current, item.id])} className="mt-1 accent-cyan-700"/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-gray-800">{item.name}</span><span className="mt-1 block text-xs text-gray-500">{item.description}</span><span className="mt-2 block text-sm font-bold text-cyan-800">{money(item.price)}{item.pricingType === "per_night" ? " / night" : item.pricingType === "per_guest_per_night" ? " / guest / night" : " / stay"}</span></span></label>; })}</div></section>}
           {propertySettings.arrivalInstructions && <aside className="rounded-xl border border-cyan-100 bg-cyan-50/60 p-4"><h3 className="text-sm font-semibold text-cyan-900">Arrival information</h3><p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-cyan-900/80">{propertySettings.arrivalInstructions}</p><p className="mt-2 text-xs text-cyan-800">Check-in: {propertySettings.checkInTime} · Check-out: {propertySettings.checkOutTime}</p></aside>}
 
           <div>
