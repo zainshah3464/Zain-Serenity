@@ -1,7 +1,9 @@
 "use client";
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export default function Analytics({ measurementId }: { measurementId: string }) {
+  const pathname = usePathname();
   useEffect(() => {
     if (!measurementId) return;
     const w = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
@@ -16,9 +18,10 @@ export default function Analytics({ measurementId }: { measurementId: string }) 
         w.gtag("js", new Date());
       }
       w.gtag("consent", "update", { analytics_storage: accepted ? "granted" : "denied" });
-      if (!accepted || document.querySelector('script[data-consent-ga="true"]')) return;
+      if (!accepted) return;
 
-      w.gtag("config", measurementId, { page_path: window.location.pathname });
+      w.gtag("config", measurementId, { page_path: pathname });
+      if (document.querySelector('script[data-consent-ga="true"]')) return;
       const script = document.createElement("script");
       script.async = true;
       script.dataset.consentGa = "true";
@@ -29,6 +32,6 @@ export default function Analytics({ measurementId }: { measurementId: string }) 
     applyConsent();
     window.addEventListener("analytics-consent-change", applyConsent);
     return () => window.removeEventListener("analytics-consent-change", applyConsent);
-  }, [measurementId]);
+  }, [measurementId, pathname]);
   return null;
 }
