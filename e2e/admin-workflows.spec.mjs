@@ -137,5 +137,5 @@ test("newsletter signup requires and records explicit guest consent", async ({ p
   await form.locator('input[type="email"]').fill(email);
   await form.locator('input[type="checkbox"]').check();
   await form.locator('button[type="submit"]').click();
-  await expect(form.getByRole("status")).toContainText("subscribed");
+  await expect(page.locator("footer [role=status]")).toContainText("subscribed");
 });

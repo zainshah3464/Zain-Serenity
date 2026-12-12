@@ -41,6 +41,7 @@ function GitHubIcon({ size = 18, className = "" }: { size?: number; className?: 
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [newsletterConsent, setNewsletterConsent] = useState(false);
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [newsletterBusy, setNewsletterBusy] = useState(false);
   const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com" });
@@ -54,7 +55,7 @@ export default function Footer() {
     setNewsletterBusy(true);
     setNewsletterMessage("");
     try {
-      const response = await fetch("/api/newsletter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+      const response = await fetch("/api/newsletter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, consent: newsletterConsent }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to subscribe right now.");
       setSubscribed(true);
@@ -170,7 +171,7 @@ export default function Footer() {
               placeholder="Your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="flex-1 bg-white/60 backdrop-blur-sm border border-white/80 rounded-xl px-3 py-2 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-teal-500 transition-all"
+              className="min-w-0 flex-1 bg-white/60 backdrop-blur-sm border border-white/80 rounded-xl px-3 py-2 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-teal-500 transition-all"
             />
             <motion.button
               whileHover={{ scale: 1.1 }}
@@ -186,6 +187,10 @@ export default function Footer() {
                 transition={{ duration: 0.4 }}
               />
             </motion.button>
+            <label className="w-full flex items-start gap-2 text-xs leading-5 text-gray-500">
+              <input type="checkbox" required checked={newsletterConsent} onChange={(event) => setNewsletterConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-teal-700" />
+              <span>I agree to receive occasional property updates by email. I can unsubscribe at any time.</span>
+            </label>
           </form>
           {newsletterMessage && (
             <motion.p
