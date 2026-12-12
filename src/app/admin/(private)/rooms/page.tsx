@@ -103,9 +103,14 @@ export default function AdminRooms() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this room permanently?")) return;
-    await fetch(`/api/admin/rooms/${id}`, { method: "DELETE" });
-    fetchData();
+    if (!confirm("Archive this room? It will be removed from guest availability while its records are preserved.")) return;
+    const response = await fetch(`/api/admin/rooms/${id}`, { method: "DELETE" });
+    const data = await response.json();
+    if (!response.ok) {
+      alert(data.error || "Unable to archive this room right now.");
+      return;
+    }
+    await fetchData();
   };
 
   const toggleStatus = async (id: string, field: string, value: any) => {

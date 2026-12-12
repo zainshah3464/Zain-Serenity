@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
-import Booking from "@/models/Booking";
 import HousekeepingTask from "@/models/HousekeepingTask";
-import Review from "@/models/Review";
 import mongoose from "mongoose";
 import AdminAuditLog from "@/models/AdminAuditLog";
 import { getServerSession } from "next-auth";
@@ -104,20 +102,11 @@ export async function DELETE(
   try {
     const room = await Room.findById(id).select("_id");
     if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
-    const [hasBookings, hasReviews, hasHousekeeping] = await Promise.all([
-      Booking.exists({ roomId: id }),
-      Review.exists({ roomId: id }),
-      HousekeepingTask.exists({ roomId: id }),
-    ]);
-    const hasHistory = Boolean(hasBookings || hasReviews || hasHousekeeping);
     const unlockedFilter = { _id: id, $or: [{ bookingLockUntil: { $lte: new Date() } }, { bookingLockUntil: { $exists: false } }] };
-    if (hasHistory) {
-      const result = await Room.updateOne(unlockedFilter, { $set: { status: "inactive" } });
-      if (!result.matchedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the archive shortly." }, { status: 409 });
-    } else {
-      const result = await Room.deleteOne(unlockedFilter);
-      if (!result.deletedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the deletion shortly." }, { status: 409 });
-    }
+    // Archive rather than hard-delete: even an apparently unused room can acquire
+    // a booking between a cross-collection history check and the delete operation.
+    const result = await Room.updateOne(unlockedFilter, { $set: { status: "inactive" } });
+    if (!result.matchedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the archive shortly." }, { status: 409 });
     const actor = await getServerSession(authOptions);
     await AdminAuditLog.create({ actorId: actor?.user?.id || "unknown", action: hasHistory ? "room.archived" : "room.deleted", entityType: "room", entityId: id, summary: hasHistory ? "Room archived to preserve reservation history" : "Room deleted" });
     return NextResponse.json({ success: true, archived: Boolean(hasHistory) });
