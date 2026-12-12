@@ -15,10 +15,15 @@ test("admin can edit homepage hero content and save property settings", async ({
   const heroHeadline = page.getByLabel("Hero headline");
   await expect(heroHeadline).toHaveValue("Aerial Awakening");
   await heroHeadline.fill("A Place to Exhale");
+  await page.getByLabel("Instagram profile URL").fill("https://instagram.com/zainsserenity-demo");
   await page.getByRole("button", { name: /save property settings/i }).click();
   await expect(page.getByRole("status")).toContainText("Property settings saved.");
   const response = await page.request.get("/api/property-settings");
-  expect((await response.json()).heroTitle).toBe("A Place to Exhale");
+  const settings = await response.json();
+  expect(settings.heroTitle).toBe("A Place to Exhale");
+  expect(settings.instagramUrl).toBe("https://instagram.com/zainsserenity-demo");
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://instagram.com/zainsserenity-demo");
 });
 
 test("housekeeping assignment can put a room into maintenance and release it after inspection", async ({ page }) => {

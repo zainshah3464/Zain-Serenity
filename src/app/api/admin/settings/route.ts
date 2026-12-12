@@ -24,6 +24,10 @@ export async function PATCH(request: Request) {
   const address = typeof body.address === "string" ? body.address.trim() : "";
   const contactPhone = typeof body.contactPhone === "string" ? body.contactPhone.trim() : "";
   const contactEmail = typeof body.contactEmail === "string" ? body.contactEmail.trim().toLowerCase() : "";
+  const facebookUrl = typeof body.facebookUrl === "string" ? body.facebookUrl.trim() : "";
+  const instagramUrl = typeof body.instagramUrl === "string" ? body.instagramUrl.trim() : "";
+  const xUrl = typeof body.xUrl === "string" ? body.xUrl.trim() : "";
+  const validSocialUrl = (value: string) => { if (!value) return true; try { const url = new URL(value); return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password; } catch { return false; } };
   const taxRate = Number(body.taxRate);
   const currency = typeof body.currency === "string" ? body.currency.trim().toUpperCase() : "";
   const timezone = typeof body.timezone === "string" ? body.timezone.trim() : "";
@@ -34,7 +38,7 @@ export async function PATCH(request: Request) {
   const aboutIntroduction = typeof body.aboutIntroduction === "string" ? body.aboutIntroduction.trim() : "";
   const aboutMilestones = body.aboutMilestones;
   const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
-  if (!propertyName || propertyName.length > 80 || tagline.length > 140 || description.length > 500 || !heroTitle || heroTitle.length > 100 || heroDescription.length > 240 || address.length > 240 || contactPhone.length > 50 || (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) || contactEmail.length > 254 ||
+  if (!propertyName || propertyName.length > 80 || tagline.length > 140 || description.length > 500 || !heroTitle || heroTitle.length > 100 || heroDescription.length > 240 || address.length > 240 || contactPhone.length > 50 || (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) || contactEmail.length > 254 || facebookUrl.length > 500 || instagramUrl.length > 500 || xUrl.length > 500 || !validSocialUrl(facebookUrl) || !validSocialUrl(instagramUrl) || !validSocialUrl(xUrl) ||
       !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 || !/^[A-Z]{3}$/.test(currency) || !timezone || timezone.length > 80 || !isValidTimeZone(timezone) ||
       typeof checkInTime !== "string" || !timePattern.test(checkInTime) ||
       typeof checkOutTime !== "string" || !timePattern.test(checkOutTime) ||
@@ -74,7 +78,7 @@ export async function PATCH(request: Request) {
   await dbConnect();
   const settings = await PropertySettings.findOneAndUpdate(
     { key: "default" },
-    {  $set: { propertyName, tagline, description, heroTitle, heroDescription, address, contactPhone, contactEmail, taxRate, currency, checkInTime, checkOutTime, timezone, arrivalInstructions, cancellationPolicy, aboutTitle, aboutIntroduction, aboutMilestones: normalizedMilestones, addOns: normalizedAddOns } },
+    {  $set: { propertyName, tagline, description, heroTitle, heroDescription, address, contactPhone, contactEmail, facebookUrl, instagramUrl, xUrl, taxRate, currency, checkInTime, checkOutTime, timezone, arrivalInstructions, cancellationPolicy, aboutTitle, aboutIntroduction, aboutMilestones: normalizedMilestones, addOns: normalizedAddOns } },
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
   ).select("-_id -key -__v").lean();
   await AdminAuditLog.create({ actorId: session.user.id, action: "property.settings_updated", entityType: "property_settings", entityId: "default", summary: "Property settings updated", metadata: { currency, taxRate, timezone } });

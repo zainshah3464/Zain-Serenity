@@ -44,8 +44,13 @@ export default function Footer() {
   const [newsletterConsent, setNewsletterConsent] = useState(false);
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [newsletterBusy, setNewsletterBusy] = useState(false);
-  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com" });
+  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com", facebookUrl: "", instagramUrl: "", xUrl: "" });
   useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then((response) => response.ok ? response.json() : null).then((data) => { if (data) setProperty((current) => ({ ...current, ...data })); }).catch(() => undefined); return () => controller.abort(); }, []);
+  const socialLinks = [
+    { icon: FacebookIcon, href: property.facebookUrl, label: "Facebook" },
+    { icon: InstagramIcon, href: property.instagramUrl, label: "Instagram" },
+    { icon: TwitterIcon, href: property.xUrl, label: "X" },
+  ].filter((item) => typeof item.href === "string" && /^https?:\/\//i.test(item.href));
   const footerRef = useRef<HTMLElement>(null);
   const isInView = useInView(footerRef, { once: true, margin: "-50px" });
 
@@ -205,25 +210,28 @@ export default function Footer() {
             </motion.p>
           )}
 
-          <h5 className="font-semibold text-gray-800 mb-2 mt-4">Follow Us</h5>
-          <div className="flex gap-3 text-teal-600">
-            {[
-              { icon: FacebookIcon, href: "#", label: "Facebook" },
-              { icon: InstagramIcon, href: "#", label: "Instagram" },
-              { icon: TwitterIcon, href: "#", label: "Twitter" },
-            ].map(({ icon: Icon, href, label }) => (
-              <motion.a
-                key={label}
-                href={href}
-                className="hover:text-teal-800 transition bg-white/50 p-2 rounded-full"
-                whileHover={{ scale: 1.2, rotate: 5 }}
-                whileTap={{ scale: 0.9 }}
-                title={label}
-              >
-                <Icon size={18} />
-              </motion.a>
-            ))}
-          </div>
+          {socialLinks.length > 0 && (
+            <>
+              <h5 className="font-semibold text-gray-800 mb-2 mt-4">Follow Us</h5>
+              <div className="flex gap-3 text-teal-600">
+                {socialLinks.map(({ icon: Icon, href, label }) => (
+                  <motion.a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="hover:text-teal-800 transition bg-white/50 p-2 rounded-full"
+                    whileHover={{ scale: 1.2, rotate: 5 }}
+                    whileTap={{ scale: 0.9 }}
+                    title={label}
+                  >
+                    <Icon size={18} />
+                  </motion.a>
+                ))}
+              </div>
+            </>
+          )}
         </motion.div>
       </div>
 
