@@ -4,6 +4,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/lib/dbConnect";
 import User from "@/models/User";
+import Booking from "@/models/Booking";
+import Review from "@/models/Review";
 import AdminAuditLog from "@/models/AdminAuditLog";
 
 export async function PATCH(
@@ -53,6 +55,11 @@ export async function DELETE(
   const existingUser = await User.findById(id).select("role").lean();
   if (!existingUser) return NextResponse.json({ error: "User not found." }, { status: 404 });
   if (existingUser.role === "admin" && await User.countDocuments({ role: "admin" }) <= 1) return NextResponse.json({ error: "The last administrator cannot be deleted." }, { status: 409 });
+  const [hasBookings, hasReviews] = await Promise.all([
+    Booking.exists({ userId: id }),
+    Review.exists({ userId: id }),
+  ]);
+  if (hasBookings || hasReviews) return NextResponse.json({ error: "This account has reservation or review history. Keep the account to preserve guest records; you can change its role instead." }, { status: 409 });
   const user = await User.findByIdAndDelete(id).select("_id").lean();
   if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
   await AdminAuditLog.create({ actorId: session.user.id, action: "user.deleted", entityType: "user", entityId: id, summary: "User account deleted" });

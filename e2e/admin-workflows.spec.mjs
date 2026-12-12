@@ -139,3 +139,11 @@ test("newsletter signup requires and records explicit guest consent", async ({ p
   await form.locator('button[type="submit"]').click();
   await expect(page.locator("footer [role=status]")).toContainText("subscribed");
 });
+
+
+test("admin cannot delete a guest account that owns reservation history", async ({ page }) => {
+  await signInAsAdmin(page);
+  const response = await page.request.delete("/api/admin/users/650000000000000000000009");
+  expect(response.status()).toBe(409);
+  expect((await response.json()).error).toContain("reservation or review history");
+});
