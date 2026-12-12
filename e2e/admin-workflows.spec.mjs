@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 
-async function signInAsAdmin(page) {
+async function signInAsAdmin(page, email = process.env.E2E_ADMIN_EMAIL, password = process.env.E2E_ADMIN_PASSWORD) {
   await page.goto("/admin/login");
-  await page.locator('input[type="email"]').fill(process.env.E2E_ADMIN_EMAIL);
-  await page.locator('input[type="password"]').fill(process.env.E2E_ADMIN_PASSWORD);
+  await page.locator('input[type="email"]').fill(email);
+  await page.locator('input[type="password"]').fill(password);
   await page.getByRole("button", { name: /sign in/i }).click();
   await expect(page).toHaveURL(/\/admin(?:\?.*)?$/);
 }
@@ -22,7 +22,7 @@ test("admin can edit homepage hero content and save property settings", async ({
 });
 
 test("housekeeping assignment can put a room into maintenance and release it after inspection", async ({ page }) => {
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
   await page.goto("/admin/housekeeping");
   await expect(page.getByRole("heading", { name: /^housekeeping$/i })).toBeVisible();
   await page.getByLabel("Room").selectOption({ label: "E2E Test Room" });
@@ -65,7 +65,7 @@ test("admin can approve and reject guest reviews before public display", async (
 });
 
 test("admin can approve a guest cancellation request and close it from the queue", async ({ page }) => {
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
   await page.goto("/admin/cancellations");
   await expect(page.getByText("E2E cancellation workflow verification")).toBeVisible();
   await page.getByRole("button", { name: /approve cancellation/i }).click();
@@ -142,7 +142,7 @@ test("newsletter signup requires and records explicit guest consent", async ({ p
 
 
 test("admin cannot delete a guest account that owns reservation history", async ({ page }) => {
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
   const response = await page.request.delete("/api/admin/users/650000000000000000000009");
   expect(response.status()).toBe(409);
   expect((await response.json()).error).toContain("reservation or review history");

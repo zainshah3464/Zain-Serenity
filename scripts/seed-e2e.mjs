@@ -4,7 +4,9 @@ import bcrypt from "bcryptjs";
 const uri = process.env.MONGODB_URI;
 const email = process.env.E2E_ADMIN_EMAIL;
 const password = process.env.E2E_ADMIN_PASSWORD;
-if (!uri || !email || !password) throw new Error("Missing isolated E2E database or admin credentials.");
+const secondAdminEmail = process.env.E2E_ADMIN_EMAIL_2;
+const secondAdminPassword = process.env.E2E_ADMIN_PASSWORD_2;
+if (!uri || !email || !password || !secondAdminEmail || !secondAdminPassword) throw new Error("Missing isolated E2E database or admin credentials.");
 
 await mongoose.connect(uri);
 try {
@@ -18,6 +20,7 @@ try {
   const readinessBookingId = new mongoose.Types.ObjectId("650000000000000000000006");
   const moderationReviewId = new mongoose.Types.ObjectId("650000000000000000000007");
   const futureGuardBookingId = new mongoose.Types.ObjectId("650000000000000000000008");
+  const secondAdminId = new mongoose.Types.ObjectId("650000000000000000000012");
   const historyGuestId = new mongoose.Types.ObjectId("650000000000000000000009");
   const historyBookingId = new mongoose.Types.ObjectId("650000000000000000000010");
   const propertySettings = await db.collection("propertysettings").findOne({ key: "default" });
@@ -30,7 +33,9 @@ try {
   const readinessCheckIn = new Date(readinessCheckOut);
   readinessCheckIn.setUTCDate(readinessCheckIn.getUTCDate() - 1);
   const passwordHash = await bcrypt.hash(password, 10);
+  const secondPasswordHash = await bcrypt.hash(secondAdminPassword, 10);
   await db.collection("users").updateOne({ _id: historyGuestId }, { $set: { name: "E2E Guest With History", email: "e2e-history-guest@example.test", role: "customer", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
+  await db.collection("users").updateOne({ _id: secondAdminId }, { $set: { name: "E2E Admin Two", email: secondAdminEmail, passwordHash: secondPasswordHash, role: "admin", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("users").updateOne({ _id: adminId }, { $set: { name: "E2E Admin", email, passwordHash, role: "admin", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("rooms").updateOne({ _id: roomId }, { $set: { name: "E2E Test Room", description: "Isolated browser-test room.", price: 120, image: "https://example.com/e2e-room.jpg", images: [], capacity: 3, amenities: ["WiFi"], status: "active", isFeatured: false, isNewRoom: true, view: "", rating: 0, roomType: "suite", bedType: "queen", size: "300 sq ft", discount: 0, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("bookings").updateOne({ _id: bookingId }, { $set: { userId: adminId.toString(), roomId: roomId.toString(), checkIn: new Date(Date.now() + 30 * 86_400_000), checkOut: new Date(Date.now() + 31 * 86_400_000), guests: 2, children: 0, totalPrice: 240, subtotal: 240, taxAmount: 0, taxRate: 0, currency: "USD", addOns: [], specialRequests: "", status: "confirmed", cancellationRequest: { status: "pending", reason: "E2E cancellation workflow verification", requestedAt: now }, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
