@@ -36,6 +36,7 @@ export async function POST(request: Request) {
     to: process.env.EMAIL_USER || "unconfigured@example.invalid",
     subject: `New enquiry from ${name.replace(/[\\r\\n]/g, " ")}`,
     text: ["Name: " + name, "Email: " + email, "Message:", message].join("\\n"),
+    replyTo: email,
     template: "contact_enquiry",
   });
   return NextResponse.json({

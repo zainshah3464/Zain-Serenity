@@ -7,6 +7,7 @@ export interface TrackedEmailInput {
   subject: string;
   html?: string;
   text?: string;
+  replyTo?: string;
   template?: string;
   bookingId?: string;
   actorId?: string;
@@ -68,6 +69,7 @@ export async function sendTrackedEmail(input: TrackedEmailInput): Promise<Tracke
       subject: input.subject.replace(/[\r\n]/g, " ").slice(0, 240),
       html: input.html,
       text: input.text,
+      replyTo: input.replyTo,
     });
     await finish("sent", { messageId: String(result.messageId || "").slice(0, 240), sentAt: new Date(), errorCode: null, errorSummary: null });
     return { ok: true, messageId: result.messageId, logId };
