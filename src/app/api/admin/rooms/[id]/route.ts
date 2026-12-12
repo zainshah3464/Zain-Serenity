@@ -3,6 +3,7 @@ import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
 import Booking from "@/models/Booking";
 import HousekeepingTask from "@/models/HousekeepingTask";
+import Review from "@/models/Review";
 import mongoose from "mongoose";
 import AdminAuditLog from "@/models/AdminAuditLog";
 import { getServerSession } from "next-auth";
@@ -96,7 +97,12 @@ export async function DELETE(
   try {
     const room = await Room.findById(id);
     if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
-    const hasHistory = await Booking.exists({ roomId: id });
+    const [hasBookings, hasReviews, hasHousekeeping] = await Promise.all([
+      Booking.exists({ roomId: id }),
+      Review.exists({ roomId: id }),
+      HousekeepingTask.exists({ roomId: id }),
+    ]);
+    const hasHistory = Boolean(hasBookings || hasReviews || hasHousekeeping);
     if (hasHistory) {
       room.status = "inactive";
       await room.save();

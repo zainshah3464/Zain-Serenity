@@ -160,3 +160,15 @@ test("admin room edits reject invalid pricing and capacity without mutating inve
   expect(room.ok()).toBeTruthy();
   expect((await room.json()).price).toBe(120);
 });
+
+
+test("admin archives rooms with reservation history instead of deleting linked records", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_4, process.env.E2E_ADMIN_PASSWORD_4);
+  const roomId = "650000000000000000000015";
+  const response = await page.request.delete(`/api/admin/rooms/${roomId}`);
+  expect(response.ok()).toBeTruthy();
+  expect((await response.json()).archived).toBe(true);
+  const room = await page.request.get(`/api/admin/rooms/${roomId}`);
+  expect(room.ok()).toBeTruthy();
+  expect((await room.json()).status).toBe("inactive");
+});
