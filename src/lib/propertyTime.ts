@@ -58,8 +58,8 @@ export function getPropertyInstantBounds(dateKey: string, timeZone: string): { s
 
 /** Convert a property-local wall-clock time into a UTC instant for a date-only booking day. */
 export function getPropertyLocalDateTime(dateKey: string, time: string, timeZone: string): Date {
-  const dateMatch = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dateKey);
-  const timeMatch = /^(\\d{2}):(\\d{2})$/.exec(time);
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
+  const timeMatch = /^(\d{2}):(\d{2})$/.exec(time);
   if (!dateMatch || !timeMatch) throw new RangeError("A valid property date and HH:mm time are required.");
   const [, yearText, monthText, dayText] = dateMatch;
   const [, hourText, minuteText] = timeMatch;
