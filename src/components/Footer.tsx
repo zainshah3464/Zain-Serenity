@@ -4,6 +4,7 @@ import { MapPin, Phone, Mail, Send, Terminal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, useInView, Variants } from "framer-motion"; // ✅ Variants import karo
 import { useRef } from "react";
+import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 
 // ---------- Custom SVG Icons (unchanged) ----------
 function FacebookIcon({ size = 18, className = "" }: { size?: number; className?: string }) {
@@ -64,6 +65,7 @@ export default function Footer() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to subscribe right now.");
       setSubscribed(true);
+      trackAnalyticsEvent("newsletter_subscribed", { source: "footer" });
       setNewsletterMessage(data.message || "You are subscribed.");
       setEmail("");
       setNewsletterConsent(false);
@@ -250,17 +252,9 @@ export default function Footer() {
           <div className="flex items-center gap-3 text-gray-500">
             <Terminal size={16} className="text-teal-600" />
             <span>Built by</span>
-            <a
-              href="https://github.com/ceylivo"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-teal-600 hover:text-teal-700 transition relative group"
-            >
-              Ceylivo Studio
-              <motion.span
-                className="absolute left-0 bottom-0 h-[1px] bg-teal-500 w-0 group-hover:w-full transition-all duration-300"
-              />
-            </a>
+            <a href="https://github.com/ceylivo" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-600 hover:text-teal-700 transition">Ceylivo Studio</a>
+            <span className="text-gray-400">·</span>
+            <a href="https://github.com/zainshah3464" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-600 hover:text-teal-700 transition">Zain Shah</a>
             <div className="flex items-center gap-2 ml-2">
               {[
                 { icon: GitHubIcon, href: "https://github.com/ceylivo", label: "GitHub" },

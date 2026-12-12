@@ -54,8 +54,7 @@ export const metadata: Metadata = {
   title: { default: "Zain's Serenity | Hospitality Website Demo", template: "%s | Zain's Serenity Demo" },
   description: "A fictional single-property hospitality website demo and software development portfolio project. Property details and content are illustrative placeholders.",
   keywords: ["hospitality website demo", "hotel website template", "single-property booking website", "Zain's Serenity demo"],
-  authors: [{ name: "Ceylivo Studio" }],
-  creator: "Ceylivo Studio",
+  authors: [{ name: "Zain Shah", url: "https://github.com/zainshah3464" }, { name: "Ceylivo Studio", url: "https://github.com/ceylivo" }],
   publisher: "Ceylivo Studio",
   openGraph: {
     type: "website",
@@ -76,7 +75,7 @@ export const metadata: Metadata = {
     apple: [{ url: appleIconDataUrl, sizes: "180x180", type: "image/svg+xml" }],
     shortcut: faviconDataUrl,
   },
-  manifest: "/images/favicon/manifest.json",
+  manifest: "/manifest.webmanifest",
   robots: { index: true, follow: true },
   category: "technology",
 };

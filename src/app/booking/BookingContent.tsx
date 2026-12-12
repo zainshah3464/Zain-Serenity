@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { formatCurrency } from "@/lib/formatCurrency";
+import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 
 const amenities = [
   { icon: Wifi, label: "Free Wi-Fi" },
@@ -186,6 +187,7 @@ export default function BookingContent() {
       return;
     }
 
+    trackAnalyticsEvent("booking_started", { roomId, currency: propertySettings.currency });
     setLoading(true);
     try {
       const res = await fetch("/api/bookings", {
@@ -202,6 +204,7 @@ export default function BookingContent() {
         }),
       });
       if (res.ok) {
+        trackAnalyticsEvent("booking_created", { roomId, currency: propertySettings.currency, value: total });
         router.push("/my-bookings?success=booking");
       } else {
         const data = await res.json();

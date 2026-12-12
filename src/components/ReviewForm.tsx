@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, Send, LogIn, Loader2, UserRound, PenLine } from "lucide-react";
+import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 
 /* ─────────────────────────────────────
    ReviewForm – Enhanced UI/UX
@@ -64,6 +65,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
         body: JSON.stringify({ roomId, rating, comment }),
       });
       if (res.ok) {
+        trackAnalyticsEvent("custom", { source: "room_review_submitted", roomId });
         setMessage("Review submitted. It will appear after the property team approves it. Thank you!");
         setMessageType("success");
         setComment("");

@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { trackGenerateLead } from "@/lib/ga4"; // ← GA4 tracking import
+import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 import {
   Mail,
   User,
@@ -46,6 +47,7 @@ export default function ContactPage() {
       });
       if (res.ok) {
         setStatus("success");
+        trackAnalyticsEvent("contact_submitted", { source: "contact_page", success: true });
         // GA4: generate_lead event on successful form submission
         trackGenerateLead({
           form_id: 'contact_form',

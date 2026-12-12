@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import PWARegistration from "./PWARegistration";
 
 export default function PublicLayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -13,6 +14,7 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
 
   return (
     <>
+      <PWARegistration />
       <Navbar />
       
        <main className={`flex-1 ${isHomePage ? "" : "pt-16 md:pt-20"}`}>

@@ -1,0 +1,12 @@
+"use client";
+import { useEffect, useState } from "react";
+import BookingMessages from "@/components/BookingMessages";
+import { MessageCircle, Search } from "lucide-react";
+type Booking={_id:string;roomName:string;userEmail:string;status:string;checkIn:string;checkOut:string};
+export default function MessagesPage(){
+ const [items,setItems]=useState<Booking[]>([]);const [selected,setSelected]=useState("");const [q,setQ]=useState("");const [loading,setLoading]=useState(true);
+ useEffect(()=>{void fetch("/api/bookings",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then((rows:Booking[])=>{setItems(Array.isArray(rows)?rows:[]);if(rows?.length)setSelected(rows[0]._id);}).finally(()=>setLoading(false));},[]);
+ const filtered=items.filter(x=>(x.roomName+" "+x.userEmail+" "+x._id).toLowerCase().includes(q.toLowerCase()));
+ const current=items.find(x=>x._id===selected);
+ return <div className="space-y-6"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-cyan-700">Guest communications</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-bold"><MessageCircle/> Booking inbox</h1><p className="mt-1 text-sm text-slate-500">Private conversations stay attached to their reservation.</p></div><div className="grid gap-4 lg:grid-cols-[minmax(260px,340px)_1fr]"><section className="overflow-hidden rounded-2xl border border-cyan-100 bg-white"><div className="flex items-center gap-2 border-b border-slate-100 p-3"><Search size={16} className="text-slate-400"/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Find guest, room or booking" className="w-full text-sm outline-none"/></div><div className="max-h-[70vh] overflow-y-auto">{filtered.map(item=><button key={item._id} onClick={()=>setSelected(item._id)} className={"block w-full border-b border-slate-100 p-4 text-left hover:bg-cyan-50 "+(selected===item._id?"bg-cyan-50":"")}><p className="font-semibold text-slate-900">{item.roomName}</p><p className="mt-1 truncate text-xs text-slate-500">{item.userEmail}</p><p className="mt-1 text-[11px] text-slate-400">{item._id.slice(-8)} · {item.status}</p></button>)}{!loading&&!filtered.length&&<p className="p-6 text-sm text-slate-500">No bookings found.</p>}</div></section><div>{current?<BookingMessages bookingId={current._id} admin/>:<div className="rounded-2xl border border-dashed p-12 text-center text-sm text-slate-500">{loading?"Loading bookings…":"Select a booking to open its conversation."}</div>}</div></div></div>;
+}

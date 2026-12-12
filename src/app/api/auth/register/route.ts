@@ -3,7 +3,7 @@ import dbConnect from "@/lib/dbConnect";
 import User from "@/models/User";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
-import nodemailer from "nodemailer";
+import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
 import { rateLimit } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/requestIp";
 import { hashAuthToken } from "@/lib/authTokens";
@@ -47,11 +47,13 @@ export async function POST(req: Request) {
   verifyUrl.searchParams.set("token", rawToken);
   verifyUrl.searchParams.set("email", email);
   try {
-    const transporter = nodemailer.createTransport({ service: "gmail", auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS } });
-    await transporter.sendMail({
-      from: `"Account Support" <${process.env.EMAIL_USER}>`, to: email, subject: "Verify your email address",
+    const delivery = await sendTrackedEmail({
+      to: email,
+      subject: "Verify your email address",
       html: getEmailWrapper("Welcome", `<p>Hi ${escapeHtml(name)},</p><p>Thanks for creating an account. Verify your email address to activate it.</p><p>This link expires in one hour.</p>${styledButton(verifyUrl.toString(), "Verify Email")}${styledDivider()}`),
+      template: "account_verification",
     });
+    if (!delivery.ok) throw new Error(delivery.error || "Verification email delivery failed.");
   } catch (error) {
     await User.deleteOne({ email, verificationToken: tokenHash });
     console.error("Verification email failed:", error);

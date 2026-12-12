@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import User from "@/models/User";
 import crypto from "node:crypto";
-import nodemailer from "nodemailer";
+import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
 import { rateLimit } from "@/lib/rateLimiter";
 import { hashAuthToken } from "@/lib/authTokens";
 import { getEmailWrapper, styledButton } from "@/lib/emailTemplates";
@@ -39,11 +39,13 @@ export async function POST(req: Request) {
   resetUrl.searchParams.set("token", rawToken);
   resetUrl.searchParams.set("email", email);
   try {
-    const transporter = nodemailer.createTransport({ service: "gmail", auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS } });
-    await transporter.sendMail({
-      from: `"Account Support" <${process.env.EMAIL_USER}>`, to: email, subject: "Password Reset Request",
+    const delivery = await sendTrackedEmail({
+      to: email,
+      subject: "Password Reset Request",
       html: getEmailWrapper("Reset Your Password", `<p>We received a request to reset your account password. This link expires in one hour and can only be used once.</p>${styledButton(resetUrl.toString(), "Reset Password")}<p>If you did not request this, you can ignore this message.</p>`),
+      template: "password_reset",
     });
+    if (!delivery.ok) throw new Error(delivery.error || "Password reset email delivery failed.");
   } catch (error) {
     await User.updateOne({ _id: user._id, resetToken: tokenHash }, { $unset: { resetToken: 1, resetTokenExpiry: 1 } });
     console.error("Password reset email failed:", error);

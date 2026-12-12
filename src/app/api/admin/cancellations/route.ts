@@ -6,7 +6,8 @@ import dbConnect from "@/lib/dbConnect";
 import Booking from "@/models/Booking";
 import Room from "@/models/Room";
 import User from "@/models/User";
-import nodemailer from "nodemailer";
+import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
+import AdminAuditLog from "@/models/AdminAuditLog";
 import AdminAuditLog from "@/models/AdminAuditLog";
 
 async function requireAdmin() {
@@ -48,15 +49,16 @@ export async function PATCH(request: Request) {
   );
   if (!booking) return NextResponse.json({ error: "Request was already reviewed or booking no longer eligible." }, { status: 409 });
   await AdminAuditLog.create({ actorId: session.user.id, action: approved ? "booking.cancellation_approved" : "booking.cancellation_rejected", entityType: "booking", entityId: body.id, summary: approved ? "Guest cancellation request approved" : "Guest cancellation request rejected" });
-  if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-    try {
-      const user = await User.findById(booking.userId).select("name email").lean();
-      if (user?.email) {
-        const transporter = nodemailer.createTransport({ service: "gmail", auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS } });
-        const decisionText = approved ? "Your cancellation request has been approved and the booking is now cancelled." : "Your cancellation request was not approved. Please contact the property if you need help.";
-        await transporter.sendMail({ from: process.env.EMAIL_USER, to: user.email, subject: approved ? "Booking cancellation approved" : "Booking cancellation update", text: ["Hello " + (user.name || "Guest") + ",", decisionText, "Booking: " + booking._id.toString(), "This demo does not process payment refunds automatically. Contact the property for any payment-related follow-up."].join("\n") });
-      }
-    } catch (error) { console.error("Cancellation decision email failed:", error); }
-  }
+  try {
+    const user = await User.findById(booking.userId).select("name email").lean();
+    if (user?.email) {
+      const decisionText = approved ? "Your cancellation request has been approved and the booking is now cancelled." : "Your cancellation request was not approved. Please contact the property if you need help.";
+      await sendTrackedEmail({
+        to: user.email, subject: approved ? "Booking cancellation approved" : "Booking cancellation update",
+        text: ["Hello " + (user.name || "Guest") + ",", decisionText, "Booking: " + booking._id.toString(), "This demo does not process payment refunds automatically. Contact the property for any payment-related follow-up."].join("\\n"),
+        template: "cancellation_decision", bookingId: booking._id.toString(), actorId: session.user.id,
+      });
+    }
+  } catch (error) { console.error("Cancellation decision email failed:", error); }
   return NextResponse.json({ success: true, booking }, { headers: { "Cache-Control": "private, no-store" } });
 }

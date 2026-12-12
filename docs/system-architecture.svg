@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+<title id="title">Zain's Serenity system architecture</title><desc id="desc">Next.js Node application layers, MongoDB persistence and existing external providers.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0 0 L0 6 L8 3 z" fill="#0e7490"/></marker><style>.h{font:700 34px Arial;fill:#0f172a}.sub{font:16px Arial;fill:#475569}.box{fill:#fff;stroke:#0891b2;stroke-width:2;rx:18}.head{font:700 20px Arial;fill:#0e7490}.body{font:15px Arial;fill:#334155}.link{stroke:#0e7490;stroke-width:3;fill:none;marker-end:url(#arrow)}.muted{fill:#f0fdfa;stroke:#5eead4;stroke-width:2;rx:16}.external{fill:#f8fafc;stroke:#94a3b8;stroke-width:2;rx:16}</style></defs>
+<rect width="1440" height="900" fill="#f8fafc"/><text x="70" y="72" class="h">Zain's Serenity · System Architecture</text><text x="70" y="105" class="sub">Single-property Next.js application · Node.js runtime · Vercel deployment</text>
+<rect x="70" y="155" width="1300" height="185" class="box"/><text x="105" y="195" class="head">Presentation layer · Next.js App Router + React 19</text>
+<rect x="105" y="220" width="360" height="90" class="muted"/><text x="130" y="255" class="head">Guest website</text><text x="130" y="283" class="body">Rooms · Booking · Account · Messages</text>
+<rect x="540" y="220" width="360" height="90" class="muted"/><text x="565" y="255" class="head">Admin workspace</text><text x="565" y="283" class="body">Bookings · Rooms · Ops · Reports</text>
+<rect x="975" y="220" width="360" height="90" class="muted"/><text x="1000" y="255" class="head">Shared components</text><text x="1000" y="283" class="body">UI · Analytics · PWA · PDF download</text>
+<path d="M285 340 V390 H720 V420" class="link"/><path d="M720 340 V420" class="link"/><path d="M1155 340 V390 H720" class="link"/>
+<rect x="220" y="420" width="1000" height="180" class="box"/><text x="260" y="462" class="head">Server layer · Next.js route handlers + domain services</text>
+<rect x="260" y="490" width="280" height="78" class="muted"/><text x="280" y="522" class="head">Auth & authorization</text><text x="280" y="547" class="body">NextAuth · Owner/admin checks</text>
+<rect x="580" y="490" width="280" height="78" class="muted"/><text x="600" y="522" class="head">Domain rules</text><text x="600" y="547" class="body">Validation · Pricing · Availability</text>
+<rect x="900" y="490" width="280" height="78" class="muted"/><text x="920" y="522" class="head">Operational services</text><text x="920" y="547" class="body">Analytics · Email · Invoice PDF</text>
+<path d="M720 600 V660" class="link"/>
+<rect x="390" y="660" width="660" height="120" class="box"/><text x="430" y="703" class="head">MongoDB + Mongoose</text><text x="430" y="735" class="body">Users · Rooms · Bookings · Messages · Audit · Analytics</text><text x="430" y="760" class="body">Payments ledger · Email logs · Enquiries · Reviews</text>
+<path d="M390 720 H210 V785" class="link"/><rect x="70" y="795" width="280" height="70" class="external"/><text x="95" y="825" class="head">Vercel · Node.js runtime</text><text x="95" y="849" class="body">Standard Next.js hosting</text>
+<path d="M1050 720 H1230 V785" class="link"/><rect x="1090" y="795" width="280" height="70" class="external"/><text x="1115" y="825" class="head">Existing providers</text><text x="1115" y="849" class="body">SMTP · Cloudinary · Optional GA4</text>
+</svg>

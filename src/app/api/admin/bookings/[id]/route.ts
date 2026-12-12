@@ -6,13 +6,14 @@ import Room from "@/models/Room";
 import User from "@/models/User";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import nodemailer from "nodemailer";
+import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
 import { getEmailWrapper, styledButton, styledDivider, escapeEmailHtml, escapeEmailAttribute } from "@/lib/emailTemplates";
 import AdminAuditLog from "@/models/AdminAuditLog";
 import HousekeepingTask from "@/models/HousekeepingTask";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds, getPropertyLocalDateTime } from "@/lib/propertyTime";
 import { formatCurrency } from "@/lib/formatCurrency";
+import PaymentLedger from "@/models/PaymentLedger";
 
 // ---------- Refined Professional Badge System ----------
 const AMENITY_BADGES: Record<string, string> = {
@@ -47,6 +48,22 @@ function getAmenityBadge(amenity: string): string {
       line-height:1.4;
     ">${abbr}</span>
   `.replace(/\s+/g, " ").trim(); // keep inline clean
+}
+
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user || session.user.role !== "admin") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { id } = await params;
+  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid booking reference." }, { status: 400 });
+  await dbConnect();
+  const booking = await Booking.findById(id).lean();
+  if (!booking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
+  const [room, guest, payment] = await Promise.all([
+    Room.findById(booking.roomId).lean(),
+    User.findById(booking.userId).select("name email isVerified createdAt").lean(),
+    PaymentLedger.findOne({ bookingId: id }).lean(),
+  ]);
+  return NextResponse.json({ booking, room, guest, payment }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function PATCH(
@@ -250,19 +267,11 @@ export async function PATCH(
         actionHtml = styledButton(`${process.env.NEXT_PUBLIC_BASE_URL}/rooms`, "Browse Rooms");
       }
 
-      const transporter = nodemailer.createTransport({
-        service: "gmail",
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
-        },
-      });
-
-      await transporter.sendMail({
-        from: `"Zain's Serenity" <${process.env.EMAIL_USER}>`,
-        to: user.email,
-        subject,
+      await sendTrackedEmail({
+        to: user.email, subject,
         html: getEmailWrapper(title, `${message}${styledDivider()}${actionHtml}`),
+        template: status === "confirmed" ? "booking_confirmation" : "booking_cancellation",
+        bookingId: id, actorId: session.user.id,
       });
     }
   } catch (emailError) {

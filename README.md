@@ -1,91 +1,128 @@
-# Zain's Serenity — Hospitality Website Demo
+# Zain's Serenity — Hospitality Website & Operations Template
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.1-black)](https://nextjs.org/)
+[![Node.js](https://img.shields.io/badge/Runtime-Node.js-339933)](https://nodejs.org/)
 
-> **Portfolio project / demonstration template.** Zain's Serenity is a fictional sample property used to demonstrate a single-property hospitality website and booking-management experience. It is not an operating hotel, resort, or guesthouse. Property history, awards, facilities, reviews, prices, location details, and guest-facing claims are illustrative placeholders and must be replaced with verified client information before real-world use.
+> **Single-property hospitality demo and MIT template.** Zain's Serenity is a fictional property used to demonstrate a polished guest website and a practical hotel/guesthouse operations workspace. It is not an operating hotel, resort or guesthouse. Property history, awards, facilities, reviews, prices, location, policies and contact details are illustrative placeholders and must be replaced with verified client information before real-world use.
 
-## Repository
+## Project ownership and repositories
 
-- **Maintained by:** Ceylivo Studio (single-property hospitality showcase)
-- **Showcase repository:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)
-- **License:** MIT
+- **Project author / developer:** [Zain Shah](https://github.com/zainshah3464)
+- **Maintained by:** [Ceylivo Studio](https://github.com/ceylivo)
+- **Development repository:** [ceylivo/Zain-Serenity-single-vendor](https://github.com/ceylivo/Zain-Serenity-single-vendor)
+- **Personal portfolio mirror:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)
+- **License:** MIT — see [LICENSE](./LICENSE)
 
-Clone the showcase repository to work with the portfolio-ready single-property version:
+Clone the personal portfolio showcase:
 
 ```bash
 git clone https://github.com/zainshah3464/Zain-Serenity.git
 cd Zain-Serenity
-```
-
-This is a **single-property client-demo / portfolio template**, not a multi-tenant SaaS product. Each client deployment is intended for one property with its own branding, content, environment, and database.
-
-## Features
-
-### Guest experience
-- Responsive landing page, property story, gallery, and contact form.
-- Room catalogue and detail pages with galleries, amenities, ratings, and optional 3D room viewer.
-- Date-based room search and reservation requests, with server-priced optional services such as breakfast, parking, and airport transfers.
-- Guest cancellation requests with admin review, atomic approval/decline, and optional guest/property email notifications.
-- Email/password authentication, email verification, Google OAuth, and password reset.
-- Guest booking history, verified-stay room reviews with admin moderation before public display, and printable booking vouchers for confirmed reservations.
-
-### Property administration
-- Admin dashboard with booking and room insights.
-- Room and gallery management, including Cloudinary-backed image uploads.
-- Property settings for contact details, configurable social profiles, tax rate, currency, property time zone, configured check-in/check-out times, arrival instructions, cancellation policy, and optional paid add-on services. Check-in and check-out transitions enforce the configured local property times.
-- Booking lifecycle management (pending expiry, confirmation, check-in, check-out and no-show), property-local stay-time validation, CSV exports, guest/user administration with reservation-history protection, and housekeeping with due dates, assignees, overdue visibility and maintenance availability blocking.
-- Enquiry inbox with follow-up statuses and internal notes, persistent contact submissions, newsletter registration with explicit opt-in and consent timestamps, and an administrative activity history.
-- Editable homepage hero and About introduction/timeline, property-local time-zone settings, and a guided demo workspace with an optional read-only switch.
-- Optional Google Analytics 4 integration with opt-in consent, browser preference controls, consent revocation, and client-side route tracking when configured.
-- Public `/api/health` readiness endpoint with a MongoDB ping, response timing, no-cache headers, and a generic degraded response that does not expose internal error details.
-
-## Technology
-
-- Next.js 16, React 19, TypeScript 5
-- Tailwind CSS 4, Framer Motion, Lucide React
-- MongoDB + Mongoose, NextAuth.js 4
-- Nodemailer with a branded image-backed email header (`public/images/email-header.png`), Cloudinary, Google Analytics 4
-- Three.js / React Three Fiber for the optional 3D room experience
-
-## Requirements
-
-- Node.js 20.9 or newer (CI uses Node.js 22)
-- npm
-- MongoDB connection string
-- Optional: Google OAuth credentials, Gmail SMTP/app password, Cloudinary account, Google Analytics measurement ID
-
-## Vercel deployment
-
-This repository remains a standard Next.js application for deployment on **Vercel with the Node.js runtime**. No Cloudflare adapter, Worker runtime, or alternate hosting platform is required.
-
-1. Import this GitHub repository into Vercel and keep the detected Next.js framework settings.
-2. Use the repository's Node.js-compatible Next.js build: `npm run build`. Do not override the output directory or add a custom server.
-3. Configure the production environment variables listed below in Vercel Project Settings. At minimum, configure `MONGODB_URI`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and `NEXT_PUBLIC_BASE_URL`; configure Google OAuth, SMTP, Cloudinary, and analytics values only when those integrations are enabled.
-4. Set `NEXTAUTH_URL` and `NEXT_PUBLIC_BASE_URL` to the final HTTPS deployment domain, and add the matching Google OAuth callback URL if Google sign-in is enabled.
-5. Deploy through Vercel's normal Git integration. Preview deployments can use separate preview environment variables and a non-production database.
-
-The application uses MongoDB through Mongoose. Ensure the MongoDB provider allows connections from the deployed application and use a dedicated production database. Never commit credentials or copy production secrets into preview environments.
-
-## Local setup
-
-Install the locked dependency versions:
-
-```bash
 npm ci
 ```
 
-Copy `.env.example` to `.env.local` in the project root and fill in the required values:
+This is a **single-property client showcase/template**, not a multi-tenant SaaS platform. Each installation is designed for one property, one set of branding/settings, and its own database.
+
+## Documentation
+
+The `docs/` directory contains a complete engineering and product guide, including a detailed API reference, architecture diagrams, database model notes, security guidance, deployment instructions, tests, contributors' guide, roadmap and PDF handbook.
+
+Start here: **[Documentation index](./docs/README.md)**
+
+| Guide | Description |
+| --- | --- |
+| [Product](./docs/PRODUCT.md) | Product intent, users and scope |
+| [Features](./docs/FEATURES.md) | Guest, admin, analytics, email and PWA capabilities |
+| [Architecture](./docs/ARCHITECTURE.md) | App layers and request/data flow |
+| [API reference](./docs/API-REFERENCE.md) | Route handlers and access boundaries |
+| [Database](./docs/DATABASE.md) | Mongoose entities, indexes and retention |
+| [Deployment](./docs/DEPLOYMENT.md) | Vercel / Node.js setup |
+| [Security](./docs/SECURITY.md) | Authentication, data protection and operational practices |
+| [Analytics](./docs/ANALYTICS.md) | First-party consent, sessions and events |
+| [Testing](./docs/TESTING.md) | Unit, type, build and browser tests |
+| [Developer guide](./docs/DEVELOPER-GUIDE.md) | Repository and implementation conventions |
+| [Contributing](./docs/CONTRIBUTING.md) / [Code of Conduct](./docs/CODE-OF-CONDUCT.md) | Community standards |
+| [Troubleshooting](./docs/TROUBLESHOOTING.md) / [FAQ](./docs/FAQ.md) | Support and common questions |
+| [Changelog](./docs/CHANGELOG.md) / [Roadmap](./docs/ROADMAP.md) | Release history and priorities |
+
+Visual references: [System architecture SVG](./docs/system-architecture.svg) · [Booking lifecycle SVG](./docs/booking-lifecycle.svg) · [Analytics flow SVG](./docs/analytics-data-flow.svg) · [Project handbook PDF](./docs/PROJECT-HANDBOOK.pdf)
+
+## Product capabilities
+
+### Guest experience
+- Responsive landing page, property story, room catalogue, galleries and room detail pages.
+- Date-based reservation requests with server-side room pricing, configurable tax and optional services.
+- Account registration, email verification, sign-in and password reset.
+- Guest booking history, cancellation requests, status updates and reservation vouchers.
+- Dedicated reservation detail page, downloadable PDF invoice and booking-scoped conversation.
+- Contact enquiry form, reviews with property moderation and explicit newsletter opt-in.
+- Privacy, terms and browser cookie-preference pages.
+
+### Property administration
+- Reservation dashboard, lifecycle actions and detailed booking workspace.
+- Room, gallery and property settings management.
+- Property time-zone aware stay dates and configured check-in/check-out rules.
+- Housekeeping assignments, due dates, inspections and maintenance availability blocking.
+- Cancellation requests, review moderation, enquiry inbox and staff activity history.
+- Booking Inbox with per-reservation conversations.
+- Payment ledger for staff-recorded offline transactions.
+- Email Activity page for sent/failed transactional SMTP attempts.
+- Analytics, Visitors and Reports pages with CSV export.
+- Demo walkthrough and optional read-only administrative mode.
+
+### First-party analytics
+- Optional analytics consent before first-party events are stored.
+- Pseudonymous browser visitor and tab session IDs.
+- Page views, page exits, booking funnel and custom business events.
+- Device/browser/OS classification, referral origin and aggregate session summaries.
+- Admin dashboards for visitors, top pages, traffic trends, event mix and booking signals.
+- Query strings, admin/API paths and unsafe custom properties are excluded; raw IP addresses are not stored in analytics event records.
+
+### Messaging, invoices and payments
+- Messages are stored against a reservation and readable by its guest or an admin.
+- Guest and admin can download an authorized PDF invoice.
+- Admin can record cash, bank-transfer, externally recorded terminal payments and externally issued refunds.
+- Email delivery attempts have their own audit record; message bodies and reset tokens are not stored in the email log.
+
+**Payment limitation:** There is no payment gateway, card tokenization, automatic refund, payout or reconciliation integration. The ledger is an operational record of transactions performed elsewhere. It must not be represented as proof of processor settlement.
+
+### Progressive web app
+- Web manifest, application icon metadata and service-worker registration.
+- Safe static assets and a generic offline fallback page are cached; rendered HTML is not cached to avoid retaining personalized session UI.
+- Offline fallback page when a page cannot be reached.
+- Auth, account, booking, payment, messaging, admin and API routes are intentionally excluded from offline caching.
+
+## Technology
+
+- Next.js 16.5.1 App Router, React 19, TypeScript
+- Tailwind CSS 4, Framer Motion, Lucide React, Recharts
+- MongoDB + Mongoose, NextAuth.js 4
+- Node.js runtime and Vercel deployment
+- Existing Cloudinary media uploads and Nodemailer SMTP
+- Optional Google OAuth and GA4 after consent
+- Local PDF generation; no added PDF service/provider
+
+## Requirements and local setup
+
+- Node.js 20.9+ (CI uses Node.js 22)
+- npm
+- MongoDB connection string
+- Optional SMTP, OAuth, Cloudinary and GA4 credentials depending on enabled features
+
+Copy `.env.example` to `.env.local` and configure server-only secrets:
 
 ```env
 MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>
 NEXTAUTH_SECRET=<long-random-secret>
 NEXTAUTH_URL=http://localhost:3000
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
 
 # Optional Google sign-in
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-# Optional Gmail SMTP
+# Optional Gmail-compatible SMTP
 EMAIL_USER=
 EMAIL_PASS=
 
@@ -94,11 +131,17 @@ CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 
-# Optional Google Analytics 4
+# Optional GA4 (analytics consent is still required)
 NEXT_PUBLIC_GA_ID=
 
-# Public origin used in email links
-NEXT_PUBLIC_BASE_URL=http://localhost:3000
+# One-time administrator bootstrap
+BOOTSTRAP_ADMIN_NAME=
+BOOTSTRAP_ADMIN_EMAIL=
+BOOTSTRAP_ADMIN_PASSWORD=
+
+# Optional read-only showcase mode
+DEMO_READ_ONLY=false
+NEXT_PUBLIC_DEMO_READ_ONLY=false
 
 # Optional initial administrator bootstrap
 BOOTSTRAP_ADMIN_NAME=
@@ -109,66 +152,73 @@ BOOTSTRAP_ADMIN_PASSWORD=
 DEMO_READ_ONLY=false
 ```
 
-Generate a strong secret with `openssl rand -base64 32`. Never commit real credentials.
+Generate a strong secret using `openssl rand -base64 32`. Never commit credentials or put private credentials in a `NEXT_PUBLIC_*` variable.
 
-For a fresh demo database, run `npm run seed:demo`. This seeds fictional sample rooms, property settings, a confirmed booking with a sample cancellation request, a housekeeping task and a contact enquiry only when the corresponding collections are empty. No reusable demo password is created. Create the first administrator once with `npm run create-admin`; the script refuses to run if an administrator already exists. Remove the bootstrap credentials from your environment after setup.
-
-Set both `DEMO_READ_ONLY=true` and `NEXT_PUBLIC_DEMO_READ_ONLY=true` in the deployment environment to block all mutating `/api/admin/*` requests and show a read-only banner while presenting the demo. This does not disable guest reservation requests.
-
-**Payment limitation:** This template does not include a payment gateway, automatic refunds or payment reconciliation. Do not represent a reservation as paid or accept real payments until a property-specific payment workflow is implemented and verified.
-
-Start the development server:
+For a fresh disposable demo database:
 
 ```bash
+npm run seed:demo
+npm run create-admin
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+The demo seed inserts fictional content into empty collections only. The admin bootstrap script refuses to create a second admin. Remove bootstrap credentials after setup.
 
 ## Scripts
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the development server |
+| `npm run dev` | Start Next.js locally |
 | `npm run lint` | Run ESLint |
-| `npm run typecheck` | Run TypeScript without emitting files |
-| `npm test` | Run the Node.js unit tests |
-| `npm run build` | Create a production build |
+| `npm run typecheck` | Run TypeScript without emit |
+| `npm test` | Run Node.js unit tests |
+| `npm run build` | Production build |
 | `npm start` | Serve the production build |
-| `npm run seed:demo` | Insert fictional starter rooms, a sample reservation, housekeeping task and enquiry into empty collections |
-| `npm run create-admin` | Create the first administrator once using bootstrap environment values |
+| `npm run seed:demo` | Seed fictional starter data into empty collections |
+| `npm run create-admin` | One-time administrator bootstrap |
 
-## CI checks
+## Deployment
 
-The GitHub Actions workflow in `.github/workflows/quality.yml` runs on pushes and pull requests targeting this repository's `main` branch. It installs locked dependencies, runs unit tests and TypeScript checks, performs a non-blocking legacy ESLint audit, audits production dependencies, creates a production build, seeds isolated MongoDB 7 fixtures, and runs Playwright browser smoke and admin/guest workflow tests using Node.js 22.
+The supported hosting setup remains standard **Vercel + Node.js**. Keep the Next.js build/runtime settings; do not add Cloudflare Workers or a custom server. Configure a dedicated MongoDB database, strong NextAuth secrets, production origin, and any optional provider credentials in the Vercel environment. See [Deployment Guide](./docs/DEPLOYMENT.md).
 
-The automated suite covers booking-input/date validation, authentication-token hashing, configurable booking-price calculations, shared rate-limit key/window behavior, trusted proxy IP parsing, and branded email rendering/escaping. Playwright browser tests cover public routes and health/robots responses, anonymous booking protection, property settings and social links, housekeeping maintenance/audit events, cancellation approval, check-in/check-out guards, review moderation, newsletter and cookie consent, safe room archival, room validation, and active-booking lock conflicts. OAuth, SMTP delivery, Cloudinary uploads, and the final Vercel deployment still require environment-specific acceptance tests.
+## CI and quality
 
-## Before adapting this for a real property
+The GitHub Actions workflow runs Node.js 22, locked dependency installation, unit tests, TypeScript checks, production dependency audit, production build and Playwright browser workflows with isolated MongoDB fixtures. The existing legacy ESLint audit step is non-blocking; inspect its output separately. External OAuth, SMTP, Cloudinary and final Vercel deployment still require environment-specific acceptance tests.
 
-1. Replace the fictional name, story, imagery, room descriptions, amenities, prices, location, map coordinates, policies, and contact details.
-2. Replace sample testimonials only with reviews collected with the property's consent.
-3. Configure a dedicated production MongoDB database, NextAuth secret, OAuth application, email sender, Cloudinary account, and canonical public URL.
-4. Configure an administrator account securely; never expose admin credentials or seed passwords in source control.
-5. Review booking, cancellation, tax, currency, occupancy, and local consumer-protection requirements. Tax rate and currency are configurable in Property Settings; configure them to the property's actual tax and fee rules. The unique review index may require deduplicating existing duplicate user/room reviews before first deployment.
-6. Configure edge/WAF protection for volumetric abuse. Application-level rate limits are shared through MongoDB, but should complement rather than replace network-layer controls.
-7. Configure housekeeping assignees and SMTP delivery, and establish a real staff process for task updates and inspections. Cancellation requests are reviewed by an administrator; this demo has no payment processor or refund ledger, so approval changes booking status but does not move money. Do not accept prepaid bookings until a payment/refund provider and reconciliation process are integrated.
-8. Run lint, typecheck, unit tests, production build, and end-to-end booking/authentication tests in the target environment.
-9. Configure automated database backups, external uptime checks against `/api/health`, production error reporting, data-retention rules and an incident process. Have the sample privacy and terms content reviewed for the property's actual jurisdiction before launch.
+```bash
+npm ci
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
 
-## Important implementation notes
+## Adapting this template for a real property
 
-- Booking totals are calculated from the room's server-side rate; browser-supplied totals are ignored.
-- Booking creation takes a short-lived, atomic per-room MongoDB lease before checking overlaps and inserting a reservation. The lease is released after the request and expires automatically after two minutes if the process stops unexpectedly. This reduces ordinary simultaneous booking races, but it is not a substitute for a durable inventory/transaction design under high concurrency.
-- Authentication, booking, registration, password-reset, and contact throttles use hashed MongoDB fixed-window counters shared across application instances. Keep edge/WAF protection in front of the application for volumetric abuse; database-backed application limits do not replace network-layer controls.
-- `.npmrc` enables legacy peer resolution because NextAuth v4 advertises Nodemailer 7 as an optional peer for its unused Email provider; this app uses Credentials/Google providers and calls Nodemailer 10 directly for SMTP.
-- Optional integrations require their corresponding environment variables.
-- Never present demo content as real property marketing or imply that this fictional property exists.
+1. Replace fictional property name, hero/story, reviews, awards, images, rooms, prices, coordinates, amenities, facilities and contact details with verified client-owned content.
+2. Configure the property's currency, local timezone, tax, cancellation policy and check-in/check-out rules.
+3. Use a dedicated production database and administrator; keep preview and production secrets separate.
+4. Configure email sender authentication and test every booking/account notification.
+5. Configure Cloudinary and verify access controls on uploads.
+6. Review analytics consent, privacy and data-retention requirements for the property's actual jurisdiction.
+7. Establish real operational procedures for cancellations, housekeeping, payments and external refunds.
+8. Set up backups, restore tests, monitoring and incident handling.
+9. Run the full test suite and validate the production Vercel preview.
+
+## Important engineering notes
+
+- Browser-supplied totals are ignored; server-side pricing is authoritative.
+- Booking creation uses an atomic per-room lease and overlap validation. This reduces simultaneous double-booking races but does not replace a durable inventory transaction design for high-volume use.
+- Application rate limiting should complement network-layer abuse protection.
+- The first-party analytics engine is pseudonymous, consent-based measurement, not identity surveillance.
+- Email logs store delivery metadata and safe error summaries, not email contents or authentication links.
+- PWA caching intentionally excludes private business data.
+- Payment ledger entries describe manually recorded offline/external transactions only.
+
+## Credits
+
+Created by **Zain Shah** and maintained by **Ceylivo Studio** as an independent software development portfolio and hospitality template project.
 
 ## License
 
 MIT. See [LICENSE](./LICENSE).
-
-## Credits
-
-Created as a software development portfolio project. The property and all operational details shown in the demo are illustrative content only.

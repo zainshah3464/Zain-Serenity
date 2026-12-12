@@ -764,6 +764,10 @@ export default function AdminBookings() {
                         transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
                         className="border-t border-slate-200/50 bg-slate-50/50 px-4 sm:px-5 py-3 sm:py-4 space-y-3 overflow-hidden"
                       >
+                        <div className="flex flex-wrap gap-2">
+                          <a href={`/admin/bookings/${b._id}`} className="rounded-xl border border-cyan-200 px-3 py-2 text-xs font-semibold text-cyan-800 hover:bg-cyan-50">Booking details</a>
+                          <a href={`/api/bookings/${b._id}/invoice`} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Invoice PDF</a>
+                        </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm">
                           <div className="flex items-center gap-2 text-slate-600">
                             <Users size={14} className="text-cyan-600 shrink-0" />
