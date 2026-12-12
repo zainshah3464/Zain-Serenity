@@ -43,3 +43,14 @@ test("robots.txt keeps private guest and admin routes out of search indexing", a
   expect(body).toContain("Disallow: /api");
   expect(body).toContain("Sitemap:");
 });
+
+
+test("health endpoint reports database readiness without caching", async ({ request }) => {
+  const response = await request.get("/api/health");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  const health = await response.json();
+  expect(health.status).toBe("ok");
+  expect(health.database).toBe("connected");
+  expect(health.responseTimeMs).toEqual(expect.any(Number));
+});
