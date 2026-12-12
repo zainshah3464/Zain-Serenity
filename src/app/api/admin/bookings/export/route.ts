@@ -7,7 +7,7 @@ import Room from "@/models/Room";
 import User from "@/models/User";
 function csvCell(value: unknown) {
   let text = value == null ? "" : value instanceof Date ? value.toISOString() : String(value);
-  if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+  if (/^[\u0000-\u0020\uFEFF]*[=+\-@]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 export async function GET() {
