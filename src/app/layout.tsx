@@ -76,7 +76,7 @@ export const metadata: Metadata = {
     apple: [{ url: appleIconDataUrl, sizes: "180x180", type: "image/svg+xml" }],
     shortcut: faviconDataUrl,
   },
-  manifest: "/images/favicon/manifest.json",
+  manifest: "/manifest.webmanifest",
   robots: { index: true, follow: true },
   category: "technology",
 };
