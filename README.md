@@ -37,6 +37,7 @@ This is a **single-property client-demo / portfolio template**, not a multi-tena
 - Enquiry inbox with follow-up statuses and internal notes, persistent contact submissions, newsletter registration with explicit opt-in and consent timestamps, and an administrative activity history.
 - Editable homepage hero and About introduction/timeline, property-local time-zone settings, and a guided demo workspace with an optional read-only switch.
 - Optional Google Analytics 4 integration with opt-in consent, browser preference controls, consent revocation, and client-side route tracking when configured.
+- Public `/api/health` readiness endpoint with a MongoDB ping, response timing, no-cache headers, and a generic degraded response that does not expose internal error details.
 
 ## Technology
 
