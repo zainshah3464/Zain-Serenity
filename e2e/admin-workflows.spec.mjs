@@ -147,3 +147,16 @@ test("admin cannot delete a guest account that owns reservation history", async 
   expect(response.status()).toBe(409);
   expect((await response.json()).error).toContain("reservation or review history");
 });
+
+
+test("admin room edits reject invalid pricing and capacity without mutating inventory", async ({ page }) => {
+  await signInAsAdmin(page);
+  const roomId = "650000000000000000000002";
+  const invalidPrice = await page.request.put(`/api/admin/rooms/${roomId}`, { data: { price: -1 } });
+  expect(invalidPrice.status()).toBe(400);
+  const invalidCapacity = await page.request.put(`/api/admin/rooms/${roomId}`, { data: { capacity: 0 } });
+  expect(invalidCapacity.status()).toBe(400);
+  const room = await page.request.get(`/api/admin/rooms/${roomId}`);
+  expect(room.ok()).toBeTruthy();
+  expect((await room.json()).price).toBe(120);
+});

@@ -22,6 +22,7 @@ export async function GET(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
+  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid room ID." }, { status: 400 });
   await dbConnect();
 
   try {
@@ -50,6 +51,26 @@ export async function PUT(
   try {
     const allowed = ["name", "description", "price", "image", "images", "capacity", "amenities", "status", "isFeatured", "isNewRoom", "view", "roomType", "bedType", "size", "discount"];
     const safeUpdate = Object.fromEntries(Object.entries(data).filter(([key]) => allowed.includes(key)));
+    if (!Object.keys(safeUpdate).length) return NextResponse.json({ error: "No valid room changes supplied." }, { status: 400 });
+    if ((safeUpdate.name !== undefined && (typeof safeUpdate.name !== "string" || !safeUpdate.name.trim() || safeUpdate.name.trim().length > 120)) ||
+        (safeUpdate.description !== undefined && (typeof safeUpdate.description !== "string" || !safeUpdate.description.trim() || safeUpdate.description.length > 5000)) ||
+        (safeUpdate.price !== undefined && (typeof safeUpdate.price !== "number" || !Number.isFinite(safeUpdate.price) || safeUpdate.price <= 0 || safeUpdate.price > 10_000_000)) ||
+        (safeUpdate.image !== undefined && (typeof safeUpdate.image !== "string" || safeUpdate.image.length > 2048)) ||
+        (safeUpdate.images !== undefined && (!Array.isArray(safeUpdate.images) || safeUpdate.images.length > 12 || safeUpdate.images.some((value) => typeof value !== "string" || value.length > 2048))) ||
+        (safeUpdate.capacity !== undefined && (!Number.isInteger(safeUpdate.capacity) || Number(safeUpdate.capacity) < 1 || Number(safeUpdate.capacity) > 20)) ||
+        (safeUpdate.amenities !== undefined && (!Array.isArray(safeUpdate.amenities) || safeUpdate.amenities.length > 30 || safeUpdate.amenities.some((value) => typeof value !== "string" || value.length > 80))) ||
+        (safeUpdate.status !== undefined && !["active", "inactive", "maintenance"].includes(String(safeUpdate.status))) ||
+        (safeUpdate.isFeatured !== undefined && typeof safeUpdate.isFeatured !== "boolean") ||
+        (safeUpdate.isNewRoom !== undefined && typeof safeUpdate.isNewRoom !== "boolean") ||
+        (safeUpdate.discount !== undefined && (typeof safeUpdate.discount !== "number" || !Number.isFinite(safeUpdate.discount) || safeUpdate.discount < 0 || safeUpdate.discount > 100)) ||
+        (safeUpdate.view !== undefined && (typeof safeUpdate.view !== "string" || safeUpdate.view.length > 100)) ||
+        (safeUpdate.roomType !== undefined && (typeof safeUpdate.roomType !== "string" || !safeUpdate.roomType.trim() || safeUpdate.roomType.length > 80)) ||
+        (safeUpdate.bedType !== undefined && (typeof safeUpdate.bedType !== "string" || !safeUpdate.bedType.trim() || safeUpdate.bedType.length > 80)) ||
+        (safeUpdate.size !== undefined && (typeof safeUpdate.size !== "string" || safeUpdate.size.length > 80))) {
+      return NextResponse.json({ error: "Check the room name, description, price, images, capacity, amenities and status values." }, { status: 400 });
+    }
+    if (typeof safeUpdate.name === "string") safeUpdate.name = safeUpdate.name.trim();
+    if (typeof safeUpdate.description === "string") safeUpdate.description = safeUpdate.description.trim();
     if (safeUpdate.status === "active" && await HousekeepingTask.exists({ roomId: id, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } })) return NextResponse.json({ error: "Complete all open housekeeping tasks before making this room available." }, { status: 409 });
     const room = await Room.findByIdAndUpdate(id, { $set: safeUpdate }, { new: true, runValidators: true });
     if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
