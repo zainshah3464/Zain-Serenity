@@ -23,6 +23,12 @@ import {
   Inbox,
   History,
   Compass,
+  BarChart3,
+  FileBarChart,
+  UserRound,
+  Mail,
+  CreditCard,
+  MessageCircle,
 } from "lucide-react";
 
 const navItems = [
@@ -35,6 +41,12 @@ const navItems = [
   { href: "/admin/reviews", label: "Review Moderation", icon: Star },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
   { href: "/admin/audit-logs", label: "Activity History", icon: History },
+  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/admin/reports", label: "Reports", icon: FileBarChart },
+  { href: "/admin/visitors", label: "Visitors", icon: UserRound },
+  { href: "/admin/emails", label: "Email Activity", icon: Mail },
+  { href: "/admin/payments", label: "Payments", icon: CreditCard },
+  { href: "/admin/messages", label: "Booking Inbox", icon: MessageCircle },
   { href: "/admin/demo", label: "Demo Walkthrough", icon: Compass },
   { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
   { href: "/admin/users", label: "Users", icon: Users },
