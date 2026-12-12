@@ -125,3 +125,17 @@ test("guest can save and revoke optional analytics consent without a reload", as
   await expect(page.getByRole("status")).toContainText("Your preference has been saved");
   await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=rejected");
 });
+
+
+test("newsletter signup requires and records explicit guest consent", async ({ page }) => {
+  const email = `newsletter-${Date.now()}@example.test`;
+  const rejected = await page.request.post("/api/newsletter", { data: { email, consent: false } });
+  expect(rejected.status()).toBe(400);
+
+  await page.goto("/");
+  const form = page.locator("footer form").filter({ has: page.locator('input[type="email"]') });
+  await form.locator('input[type="email"]').fill(email);
+  await form.locator('input[type="checkbox"]').check();
+  await form.locator('button[type="submit"]').click();
+  await expect(form.getByRole("status")).toContainText("subscribed");
+});

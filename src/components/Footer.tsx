@@ -163,7 +163,7 @@ export default function Footer() {
         {/* Newsletter & Social */}
         <motion.div custom={3} variants={columnVariants}>
           <h5 className="font-semibold text-gray-800 mb-3">Stay Updated</h5>
-          <form onSubmit={handleNewsletter} className="flex gap-2 mb-4">
+          <form onSubmit={handleNewsletter} className="flex flex-wrap gap-2 mb-4">
             <input
               type="email"
               required
