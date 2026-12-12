@@ -32,3 +32,14 @@ test("booking API rejects anonymous booking attempts", async ({ request }) => {
   const response = await request.post("/api/bookings", { data: {} });
   expect(response.status()).toBe(401);
 });
+
+
+test("robots.txt keeps private guest and admin routes out of search indexing", async ({ request }) => {
+  const response = await request.get("/robots.txt");
+  expect(response.status()).toBe(200);
+  const body = await response.text();
+  expect(body).toContain("Disallow: /admin");
+  expect(body).toContain("Disallow: /my-bookings");
+  expect(body).toContain("Disallow: /api");
+  expect(body).toContain("Sitemap:");
+});
