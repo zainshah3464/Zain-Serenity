@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 500" role="img" aria-labelledby="title desc"><title id="title">Reservation lifecycle</title><desc id="desc">Guest submits a reservation which is validated and may move through pending, confirmed, checked in, checked out, cancelled, expired or no show states.</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0 L0 6 L8 3 z" fill="#0e7490"/></marker><style>.title{font:700 30px Arial;fill:#0f172a}.box{fill:#fff;stroke:#0891b2;stroke-width:2;rx:14}.final{fill:#f1f5f9;stroke:#94a3b8;stroke-width:2;rx:14}.txt{font:700 18px Arial;fill:#0e7490}.small{font:14px Arial;fill:#475569}.line{fill:none;stroke:#0e7490;stroke-width:2.5;marker-end:url(#arr)}</style></defs>
+<rect width="1400" height="500" fill="#f8fafc"/><text x="60" y="65" class="title">Reservation lifecycle and operational transitions</text>
+<rect x="55" y="175" width="190" height="100" class="box"/><text x="80" y="215" class="txt">Guest submits</text><text x="80" y="243" class="small">Dates · Guests · Room</text>
+<rect x="315" y="175" width="210" height="100" class="box"/><text x="345" y="215" class="txt">Validate & price</text><text x="345" y="243" class="small">Auth · Capacity · Lease</text>
+<rect x="600" y="175" width="190" height="100" class="box"/><text x="660" y="215" class="txt">Pending</text><text x="635" y="243" class="small">Reservation created</text>
+<rect x="870" y="175" width="190" height="100" class="box"/><text x="920" y="215" class="txt">Confirmed</text><text x="895" y="243" class="small">Admin accepts</text>
+<rect x="1140" y="175" width="205" height="100" class="box"/><text x="1195" y="215" class="txt">Checked in</text><text x="1170" y="243" class="small">Property local time</text>
+<path d="M245 225 H315 M525 225 H600 M790 225 H870 M1060 225 H1140" class="line"/>
+<rect x="1060" y="360" width="220" height="85" class="box"/><text x="1110" y="397" class="txt">Checked out</text><text x="1090" y="423" class="small">After configured checkout</text>
+<path d="M1240 275 V330 H1170 V360" class="line"/>
+<rect x="600" y="360" width="190" height="85" class="final"/><text x="650" y="397" class="txt">Cancelled</text><text x="630" y="423" class="small">Approved/requested</text>
+<rect x="315" y="360" width="190" height="85" class="final"/><text x="370" y="397" class="txt">Expired</text><text x="335" y="423" class="small">Pending expiry policy</text>
+<rect x="870" y="360" width="150" height="85" class="final"/><text x="902" y="397" class="txt">No-show</text><text x="890" y="423" class="small">Admin marks</text>
+<path d="M695 275 V320 H695 V360 M880 225 V320 H965 V360 M695 275 V335 H410 V360" class="line"/>
+<text x="60" y="475" class="small">Every transition is checked server-side. Booking status and payment ledger status are separate concepts.</text>
+</svg>

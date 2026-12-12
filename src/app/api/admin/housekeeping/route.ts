@@ -5,7 +5,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/lib/dbConnect";
 import HousekeepingTask from "@/models/HousekeepingTask";
 import Room from "@/models/Room";
-import nodemailer from "nodemailer";
+import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
 import AdminAuditLog from "@/models/AdminAuditLog";
 
 async function requireAdmin() {
@@ -63,11 +63,14 @@ export async function POST(request: Request) {
   await AdminAuditLog.create({ actorId: session.user.id, action: "housekeeping.task_created", entityType: "housekeeping_task", entityId: task._id.toString(), summary: "Housekeeping task created", metadata: { roomId, assignedToName, dueAt } });
   const roomName = (await Room.findById(roomId).select("name").lean())?.name || "Room";
   let notificationSent = false;
-  if (assignedToEmail && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+  if (assignedToEmail) {
     try {
-      const transporter = nodemailer.createTransport({ service: "gmail", auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS } });
-      await transporter.sendMail({ from: process.env.EMAIL_USER, to: assignedToEmail, subject: "Housekeeping task assigned: " + roomName, text: ["Hello " + (assignedToName || "team member") + ",", "A housekeeping task has been assigned for " + roomName + ".", "Task: " + (notes || "Room turnover / cleaning"), dueAt ? "Due: " + dueAt.toISOString() : "No due time specified.", "Please update the task status in the property admin workspace."].join("\n") });
-      notificationSent = true;
+      const delivery = await sendTrackedEmail({
+        to: assignedToEmail, subject: "Housekeeping task assigned: " + roomName,
+        text: ["Hello " + (assignedToName || "team member") + ",", "A housekeeping task has been assigned for " + roomName + ".", "Task: " + (notes || "Room turnover / cleaning"), dueAt ? "Due: " + dueAt.toISOString() : "No due time specified.", "Please update the task status in the property admin workspace."].join("\\n"),
+        template: "housekeeping_assignment", actorId: session.user.id,
+      });
+      notificationSent = delivery.ok;
     } catch (error) { console.error("Housekeeping assignment email failed:", error); }
   }
   return NextResponse.json({ ...task.toObject(), roomName, notificationSent }, { status: 201, headers: { "Cache-Control": "private, no-store" } });

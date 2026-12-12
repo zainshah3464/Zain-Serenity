@@ -7,6 +7,7 @@ import ReviewForm from "@/components/ReviewForm";
 import Room3DViewer from "@/components/Room3DViewer";
 import { trackViewItem } from "@/lib/ga4";
 import { formatCurrency } from "@/lib/formatCurrency";
+import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 import { getPropertyDateKey } from "@/lib/propertyTime";
 import {
   Star, Check, ChevronRight, ChevronLeft,
@@ -199,6 +200,7 @@ export default function RoomDetailContent({
 
   // GA4 Tracking: view_item event on room detail view
   useEffect(() => {
+    trackAnalyticsEvent("room_view", { roomId: room._id, currency: propertyCurrency });
     trackViewItem({
       item_id: room._id,
       item_name: room.name,

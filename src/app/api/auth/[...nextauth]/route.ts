@@ -4,7 +4,7 @@ import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import dbConnect from "@/lib/dbConnect";
 import User from "@/models/User";
-import nodemailer from "nodemailer";
+import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
 import { welcomeNewAccountEmail, welcomeBackEmail } from "@/lib/emailTemplates";
 import { rateLimit } from "@/lib/rateLimiter";
 
@@ -86,31 +86,11 @@ export const authOptions: AuthOptions = {
         const isFirstLogin = !dbUser.lastLogin;
         // Email is optional for local previews and CI; never construct an unauthenticated SMTP transport.
         if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-          const transporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: {
-              user: process.env.EMAIL_USER,
-              pass: process.env.EMAIL_PASS,
-            },
-          });
-          const loginUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/my-bookings`;
-
-          // Fire email asynchronously so login doesn't wait.
-          if (isFirstLogin) {
-            transporter.sendMail({
-              from: `"Zain's Serenity" <${process.env.EMAIL_USER}>`,
-              to: dbUser.email,
-              subject: "Welcome to Zain's Serenity!",
-              html: welcomeNewAccountEmail(dbUser.name, loginUrl),
-            }).catch(err => console.error("Welcome email failed:", err));
-          } else {
-            transporter.sendMail({
-              from: `"Zain's Serenity" <${process.env.EMAIL_USER}>`,
-              to: dbUser.email,
-              subject: "Welcome Back to Zain's Serenity",
-              html: welcomeBackEmail(dbUser.name, loginUrl),
-            }).catch(err => console.error("Welcome back email failed:", err));
-          }
+          const loginUrl = `${process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXTAUTH_URL || ""}/my-bookings`;
+          const subject = isFirstLogin ? "Welcome to Zain's Serenity!" : "Welcome Back to Zain's Serenity";
+          const html = isFirstLogin ? welcomeNewAccountEmail(dbUser.name, loginUrl) : welcomeBackEmail(dbUser.name, loginUrl);
+          void sendTrackedEmail({ to: dbUser.email, subject, html, template: isFirstLogin ? "welcome" : "welcome_back" })
+            .catch((error) => console.error("Welcome email audit failed:", error));
         }
 
         // Update lastLogin
