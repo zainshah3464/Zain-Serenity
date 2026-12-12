@@ -108,8 +108,8 @@ export async function DELETE(
     const result = await Room.updateOne(unlockedFilter, { $set: { status: "inactive" } });
     if (!result.matchedCount) return NextResponse.json({ error: "A booking is being processed for this room. Retry the archive shortly." }, { status: 409 });
     const actor = await getServerSession(authOptions);
-    await AdminAuditLog.create({ actorId: actor?.user?.id || "unknown", action: hasHistory ? "room.archived" : "room.deleted", entityType: "room", entityId: id, summary: hasHistory ? "Room archived to preserve reservation history" : "Room deleted" });
-    return NextResponse.json({ success: true, archived: Boolean(hasHistory) });
+    await AdminAuditLog.create({ actorId: actor?.user?.id || "unknown", action: "room.archived", entityType: "room", entityId: id, summary: "Room archived and removed from guest availability" });
+    return NextResponse.json({ success: true, archived: true, message: "Room archived and removed from public availability." });
   } catch (error) {
     return NextResponse.json({ error: "Failed to delete room" }, { status: 500 });
   }

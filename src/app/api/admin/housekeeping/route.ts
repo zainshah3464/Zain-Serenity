@@ -117,6 +117,14 @@ export async function PATCH(request: Request) {
   }
   const task = await HousekeepingTask.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true }).lean();
   if (!task) return NextResponse.json({ error: "Housekeeping task not found." }, { status: 404 });
+  await AdminAuditLog.create({
+    actorId: session.user.id,
+    action: "housekeeping.task_updated",
+    entityType: "housekeeping_task",
+    entityId: task._id.toString(),
+    summary: status ? "Housekeeping task moved to " + status : "Housekeeping assignment updated",
+    metadata: { roomId: currentTask.roomId, previousStatus: currentTask.status, status: task.status, assignmentChanged: assignedToName !== undefined || assignedToEmail !== undefined },
+  });
 
   // Keep a room unavailable until every maintenance task for it has been inspected.
   // The first maintenance task records whether the room was active before the block.

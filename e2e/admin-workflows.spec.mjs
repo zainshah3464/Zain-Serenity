@@ -43,6 +43,10 @@ test("housekeeping assignment can put a room into maintenance and release it aft
   await statusSelect.selectOption("inspected");
   expect((await inspectionUpdate).ok()).toBeTruthy();
   await expect(statusSelect).toHaveValue("inspected");
+  const auditResponse = await page.request.get("/api/admin/audit-logs?q=housekeeping.task_updated");
+  expect(auditResponse.ok()).toBeTruthy();
+  const auditData = await auditResponse.json();
+  expect(auditData.logs.some((entry) => entry.action === "housekeeping.task_updated")).toBeTruthy();
   roomsResponse = await page.request.get("/api/admin/rooms?limit=50");
   rooms = await roomsResponse.json();
   expect(rooms.find((room) => room.name === "E2E Test Room")?.status).toBe("active");
