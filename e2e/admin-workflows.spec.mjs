@@ -49,7 +49,7 @@ test("housekeeping assignment can put a room into maintenance and release it aft
 });
 
 test("admin can approve and reject guest reviews before public display", async ({ page }) => {
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_3, process.env.E2E_ADMIN_PASSWORD_3);
   await page.goto("/admin/reviews");
   const review = page.locator("article").filter({ hasText: "E2E moderation verification" });
   await expect(review).toBeVisible();
@@ -65,7 +65,7 @@ test("admin can approve and reject guest reviews before public display", async (
 });
 
 test("admin can approve a guest cancellation request and close it from the queue", async ({ page }) => {
-  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_4, process.env.E2E_ADMIN_PASSWORD_4);
   await page.goto("/admin/cancellations");
   await expect(page.getByText("E2E cancellation workflow verification")).toBeVisible();
   await page.getByRole("button", { name: /approve cancellation/i }).click();
@@ -150,7 +150,7 @@ test("admin cannot delete a guest account that owns reservation history", async 
 
 
 test("admin room edits reject invalid pricing and capacity without mutating inventory", async ({ page }) => {
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_3, process.env.E2E_ADMIN_PASSWORD_3);
   const roomId = "650000000000000000000002";
   const invalidPrice = await page.request.put(`/api/admin/rooms/${roomId}`, { data: { price: -1 } });
   expect(invalidPrice.status()).toBe(400);
