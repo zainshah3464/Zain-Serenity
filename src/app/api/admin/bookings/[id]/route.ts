@@ -13,6 +13,7 @@ import HousekeepingTask from "@/models/HousekeepingTask";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds, getPropertyLocalDateTime } from "@/lib/propertyTime";
 import { formatCurrency } from "@/lib/formatCurrency";
+import PaymentLedger from "@/models/PaymentLedger";
 
 // ---------- Refined Professional Badge System ----------
 const AMENITY_BADGES: Record<string, string> = {
@@ -47,6 +48,22 @@ function getAmenityBadge(amenity: string): string {
       line-height:1.4;
     ">${abbr}</span>
   `.replace(/\s+/g, " ").trim(); // keep inline clean
+}
+
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user || session.user.role !== "admin") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { id } = await params;
+  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid booking reference." }, { status: 400 });
+  await dbConnect();
+  const booking = await Booking.findById(id).lean();
+  if (!booking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
+  const [room, guest, payment] = await Promise.all([
+    Room.findById(booking.roomId).lean(),
+    User.findById(booking.userId).select("name email isVerified createdAt").lean(),
+    PaymentLedger.findOne({ bookingId: id }).lean(),
+  ]);
+  return NextResponse.json({ booking, room, guest, payment }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function PATCH(

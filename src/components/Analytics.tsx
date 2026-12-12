@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 type BrowserAnalytics = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
 const id = () => {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); });
+  return Array.from({ length: 4 }, () => Math.floor(Math.random() * 0x100000000).toString(16).padStart(8, "0")).join("");
 };
 function cookieAccepted() { return document.cookie.split(";").some((item) => item.trim() === "analytics_consent=accepted"); }
 
@@ -40,12 +40,17 @@ export default function Analytics({ measurementId }: { measurementId: string }) 
         }
       } catch { /* Analytics must never interrupt the booking experience. */ }
     };
-    const eventKey = "zs_analytics_started";
-    if (!sessionStorage.getItem(eventKey)) {
-      sessionStorage.setItem(eventKey, "1");
-      send("session_start");
-    }
-    send("page_view");
+    const startSessionIfConsented = () => {
+      if (!cookieAccepted()) return;
+      sessionStorage.setItem("zs_analytics_last_seen", String(Date.now()));
+      const eventKey = "zs_analytics_started";
+      if (!sessionStorage.getItem(eventKey)) {
+        sessionStorage.setItem(eventKey, "1");
+        send("session_start");
+      }
+      send("page_view");
+    };
+    startSessionIfConsented();
     const startedAt = Date.now();
     const onCustom = (event: Event) => {
       const detail = (event as CustomEvent<{ eventName?: string; properties?: Record<string, string | number | boolean> }>).detail;
@@ -53,6 +58,7 @@ export default function Analytics({ measurementId }: { measurementId: string }) 
     };
     const onExit = () => send("page_exit", {}, Date.now() - startedAt);
     window.addEventListener("zain-analytics-event", onCustom);
+    window.addEventListener("analytics-consent-change", startSessionIfConsented);
     window.addEventListener("pagehide", onExit, { once: true });
 
     const w = window as BrowserAnalytics;
@@ -80,11 +86,13 @@ export default function Analytics({ measurementId }: { measurementId: string }) 
       window.addEventListener("analytics-consent-change", applyConsent);
       return () => {
         window.removeEventListener("analytics-consent-change", applyConsent);
+        window.removeEventListener("analytics-consent-change", startSessionIfConsented);
         window.removeEventListener("zain-analytics-event", onCustom);
         window.removeEventListener("pagehide", onExit);
       };
     }
     return () => {
+      window.removeEventListener("analytics-consent-change", startSessionIfConsented);
       window.removeEventListener("zain-analytics-event", onCustom);
       window.removeEventListener("pagehide", onExit);
     };

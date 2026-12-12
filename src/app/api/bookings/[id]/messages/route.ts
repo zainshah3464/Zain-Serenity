@@ -6,6 +6,9 @@ import dbConnect from "@/lib/dbConnect";
 import Booking from "@/models/Booking";
 import BookingMessage from "@/models/BookingMessage";
 import AdminAuditLog from "@/models/AdminAuditLog";
+import User from "@/models/User";
+import PropertySettings from "@/models/PropertySettings";
+import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
 import { rateLimit } from "@/lib/rateLimiter";
 
 async function authorizedBooking(id: string) {
@@ -47,5 +50,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     senderId: session.user.id, senderRole: role, message,
   });
   if (role === "admin") await AdminAuditLog.create({ actorId: session.user.id, action: "booking.message_sent", entityType: "booking", entityId: id, summary: "Staff sent a message in the booking conversation" });
+  try {
+    const [guest, property] = await Promise.all([
+      User.findById(booking.userId).select("name email").lean(),
+      PropertySettings.findOne({ key: "default" }).select("contactEmail propertyName").lean(),
+    ]);
+    const recipient = role === "admin" ? guest?.email : (property?.contactEmail || process.env.EMAIL_USER);
+    if (recipient) await sendTrackedEmail({
+      to: recipient, subject: "New message about reservation " + id.slice(-8),
+      text: ["There is a new message in the reservation conversation.", "Booking: " + id, "Message preview: " + message.slice(0, 280), "Sign in to read and reply."].join("\\n"),
+      template: "booking_message_notification", bookingId: id, actorId: session.user.id,
+    });
+  } catch (error) { console.error("Booking message notification failed:", error); }
   return NextResponse.json(created, { status: 201 });
 }
