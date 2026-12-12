@@ -45,8 +45,8 @@
 ## Progressive web app
 
 - Web app manifest, app icons, service-worker registration and installability metadata.
-- Public page and static asset cache with network-first navigation.
-- Offline fallback explanation.
+- Safe static asset cache and a generic offline fallback explanation.
+- Rendered HTML is not cached, avoiding personalized navigation/session content.
 - No private route/API response caching.
 
 ## Developer showcase

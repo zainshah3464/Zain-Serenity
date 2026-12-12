@@ -40,7 +40,8 @@ export async function sendTrackedEmail(input: TrackedEmailInput): Promise<Tracke
     });
     logId = log._id.toString();
   } catch (error) {
-    console.error("Unable to create email audit record:", error);
+    console.error("Unable to create email audit record; SMTP send skipped:", error);
+    return { ok: false, error: "Email was not sent because its audit record could not be created." };
   }
 
   const finish = async (status: "sent" | "failed", fields: Record<string, unknown> = {}) => {

@@ -76,7 +76,15 @@ export async function POST(request: Request) {
   const nextRefunded = type === "refund" ? Math.round((currentRefunded + amount) * 100) / 100 : currentRefunded;
   if (nextPaid > Number(ledger.amountDue) + 0.001) return NextResponse.json({ error: "The payment would exceed the booking balance." }, { status: 409 });
   if (nextRefunded > currentPaid - currentRefunded + 0.001) return NextResponse.json({ error: "Refund amount exceeds the amount recorded as paid." }, { status: 409 });
-  const status = nextRefunded >= Number(ledger.amountDue) ? "refunded" : nextRefunded > 0 ? "partially_refunded" : nextPaid <= 0 ? "unpaid" : nextPaid < Number(ledger.amountDue) ? "partial" : "paid";
+  const status = nextRefunded >= nextPaid && nextPaid > 0
+    ? "refunded"
+    : nextRefunded > 0
+      ? "partially_refunded"
+      : nextPaid <= 0
+        ? "unpaid"
+        : nextPaid < Number(ledger.amountDue)
+          ? "partial"
+          : "paid";
   const updated = await PaymentLedger.findOneAndUpdate(
     { _id: ledger._id, amountPaid: currentPaid, refundedAmount: currentRefunded },
     { $set: { amountPaid: nextPaid, refundedAmount: nextRefunded, status }, $push: { transactions: { type, amount, method, reference, notes, recordedBy: session.user.id, recordedAt: new Date() } } },

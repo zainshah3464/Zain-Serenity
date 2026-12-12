@@ -89,8 +89,8 @@ Visual references: [System architecture SVG](./docs/system-architecture.svg) · 
 
 ### Progressive web app
 - Web manifest, application icon metadata and service-worker registration.
-- Public pages and static assets may be cached for offline browsing.
-- Offline fallback page when an uncached public page cannot be reached.
+- Safe static assets and a generic offline fallback page are cached; rendered HTML is not cached to avoid retaining personalized session UI.
+- Offline fallback page when a page cannot be reached.
 - Auth, account, booking, payment, messaging, admin and API routes are intentionally excluded from offline caching.
 
 ## Technology

@@ -26,7 +26,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { session, booking } = await authorizedBooking(id);
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!booking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
-  const messages = await BookingMessage.find({ bookingId: id }).sort({ createdAt: 1 }).limit(250).lean();
+  const messages = await BookingMessage.find({ bookingId: id })
+    .select("_id senderRole message createdAt readAt")
+    .sort({ createdAt: 1 })
+    .limit(250)
+    .lean();
   await BookingMessage.updateMany(
     { bookingId: id, senderRole: session.user.role === "admin" ? "customer" : "admin", readAt: { $exists: false } },
     { $set: { readAt: new Date() } },
@@ -62,5 +66,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       template: "booking_message_notification", bookingId: id, actorId: session.user.id,
     });
   } catch (error) { console.error("Booking message notification failed:", error); }
-  return NextResponse.json(created, { status: 201 });
+  return NextResponse.json({
+    _id: created._id,
+    senderRole: created.senderRole,
+    message: created.message,
+    createdAt: created.createdAt,
+  }, { status: 201 });
 }

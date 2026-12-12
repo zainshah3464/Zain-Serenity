@@ -18,16 +18,8 @@ self.addEventListener("fetch", (event) => {
       url.pathname.startsWith("/reset-password")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then((response) => {
-      if (response.ok && response.type === "basic" && !url.search) {
-        const copy = response.clone();
-        void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-      }
-      return response;
-    }).catch(async () => {
-      const cached = !url.search ? await caches.match(request) : null;
-      return cached || caches.match(OFFLINE_URL);
-    }));
+    // Never cache rendered HTML: public layouts can contain personalized session state.
+    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
     return;
   }
   if (url.pathname.startsWith("/_next/") || /\.(?:css|js|png|jpg|jpeg|svg|webp|woff2)$/.test(url.pathname)) {

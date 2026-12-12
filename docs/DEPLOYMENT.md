@@ -75,7 +75,7 @@ To present a read-only showcase, configure both `DEMO_READ_ONLY=true` and `NEXT_
 
 ## PWA requirements
 
-Install prompts and service workers require a secure context in production (HTTPS). The worker is same-origin. It caches safe public navigation/assets and an offline explanation page; it must not cache auth, account, booking, payment, messaging, admin or API responses.
+Install prompts and service workers require a secure context in production (HTTPS). The worker is same-origin. It caches static assets and a generic offline explanation page only; rendered HTML is deliberately not cached because public layouts can contain session-personalized navigation. It must not cache auth, account, booking, payment, messaging, admin or API responses.
 
 ## Operational release gate
 
