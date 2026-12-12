@@ -27,7 +27,7 @@ export async function PATCH(request: Request) {
   const facebookUrl = typeof body.facebookUrl === "string" ? body.facebookUrl.trim() : "";
   const instagramUrl = typeof body.instagramUrl === "string" ? body.instagramUrl.trim() : "";
   const xUrl = typeof body.xUrl === "string" ? body.xUrl.trim() : "";
-  const validSocialUrl = (value: string) => { if (!value) return true; try { const url = new URL(value); return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password; } catch { return false; } };
+  const validSocialUrl = (value: string) => { if (!value) return true; try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password; } catch { return false; } };
   const taxRate = Number(body.taxRate);
   const currency = typeof body.currency === "string" ? body.currency.trim().toUpperCase() : "";
   const timezone = typeof body.timezone === "string" ? body.timezone.trim() : "";

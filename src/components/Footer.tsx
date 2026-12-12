@@ -50,7 +50,7 @@ export default function Footer() {
     { icon: FacebookIcon, href: property.facebookUrl, label: "Facebook" },
     { icon: InstagramIcon, href: property.instagramUrl, label: "Instagram" },
     { icon: TwitterIcon, href: property.xUrl, label: "X" },
-  ].filter((item) => typeof item.href === "string" && /^https?:\/\//i.test(item.href));
+  ].filter((item) => typeof item.href === "string" && /^https:\/\//i.test(item.href));
   const footerRef = useRef<HTMLElement>(null);
   const isInView = useInView(footerRef, { once: true, margin: "-50px" });
 
