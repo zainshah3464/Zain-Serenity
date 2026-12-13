@@ -49,7 +49,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-cyan-50/20 to-white flex items-center justify-center py-12 px-4">
+    <div className="still-admin-auth min-h-screen bg-gradient-to-br from-white via-cyan-50/20 to-white flex items-center justify-center py-12 px-4">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}

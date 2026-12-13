@@ -48,6 +48,10 @@ Start here: **[Documentation index](./docs/README.md)**
 
 Visual references: [System architecture SVG](./docs/system-architecture.svg) · [Booking lifecycle SVG](./docs/booking-lifecycle.svg) · [Analytics flow SVG](./docs/analytics-data-flow.svg) · [Project handbook PDF](./docs/PROJECT-HANDBOOK.pdf)
 
+## STILL / SOLA design system
+
+The public and admin interfaces use the approved STILL identity and SOLA palette. See [the application design system](./docs/STILL-SOLA-DESIGN-SYSTEM.md) for brand tokens, typography, theme behavior, motion rules and asset paths.
+
 ## Product capabilities
 
 ### Guest experience

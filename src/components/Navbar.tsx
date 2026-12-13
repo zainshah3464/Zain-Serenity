@@ -9,9 +9,9 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHeroLoading } from "./HeroLoadingContext";
-import { Great_Vibes } from "next/font/google";
+import ThemeToggle from "@/components/ThemeToggle";
 
-const greatVibes = Great_Vibes({ weight: "400", subsets: ["latin"], display: "swap" });
+
 
 const MotionLink = motion(Link);
 
@@ -22,23 +22,6 @@ const navLinks = [
   { href: "/about", label: "About", icon: Star },
   { href: "/contact", label: "Contact", icon: Phone },
 ];
-
-function PalmTreeIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 2c-2.5 0-5 1-6.5 3C4 7 3 9 3 12c0 2 1 4 2.5 5.5C7 19 9 20 12 20s5-1 6.5-2.5C20 16 21 14 21 12c0-3-1-5-2.5-7C17 3 14.5 2 12 2z" />
-      <path d="M12 6c-1.5 0-3 .6-4.2 1.8C6.6 9 6 12 6 12s.6 3 1.8 4.2C9 17.4 10.5 18 12 18" />
-    </svg>
-  );
-}
 
 export default function Navbar() {
   const { data: session } = useSession();
@@ -79,10 +62,10 @@ export default function Navbar() {
   };
 
   const positionClass = isHero ? "absolute" : "fixed";
-  const headerClasses = `${positionClass} top-0 left-0 w-full z-50 transition-all duration-500 ease-in-out ${
+  const headerClasses = `still-navbar ${positionClass} top-0 left-0 w-full z-50 transition-all duration-500 ease-in-out ${
     isHero
       ? "bg-transparent border-b border-transparent pt-2 md:pt-8 pb-3 md:pb-5"
-      : "bg-white/80 backdrop-blur-xl border-b border-white/30 shadow-sm py-2 md:py-2.5 min-h-[56px]"
+      : "bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border-b border-[var(--st-line)] shadow-sm py-2 md:py-2.5 min-h-[56px]"
   }`;
 
   if (isHomePage && isHeroLoading) {
@@ -90,7 +73,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className={headerClasses}>
+    <header className={headerClasses} data-hero={isHero ? "true" : "false"}>
       <style jsx>{`
         .hero-glow-text {
           text-shadow: 0 2px 8px rgba(0,0,0,0.7), 0 0 12px rgba(0,0,0,0.5);
@@ -98,60 +81,45 @@ export default function Navbar() {
       `}</style>
 
       <div className="px-4 md:px-10 lg:px-16 flex items-start justify-between h-full">
-        {/* LOGO */}
-        <Link href="/" className="flex items-center gap-1.5 group shrink-0 pt-1">
-          <motion.div
-            whileHover={{ rotate: [0, -5, 5, 0] }}
-            className="flex items-center gap-1"
-          >
-            <PalmTreeIcon
-              className={`transition-colors duration-300 ${
-                isHero
-                  ? "w-6 h-6 md:w-7 md:h-7 text-emerald-300"
-                  : "w-6 h-6 text-teal-600"
-              }`}
-            />
-            <span
-              className={`${greatVibes.className} font-bold tracking-tight transition-colors duration-300 ${
-                isHero
-                  ? "text-2xl md:text-3xl text-white drop-shadow-lg"
-                  : "text-xl md:text-2xl text-gray-800"
-              }`}
-            >
-              Serenity
-            </span>
-          </motion.div>
+        {/* Approved STILL wordmark — the locked landscape mark is reused, never redrawn. */}
+        <Link href="/" className="flex items-center shrink-0 pt-1" aria-label="Zain's Serenity home">
+          <motion.img
+            src={isHero ? "/brand/still-animated-line-reverse.svg" : "/brand/still-horizontal-light.svg"}
+            alt="Zain's Serenity — Hospitality / Stays"
+            className={isHero ? "still-brand-lockup-hero" : "still-brand-lockup"}
+            initial={false}
+            whileHover={{ y: -1 }}
+            transition={{ duration: .2 }}
+          />
         </Link>
 
-        {/* DESKTOP CENTER LINKS (only when NOT hero) */}
-        {!isHero && (
-          <div className="hidden md:flex items-center space-x-6 absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2">
+        {/* Primary navigation stays visible over the hero film and interior pages. */}
+        <div className="still-primary-nav hidden md:flex items-center space-x-6 absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2">
             {navLinks.slice(1, 5).map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative text-gray-700 hover:text-teal-600 transition font-medium text-xs uppercase tracking-wider ${
-                    isActive ? "text-teal-600" : ""
-                  }`}
+                  className={`relative transition font-medium text-[10px] uppercase tracking-[0.16em] ${
+                    isHero ? "text-white/85 hover:text-white" : "text-[var(--st-forest-ink)] hover:text-[var(--st-muted-ink)]"
+                  } ${isActive ? "still-nav-active" : ""}`}
                 >
                   {link.label}
                   {isActive && (
                     <motion.div
                       layoutId="underline"
-                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-teal-500 rounded-full"
+                      className="still-nav-underline absolute -bottom-2 left-0 right-0 h-px rounded-full"
                       transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     />
                   )}
                 </Link>
               );
             })}
-          </div>
-        )}
+        </div>
 
         {/* DESKTOP RIGHT */}
-        <div className="hidden md:flex items-start gap-2">
+        <div className="hidden md:flex items-start gap-2">\n          <ThemeToggle className={isHero ? "still-theme-toggle-hero" : ""} />
           {isHero ? (
             <motion.div
               initial={{ opacity: 0, x: 30 }}
@@ -345,7 +313,7 @@ export default function Navbar() {
                 <>
                   <Link
                     href="/login"
-                    className="text-gray-700 hover:text-teal-600 font-medium text-sm transition-colors"
+                    className="text-[var(--st-forest-ink)] hover:text-[var(--st-muted-ink)] font-medium text-sm transition-colors"
                   >
                     Login
                   </Link>
@@ -362,7 +330,7 @@ export default function Navbar() {
         </div>
 
         {/* MOBILE RIGHT */}
-        <div className="flex md:hidden items-center gap-1.5">
+        <div className="flex md:hidden items-center gap-1.5">\n          <ThemeToggle className={isHero ? "still-theme-toggle-hero still-theme-toggle-mobile" : "still-theme-toggle-mobile"} />
           {isHero ? (
             <div className="flex items-center gap-2">
               {session?.user ? (
@@ -598,7 +566,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="md:hidden absolute top-full left-0 right-0 bg-white/95 backdrop-blur-xl shadow-2xl shadow-black/5 rounded-b-3xl border-t border-gray-100 overflow-hidden"
+            className="md:hidden absolute top-full left-0 right-0 bg-[var(--st-soft-surface)]/96 backdrop-blur-xl shadow-2xl rounded-b-[24px] border-t border-[var(--st-line)] overflow-hidden"
           >
             <div className="px-6 py-8 space-y-2">
               {navLinks.map((link) => (
@@ -608,8 +576,8 @@ export default function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center gap-4 px-4 py-3 rounded-xl text-base font-medium transition-colors ${
                     pathname === link.href
-                      ? "bg-teal-50 text-teal-700"
-                      : "text-gray-700 hover:bg-gray-50 hover:text-teal-600"
+                      ? "bg-[var(--st-paper-muted)] text-[var(--st-forest-ink)]"
+                      : "text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)] hover:text-[var(--st-forest-ink)]"
                   }`}
                 >
                   <link.icon size={20} className={pathname === link.href ? "text-teal-600" : "text-gray-400"} />
@@ -650,14 +618,14 @@ export default function Navbar() {
                   <Link
                     href="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 text-center border border-teal-600 text-teal-600 py-3 rounded-full font-semibold hover:bg-teal-50 transition-colors"
+                    className="flex-1 text-center border border-[var(--st-forest-ink)] text-[var(--st-forest-ink)] py-3 rounded-full font-semibold hover:bg-teal-50 transition-colors"
                   >
                     Login
                   </Link>
                   <Link
                     href="/register"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 text-center bg-teal-600 text-white py-3 rounded-full font-semibold hover:bg-teal-700 transition-colors"
+                    className="flex-1 text-center bg-[var(--st-forest-ink)] text-[var(--st-warm-paper)] py-3 rounded-full font-semibold hover:opacity-90 transition-colors"
                   >
                     Register
                   </Link>

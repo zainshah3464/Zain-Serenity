@@ -1,6 +1,7 @@
 "use client";
 import { SessionProvider, useSession } from "next-auth/react";
 import { useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 
 function UserIDTracker() {
   const { data: session, status } = useSession();
@@ -52,8 +53,10 @@ function UserIDTracker() {
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <SessionProvider>
-      <UserIDTracker />
-      {children}
+      <MotionConfig reducedMotion="user">
+        <UserIDTracker />
+        {children}
+      </MotionConfig>
     </SessionProvider>
   );
 }

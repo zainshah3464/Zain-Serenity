@@ -59,7 +59,7 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.08, duration: 0.4, ease: "easeOut" }}
       whileHover={!isMaintenance ? { y: -8, scale: 1.02 } : {}}
-      className={`group relative flex flex-col bg-white/80 backdrop-blur-xl border rounded-3xl overflow-hidden shadow-lg transition-all duration-300 ${
+      className={`still-room-card group relative flex flex-col bg-white/80 backdrop-blur-xl border rounded-3xl overflow-hidden shadow-lg transition-all duration-300 ${
         isMaintenance ? "border-amber-300/60 hover:shadow-xl" : "border-white/70 hover:shadow-2xl"
       }`}
       style={{ perspective: 1000 }}

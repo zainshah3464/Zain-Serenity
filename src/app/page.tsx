@@ -54,7 +54,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="bg-[#FAFAFA]">
+    <div className="bg-[var(--st-warm-paper)]">
       <StoryHero />
 
       <WhyChooseUs />

@@ -273,7 +273,7 @@ function HeroCarousel() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-['Playfair_Display',serif] font-bold text-gray-800 leading-tight"
+            className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif-luxury font-bold text-gray-800 leading-tight"
           >
             {phase.heading}
           </motion.h1>
@@ -404,7 +404,7 @@ function VerticalTimeline({ items }: { items?: { year: string; event: string }[]
       <div className="relative z-10 max-w-7xl mx-auto px-4">
         <RevealSection className="text-center mb-8 md:mb-12">
           <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">Our Journey</p>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-['Playfair_Display',serif] font-bold text-gray-800 mt-1 md:mt-2">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif-luxury font-bold text-gray-800 mt-1 md:mt-2">
             Milestones
           </h2>
         </RevealSection>
@@ -500,7 +500,7 @@ function StoryChapters() {
                   <div className="w-10 h-10 md:w-12 md:h-12 bg-teal-100 rounded-xl flex items-center justify-center">
                     <chapter.icon className="w-5 h-5 md:w-6 md:h-6 text-teal-700" />
                   </div>
-                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-['Playfair_Display',serif] font-bold text-gray-800">
+                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-serif-luxury font-bold text-gray-800">
                     {chapter.title}
                   </h2>
                 </div>
@@ -539,7 +539,7 @@ function ValuesSection() {
         <div className="space-y-6 md:space-y-8">
           <RevealSection>
             <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">Our Promise</p>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-['Playfair_Display',serif] font-bold text-gray-800 mt-1 md:mt-2">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif-luxury font-bold text-gray-800 mt-1 md:mt-2">
               What We Stand For
             </h2>
           </RevealSection>
@@ -571,7 +571,7 @@ function ValuesSection() {
             <div className="absolute inset-0 bg-gradient-to-t from-teal-900/60 to-transparent" />
             <div className="absolute bottom-6 left-6 text-white">
               <Star className="w-6 h-6 md:w-8 md:h-8 mb-1 md:mb-2" />
-              <p className="text-lg md:text-2xl font-['Playfair_Display',serif] font-semibold">Crafted with Love</p>
+              <p className="text-lg md:text-2xl font-serif-luxury font-semibold">Crafted with Love</p>
             </div>
           </div>
         </motion.div>
@@ -590,7 +590,7 @@ function HighlightsSection() {
       <div className="relative z-10 max-w-6xl mx-auto px-4">
         <RevealSection className="text-center mb-10 md:mb-14">
           <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">Experiences</p>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-['Playfair_Display',serif] font-bold text-gray-800 mt-1 md:mt-2">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif-luxury font-bold text-gray-800 mt-1 md:mt-2">
             Moments That Inspire
           </h2>
         </RevealSection>

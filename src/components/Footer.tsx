@@ -88,26 +88,18 @@ export default function Footer() {
   return (
     <motion.footer
       ref={footerRef}
-      className="relative bg-white/30 backdrop-blur-xl border-t border-white/60 mt-auto overflow-hidden"
+      className="still-footer relative mt-auto overflow-hidden"
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
     >
-      {/* Decorative wave with moving gradient */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-400 via-emerald-400 to-teal-400 opacity-50">
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-r from-teal-300 via-emerald-300 to-teal-300 opacity-50"
-          animate={{ backgroundPosition: ["0% 50%", "100% 50%"] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-          style={{ backgroundSize: "200% 100%" }}
-        />
-      </div>
+      <div className="still-footer-rule" aria-hidden="true" />
 
       <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-10">
         {/* Brand */}
         <motion.div custom={0} variants={columnVariants}>
-          <h4 className="text-2xl font-bold bg-gradient-to-r from-teal-700 to-emerald-700 bg-clip-text text-transparent mb-3">
-            {property.propertyName}
-          </h4>
+          <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity — Hospitality / Stays" className="still-footer-logo mb-5" />
+          <p className="still-footer-kicker">STAY · RELAX · ENJOY</p>
+          <p className="still-demo-disclosure">Portfolio showcase · Property details, facilities and guest stories are illustrative demo content.</p>
           <p className="text-gray-600 text-sm leading-relaxed">
             {property.description}
           </p>
@@ -185,7 +177,7 @@ export default function Footer() {
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               type="submit"
-              className="bg-teal-600 hover:bg-teal-700 text-white p-2 rounded-xl transition shadow relative overflow-hidden"
+              className="still-newsletter-submit bg-teal-600 hover:bg-teal-700 text-white p-2 rounded-xl transition shadow relative overflow-hidden"
             >
               {newsletterBusy ? <span className="text-xs">…</span> : <Send size={16} />}
               <motion.div

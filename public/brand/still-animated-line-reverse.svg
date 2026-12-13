@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Zain Serenity brand identity"><style>
+        .animated-sun{transform-box:fill-box;transform-origin:center;animation:sun-arrive 1.2s cubic-bezier(.2,.75,.25,1) both}
+        .reveal-land{transform-box:fill-box;transform-origin:center bottom;animation:land-rise 1.05s cubic-bezier(.2,.72,.22,1) .16s both}
+        .reveal-water-one{transform-box:fill-box;transform-origin:center;animation:water-expand .8s ease-out .62s both}
+        .reveal-water-two{transform-box:fill-box;transform-origin:center;animation:water-expand .8s ease-out .82s both}
+        @keyframes sun-arrive{0%{opacity:0;transform:translateY(16px) scale(.65)}70%{opacity:1;transform:translateY(-2px) scale(1.08)}100%{opacity:1;transform:translateY(0) scale(1)}}
+        @keyframes land-rise{0%{opacity:0;transform:translateY(12px) scaleY(.72)}100%{opacity:1;transform:translateY(0) scaleY(1)}}
+        @keyframes water-expand{0%{opacity:0;transform:scaleX(.08)}100%{opacity:1;transform:scaleX(1)}}
+        @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+        </style><g class="brand-mark" transform="translate(38 55) scale(0.972222 0.973684)" opacity="1">
+<circle class="sun animated-sun" cx="274" cy="36" r="19" fill="#D9FB62"/>
+<path class="headland reveal-land" d="M24 112 C48 107 67 96 87 83 C104 72 119 59 137 61 C151 62 161 73 174 76 C188 79 202 77 216 83 C238 92 266 101 292 106 C307 109 322 111 336 112 Z" fill="#FFFEF8"/>
+<path class="waterline waterline-one reveal-water-one" d="M22 128.5 C98 124.7 263 124.7 338 128.5 L338 131.5 C263 135.3 98 135.3 22 131.5 Z" fill="#FFFEF8"/>
+<path class="waterline waterline-two reveal-water-two" d="M95 147.2 C137 144.4 223 144.4 265 147.2 L254 151.2 C216 153.3 144 153.3 106 151.2 Z" fill="#FFFEF8"/>
+</g><line x1="426" y1="54" x2="426" y2="244" stroke="#FFFEF8" stroke-width="1.4" opacity=".72"/><text x="472" y="158" text-anchor="start" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', serif" font-size="78" font-weight="normal" letter-spacing="-1.1" fill="#FFFEF8">ZAIN'S SERENITY</text><text x="476" y="208" text-anchor="start" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="27" font-weight="400" letter-spacing="8.2" fill="#FFFEF8">HOSPITALITY / STAYS</text></svg>
