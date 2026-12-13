@@ -10,6 +10,7 @@ import Gallery from "@/components/Gallery";
 import LocationMap from "@/components/LocationMap";
 import StoryHero from "@/components/StoryHero";
 import FeaturedRoomsCarousel from "@/components/FeaturedRoomsCarousel";
+import EmptyState from "@/components/EmptyState";
 
 // ✅ Force dynamic rendering so the page is not statically generated
 export const dynamic = "force-dynamic";
@@ -65,9 +66,12 @@ export default async function HomePage() {
           {rooms.length > 0 ? (
             <FeaturedRoomsCarousel rooms={rooms} />
           ) : (
-            <p className="text-center text-gray-500">
-              No featured rooms available right now.
-            </p>
+            <EmptyState
+              title="A quieter kind of stay is waiting."
+              description="There are no featured rooms to show at the moment. Explore the rooms collection to see current options."
+              action={<Link href="/rooms" className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--st-forest-ink)] px-6 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--st-warm-paper)] transition hover:opacity-85">Explore rooms</Link>}
+              className="mx-auto max-w-3xl"
+            />
           )}
         </ScrollReveal>
       </section>

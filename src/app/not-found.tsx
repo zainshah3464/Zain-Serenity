@@ -1,57 +1,32 @@
 "use client";
-import { motion } from "framer-motion";
 import Link from "next/link";
-import { Home } from "lucide-react";
+import { ArrowUpRight, Compass } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-teal-50/20 to-white flex items-center justify-center px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
+    <main className="grid min-h-[82vh] place-items-center overflow-hidden bg-[var(--st-warm-paper)] px-5 py-20 text-[var(--st-forest-ink)]">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="text-center max-w-lg"
+        transition={{ duration: 0.65, ease: [0.2, 0.72, 0.2, 1] }}
+        className="relative w-full max-w-3xl text-center"
       >
-        {/* Decorative 404 */}
-        <motion.h1
-          initial={{ scale: 0.8 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 0.5, type: "spring" }}
-          className="text-8xl md:text-9xl font-extrabold bg-gradient-to-r from-teal-500 to-emerald-500 bg-clip-text text-transparent"
-        >
-          404
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="text-xl md:text-2xl text-gray-700 font-semibold mt-4"
-        >
-          Oops! Page not found.
-        </motion.p>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="text-gray-500 mt-2 mb-8"
-        >
-          The page you are looking for doesn't exist or has been moved.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-        >
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white px-8 py-4 rounded-full font-semibold shadow-lg hover:shadow-xl transition-all transform hover:scale-105"
-          >
-            <Home size={20} />
-            Back to Home
+        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -z-0 size-[min(78vw,34rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--st-line)]" />
+        <p className="still-mono relative text-[10px] text-[var(--st-muted-ink)]">STILL / NOT FOUND</p>
+        <h1 className="still-display relative mt-5 text-[clamp(7rem,24vw,15rem)] leading-[.78] tracking-[-.09em]">404</h1>
+        <div className="relative mx-auto mt-9 max-w-lg">
+          <h2 className="still-display text-3xl sm:text-4xl">This page took a different turn.</h2>
+          <p className="mt-4 text-sm leading-7 text-[var(--st-muted-ink)]">
+            The address may have changed, or the page may no longer be here. Let’s get you back to the stay.
+          </p>
+          <Link href="/" className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-[var(--st-forest-ink)] px-7 text-xs font-semibold uppercase tracking-[.12em] text-[var(--st-warm-paper)] transition hover:-translate-y-0.5 hover:opacity-90">
+            <Compass size={16} aria-hidden="true" />
+            Return home
+            <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
-        </motion.div>
-      </motion.div>
-    </div>
+        </div>
+      </motion.section>
+    </main>
   );
 }
