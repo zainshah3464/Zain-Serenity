@@ -6,7 +6,6 @@ import {
   Bell,
   ChevronDown,
   LogOut,
-  Anchor,
   Clock,
   CalendarCheck,
   AlertCircle,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 
 interface NotificationItem {
   _id: string;
@@ -99,9 +99,9 @@ export default function AdminTopbar({
   });
 
   return (
-    <header className="sticky top-0 z-20 bg-gradient-to-r from-white/90 via-white/80 to-cyan-50/70 backdrop-blur-xl border-b border-cyan-100/40 shadow-sm py-3 px-4 md:px-8 flex items-center justify-between">
+    <header className="still-topbar sticky top-0 z-20 backdrop-blur-xl border-b shadow-sm py-3 px-4 md:px-8 flex items-center justify-between">
       {/* Decorative glow left edge */}
-      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-cyan-700 via-cyan-500 to-cyan-400 animate-pulse" />
+      <div className="still-topbar-rule" aria-hidden="true" />
 
       {/* Left section */}
       <div className="flex items-center gap-2 sm:gap-3">
@@ -115,23 +115,13 @@ export default function AdminTopbar({
           </button>
         )}
 
-        <motion.div
-          animate={{ rotate: [0, 5, -5, 0] }}
-          transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-          className="relative"
-        >
-          <Anchor className="text-cyan-600 w-5 h-5 sm:w-6 sm:h-6 drop-shadow-sm" />
-          <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
-        </motion.div>
-
-        <div className="flex flex-col sm:flex-row sm:items-baseline">
-          <span className="text-xs sm:text-lg font-bold bg-gradient-to-r from-cyan-800 to-cyan-500 bg-clip-text text-transparent whitespace-nowrap">
-            Zain's Serenity
-          </span>
-          <span className="text-[10px] sm:text-sm text-slate-400 sm:ml-1">· Admin</span>
+        <div className="still-topbar-brand flex flex-col justify-center">
+          <img src="/brand/still-horizontal-light.svg" alt="Zain's Serenity" className="still-topbar-logo still-logo-light" />
+          <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" className="still-topbar-logo still-logo-dark" />
+          <span className="still-topbar-label">PROPERTY OPERATIONS</span>
         </div>
 
-        <div className="flex items-center gap-1 text-slate-500 border-l border-slate-200 pl-2 sm:pl-3 ml-1">
+        <div className="still-topbar-date flex items-center gap-1 text-slate-500 border-l border-slate-200 pl-2 sm:pl-3 ml-1">
           <Clock size={13} className="sm:w-4 sm:h-4 text-cyan-500" />
           <span className="text-[10px] sm:text-xs font-medium tabular-nums">
             {dateString} · {timeString}

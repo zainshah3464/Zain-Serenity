@@ -17,7 +17,7 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
       <PWARegistration />
       <Navbar />
       
-       <main className={`flex-1 ${isHomePage ? "" : "pt-16 md:pt-20"}`}>
+       <main className={`still-public-main flex-1 ${isHomePage ? "" : "pt-16 md:pt-20"}`}>
         {children}
       </main>
       <Footer />

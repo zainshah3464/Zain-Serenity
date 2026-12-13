@@ -4,10 +4,10 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import RoomCard from "./RoomCard";
-import { Playfair_Display, Inter } from "next/font/google";
 
-const playfair = Playfair_Display({ subsets: ["latin"], display: "swap" });
-const inter = Inter({ subsets: ["latin"], display: "swap" });
+
+const playfair = { className: "still-display" };
+const inter = { className: "still-sans" };
 
 interface RoomData {
   _id: string;
@@ -104,7 +104,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
   };
 
   return (
-    <div className="relative w-full overflow-hidden">
+    <div className="still-featured-rooms relative w-full overflow-hidden">
       {/* ✦ Redesigned Elegant Heading ✦ */}
       <div className="relative z-10 text-center mb-8 md:mb-12">
         <motion.span

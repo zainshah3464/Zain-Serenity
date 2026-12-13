@@ -37,7 +37,7 @@ export default function SearchBar() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.6 }}
       // Always row layout — mobile one line
-      className="relative flex flex-row items-stretch gap-2 sm:gap-3 
+      className="still-search-panel relative flex flex-row items-stretch gap-2 sm:gap-3 
                  bg-transparent border border-white/40 rounded-2xl p-2.5 sm:p-4"
     >
       {/* Check-in */}

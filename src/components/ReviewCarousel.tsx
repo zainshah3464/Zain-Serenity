@@ -2,11 +2,11 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion"; // ← useInView added
 import { Star, Quote, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
-import { Inter, Playfair_Display } from "next/font/google";
+
 import { trackViewReviews } from "@/lib/ga4"; // ← GA4 tracking import
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
-const playfair = Playfair_Display({ subsets: ["latin"], display: "swap" });
+const inter = { className: "still-sans" };
+const playfair = { className: "still-display" };
 
 /* ────────────────────────────────────
    Reviews data with better avatars

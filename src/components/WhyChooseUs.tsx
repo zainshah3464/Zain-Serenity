@@ -18,20 +18,12 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import Image from "next/image";
-import { Playfair_Display, Inter, Caveat, Poppins } from "next/font/google";
 
-const playfair = Playfair_Display({ subsets: ["latin"], display: "swap" });
-const inter = Inter({ subsets: ["latin"], display: "swap" });
-const caveat = Caveat({
-  subsets: ["latin"],
-  weight: "700", // handwriting + bold
-  display: "swap",
-});
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
+
+const playfair = { className: "still-display" };
+const inter = { className: "still-sans" };
+const caveat = { className: "still-display-italic" };
+const poppins = { className: "still-sans" };
 
 /* ────────────────────────────────────
    Content phases – same 4 phases
@@ -268,7 +260,7 @@ export default function WhyChooseUs() {
     <section
       id="why-choose-us"
       ref={sectionRef}
-      className="relative"
+      className="still-why-story relative"
       style={{ height: `${phases.length * 100}vh` }}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-gradient-to-br from-white via-teal-50/40 to-white">

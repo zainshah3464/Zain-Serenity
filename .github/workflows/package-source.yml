@@ -1,0 +1,35 @@
+name: Package complete STILL SOLA source ZIP
+
+on:
+  push:
+    branches:
+      - feat/still-sola-final-theme
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out exact branch commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Create clean source archive
+        shell: bash
+        run: |
+          mkdir -p dist
+          git archive --format=zip --output dist/Zain-Serenity-STILL-SOLA-Complete-Project.zip HEAD
+          unzip -t dist/Zain-Serenity-STILL-SOLA-Complete-Project.zip
+          sha256sum dist/Zain-Serenity-STILL-SOLA-Complete-Project.zip | tee dist/SHA256SUMS.txt
+      - name: Upload complete project archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zain-Serenity-STILL-SOLA-Complete-Project
+          path: |
+            dist/Zain-Serenity-STILL-SOLA-Complete-Project.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

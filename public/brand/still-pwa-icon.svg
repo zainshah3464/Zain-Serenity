@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">STILL PWA icon</title>
+<desc id="desc">Deep-ocean progressive web app icon with the approved landscape emblem.</desc>
+
+<rect width="512" height="512" rx="112" fill="#0E1510"/>
+<g transform="translate(76 160) scale(1.0)"><g>
+  <circle cx="274" cy="36" r="19" fill="#D9FB62"/>
+  <path d="M24 112 C48 107 67 96 87 83 C104 72 119 59 137 61 C151 62 161 73 174 76 C188 79 202 77 216 83 C238 92 266 101 292 106 C307 109 322 111 336 112 Z" fill="#F1EFE6"/>
+  <path d="M22 128.5 C98 124.7 263 124.7 338 128.5 L338 131.5 C263 135.3 98 135.3 22 131.5 Z" fill="#A8B2A4"/>
+  <path d="M95 147.2 C137 144.4 223 144.4 265 147.2 L254 151.2 C216 153.3 144 153.3 106 151.2 Z" fill="#A8B2A4"/>
+</g></g>
+</svg>

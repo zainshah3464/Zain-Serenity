@@ -14,7 +14,6 @@ import {
   LogOut,
   Menu,
   X,
-  Anchor,
   Home,
   ClipboardCheck,
   Settings,
@@ -67,23 +66,14 @@ export default function AdminSidebar({
   const closeSidebar = parentOnClose || (() => setInternalOpen(false));
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-gradient-to-b from-white/90 to-cyan-50/80 backdrop-blur-xl border-r border-cyan-100/40 shadow-xl shadow-cyan-100/30 text-slate-700">
+    <div className="still-sidebar flex flex-col h-full border-r text-slate-700">
       {/* Decorative top gradient */}
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-700 via-cyan-500 to-cyan-400 rounded-b-full" />
+      <div className="still-sidebar-rule" aria-hidden="true" />
 
       {/* Header */}
       <div className="p-5 flex items-center justify-between border-b border-cyan-100/50">
-        <Link href="/admin" className="flex items-center gap-2 group" onClick={closeSidebar}>
-          <motion.div
-            whileHover={{ rotate: 12 }}
-            className="relative text-cyan-600"
-          >
-            <Anchor className="w-6 h-6" />
-            <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
-          </motion.div>
-          <span className="text-xl font-bold bg-gradient-to-r from-cyan-800 to-cyan-500 bg-clip-text text-transparent">
-            Zain's Serenity
-          </span>
+        <Link href="/admin" className="flex items-center gap-2 group" onClick={closeSidebar} aria-label="Zain's Serenity admin home">
+          <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" className="still-sidebar-logo" />
         </Link>
         <button
           className="lg:hidden text-slate-400 hover:text-cyan-600 transition"
@@ -101,6 +91,7 @@ export default function AdminSidebar({
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               onClick={closeSidebar}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all group relative ${
                 active

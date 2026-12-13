@@ -142,7 +142,7 @@ export default function AdminDashboard() {
     { name: "Confirmed", value: data.statusCounts.confirmed },
     { name: "Cancelled", value: data.statusCounts.cancelled },
   ];
-  const COLORS = ["#F59E0B", "#10B981", "#F43F5E"];
+  const COLORS = ["#D9FB62", "#A8B2A4", "#E47A5F"];
 
   const roomStatusPie = [
     { name: "Active", value: data.activeRooms },
@@ -150,11 +150,11 @@ export default function AdminDashboard() {
     { name: "Maintenance", value: data.maintenanceRooms },
     { name: "Housekeeping", value: data.housekeepingRooms || 0 },
   ];
-  const ROOM_STATUS_COLORS = ["#0EA5E9", "#94A3B8", "#F97316", "#A78BFA"];
+  const ROOM_STATUS_COLORS = ["#D9FB62", "#A8B2A4", "#E47A5F", "#58635A"];
 
   return (
     <DashboardEntryAnimation>
-      <div className="relative min-h-screen bg-cyan-50 pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+      <div className="still-admin-dashboard relative min-h-screen bg-cyan-50 pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
         <div className="relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
           {/* Header with refresh button */}
           <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
