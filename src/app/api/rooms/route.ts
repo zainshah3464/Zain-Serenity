@@ -12,6 +12,11 @@ export async function GET(req: Request) {
   const checkInParam = searchParams.get("checkIn");
   const checkOutParam = searchParams.get("checkOut");
   const featured = searchParams.get("featured");
+  const guestsParam = searchParams.get("guests");
+  const guestsValue = guestsParam === null ? null : Number(guestsParam);
+  if (guestsParam !== null && (!Number.isSafeInteger(guestsValue) || (guestsValue as number) < 1 || (guestsValue as number) > 12)) {
+    return NextResponse.json({ error: "Guest count must be between 1 and 12." }, { status: 400 });
+  }
   const pageValue = Number(searchParams.get("page") || 1);
   const limitValue = Number(searchParams.get("limit") || 10);
   const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1;
@@ -33,6 +38,7 @@ export async function GET(req: Request) {
   const housekeepingBlockedIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
   const blockedIds = new Set(housekeepingBlockedIds.filter((id): id is string => typeof id === "string" && mongoose.isValidObjectId(id)));
   if (featured === "true") filter.isFeatured = true;
+  if (guestsValue !== null) filter.capacity = { $gte: guestsValue };
   if (checkIn && checkOut) {
     const overlappingRoomIds = await Booking.find({
       status: { $in: ["pending", "confirmed", "checked_in"] },

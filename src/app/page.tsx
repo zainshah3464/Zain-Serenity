@@ -1,23 +1,16 @@
-import ScrollReveal from "@/components/ScrollReveal";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
 import HousekeepingTask from "@/models/HousekeepingTask";
-import Link from "next/link";
-import WhyChooseUs from "@/components/WhyChooseUs";
-import RoomCard from "@/components/RoomCard";
-import ReviewCarousel from "@/components/ReviewCarousel";
-import Gallery from "@/components/Gallery";
-import LocationMap from "@/components/LocationMap";
-import StoryHero from "@/components/StoryHero";
+import StillSolaHero from "@/components/StillSolaHero";
 import FeaturedRoomsCarousel from "@/components/FeaturedRoomsCarousel";
+import Gallery from "@/components/Gallery";
+import ReviewCarousel from "@/components/ReviewCarousel";
+import LocationMap from "@/components/LocationMap";
+import { StillSolaIntroSections, StillSolaStorySection, StillSolaCallToAction } from "@/components/StillSolaHomeSections";
 import EmptyState from "@/components/EmptyState";
+import Link from "next/link";
 
-// ✅ Force dynamic rendering so the page is not statically generated
 export const dynamic = "force-dynamic";
-
-
-
-
 
 interface RoomData {
   _id: string;
@@ -36,57 +29,56 @@ export default async function HomePage() {
     await dbConnect();
     const blockedRoomIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
     const blockedRoomSet = new Set(blockedRoomIds.map(String));
-    const rawRooms = await Room.find({ status: "active", isFeatured: true })
-      .sort({ createdAt: -1 })
-      .lean();
-
-    rooms = rawRooms.filter((room: any) => !blockedRoomSet.has(room._id.toString())).map((room: any) => ({
-      _id: room._id.toString(),
-      name: room.name,
-      price: room.price,
-      discount: room.discount || 0,
-      image: room.image,
-      isNew: room.isNewRoom,
-      isFeatured: room.isFeatured,
-      rating: room.rating,
-    }));
+    const rawRooms = await Room.find({ status: "active", isFeatured: true }).sort({ createdAt: -1 }).lean();
+    rooms = rawRooms
+      .filter((room: any) => !blockedRoomSet.has(room._id.toString()))
+      .map((room: any) => ({
+        _id: room._id.toString(),
+        name: room.name,
+        price: room.price,
+        discount: room.discount || 0,
+        image: room.image,
+        isNew: room.isNewRoom,
+        isFeatured: room.isFeatured,
+        rating: room.rating,
+      }));
   } catch (error) {
     console.error("Failed to fetch rooms:", error);
   }
 
   return (
-    <div className="bg-[var(--st-warm-paper)]">
-      <StoryHero />
-
-      <WhyChooseUs />
-
-      {/* Featured Rooms Section */}
-      <section className="py-16 max-w-7xl mx-auto px-4">
-        <ScrollReveal>
+    <div className="sola-homepage">
+      <StillSolaHero />
+      <StillSolaIntroSections />
+      <section className="section rooms-showcase" id="rooms">
+        <div className="wrap">
           {rooms.length > 0 ? (
-            <FeaturedRoomsCarousel rooms={rooms} />
+            <>
+              <FeaturedRoomsCarousel rooms={rooms} />
+              <div className="room-collection-footer">
+                <span className="meta">ROOM DATA · ACTIVE + FEATURED · HOUSEKEEPING BLOCKS EXCLUDED</span>
+                <Link href="/rooms" className="btn btn--volt">VIEW ALL ROOMS <span aria-hidden="true">↗</span></Link>
+              </div>
+            </>
           ) : (
-            <EmptyState
-              title="A quieter kind of stay is waiting."
-              description="There are no featured rooms to show at the moment. Explore the rooms collection to see current options."
-              action={<Link href="/rooms" className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--st-forest-ink)] px-6 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--st-warm-paper)] transition hover:opacity-85">Explore rooms</Link>}
-              className="mx-auto max-w-3xl"
-            />
+            <div className="rooms-empty-state">
+              <div className="eyebrow">03 / THE COLLECTION</div>
+              <h2>Stay your way.<br /><em>Stay a little longer.</em></h2>
+              <EmptyState
+                title="A quieter kind of stay is waiting."
+                description="There are no featured rooms to show at the moment. Explore the rooms collection to see current options."
+                action={<Link href="/rooms" className="btn btn--volt">EXPLORE ALL ROOMS <span aria-hidden="true">↗</span></Link>}
+                className="mx-auto max-w-3xl"
+              />
+            </div>
           )}
-        </ScrollReveal>
-      </section>
-
-      <Gallery />
-
-      <section className="py-16 bg-white/30 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4">
-          <ScrollReveal>
-            <ReviewCarousel />
-          </ScrollReveal>
         </div>
       </section>
-
+      <StillSolaStorySection />
       <LocationMap />
+      <ReviewCarousel />
+      <Gallery />
+      <StillSolaCallToAction />
     </div>
   );
 }

@@ -1,15 +1,10 @@
 import { Suspense } from "react";
+import FormPageSkeleton from "@/components/FormPageSkeleton";
 import ResetPasswordContent from "./ResetPasswordContent";
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense
-      fallback={
-        <p className="text-center text-gray-400 py-12">
-          Loading...
-        </p>
-      }
-    >
+    <Suspense fallback={<FormPageSkeleton />}>
       <ResetPasswordContent />
     </Suspense>
   );

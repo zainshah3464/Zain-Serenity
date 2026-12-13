@@ -105,51 +105,17 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
 
   return (
     <div className="still-featured-rooms relative w-full overflow-hidden">
-      {/* ✦ Redesigned Elegant Heading ✦ */}
-      <div className="relative z-10 text-center mb-8 md:mb-12">
-        <motion.span
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.5 }}
-          className={`${inter.className} inline-block text-xs md:text-sm font-semibold uppercase tracking-[0.3em] text-teal-700 bg-teal-50 px-5 py-2 rounded-full`}
-        >
-          ✦ Handpicked Stays ✦
-        </motion.span>
-
-        <motion.h2
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className={`${playfair.className} mt-5 md:mt-6 text-3xl sm:text-4xl md:text-6xl font-bold text-gray-900 leading-[1.15] tracking-tight`}
-        >
-          Our Featured Rooms
-        </motion.h2>
-
-        <motion.div
-          initial={{ opacity: 0, scaleX: 0 }}
-          whileInView={{ opacity: 1, scaleX: 1 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-5 flex items-center justify-center gap-3"
-        >
-        </motion.div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className={`${inter.className} mt-4 text-sm md:text-base text-gray-500 max-w-xl mx-auto italic leading-relaxed`}
-        >
-          Discover handpicked rooms and suites designed for comfort and style.
-        </motion.p>
+      <div className="section-head relative z-10">
+        <div>
+          <div className="eyebrow">03 / THE COLLECTION</div>
+          <h2>Stay your way.<br /><em>Stay a little longer.</em></h2>
+        </div>
+        <p>Featured rooms are fetched from active featured Room records. These cards are visual placeholders; live names, photography, availability, rates and ratings come from the property database.</p>
       </div>
 
       {showStatic ? (
         /* Static grid (no carousel) */
-        <div className={`${gridClasses} relative z-10`}>
+        <div className={`${gridClasses} room-cards relative z-10`}>
           {rooms.map((room, idx) => (
             <RoomCard key={room._id} room={room} index={idx} />
           ))}
@@ -197,7 +163,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
                 x: { type: "spring", stiffness: 300, damping: 30 },
                 opacity: { duration: 0.25 },
               }}
-              className={`${gridClasses} w-full`}
+              className={`${gridClasses} room-cards w-full`}
             >
               {pages[currentPage].map((room, idx) => (
                 <RoomCard key={room._id} room={room} index={idx} />

@@ -1,6 +1,6 @@
 export default function AdminPageSkeleton() {
   return (
-    <main aria-busy="true" aria-label="Loading admin workspace" className="min-w-0 space-y-6 p-4 sm:p-6 lg:p-8">
+    <div role="status" aria-busy="true" aria-label="Loading admin workspace" className="min-w-0 space-y-6">
       <div className="animate-pulse space-y-6">
         <header className="space-y-3">
           <div className="h-3 w-28 rounded bg-[var(--st-paper-muted)]" />
@@ -30,6 +30,6 @@ export default function AdminPageSkeleton() {
         </section>
       </div>
       <span className="sr-only">Loading admin content…</span>
-    </main>
+    </div>
   );
 }
