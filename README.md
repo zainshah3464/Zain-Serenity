@@ -14,11 +14,11 @@
 - **Personal portfolio mirror:** [zainshah3464/Zain-Serenity](https://github.com/zainshah3464/Zain-Serenity)
 - **License:** MIT — see [LICENSE](./LICENSE)
 
-Clone the maintained single-vendor repository:
+Clone the personal portfolio showcase:
 
 ```bash
-git clone https://github.com/ceylivo/Zain-Serenity-single-vendor.git
-cd Zain-Serenity-single-vendor
+git clone https://github.com/zainshah3464/Zain-Serenity.git
+cd Zain-Serenity
 npm ci
 ```
 
@@ -146,6 +146,14 @@ BOOTSTRAP_ADMIN_PASSWORD=
 # Optional read-only showcase mode
 DEMO_READ_ONLY=false
 NEXT_PUBLIC_DEMO_READ_ONLY=false
+
+# Optional initial administrator bootstrap
+BOOTSTRAP_ADMIN_NAME=
+BOOTSTRAP_ADMIN_EMAIL=
+BOOTSTRAP_ADMIN_PASSWORD=
+
+# Optional read-only client demonstration mode
+DEMO_READ_ONLY=false
 ```
 
 Generate a strong secret using `openssl rand -base64 32`. Never commit credentials or put private credentials in a `NEXT_PUBLIC_*` variable.
