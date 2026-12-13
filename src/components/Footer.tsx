@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { MapPin, Phone, Mail, Send, Terminal } from "lucide-react";
+import { MapPin, Phone, Mail, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, useInView, Variants } from "framer-motion"; // ✅ Variants import karo
 import { useRef } from "react";
@@ -242,11 +242,8 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} {property.propertyName}. All rights reserved.
           </p>
           <div className="flex items-center gap-3 text-gray-500">
-            <Terminal size={16} className="text-teal-600" />
             <span>Built by</span>
             <a href="https://github.com/ceylivo" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-600 hover:text-teal-700 transition">Ceylivo Studio</a>
-            <span className="text-gray-400">·</span>
-            <a href="https://github.com/zainshah3464" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-600 hover:text-teal-700 transition">Zain Shah</a>
             <div className="flex items-center gap-2 ml-2">
               {[
                 { icon: GitHubIcon, href: "https://github.com/ceylivo", label: "GitHub" },

@@ -1,27 +1,30 @@
-export default function PublicPageSkeleton() {
+export default function PublicPageSkeleton({ home = false }: { home?: boolean }) {
   return (
-    <main aria-busy="true" aria-label="Loading page" className="min-h-[65vh] bg-[var(--st-warm-paper)] px-4 py-12 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-7xl animate-pulse space-y-10">
-        <div className="mx-auto max-w-2xl space-y-4 text-center">
-          <div className="mx-auto h-3 w-24 rounded-full bg-[var(--st-paper-muted)]" />
-          <div className="mx-auto h-10 w-3/4 rounded-md bg-[var(--st-paper-muted)] sm:h-14" />
-          <div className="mx-auto h-4 w-2/3 rounded bg-[var(--st-paper-muted)]" />
+    <div role="status" aria-busy="true" aria-label="Loading page" className={`still-public-skeleton page-shell ${home ? "still-public-skeleton-home" : ""}`}>
+      <div className="wrap">
+        <div className="skeleton-heading">
+          <div className="skeleton-line skeleton-eyebrow" />
+          <div className="skeleton-line skeleton-title" />
+          <div className="skeleton-line skeleton-description" />
         </div>
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((item) => (
-            <div key={item} className="overflow-hidden rounded-[var(--st-radius-card)] border border-[var(--st-line)] bg-[var(--st-soft-surface)]">
-              <div className="aspect-[4/3] bg-[var(--st-paper-muted)]" />
-              <div className="space-y-3 p-5">
-                <div className="h-3 w-1/3 rounded bg-[var(--st-paper-muted)]" />
-                <div className="h-6 w-2/3 rounded bg-[var(--st-paper-muted)]" />
-                <div className="h-3 w-full rounded bg-[var(--st-paper-muted)]" />
-                <div className="h-3 w-4/5 rounded bg-[var(--st-paper-muted)]" />
+        <div className="skeleton-filter-row">
+          <div className="skeleton-line" /><div className="skeleton-line" /><div className="skeleton-line" />
+        </div>
+        <div className="skeleton-card-grid">
+          {[0,1,2].map((item) => (
+            <article key={item} className="skeleton-card">
+              <div className="skeleton-media" />
+              <div className="skeleton-card-body">
+                <div className="skeleton-line skeleton-eyebrow" />
+                <div className="skeleton-line skeleton-card-title" />
+                <div className="skeleton-line" />
+                <div className="skeleton-line skeleton-short" />
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
       <span className="sr-only">Loading content…</span>
-    </main>
+    </div>
   );
 }

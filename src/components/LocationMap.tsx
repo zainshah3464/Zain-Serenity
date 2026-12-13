@@ -1,244 +1,46 @@
 "use client";
-import { useRef, useState } from "react";
+
 import Image from "next/image";
-import { motion, useScroll, useTransform, useSpring, AnimatePresence } from "framer-motion";
-import { MapPin, Anchor, Compass, Waves } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, MapPin } from "lucide-react";
 
 export default function LocationMap() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const [ripple, setRipple] = useState<{ x: number; y: number } | null>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-
-  // Smooth out scroll progress using spring for lag-free parallax
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    mass: 0.5,
-  });
-
-  const bgY = useTransform(smoothProgress, [0, 1], ["0%", "10%"]);
-  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.1]);
-
-  const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setRipple({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-    setTimeout(() => setRipple(null), 500);
-
-    window.open(
-      "https://www.google.com/maps/place/19%C2%B059'00.0%22S+57%C2%B036'00.0%22E/@-19.9833333,57.5974197,798m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-19.9833333!4d57.6?authuser=0&entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D",
-      "_blank"
-    );
-  };
-
   return (
-    <section
-      ref={sectionRef}
-      className="relative py-16 md:py-24 overflow-hidden bg-gradient-to-b from-teal-50/30 to-white"
-    >
-      {/* Background decorative shapes – faster animations */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          className="absolute top-1/4 right-10 w-64 h-64 rounded-full bg-teal-100/30 blur-3xl"
-          animate={{ scale: [1, 1.2, 1], rotate: [0, 20, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute bottom-1/4 left-5 w-80 h-80 rounded-full bg-emerald-100/20 blur-3xl"
-          animate={{ scale: [1, 1.1, 1], rotate: [0, -15, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute top-1/3 left-1/4 w-2 h-2 bg-teal-400/40 rounded-full"
-          animate={{ y: [0, -20, 0], opacity: [0.3, 0.8, 0.3] }}
-          transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}
-        />
-        <motion.div
-          className="absolute bottom-1/3 right-1/4 w-2 h-2 bg-emerald-400/40 rounded-full"
-          animate={{ y: [0, 20, 0], opacity: [0.3, 0.8, 0.3] }}
-          transition={{ duration: 4, repeat: Infinity, delay: 1 }}
-        />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          className="text-3xl md:text-5xl font-['Playfair_Display',serif] font-extrabold text-center text-gray-800 mb-4"
-        >
-          Find Us in Paradise
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ delay: 0.1, duration: 0.4, ease: "easeOut" }}
-          className="text-center text-gray-500 max-w-2xl mx-auto mb-12 md:mb-16 text-sm md:text-base"
-        >
-          A hidden gem on the Crystal Coast — secluded, yet within reach of your dreams.
-        </motion.p>
-
-        <div className="grid md:grid-cols-2 gap-8 md:gap-10 items-center">
-          {/* Left: Map visual */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.4, ease: "easeOut", delay: 0.1 }}
-            className="relative h-72 md:h-96 w-full rounded-3xl overflow-hidden shadow-2xl border border-white/50 group cursor-pointer"
-            onClick={handleMapClick}
-          >
-            {/* Parallax background image */}
-            <motion.div
-              className="absolute inset-0 w-full h-full"
-              style={{ y: bgY, scale: bgScale }}
-            >
-              <Image
-                src="/images/location/aerial-beach.jpg"
-                alt="Crystal Cove coastline"
-                fill
-                className="object-cover transition-transform duration-500 group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-teal-900/20 to-emerald-900/10" />
-            </motion.div>
-
-            {/* Floating map pin with double pulse – faster animation */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full z-10">
-              <motion.div
-                animate={{ y: [0, -12, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <MapPin className="w-12 h-12 text-teal-500 drop-shadow-lg fill-teal-400" />
-              </motion.div>
-              <motion.div
-                className="absolute inset-0 flex items-center justify-center"
-                animate={{ scale: [1, 1.8, 1], opacity: [0.4, 0, 0.4] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              >
-                <div className="w-8 h-8 rounded-full bg-teal-400/30 blur-sm" />
-              </motion.div>
-              <motion.div
-                className="absolute inset-0 flex items-center justify-center"
-                animate={{ scale: [1, 2.2, 1], opacity: [0.3, 0, 0.3] }}
-                transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
-              >
-                <div className="w-6 h-6 rounded-full bg-teal-300/20 blur-sm" />
-              </motion.div>
+    <section className="section location-section" id="location">
+      <div className="wrap location-grid">
+        <div className="location-image">
+          <Image
+            src="/images/location/aerial-beach.jpg"
+            alt="Aerial view of the Crystal Cove coastline"
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover"
+          />
+          <span className="map-pin" aria-hidden="true"><MapPin size={22} /></span>
+          <div className="location-image-label">
+            <strong>Crystal Cove coastline</strong>
+            <span>Crystal Cove, Mauritius · demo location</span>
+          </div>
+        </div>
+        <div className="location-info">
+          <div className="eyebrow">05 / FIND YOUR WAY</div>
+          <h2>Somewhere<br /><em>worth finding.</em></h2>
+          <p className="location-lead">The current demo defaults reference Crystal Cove, Grand Gaube, Mauritius. This is fictional sample location data and must be replaced with the real property's address and map coordinates.</p>
+          <div className="location-details">
+            <div className="location-detail">
+              <span className="location-detail-number" aria-hidden="true">01</span>
+              <div><strong>Coastal Road, Crystal Cove</strong><span>Grand Gaube, Mauritius · demo location</span></div>
             </div>
-
-            {/* Ripple effect on click – faster */}
-            <AnimatePresence>
-              {ripple && (
-                <motion.div
-                  className="absolute rounded-full bg-white/40 pointer-events-none"
-                  style={{
-                    left: ripple.x - 10,
-                    top: ripple.y - 10,
-                    width: 20,
-                    height: 20,
-                  }}
-                  initial={{ scale: 0, opacity: 0.8 }}
-                  animate={{ scale: 8, opacity: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.4, ease: "easeOut" }}
-                />
-              )}
-            </AnimatePresence>
-
-            {/* Glass info bar at bottom */}
-            <div className="absolute bottom-0 left-0 right-0 bg-white/70 backdrop-blur-md p-4 md:p-5 flex flex-col items-center gap-1">
-              <div className="flex items-center gap-2">
-                <Anchor className="w-5 h-5 text-teal-700" />
-                <span className="text-sm md:text-base font-semibold text-gray-800">
-                  Crystal Cove, Mauritius
-                </span>
-              </div>
-              <span className="text-xs font-mono text-teal-700/80">
-                19°59'S 57°36'E
-              </span>
+            <div className="location-detail">
+              <span className="location-detail-number" aria-hidden="true">02</span>
+              <div><strong>Arrival &amp; directions</strong><span>Driving, transfers and arrival guidance configured from Property Settings.</span></div>
             </div>
-          </motion.div>
-
-          {/* Right: Address & info card */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.4, ease: "easeOut", delay: 0.2 }}
-            className="bg-white/40 backdrop-blur-xl border border-white/50 rounded-3xl p-7 md:p-10 shadow-xl hover:shadow-2xl transition-shadow duration-200"
-          >
-            <h3 className="text-2xl font-['Playfair_Display',serif] font-bold text-gray-800 mb-6 flex items-center gap-3">
-              <motion.div
-                whileHover={{ rotate: 15, scale: 1.1 }}
-                transition={{ type: "spring", stiffness: 400, damping: 10 }}
-              >
-                <Compass className="w-8 h-8 text-teal-600" />
-              </motion.div>
-              Zain’s Serenity
-            </h3>
-
-            <div className="space-y-5 text-gray-700">
-              <motion.div
-                className="flex items-start gap-4 p-2 -mx-2 rounded-xl transition-colors hover:bg-white/50"
-                whileHover={{ x: 4 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              >
-                <MapPin className="w-6 h-6 text-teal-600 mt-1 shrink-0" />
-                <div>
-                  <p className="font-semibold text-gray-900">Address</p>
-                  <p className="text-sm">Coastal Road, Crystal Cove</p>
-                  <p className="text-sm">Grand Gaube, Mauritius</p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                className="flex items-start gap-4 p-2 -mx-2 rounded-xl transition-colors hover:bg-white/50"
-                whileHover={{ x: 4 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              >
-                <Waves className="w-6 h-6 text-teal-600 mt-1 shrink-0" />
-                <div>
-                  <p className="font-semibold text-gray-900">Getting Here</p>
-                  <p className="text-sm">
-                    20‑minute drive from Grand Baie.
-                    <br />
-                    Private helicopter transfers available upon request.
-                  </p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                className="flex items-start gap-4 p-2 -mx-2 rounded-xl transition-colors hover:bg-white/50"
-                whileHover={{ x: 4 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              >
-                <Anchor className="w-6 h-6 text-teal-600 mt-1 shrink-0" />
-                <div>
-                  <p className="font-semibold text-gray-900">Coordinates</p>
-                  <p className="text-sm font-mono text-teal-700">
-                    19°59'S 57°36'E
-                  </p>
-                </div>
-              </motion.div>
-            </div>
-
-            <motion.a
-              href="https://www.google.com/maps/place/19%C2%B059'00.0%22S+57%C2%B036'00.0%22E/@-19.9833333,57.5974197,798m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-19.9833333!4d57.6?authuser=0&entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D"
-              target="_blank"
-              className="inline-flex items-center justify-center mt-8 w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-8 py-4 rounded-2xl font-semibold shadow-lg hover:shadow-xl hover:from-teal-700 hover:to-emerald-700 transition-all gap-2 group"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 400, damping: 15 }}
-            >
-              <MapPin className="w-5 h-5 transition-transform group-hover:rotate-12" />
-              Open in Maps
-            </motion.a>
-          </motion.div>
+          </div>
+          <div className="map-coords">19°59'S 57°36'E · ILLUSTRATIVE COORDINATES</div>
+          <div className="location-actions">
+            <a className="btn" href="https://www.google.com/maps/search/?api=1&query=Crystal+Cove%2C+Grand+Gaube%2C+Mauritius" target="_blank" rel="noreferrer">OPEN IN MAPS <ArrowUpRight size={15} /></a>
+            <Link href="/contact" className="text-link">PLAN YOUR ARRIVAL <ArrowUpRight size={14} /></Link>
+          </div>
         </div>
       </div>
     </section>

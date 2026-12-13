@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import RoomCard from "@/components/RoomCard";
+import EmptyState from "@/components/EmptyState";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, Search, X, ArrowLeft, ArrowRight } from "lucide-react";
 import { trackViewItemList } from "@/lib/ga4"; // ← GA4 tracking import
@@ -20,17 +21,14 @@ interface Room {
   roomType?: string; // ← Yeh add kiya gaya hai
 }
 
-// Improved Shimmer Skeleton Card
+// Compact skeleton used during in-page room filter requests.
 function ShimmerCard() {
   return (
-    <div className="bg-white/50 backdrop-blur-xl border border-white/70 rounded-3xl overflow-hidden shadow-lg relative">
-      <div className="h-52 bg-gradient-to-r from-teal-100/60 via-white/80 to-teal-100/60 animate-shimmer bg-[length:200%_100%]" />
-      <div className="p-5 space-y-3">
-        <div className="h-5 bg-gradient-to-r from-gray-200/80 via-teal-100/80 to-gray-200/80 animate-shimmer bg-[length:200%_100%] rounded-full w-3/4" />
-        <div className="h-4 bg-gradient-to-r from-gray-200/80 via-teal-100/80 to-gray-200/80 animate-shimmer bg-[length:200%_100%] rounded-full w-1/2" />
-        <div className="h-10 bg-gradient-to-r from-teal-100/60 via-teal-200/60 to-teal-100/60 animate-shimmer bg-[length:200%_100%] rounded-xl w-full mt-4" />
+    <div className="still-inline-room-skeleton" aria-hidden="true">
+      <div className="still-inline-room-media" />
+      <div className="still-inline-room-body">
+        <span /><span /><span /><i />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -skew-x-12 animate-shine" />
     </div>
   );
 }
@@ -41,6 +39,7 @@ export default function RoomsPage() {
 
   const checkIn = searchParams.get("checkIn") || "";
   const checkOut = searchParams.get("checkOut") || "";
+  const guests = searchParams.get("guests") || "";
   const currentPage = parseInt(searchParams.get("page") || "1", 10);
 
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -52,6 +51,7 @@ export default function RoomsPage() {
     const params = new URLSearchParams();
     if (checkIn) params.set("checkIn", checkIn);
     if (checkOut) params.set("checkOut", checkOut);
+    if (guests) params.set("guests", guests);
     params.set("page", newPage.toString());
     router.replace(`/rooms?${params.toString()}`, { scroll: false });
   };
@@ -61,6 +61,7 @@ export default function RoomsPage() {
     const params = new URLSearchParams();
     if (checkIn) params.set("checkIn", checkIn);
     if (checkOut) params.set("checkOut", checkOut);
+    if (guests) params.set("guests", guests);
     params.set("page", page.toString());
     params.set("limit", limit.toString());
 
@@ -82,7 +83,7 @@ export default function RoomsPage() {
     } finally {
       setLoading(false);
     }
-  }, [checkIn, checkOut]);
+  }, [checkIn, checkOut, guests]);
 
   useEffect(() => {
     fetchRooms(currentPage);
@@ -110,10 +111,10 @@ export default function RoomsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-white relative overflow-hidden">
+    <div className="still-rooms-page min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-white relative overflow-hidden">
       {/* Animated background blobs removed as requested */}
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 relative z-10">
+      <div className="rooms-page-inner max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 relative z-10">
         {/* Header + Date Filter */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -141,34 +142,24 @@ export default function RoomsPage() {
             >
               Discover comfort & luxury tailored for you
             </motion.p>
-            {checkIn && checkOut && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
-                className="mt-4 flex items-center gap-2 text-gray-700 bg-white/80 backdrop-blur-lg border border-white/90 rounded-full px-5 py-2 w-fit shadow-lg shadow-teal-100/50"
-              >
+            {(checkIn || checkOut || guests) && (
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-gray-700 bg-white/80 backdrop-blur-lg border border-white/90 rounded-full px-5 py-2 w-fit shadow-lg shadow-teal-100/50">
                 <Calendar size={18} className="text-teal-600" />
                 <span className="text-sm">
-                  <span className="font-semibold text-teal-700">{checkIn}</span>{" "}
-                  →{" "}
-                  <span className="font-semibold text-teal-700">{checkOut}</span>
+                  <span className="font-semibold text-teal-700">{checkIn || "Any date"}</span>
+                  {" "}→{" "}
+                  <span className="font-semibold text-teal-700">{checkOut || "Any date"}</span>
+                  {guests ? <span className="ml-2 font-medium">{guests} {Number(guests) === 1 ? "guest" : "guests"}</span> : null}
                 </span>
-                <motion.button
-                  whileHover={{ rotate: 90, scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  onClick={clearDates}
-                  className="ml-2 text-gray-400 hover:text-red-500 transition-colors"
-                  aria-label="Clear dates"
-                >
+                <button type="button" onClick={clearDates} className="ml-2 text-gray-400 hover:text-red-500 transition-colors" aria-label="Clear search filters">
                   <X size={16} />
-                </motion.button>
-              </motion.div>
+                </button>
+              </div>
             )}
           </div>
           {!checkIn && !checkOut && (
             <motion.a
-              href="/#search"
+              href="/#stay-search"
               whileHover={{ scale: 1.05, boxShadow: "0 10px 25px -5px rgba(20, 184, 166, 0.4)" }}
               whileTap={{ scale: 0.95 }}
               className="mt-6 md:mt-0 bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-6 py-3 rounded-full font-semibold flex items-center gap-2 shadow-lg shadow-teal-200/60 hover:shadow-xl transition-all self-start"
@@ -190,30 +181,16 @@ export default function RoomsPage() {
             ))}
           </motion.div>
         ) : rooms.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center py-16 md:py-24 bg-white/60 backdrop-blur-xl rounded-3xl border border-white/80 shadow-xl"
-          >
-            <motion.div
-              animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
-              transition={{ duration: 3, repeat: Infinity }}
-              className="inline-block text-6xl mb-4"
-            >
-              🛏️
-            </motion.div>
-            <h3 className="text-2xl font-bold text-gray-700">No Rooms Found</h3>
-            <p className="text-gray-500 mt-2">Try different dates or clear filters.</p>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={clearDates}
-              className="mt-6 bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-8 py-3 rounded-full font-semibold shadow-lg"
-            >
-              Clear Filters
-            </motion.button>
-          </motion.div>
+          <EmptyState
+            title="No rooms found for this stay."
+            description="Try different dates or a smaller guest count, or clear your filters to browse all available rooms."
+            action={
+              <button type="button" onClick={clearDates} className="btn btn--volt">
+                CLEAR DATES <span aria-hidden="true">↗</span>
+              </button>
+            }
+            className="room-empty-state"
+          />
         ) : (
           <>
             <motion.div

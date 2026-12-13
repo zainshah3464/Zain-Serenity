@@ -39,7 +39,7 @@ export default async function BookingVoucherPage({
   const bookingReference = booking._id.toString().slice(-8).toUpperCase();
 
   return (
-    <main className="min-h-screen bg-stone-100 px-4 py-10 print:bg-white print:p-0">
+    <div className="booking-voucher min-h-screen px-4 py-10 print:bg-white print:p-0">
       <div className="mx-auto mb-5 flex max-w-3xl items-center justify-between print:hidden">
         <Link href="/my-bookings" className="text-sm font-medium text-teal-800 hover:underline">← Back to my bookings</Link>
         <PrintButton />
@@ -71,6 +71,6 @@ export default async function BookingVoucherPage({
         </footer>
       </article>
       <style>{`@media print { @page { size: A4; margin: 12mm; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }`}</style>
-    </main>
+    </div>
   );
 }

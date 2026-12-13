@@ -675,7 +675,7 @@ export default function AboutContent() {
   const [editableContent, setEditableContent] = useState<{ aboutTitle?: string; aboutIntroduction?: string; aboutMilestones?: { year: string; event: string }[] }>({});
   useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then(r => r.ok ? r.json() : null).then(data => { if (data) setEditableContent(data); }).catch(() => undefined); return () => controller.abort(); }, []);
   return (
-    <main className="bg-white overflow-x-hidden">
+    <div className="still-about-content">
       <section role="note" aria-label="Portfolio demonstration disclaimer" className="mx-auto w-full max-w-7xl px-4 pt-8">
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-relaxed text-amber-950">
           <strong className="block mb-1">Portfolio demonstration — fictional property</strong>
@@ -690,6 +690,6 @@ export default function AboutContent() {
       <ValuesSection />
       <HighlightsSection />
       <FinalQuote />
-    </main>
+    </div>
   );
 }

@@ -19,7 +19,7 @@ export default function EmptyState({
   return (
     <section
       role="status"
-      className={`flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--st-line)] bg-[var(--st-soft-surface)] px-5 py-12 text-center ${className}`}
+      className={`still-empty-state flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--st-line)] bg-[var(--st-soft-surface)] px-5 py-12 text-center ${className}`}
     >
       <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-[var(--st-paper-muted)] text-[var(--st-muted-ink)]">
         {icon ?? <Inbox aria-hidden="true" size={21} strokeWidth={1.6} />}
