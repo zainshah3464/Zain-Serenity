@@ -53,7 +53,7 @@ export default function LoginContent() {
 
   if (status === "loading") {
     return (
-      <div className="still-auth-page auth-wrap page-shell min-h-screen flex items-center justify-center bg-white">
+      <div className="still-auth-page auth-wrap page-shell min-h-screen flex flex-col items-center justify-center bg-white">
         <Loader2 className="w-8 h-8 text-teal-600 animate-spin" />
       </div>
     );
@@ -61,7 +61,7 @@ export default function LoginContent() {
 
   return (
     <div className="still-auth-page auth-wrap min-h-screen flex items-center justify-center py-12 px-4">
-              <Link href="/" className="still-auth-brand" aria-label="Zain's Serenity home">
+              <a href="/" className="still-auth-brand" aria-label="Zain Serenity home">
           <span className="still-auth-brand-symbol"><img src="/brand/favicon-dark.svg" alt="" /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>
         </Link>
