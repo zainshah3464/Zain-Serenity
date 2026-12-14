@@ -9,7 +9,7 @@ test("home page renders the hospitality demo", async ({ page }) => {
 test("room catalogue renders its primary heading", async ({ page }) => {
   const response = await page.goto("/rooms");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: /our rooms/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /rooms\s*&\s*suites\./i })).toBeVisible();
 });
 
 test("contact page renders a usable page heading", async ({ page }) => {
@@ -106,7 +106,7 @@ test("theme selection persists across navigation and switches the shared palette
   await page.locator("[data-theme-toggle]").first().click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem("still-theme"))).toBe("dark");
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(17, 25, 19)");
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(14, 21, 16)");
   await page.goto("/about");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.locator("[data-theme-toggle]").first().click();
@@ -131,4 +131,44 @@ test("About story carousel exposes working accessible scene controls", async ({ 
   await expect(page.getByRole("button", { name: "Show scene 1: THE SETTING" })).toHaveAttribute("aria-pressed", "true");
   await next.click();
   await expect(page.getByRole("button", { name: "Show scene 2: THE DETAILS" })).toHaveAttribute("aria-pressed", "true");
+});
+
+
+test("SOLA Volt buttons keep Forest Ink contrast in both themes", async ({ page }) => {
+  await page.goto("/rooms");
+  const results = await page.evaluate(() => {
+    const host = document.querySelector(".still-interior-main");
+    if (!host) throw new Error("Public route wrapper missing");
+    const volt = document.createElement("a");
+    volt.className = "btn btn--volt";
+    const legacy = document.createElement("button");
+    legacy.className = "bg-cyan-700 text-white";
+    legacy.textContent = "Action";
+    host.append(volt, legacy);
+    const read = (element) => ({ background: getComputedStyle(element).backgroundColor, color: getComputedStyle(element).color });
+    const light = { btn: read(volt), legacy: read(legacy) };
+    document.documentElement.dataset.theme = "dark";
+    const dark = { btn: read(volt), legacy: read(legacy) };
+    volt.remove(); legacy.remove();
+    return { light, dark };
+  });
+  for (const theme of [results.light, results.dark]) {
+    expect(theme.btn.background).toBe("rgb(217, 251, 98)");
+    expect(theme.btn.color).toBe("rgb(23, 33, 27)");
+    expect(theme.legacy.background).toBe("rgb(217, 251, 98)");
+    expect(theme.legacy.color).toBe("rgb(23, 33, 27)");
+  }
+});
+
+test("room category chips filter the live room catalogue", async ({ page }) => {
+  await page.goto("/rooms");
+  const filters = page.locator(".still-rooms-filter-row");
+  const all = filters.getByRole("button", { name: "All rooms" });
+  const featured = filters.getByRole("button", { name: "Featured" });
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await featured.click();
+  await expect(featured).toHaveAttribute("aria-pressed", "true");
+  await expect(all).toHaveAttribute("aria-pressed", "false");
+  await all.click();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
 });

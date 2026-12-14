@@ -89,13 +89,13 @@ export default function Footer() {
   return (
     <motion.footer
       ref={footerRef}
-      className="still-footer relative mt-auto overflow-hidden"
+      className="still-footer footer relative mt-auto overflow-hidden"
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
     >
       <div className="still-footer-rule" aria-hidden="true" />
 
-      <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-10">
+      <div className="footer-grid wrap max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-10">
         {/* Brand */}
         <motion.div custom={0} variants={columnVariants}>
           <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity — Hospitality / Stays" width={220} height={64} priority={false} className="still-footer-logo mb-5 h-auto w-[180px]" />
@@ -112,7 +112,7 @@ export default function Footer() {
         {/* Quick Links */}
         <motion.div custom={1} variants={columnVariants}>
           <h5 className="font-semibold text-gray-800 mb-3">Explore</h5>
-          <ul className="space-y-2 text-sm">
+          <ul className="footer-links space-y-2 text-sm">
             {[
               { href: "/rooms", label: "Rooms & Suites" },
               { href: "/gallery", label: "Gallery" },
@@ -176,7 +176,7 @@ export default function Footer() {
         {/* Newsletter & Social */}
         <motion.div custom={3} variants={columnVariants}>
           <h5 className="font-semibold text-gray-800 mb-3">Stay Updated</h5>
-          <form onSubmit={handleNewsletter} className="flex flex-wrap gap-2 mb-4">
+          <form onSubmit={handleNewsletter} className="newsletter flex flex-wrap gap-2 mb-4">
             <input
               type="email"
               required
@@ -189,7 +189,7 @@ export default function Footer() {
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               type="submit"
-              className="still-newsletter-submit bg-teal-600 hover:bg-teal-700 text-white p-2 rounded-xl transition shadow relative overflow-hidden"
+              className="still-newsletter-submit btn btn--volt btn--small p-2 rounded-xl transition shadow relative overflow-hidden"
             >
               {newsletterBusy ? <span className="text-xs">…</span> : <Send size={16} />}
               <motion.div
@@ -244,7 +244,7 @@ export default function Footer() {
 
       {/* Copyright + Developer Credit */}
       <motion.div
-        className="border-t border-white/60 py-6 px-4"
+        className="footer-bottom border-t border-white/60 py-6 px-4"
         initial={{ opacity: 0, y: 10 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ delay: 0.4, duration: 0.5 }}

@@ -53,26 +53,26 @@ export default function GalleryPage() {
   const paginatedImages = images.slice((page - 1) * limit, page * limit);
 
   return (
-    <div className="still-gallery-page min-h-screen py-16">
-      <div className="still-gallery-inner max-w-7xl mx-auto px-4">
+    <div className="page-shell still-gallery-page gallery-section min-h-screen py-16">
+      <div className="still-gallery-inner wrap max-w-7xl mx-auto px-4">
         <motion.h1
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-4xl md:text-5xl font-bold text-gray-800 mb-6"
+          className="page-top text-4xl md:text-5xl font-bold text-gray-800 mb-6"
         >
           Our <span className="text-teal-600">Gallery</span>
         </motion.h1>
 
         {/* Category Tabs – now includes "All" right after Featured */}
-        <div className="flex flex-wrap gap-2 mb-8">
+        <div className="filter-row gallery-filter-row flex flex-wrap gap-2 mb-8">
           {["featured", "all", "rooms", "bathroom", "exterior", "amenities", "pool", "other"].map((tab) => (
             <button
               key={tab}
               onClick={() => handleTabChange(tab)}
               aria-pressed={activeCategory === tab}
-              className={`still-gallery-filter px-4 py-2 rounded-full text-sm font-medium transition ${
+              className={`still-gallery-filter chip px-4 py-2 rounded-full text-sm font-medium transition ${
                 activeCategory === tab
-                  ? "bg-teal-500 text-white shadow-md"
+                  ? "active bg-teal-500 text-white shadow-md"
                   : "bg-white/70 text-gray-600 hover:bg-teal-50 border border-gray-200"
               }`}
             >
@@ -106,7 +106,7 @@ export default function GalleryPage() {
         ) : (
           <>
             <motion.div
-              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+              className="gallery-bento grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
               initial="hidden"
               animate="visible"
               variants={{
@@ -119,14 +119,16 @@ export default function GalleryPage() {
             >
               <AnimatePresence mode="wait">
                 {paginatedImages.map((img) => (
-                  <motion.div
+                  <motion.button
+                    type="button"
                     key={img._id}
+                    aria-label={img.caption ? "Open gallery image: " + img.caption : "Open gallery image"}
                     variants={{
                       hidden: { opacity: 0, scale: 0.9 },
                       visible: { opacity: 1, scale: 1 }
                     }}
                     whileHover={{ scale: 1.03 }}
-                    className="relative w-full h-48 md:h-56 rounded-2xl overflow-hidden bg-white/60 backdrop-blur-lg border border-white/80 shadow-sm hover:shadow-lg transition-shadow cursor-pointer group"
+                    className="gallery-tile relative w-full h-48 md:h-56 rounded-2xl overflow-hidden bg-white/60 backdrop-blur-lg border border-white/80 shadow-sm hover:shadow-lg transition-shadow cursor-pointer group"
                     onClick={() => setSelectedImage(img.url)}
                   >
                     <Image
@@ -142,7 +144,7 @@ export default function GalleryPage() {
                         </p>
                       </div>
                     )}
-                  </motion.div>
+                  </motion.button>
                 ))}
               </AnimatePresence>
             </motion.div>

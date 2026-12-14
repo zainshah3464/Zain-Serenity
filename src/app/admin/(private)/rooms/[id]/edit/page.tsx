@@ -227,9 +227,9 @@ export default function EditRoom() {
     );
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 px-4 pb-12">
+    <div className="admin-route admin-content max-w-4xl mx-auto space-y-6 px-4 pb-12">
       {/* Header */}
-      <div className="flex items-center gap-4 pt-4">
+      <div className="admin-header flex items-center gap-4 pt-4">
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -597,7 +597,7 @@ export default function EditRoom() {
             onChange={(e) => setSearchAmenity(e.target.value)}
             className="w-full bg-white/80 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition"
           />
-          <div className="flex flex-wrap gap-2">
+          <div className="amenity-list flex flex-wrap gap-2">
             {filteredAmenities.map((amenity) => (
               <motion.button
                 key={amenity}

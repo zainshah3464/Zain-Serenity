@@ -144,16 +144,16 @@ export default function AdminRooms() {
 
 
   return (
-    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+    <div className="admin-route relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
       {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchData()} className="ml-2 font-semibold underline">Retry</button></p>}
-      <div className="relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
+      <div className="admin-content relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
         {/* ---------- Stats ---------- */}
         {stats && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+            className="metric-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
           >
             <StatCard title="Total Rooms" value={stats.total} icon={Building} color="text-slate-600" bg="bg-slate-50" />
             <StatCard title="Active" value={stats.active} icon={BadgeCheck} color="text-cyan-600" bg="bg-cyan-50" />
@@ -171,7 +171,7 @@ export default function AdminRooms() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="admin-header flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cyan-600">
@@ -208,7 +208,7 @@ export default function AdminRooms() {
               hidden: { opacity: 0 },
               visible: { opacity: 1, transition: { staggerChildren: 0.08 } },
             }}
-            className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+            className="admin-card-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
           >
             {rooms.map((room) => {
               const StatusIcon = statusConfig[room.status].icon;
@@ -220,7 +220,7 @@ export default function AdminRooms() {
                     visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
                   }}
                   whileHover={{ y: -5 }}
-                  className="bg-white/70 backdrop-blur-xl border border-slate-200/60 rounded-3xl overflow-hidden shadow-lg shadow-slate-200/50 hover:shadow-2xl hover:shadow-slate-300/50 transition-all group"
+                  className="admin-room-card admin-panel bg-white/70 backdrop-blur-xl border border-slate-200/60 rounded-3xl overflow-hidden shadow-lg shadow-slate-200/50 hover:shadow-2xl hover:shadow-slate-300/50 transition-all group"
                 >
                   <div className="relative h-48 overflow-hidden">
                     <Image

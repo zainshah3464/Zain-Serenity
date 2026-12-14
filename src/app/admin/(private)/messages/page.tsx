@@ -58,15 +58,15 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="admin-route admin-content-flow space-y-6">
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error} <button type="button" onClick={() => void load()} className="ml-2 font-semibold underline">Retry</button></p>}
       <div>
         <p className="text-xs font-semibold uppercase tracking-[.2em] text-cyan-700">Guest communications</p>
         <h1 className="mt-1 flex items-center gap-2 text-3xl font-bold"><MessageCircle/> Booking inbox</h1>
         <p className="mt-1 text-sm text-slate-500">Private conversations stay attached to their reservation.</p>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(260px,340px)_1fr]">
-        <section className="overflow-hidden rounded-2xl border border-cyan-100 bg-white">
+      <div className="inbox-layout grid gap-4 lg:grid-cols-[minmax(260px,340px)_1fr]">
+        <section className="inbox-list admin-panel overflow-hidden rounded-2xl border border-cyan-100 bg-white">
           <div className="flex items-center gap-2 border-b border-slate-100 p-3">
             <Search size={16} className="text-slate-400"/>
             <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Find guest, room or booking" className="w-full min-w-0 text-sm outline-none"/>

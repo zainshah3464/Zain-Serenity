@@ -29,12 +29,12 @@ export default function PropertySettingsPage() {
     finally { setSaving(false); }
   }
   if (loading) return <AdminPageSkeleton />;
-  return <div className="mx-auto max-w-5xl space-y-7">
-    <header><p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-800">Property configuration</p><h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold text-slate-900"><Settings2 className="text-cyan-700"/> Property Settings</h1><p className="mt-2 text-sm text-slate-500">Control checkout pricing, optional services and guest arrival information for this property.</p></header>
+  return <div className="admin-route admin-content-flow mx-auto max-w-5xl space-y-7">
+    <header className="admin-header"><p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-800">Property configuration</p><h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold text-slate-900"><Settings2 className="text-cyan-700"/> Property Settings</h1><p className="mt-2 text-sm text-slate-500">Control checkout pricing, optional services and guest arrival information for this property.</p></header>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
     {success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
     <form onSubmit={save} className="space-y-6">
-      <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-6">
+      <section className="admin-panel rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-6">
         <h2 className="font-semibold text-slate-900">Opening film scene</h2><p className="mt-1 text-sm text-slate-500">These fields update the small scene title and description beside the fixed STILL headline. They do not replace the main homepage headline.</p>
         <div className="mt-5 grid gap-4">
           <label className="text-sm font-medium text-slate-700">Opening scene title<input className={field} required maxLength={100} value={settings.heroTitle} onChange={(e) => update("heroTitle", e.target.value)}/></label>
@@ -67,7 +67,7 @@ export default function PropertySettingsPage() {
         <label className="text-sm font-medium text-slate-700">Check-out time<input className={field} type="time" value={settings.checkOutTime} onChange={(e) => update("checkOutTime", e.target.value)}/></label>
       </div><label className="mt-4 block text-sm font-medium text-slate-700">Arrival instructions<textarea className={field} rows={4} maxLength={2000} value={settings.arrivalInstructions} onChange={(e) => update("arrivalInstructions", e.target.value)} placeholder="Parking, reception, access code hand-off, directions and contact details…"/></label>
       <label className="mt-4 block text-sm font-medium text-slate-700">Cancellation policy<textarea className={field} rows={3} maxLength={1000} value={settings.cancellationPolicy} onChange={(e) => update("cancellationPolicy", e.target.value)}/></label></section>
-      <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-900">Optional add-on services</h2><p className="mt-1 text-sm text-slate-500">Breakfast, airport transfer, parking or other paid extras.</p></div><button type="button" onClick={addAddOn} disabled={settings.addOns.length >= 20} className="inline-flex items-center gap-2 rounded-xl border border-cyan-200 px-3 py-2 text-sm font-semibold text-cyan-800 hover:bg-cyan-50 disabled:opacity-40"><Plus size={16}/> Add service</button></div>
+      <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-6"><div className="admin-toolbar flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-900">Optional add-on services</h2><p className="mt-1 text-sm text-slate-500">Breakfast, airport transfer, parking or other paid extras.</p></div><button type="button" onClick={addAddOn} disabled={settings.addOns.length >= 20} className="inline-flex items-center gap-2 rounded-xl border border-cyan-200 px-3 py-2 text-sm font-semibold text-cyan-800 hover:bg-cyan-50 disabled:opacity-40"><Plus size={16}/> Add service</button></div>
         <div className="mt-5 space-y-4">{settings.addOns.map((item, index) => <article key={item.id} className="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
           <label className="text-xs font-semibold text-slate-600">Service name<input className={field} maxLength={80} value={item.name} onChange={(e) => updateAddOn(index, { name: e.target.value })}/></label>
           <label className="text-xs font-semibold text-slate-600">Price<input className={field} type="number" min="0" step="0.01" value={item.price} onChange={(e) => updateAddOn(index, { price: Number(e.target.value) })}/></label>
@@ -76,7 +76,7 @@ export default function PropertySettingsPage() {
           <div className="flex items-center justify-between sm:col-span-2"><label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={item.active} onChange={(e) => updateAddOn(index, { active: e.target.checked })}/> Available at checkout</label><button type="button" onClick={() => update("addOns", settings.addOns.filter((_, i) => i !== index))} className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 hover:text-rose-900"><Trash2 size={14}/> Remove</button></div>
         </article>)}{settings.addOns.length === 0 && <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No add-on services configured yet.</p>}</div>
       </section>
-      <div className="flex justify-end"><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-800 to-cyan-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:shadow-lg disabled:opacity-50"><Save size={16}/>{saving ? "Saving…" : "Save property settings"}</button></div>
+      <div className="admin-actions flex justify-end"><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-800 to-cyan-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:shadow-lg disabled:opacity-50"><Save size={16}/>{saving ? "Saving…" : "Save property settings"}</button></div>
     </form>
   </div>;
 }
