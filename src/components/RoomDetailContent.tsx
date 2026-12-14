@@ -171,17 +171,30 @@ export default function RoomDetailContent({
   upcomingBookings,
   propertyTimezone = "UTC",
   propertyCurrency = "USD",
+  staySearch,
 }: {
   room: RoomData;
   reviews: ReviewData[];
   upcomingBookings: BookingData[];
   propertyTimezone?: string;
   propertyCurrency?: string;
+  staySearch?: { checkIn?: string; checkOut?: string; guests?: string };
 }) {
   const discountPercent = Math.min(100, Math.max(0, Number(room.discount || 0)));
   const discountedPrice = room.price * (1 - discountPercent / 100);
   const formattedPrice = formatCurrency(discountedPrice, propertyCurrency);
   const originalPrice = formatCurrency(room.price, propertyCurrency);
+  const bookingParams = new URLSearchParams({
+    roomId: room._id,
+    roomName: room.name,
+    price: String(discountedPrice),
+    image: room.image,
+    rating: String(0),
+  });
+  if (staySearch?.checkIn) bookingParams.set("checkIn", staySearch.checkIn);
+  if (staySearch?.checkOut) bookingParams.set("checkOut", staySearch.checkOut);
+  if (staySearch?.guests) bookingParams.set("guests", staySearch.guests);
+  const bookingHref = `/booking?${bookingParams.toString()}`;
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [readMoreOpen, setReadMoreOpen] = useState(false);
@@ -492,7 +505,7 @@ export default function RoomDetailContent({
               className="mt-auto pt-4 sm:pt-6 w-full"
             >
               <Link
-                href={`/booking?roomId=${room._id}&roomName=${encodeURIComponent(room.name)}&price=${discountedPrice}&image=${encodeURIComponent(room.image)}&rating=${avgRating || 0}`}
+                href={bookingHref}
                 className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white py-3.5 sm:py-4 rounded-2xl font-bold text-base sm:text-lg shadow-lg hover:shadow-xl transition-all min-h-[48px] whitespace-nowrap"
               >
                 Book Now <ChevronRight size={20} />
