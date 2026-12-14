@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
@@ -58,10 +59,10 @@ export default function RegisterPage() {
 
   return (
     <div className="still-auth-page still-auth-register auth-wrap page-shell min-h-screen flex flex-col items-center justify-center py-12 px-4">
-              <a href="/" className="still-auth-brand" aria-label="Zain Serenity home">
+              <Link href="/" className="still-auth-brand" aria-label="Zain Serenity home">
           <span className="still-auth-brand-symbol"><Image src="/brand/still-pwa-icon.svg" alt="" width={48} height={48} /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>
-        </a>
+        </Link>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
