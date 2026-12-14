@@ -316,7 +316,7 @@ export default function RoomsPage() {
                     }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
                   >
-                    <RoomCard room={room} index={0} />
+                    <RoomCard room={room} index={0} staySearch={{ checkIn, checkOut, guests }} />
                   </motion.div>
                 ))}
               </AnimatePresence>
