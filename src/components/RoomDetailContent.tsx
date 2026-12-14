@@ -271,8 +271,8 @@ export default function RoomDetailContent({
         <header className="still-room-detail-heading page-top">
           <div>
             <p className="eyebrow">ROOM COLLECTION / DETAIL</p>
-            <h1>{room.name}<em>.</em></h1>
-            <p>Explore the room, review its included features and check the property availability calendar before choosing your stay dates.</p>
+            <h1>A closer look<br />at the <em>stay.</em></h1>
+            <p>{room.description?.trim() || "Explore the room, review its included features and check the property availability calendar before choosing your stay dates."}</p>
           </div>
           <span className="still-room-detail-index">ACCOMMODATION / {room.roomType || "ROOM"}</span>
         </header>
