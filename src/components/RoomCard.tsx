@@ -26,6 +26,11 @@ interface RoomProps {
   isNew?: boolean;
   rating?: number;
   roomType?: string;
+  bedType?: string;
+  capacity?: number;
+  size?: string;
+  view?: string;
+  description?: string;
   discount?: number;
   index?: number;
 }
@@ -92,41 +97,47 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
         )}
       </div>
 
-      {/* Content */}
+      {/* Editorial room card: live room data, with no illustrative inventory values. */}
       <div className="room-info p-4 md:p-5 flex flex-col flex-1">
-        <div className="flex justify-between items-start gap-3">
-          <div className="min-w-0">
-            <h3 className="text-base md:text-lg font-bold text-gray-800 line-clamp-1 group-hover:text-teal-700 transition-colors">
-              {room.name}
-            </h3>
-            <p className="text-teal-600 font-extrabold mt-1 text-lg md:text-xl">
-              {formattedPrice}
-              {discount > 0 && <span className="ml-2 text-xs font-medium text-slate-400 line-through">{formatCurrency(room.price, currency)}</span>}
-              <span className="text-xs text-gray-500 font-normal ml-1">/night</span>
-            </p>
-          </div>
+        <div className="room-card-kicker">
+          <span className="meta">{(room.roomType || "ROOM").replaceAll("_", " ").toUpperCase()} / ACCOMMODATION</span>
           {room.rating !== undefined && room.rating > 0 && (
-            <span className="room-rating flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full shrink-0">
-              <span className="text-sm">★</span> {room.rating}
+            <span className="room-rating" aria-label={`Guest rating ${room.rating} out of 5`}>
+              <span aria-hidden="true">★</span> {room.rating.toFixed(1)}
             </span>
           )}
         </div>
-
-        {/* Conditionally render Link or maintenance note */}
-        {isMaintenance ? (
-          <div className="mt-4 w-full py-2.5 rounded-xl text-sm font-semibold text-center bg-gray-100 text-gray-500 border border-gray-200 cursor-not-allowed select-none">
-            Currently Unavailable
+        <h3 className="room-card-title">
+          {room.name}
+        </h3>
+        <p className="room-card-description">
+          {room.description?.trim() || "Explore the room details, amenities and practical information for your stay."}
+        </p>
+        <div className="room-specs" aria-label="Room features">
+          {typeof room.capacity === "number" && <span>{room.capacity} {room.capacity === 1 ? "GUEST" : "GUESTS"}</span>}
+          {room.bedType?.trim() && <span>{room.bedType.replaceAll("_", " ").toUpperCase()} BED</span>}
+          {room.size?.trim() && <span>{room.size}</span>}
+          {room.view?.trim() && <span>{room.view}</span>}
+        </div>
+        <div className="room-foot">
+          <div className="room-price">
+            <small>FROM / NIGHT</small>
+            <strong>{formattedPrice}</strong>
+            {discount > 0 && <del>{formatCurrency(room.price, currency)}</del>}
           </div>
-        ) : (
-          <Link
-            href={`/rooms/${room._id}`}
-            onClick={handleSelect}
-            className="room-details-link mt-4 inline-flex items-center justify-center w-full py-2.5 rounded-xl text-sm font-semibold"
-          >
-            View Details
-            <span className="room-link-arrow ml-1 inline-block" aria-hidden="true">↗</span>
-          </Link>
-        )}
+          {isMaintenance ? (
+            <span className="room-unavailable">Currently unavailable</span>
+          ) : (
+            <Link
+              href={`/rooms/${room._id}`}
+              onClick={handleSelect}
+              className="room-details-link"
+              aria-label={`View details for ${room.name}`}
+            >
+              VIEW DETAILS <span className="room-link-arrow" aria-hidden="true">↗</span>
+            </Link>
+          )}
+        </div>
       </div>
     </article>
   );
