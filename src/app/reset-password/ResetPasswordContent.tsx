@@ -43,6 +43,10 @@ export default function ResetPasswordContent() {
 
   return (
     <div className="still-auth-page auth-wrap page-shell min-h-screen flex items-center justify-center py-12 px-4">
+              <Link href="/" className="still-auth-brand" aria-label="Zain's Serenity home">
+          <span className="still-auth-brand-symbol"><img src="/brand/favicon-dark.svg" alt="" /></span>
+          <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>
+        </Link>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -52,8 +56,9 @@ export default function ResetPasswordContent() {
         <Link href="/login" className="inline-flex items-center gap-1 text-sm text-teal-600 hover:text-teal-800 mb-4 transition">
           <ArrowLeft size={16} /> Back to login
         </Link>
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">Reset Password</h1>
-        <p className="text-gray-500 mb-6">Enter your new password.</p>
+        <p className="eyebrow">GUEST ACCOUNT / NEW PASSWORD</p>
+        <h1 className="text-3xl font-bold text-gray-800 mb-2">Choose a new password.</h1>
+        <p className="text-gray-500 mb-6">Set a new password for your guest account using the secure, single-use reset link.</p>
 
         <AnimatePresence>
           {message && (
