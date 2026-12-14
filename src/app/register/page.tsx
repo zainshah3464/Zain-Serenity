@@ -61,7 +61,7 @@ export default function RegisterPage() {
               <a href="/" className="still-auth-brand" aria-label="Zain Serenity home">
           <span className="still-auth-brand-symbol"><Image src="/brand/still-pwa-icon.svg" alt="" width={48} height={48} /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>
-        </Link>
+        </a>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
