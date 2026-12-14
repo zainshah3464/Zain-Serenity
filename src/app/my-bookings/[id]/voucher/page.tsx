@@ -45,11 +45,11 @@ export default async function BookingVoucherPage({
         <Link href="/my-bookings" className="text-sm font-medium text-teal-800 hover:underline">← Back to my bookings</Link>
         <PrintButton />
       </div>
-      <article className="voucher mx-auto max-w-3xl overflow-hidden rounded-3xl bg-white shadow-xl print:rounded-none print:shadow-none">
-        <header className="voucher-head bg-gradient-to-r from-teal-950 via-teal-800 to-emerald-700 px-8 py-10 text-white sm:px-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-100">Reservation voucher</p>
+      <article className="voucher still-voucher mx-auto max-w-3xl overflow-hidden print:rounded-none print:shadow-none">
+        <header className="voucher-head">
+          <p className="eyebrow">GUEST DOCUMENT / CONFIRMED RESERVATION</p>
           <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">Zain&apos;s Serenity</h1>
-          <p className="mt-2 text-sm text-teal-100">Guest booking voucher · Demonstration property</p>
+          <p className="voucher-property-note">Guest booking voucher · Demonstration property</p>
         </header>
         <div className="voucher-body grid gap-8 p-8 sm:grid-cols-[1fr_180px] sm:p-12">
           <section>

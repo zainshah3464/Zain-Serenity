@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Send, Loader2, ArrowLeft } from "lucide-react";
@@ -31,7 +32,11 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="still-auth-page still-auth-recovery auth-wrap page-shell min-h-screen flex items-center justify-center py-12 px-4">
+    <div className="still-auth-page still-auth-recovery auth-wrap page-shell min-h-screen flex flex-col items-center justify-center py-12 px-4">
+              <Link href="/" className="still-auth-brand" aria-label="Zain Serenity home">
+          <span className="still-auth-brand-symbol"><Image src="/brand/still-pwa-icon.svg" alt="" width={48} height={48} /></span>
+          <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>
+        </Link>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -41,8 +46,9 @@ export default function ForgotPasswordPage() {
         <Link href="/login" className="inline-flex items-center gap-1 text-sm text-teal-600 hover:text-teal-800 mb-4 transition">
           <ArrowLeft size={16} /> Back to login
         </Link>
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">Forgot Password?</h1>
-        <p className="text-gray-500 mb-6">No worries, we&apos;ll send you a reset link.</p>
+        <p className="eyebrow">GUEST ACCOUNT / RECOVERY</p>
+        <h1 className="text-3xl font-bold text-gray-800 mb-2">One step back in.</h1>
+        <p className="text-gray-500 mb-6">Enter the email associated with your guest account to request a secure password reset link.</p>
 
         <AnimatePresence>
           {message && (
