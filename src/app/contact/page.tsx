@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useEffect, useState } from "react";
 import {
   Mail,
@@ -76,12 +78,17 @@ export default function ContactPage() {
   return (
     <div className="contact-page page-shell">
       <div className="contact-page-inner">
-        <section className="contact-editorial" aria-labelledby="contact-title">
-          <p className="eyebrow">STILL / GET IN TOUCH</p>
+        <header className="still-contact-page-heading">
+          <p className="eyebrow">CONNECT / PROPERTY CONTACT</p>
           <h1 id="contact-title">Let&apos;s make<br />something <em>possible.</em></h1>
+          <p>Questions about a stay, a special request or simply want to know more? Send a note to {propertyInfo.propertyName} and the property team will be in touch.</p>
+        </header>
+
+        <aside className="contact-editorial still-contact-desk" aria-labelledby="contact-desk-title">
+          <p className="eyebrow">THE PROPERTY DESK</p>
+          <h2 id="contact-desk-title">Reach the right people.</h2>
           <p className="contact-lead">
-            Questions about a stay, a special request or simply want to know more?
-            Send a note to {propertyInfo.propertyName} and the property team will be in touch.
+            Our property team can help with reservation questions, special arrangements and details about your stay.
           </p>
 
           <div className="contact-details">
@@ -102,15 +109,25 @@ export default function ContactPage() {
             </a>
           </div>
 
+          <div className="contact-location-visual">
+            <Image
+              src="/images/location/aerial-beach.jpg"
+              alt="Aerial view of the coastal property setting"
+              fill
+              sizes="(max-width: 767px) 100vw, 420px"
+              className="object-cover"
+            />
+            <span>PROPERTY LOCATION / DEMO PROFILE</span>
+          </div>
           <p className="contact-demo-note">
             Property location and contact details are read from Property Settings; the default demo profile values are illustrative.
           </p>
-        </section>
+        </aside>
 
         <section className="contact-form-panel" aria-labelledby="contact-form-title">
           <div className="contact-form-heading">
-            <p className="eyebrow">YOUR NOTE / OUR ATTENTION</p>
-            <h2 id="contact-form-title">Send a message.</h2>
+            <p className="eyebrow">SEND AN ENQUIRY</p>
+            <h2 id="contact-form-title">Tell us what you have in mind.</h2>
             <p>Complete the form and we’ll route your enquiry to the property team.</p>
           </div>
 
