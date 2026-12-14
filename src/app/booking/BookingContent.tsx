@@ -234,6 +234,14 @@ export default function BookingContent() {
   return (
     <div className="page-shell still-booking-page min-h-screen pt-20 pb-16">
       <div className="wrap booking-layout max-w-6xl mx-auto px-4">
+        <header className="page-top still-booking-page-top">
+          <div>
+            <p className="eyebrow">RESERVATION / GUEST CHECKOUT</p>
+            <h1>Make it a stay<br />to <em>remember.</em></h1>
+            <p>Review your selected room, choose your dates and guest details, then check the complete price before sending your reservation request.</p>
+          </div>
+          <span className="still-booking-progress-mark">01 — 03 <small>YOUR STAY</small></span>
+        </header>
         <Link
           href={`/rooms/${roomId}`}
           className="inline-flex items-center gap-1 text-sm text-teal-600 hover:text-teal-800 mb-4 transition"
@@ -258,7 +266,7 @@ export default function BookingContent() {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-bold text-gray-800">{roomName}</h1>
+              <p className="eyebrow">SELECTED ACCOMMODATION</p><h2 className="still-booking-room-title">{roomName}</h2>
               {typeof roomRating === "number" && Number.isFinite(roomRating) && roomRating > 0 && (
                 <div className="mt-1 flex items-center gap-1" aria-label={"Guest rating " + roomRating.toFixed(1) + " out of 5"}>
                   {[...Array(5)].map((_, i) => (
@@ -298,7 +306,8 @@ export default function BookingContent() {
           transition={{ delay: 0.2 }}
           className="booking-form-panel panel bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-xl space-y-6"
         >
-          <h2 className="text-xl font-bold text-gray-800 mb-1">Reservation Details</h2>
+          <div className="still-booking-form-heading"><p className="eyebrow">YOUR STAY / DETAILS</p><h2>Reservation details.</h2></div>
+          <div className="steps" aria-label="Reservation steps"><span className="active">01 · Your stay</span><span className="active">02 · Details</span><span>03 · Review</span></div>
           {roomLoading && <p className="text-sm text-teal-700">Verifying current room price and availability details…</p>}
           <p className="text-gray-500 text-sm -mt-2 mb-4">Fill in the details to confirm your stay.</p>
 
