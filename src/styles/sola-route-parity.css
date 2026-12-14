@@ -1085,3 +1085,13 @@ body{min-width:320px;overflow-x:clip}
  .still-route-skeleton-line:after { animation:none!important; }
  .admin-theme .still-sidebar :where(a,button),.admin-theme .still-topbar :where(a,button) { transition:none!important; }
 }
+
+.still-room-detail-heading h1 {
+  margin:12px 0 14px;
+  color:var(--text);
+  font:400 clamp(48px,6.3vw,82px)/.93 var(--display);
+  letter-spacing:-.06em;
+  text-wrap:balance;
+}
+.still-room-detail-heading h1 em { color:var(--coral); font-style:italic; }
+.still-room-detail-heading>div>p:last-child { max-width:620px; color:var(--sub); font-size:13px; line-height:1.9; }
