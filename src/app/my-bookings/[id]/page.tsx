@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Users, Baby, Download, Clock3, ReceiptText } from "lucide-react";
+import { ArrowLeft, CalendarDays, Users, Download, Clock3, ReceiptText } from "lucide-react";
 import { formatStayDate } from "@/lib/formatStayDate";
 import { formatCurrency } from "@/lib/formatCurrency";
 import BookingMessages from "@/components/BookingMessages";
