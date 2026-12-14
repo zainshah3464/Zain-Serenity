@@ -772,3 +772,65 @@ body{min-width:320px;overflow-x:clip}
  html{scroll-behavior:auto}
  :where(*,*::before,*::after){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Final route wrappers: specificity intentionally follows the shared page-shell selectors. */
+.still-interior-main .still-auth-page{min-height:100svh;padding:calc(var(--header,68px) + 24px) 16px 52px;background:var(--bg)}
+.still-interior-main .still-cookie-page{padding-top:calc(var(--header,68px) + 38px);padding-bottom:76px}
+.still-interior-main .still-my-bookings-page{padding-top:calc(var(--header,68px) + 32px)!important;padding-bottom:76px}
+.still-interior-main .still-guest-booking-detail{padding:calc(var(--header,68px) + 26px) 0 76px!important}
+.still-interior-main .still-booking-page{padding:calc(var(--header,68px) + 28px) 0 74px}
+.still-interior-main .still-gallery-page{padding:calc(var(--header,68px) + 34px) 0 76px}
+.still-interior-main .still-legal-page{padding:0;margin-top:0}
+.still-interior-main .still-auth-page .still-auth-card{margin-inline:auto}
+.still-room-detail-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:0 0 12px;padding:0 0 25px;border-bottom:1px solid var(--border)}
+.still-room-detail-heading h1{margin:12px 0 10px;color:var(--text);font:400 clamp(46px,6vw,76px)/.93 var(--display);letter-spacing:-.06em}
+.still-room-detail-heading h1 em{color:var(--coral);font-style:italic}
+.still-room-detail-heading>div>p:last-child{max-width:590px;color:var(--sub);font-size:12px;line-height:1.85}
+.still-room-detail-index{flex:none;color:var(--muted);font:8px var(--mono);letter-spacing:.13em;text-align:right}
+.still-room-detail .detail-panel .room-rating,.still-room-detail .detail-panel .status{font-family:var(--mono)}
+.still-booking-status.checked{background:color-mix(in srgb,var(--moss) 26%,var(--panel))!important;color:var(--text)!important}
+.still-booking-status.pending{background:color-mix(in srgb,var(--volt) 22%,var(--panel))!important;color:var(--text)!important}
+.still-booking-status.cancelled{background:color-mix(in srgb,var(--coral) 15%,var(--panel))!important;color:var(--coral)!important}
+.still-guest-booking-summary .still-booking-document-actions a{white-space:normal}
+.still-guest-booking-summary .still-payment-disclaimer{max-width:360px}
+.admin-reference-page .admin-route{min-width:0;background:var(--bg)!important;color:var(--text)}
+.admin-reference-page .admin-content{width:100%;max-width:100%;min-width:0;margin-inline:auto}
+.admin-reference-page .admin-content-flow{display:flex;flex-direction:column;gap:24px;min-width:0}
+.admin-reference-page .admin-content-flow>header{margin-bottom:0}
+.admin-reference-page .admin-content-flow :where(label){color:var(--sub)}
+.admin-reference-page .admin-content-flow :where(input,select,textarea){background:var(--bg)!important;color:var(--text)!important;border-color:var(--border)!important}
+.admin-reference-page :where(.admin-shell,.admin-route,.admin-dashboard-page,.admin-content){min-width:0;max-width:100%}
+.admin-reference-page .admin-dashboard-page{background:var(--bg)!important;color:var(--text)!important;padding:18px 0 42px}
+.admin-reference-page .admin-dashboard-page .admin-content{max-width:1600px}
+.admin-reference-page .admin-dashboard-page .admin-header h1{color:var(--text)!important;font:400 clamp(38px,4.6vw,60px)/.96 var(--display)!important}
+.admin-reference-page .admin-dashboard-page .admin-header p{color:var(--sub)!important}
+.admin-reference-page .admin-dashboard-page :where(.bg-white,.bg-white\\/70,.bg-cyan-50,.bg-cyan-50\\/60){background:var(--panel)!important}
+.admin-reference-page .admin-dashboard-page :where(.border-cyan-100,.border-cyan-100\\/60,.border-cyan-100\\/50){border-color:var(--border)!important}
+.admin-reference-page .admin-dashboard-page :where(.text-slate-900,.text-slate-800,.text-slate-700){color:var(--text)!important}
+.admin-reference-page .admin-dashboard-page :where(.text-slate-600,.text-slate-500){color:var(--sub)!important}
+.admin-reference-page .admin-dashboard-page .text-cyan-600{color:var(--coral)!important}
+.admin-reference-page .admin-dashboard-page :where(.bg-cyan-600,.bg-cyan-700){background:var(--volt)!important;color:var(--forest)!important}
+.admin-reference-page .admin-dashboard-page .shadow-xl,.admin-reference-page .admin-dashboard-page .shadow-lg{box-shadow:var(--shadow-sm)!important}
+.admin-reference-page .admin-dashboard-page .metric-grid>.metric{border:1px solid var(--border)!important}
+.admin-reference-page .admin-dashboard-page .table-wrap{border-color:var(--border)!important}
+.admin-reference-page .admin-dashboard-page thead{background:var(--panel-2)!important}
+.admin-reference-page .admin-dashboard-page tr{border-color:var(--border)!important}
+.admin-reference-page .admin-dashboard-page tr:hover{background:var(--panel-2)!important}
+.still-admin-auth .still-admin-auth-foot{color:var(--sub)}
+.still-admin-auth .still-admin-auth-foot a{color:var(--coral)}
+.admin-theme .still-sidebar .still-sidebar-logo{width:190px;max-width:100%;height:auto}
+.admin-theme .still-topbar .still-topbar-logo{max-width:180px;height:auto}
+.admin-theme .still-topbar .admin-topbar-popover{background:var(--panel)!important;border-color:var(--border)!important;box-shadow:var(--shadow-editorial)!important}
+.admin-theme .still-topbar .admin-topbar-popover :where(.text-slate-800,.text-slate-700){color:var(--text)!important}
+.admin-theme .still-topbar .admin-topbar-popover :where(.text-slate-500,.text-slate-400){color:var(--sub)!important}
+.admin-theme .still-topbar .admin-topbar-popover :where(.border-cyan-100\\/50,.border-cyan-100\\/30){border-color:var(--border)!important}
+.admin-theme .still-topbar .admin-topbar-popover :where(.hover\\:bg-cyan-50\\/60:hover,.hover\\:bg-cyan-50:hover){background:var(--panel-2)!important}
+.admin-page-skeleton .admin-skeleton-heading{border-color:var(--border)}
+.admin-page-skeleton .admin-skeleton-title,.admin-page-skeleton .admin-skeleton-description,.admin-page-skeleton .admin-skeleton-kicker{background:var(--panel-2)}
+.admin-page-skeleton .admin-skeleton-panel{box-shadow:var(--shadow-sm)}
+@media(max-width:767px){
+ .still-room-detail-heading{align-items:flex-start;flex-direction:column;gap:8px}
+ .still-room-detail-index{text-align:left}
+ .admin-theme .still-sidebar{width:260px;flex:0 0 260px}
+}
