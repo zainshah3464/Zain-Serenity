@@ -93,6 +93,10 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
         () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
         { message: route + " should not overflow horizontally at " + width + "px" }
       ).toBeLessThanOrEqual(width);
+      if (route === "/" && width <= 360) {
+        await expect(page.locator("[data-theme-toggle]").first()).toBeVisible();
+        await expect(page.locator(".mobile-menu").first()).toBeVisible();
+      }
     }
   }
 });
