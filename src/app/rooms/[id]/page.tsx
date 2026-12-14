@@ -86,9 +86,14 @@ export default async function RoomDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ checkIn?: string; checkOut?: string; guests?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ id }, staySearch] = await Promise.all([params, searchParams]);
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const staySearch = {
+    checkIn: Array.isArray(query.checkIn) ? query.checkIn[0] : query.checkIn,
+    checkOut: Array.isArray(query.checkOut) ? query.checkOut[0] : query.checkOut,
+    guests: Array.isArray(query.guests) ? query.guests[0] : query.guests,
+  };
   const room = await getRoom(id);
   if (!room) notFound();
   const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone currency").lean();
