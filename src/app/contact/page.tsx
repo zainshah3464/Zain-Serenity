@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Mail,
   User,
@@ -18,6 +18,29 @@ import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [propertyInfo, setPropertyInfo] = useState({
+    propertyName: "Zain’s Serenity",
+    address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius",
+    contactPhone: "+230 5 204 9191",
+    contactEmail: "reservations@zainsserenity.com",
+  });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Property profile unavailable");
+        return response.json();
+      })
+      .then((settings) => setPropertyInfo((current) => ({
+        propertyName: typeof settings.propertyName === "string" && settings.propertyName.trim() ? settings.propertyName : current.propertyName,
+        address: typeof settings.address === "string" && settings.address.trim() ? settings.address : current.address,
+        contactPhone: typeof settings.contactPhone === "string" && settings.contactPhone.trim() ? settings.contactPhone : current.contactPhone,
+        contactEmail: typeof settings.contactEmail === "string" && settings.contactEmail.trim() ? settings.contactEmail : current.contactEmail,
+      })))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -58,29 +81,29 @@ export default function ContactPage() {
           <h1 id="contact-title">A conversation<br />starts <em>somewhere.</em></h1>
           <p className="contact-lead">
             Questions about a stay, a special request or simply want to know more?
-            Send a note and the property team will be in touch.
+            Send a note to {propertyInfo.propertyName} and the property team will be in touch.
           </p>
 
           <div className="contact-details">
-            <a className="contact-detail" href="https://www.google.com/maps/search/?api=1&query=Crystal+Cove%2C+Grand+Gaube%2C+Mauritius" target="_blank" rel="noreferrer">
+            <a className="contact-detail" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(propertyInfo.address)}`} target="_blank" rel="noreferrer">
               <span className="contact-detail-icon"><MapPin size={18} aria-hidden="true" /></span>
-              <span><strong>Find us</strong><small>Coastal Road, Crystal Cove<br />Grand Gaube, Mauritius · demo location</small></span>
+              <span><strong>Find us</strong><small>{propertyInfo.address}</small></span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
-            <a className="contact-detail" href="tel:+23052049191">
+            <a className="contact-detail" href={`tel:${propertyInfo.contactPhone.replace(/[^0-9+]/g, "")}`}>
               <span className="contact-detail-icon"><Phone size={18} aria-hidden="true" /></span>
-              <span><strong>Call the property</strong><small>+230 5 204 9191 · demo contact</small></span>
+              <span><strong>Call the property</strong><small>{propertyInfo.contactPhone}</small></span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
-            <a className="contact-detail" href="mailto:reservations@zainsserenity.com">
+            <a className="contact-detail" href={`mailto:${propertyInfo.contactEmail}`}>
               <span className="contact-detail-icon"><Mail size={18} aria-hidden="true" /></span>
-              <span><strong>Email reservations</strong><small>reservations@zainsserenity.com · demo contact</small></span>
+              <span><strong>Email reservations</strong><small>{propertyInfo.contactEmail}</small></span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>
 
           <p className="contact-demo-note">
-            Portfolio demonstration. Property location and contact details above are illustrative placeholders.
+            Property location and contact details are read from Property Settings; the default demo profile values are illustrative.
           </p>
         </section>
 

@@ -16,7 +16,7 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
       else setError(data.error || "Unable to load conversation.");
     } catch { setError("Unable to load conversation."); }
   }, [bookingId]);
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { const task = window.setTimeout(() => void refresh(), 0); return () => window.clearTimeout(task); }, [refresh]);
   async function send(event: FormEvent) {
     event.preventDefault();
     if (!draft.trim() || busy) return;

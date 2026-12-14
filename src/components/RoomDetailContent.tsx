@@ -153,14 +153,13 @@ function BookedCalendar({ bookings, timezone }: { bookings: BookingData[]; timez
   );
 }
 
-// ---------- 3D VIEWER PLACEHOLDER ----------
 function ThreeDPlaceholder() {
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-teal-50/30 to-white rounded-3xl">
-      <div className="flex flex-col items-center gap-2">
-        <div className="w-8 h-8 border-4 border-teal-200 border-t-teal-500 rounded-full animate-spin" />
-        <p className="text-teal-600 text-xs font-medium">Loading 3D Room</p>
-      </div>
+    <div className="still-room-3d-skeleton absolute inset-0" role="status" aria-busy="true" aria-label="Preparing interactive concept model">
+      <div className="still-room-3d-skeleton-mark" aria-hidden="true" />
+      <span className="still-room-3d-skeleton-kicker" aria-hidden="true" />
+      <span className="still-room-3d-skeleton-line" aria-hidden="true" />
+      <span className="sr-only">Preparing illustrative room model…</span>
     </div>
   );
 }
@@ -253,16 +252,16 @@ export default function RoomDetailContent({
   }, [lightboxOpen, galleryImages.length]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-teal-50/20 to-white pb-10 md:pb-16 overflow-x-hidden">
+    <div className="still-room-detail min-h-screen pb-10 md:pb-16 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 space-y-12 md:space-y-16 w-full">
         {/* ───── GALLERY + INFO GRID ───── */}
-        <div className="grid lg:grid-cols-5 gap-6 md:gap-8 w-full">
+        <div className="still-room-detail-layout grid lg:grid-cols-5 gap-6 md:gap-8 w-full">
           {/* LEFT: Images */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-3 space-y-4 w-full min-w-0"
+            className="still-room-detail-gallery lg:col-span-3 space-y-4 w-full min-w-0"
           >
             <div
               className="relative w-full h-[240px] sm:h-[320px] md:h-[450px] rounded-2xl overflow-hidden shadow-2xl border border-white/60 cursor-zoom-in group"
@@ -361,7 +360,7 @@ export default function RoomDetailContent({
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-2 bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-6 md:p-8 shadow-xl flex flex-col w-full min-w-0"
+            className="still-room-detail-panel lg:col-span-2 bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-6 md:p-8 shadow-xl flex flex-col w-full min-w-0"
           >
             <div className="flex flex-wrap items-center gap-2 mb-2">
               {room.isNew && (
@@ -500,7 +499,7 @@ export default function RoomDetailContent({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.6 }}
-          className="grid lg:grid-cols-2 gap-6 md:gap-8 w-full"
+          className="still-room-detail-support-grid grid lg:grid-cols-2 gap-6 md:gap-8 w-full"
         >
           <div className="flex flex-col w-full min-w-0">
             <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6 flex items-center gap-2">
@@ -511,9 +510,12 @@ export default function RoomDetailContent({
 
           <div className="flex flex-col w-full min-w-0">
             <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6 flex items-center gap-2">
-              <Box className="text-teal-600" /> 3D Room View
+              <Box className="text-teal-600" /> Interactive 3D concept
             </h2>
-            <div className="relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group">
+            <p className="mb-3 max-w-xl text-xs leading-relaxed text-[var(--st-muted-ink)]">
+              Illustrative sample bedroom model. It is not a room-specific replica of this property listing.
+            </p>
+            <div className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group">
               <Suspense fallback={<ThreeDPlaceholder />}>
                 <Room3DViewer />
               </Suspense>
@@ -530,7 +532,7 @@ export default function RoomDetailContent({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="bg-white/50 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-8 shadow-xl w-full"
+          className="still-room-detail-reviews bg-white/50 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-8 shadow-xl w-full"
         >
           <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-6 md:mb-8 flex items-center gap-2">
             <Star className="text-yellow-500 fill-yellow-400" /> Guest Reviews

@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback, useMemo, memo } from "react";
+import { useRef, useState, useEffect, useCallback, memo } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 
 import SearchBar from "./SearchBar";
 import { useHeroLoading } from "./HeroLoadingContext"; // 👈 import
 import { trackVideoEngagement } from "@/lib/ga4"; // ← GA4 tracking import
 
-const playfair = { className: "still-display" };
 const inter = { className: "still-sans" };
 const caveat = { className: "still-display-italic" };
 
@@ -164,9 +164,12 @@ const LoadingScreen = memo(function LoadingScreen({
       aria-live="polite"
     >
       <span className="still-video-loader__sun" aria-hidden="true" />
-      <img
+      <Image
         src="/brand/still-animated-loader-reverse.svg"
         alt="Zain's Serenity"
+        width={240}
+        height={72}
+        unoptimized
         className="still-video-loader__lockup"
       />
       <p className="still-video-loader__caption">A slower way to feel alive.</p>
@@ -194,7 +197,7 @@ const ErrorScreen = memo(function ErrorScreen() {
       exit={{ opacity: 0 }}
       role="status"
     >
-      <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" className="still-video-error__lockup" />
+      <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" width={220} height={66} unoptimized className="still-video-error__lockup" />
       <span className="still-video-error__eyebrow">THE EXPERIENCE IS PAUSED</span>
       <h2 className="still-video-error__title">A moment of calm.</h2>
       <p className="still-video-error__copy">We’re unable to load the film right now. You can continue exploring the property below.</p>
@@ -239,8 +242,6 @@ export default function StoryHero() {
         });
       }, 50);
       return () => clearInterval(interval);
-    } else {
-      setLoadingProgress(100);
     }
   }, [videoStatus]);
 
@@ -411,7 +412,7 @@ export default function StoryHero() {
 
         <AnimatePresence>
           {videoStatus === "loading" && (
-            <LoadingScreen key="loading" progress={loadingProgress} />
+            <LoadingScreen key="loading" progress={videoStatus === "loading" ? loadingProgress : 100} />
           )}
           {videoStatus === "error" && <ErrorScreen key="error" />}
         </AnimatePresence>

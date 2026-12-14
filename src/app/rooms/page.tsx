@@ -8,6 +8,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, Search, X, ArrowLeft, ArrowRight } from "lucide-react";
 import { trackViewItemList } from "@/lib/ga4"; // ← GA4 tracking import
 
+interface RoomApiResponse {
+  _id: string;
+  name: string;
+  price: number;
+  discount?: number;
+  image: string;
+  isNewRoom?: boolean;
+  isFeatured?: boolean;
+  rating?: number;
+  status?: string;
+  roomType?: string;
+}
+
 interface Room {
   _id: string;
   name: string;
@@ -67,9 +80,9 @@ export default function RoomsPage() {
 
     try {
       const res = await fetch(`/api/rooms?${params.toString()}`);
-      const data = await res.json();
-      const mapped = Array.isArray(data)
-        ? data.map((room: any) => ({
+      const data = await res.json() as unknown;
+      const mapped: Room[] = Array.isArray(data)
+        ? data.filter((room: unknown): room is RoomApiResponse => Boolean(room && typeof room === "object" && "_id" in room && "name" in room && "price" in room && "image" in room)).map((room) => ({
             ...room,
             isNew: room.isNewRoom,
             status: room.status || "active",
@@ -86,7 +99,8 @@ export default function RoomsPage() {
   }, [checkIn, checkOut, guests]);
 
   useEffect(() => {
-    fetchRooms(currentPage);
+    const task = window.setTimeout(() => void fetchRooms(currentPage), 0);
+    return () => window.clearTimeout(task);
   }, [currentPage, fetchRooms]);
 
   // GA4 Tracking: view_item_list jab rooms load ho jayein
@@ -127,7 +141,7 @@ export default function RoomsPage() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2, duration: 0.5 }}
-              className="text-4xl md:text-5xl font-extrabold text-gray-800 tracking-tight"
+              className="still-rooms-title text-4xl md:text-5xl font-extrabold text-gray-800 tracking-tight"
             >
               Our{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-600">
@@ -138,12 +152,12 @@ export default function RoomsPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
-              className="text-gray-500 mt-2 text-sm md:text-base"
+              className="still-rooms-description text-gray-500 mt-2 text-sm md:text-base"
             >
-              Discover comfort & luxury tailored for you
+              Browse room details, compare guest capacity and amenities, then choose the stay dates that work for you.
             </motion.p>
             {(checkIn || checkOut || guests) && (
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-gray-700 bg-white/80 backdrop-blur-lg border border-white/90 rounded-full px-5 py-2 w-fit shadow-lg shadow-teal-100/50">
+              <div className="still-rooms-active-search mt-4 flex flex-wrap items-center gap-2 text-gray-700 bg-white/80 backdrop-blur-lg border border-white/90 rounded-full px-5 py-2 w-fit shadow-lg shadow-teal-100/50">
                 <Calendar size={18} className="text-teal-600" />
                 <span className="text-sm">
                   <span className="font-semibold text-teal-700">{checkIn || "Any date"}</span>
@@ -162,7 +176,7 @@ export default function RoomsPage() {
               href="/#stay-search"
               whileHover={{ scale: 1.05, boxShadow: "0 10px 25px -5px rgba(20, 184, 166, 0.4)" }}
               whileTap={{ scale: 0.95 }}
-              className="mt-6 md:mt-0 bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-6 py-3 rounded-full font-semibold flex items-center gap-2 shadow-lg shadow-teal-200/60 hover:shadow-xl transition-all self-start"
+              className="still-rooms-search-cta mt-6 md:mt-0 bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-6 py-3 rounded-full font-semibold flex items-center gap-2 shadow-lg shadow-teal-200/60 hover:shadow-xl transition-all self-start"
             >
               <Search size={18} /> Search Availability
             </motion.a>
@@ -240,7 +254,7 @@ export default function RoomsPage() {
                 <span className="hidden sm:inline">Previous</span>
               </motion.button>
               <motion.div
-                className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-5 py-2 rounded-full text-sm font-bold shadow-lg shadow-teal-200/60"
+                className="still-rooms-pagination-current bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-5 py-2 rounded-full text-sm font-bold shadow-lg shadow-teal-200/60"
                 whileHover={{ scale: 1.05 }}
               >
                 Page {currentPage}

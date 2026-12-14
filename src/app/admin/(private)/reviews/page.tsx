@@ -1,7 +1,8 @@
 "use client";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Check, MessageSquareText, RefreshCw, Search, Star, X } from "lucide-react";
+import { Check, MessageSquareText, RefreshCw, Search, X } from "lucide-react";
 
 type ReviewItem = {
   _id: string;
@@ -97,6 +98,7 @@ export default function ReviewModerationPage() {
     setAppliedQuery(query.trim());
   }
 
+  if (loading && reviews.length === 0) return <AdminPageSkeleton />;
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <header>

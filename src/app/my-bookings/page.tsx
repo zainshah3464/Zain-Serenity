@@ -114,7 +114,7 @@ export default function MyBookingsPage() {
   // Loading skeleton
   if (status === "loading" || loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="still-my-bookings-loading min-h-screen flex items-center justify-center">
         <div className="space-y-4 w-80">
           {Array.from({ length: 3 }).map((_, i) => (
             <motion.div
@@ -131,7 +131,7 @@ export default function MyBookingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-teal-50/20 py-16">
+    <div className="still-my-bookings-page min-h-screen py-16">
       <div className="max-w-4xl mx-auto px-4">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">

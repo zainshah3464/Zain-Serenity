@@ -11,11 +11,11 @@ import {
   AlertTriangle,
   ImageIcon,
   Star,
-  BarChart3,
   Images,
   RefreshCw,
 } from "lucide-react";
 import Image from "next/image";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 interface GalleryImage {
   _id: string;
@@ -54,6 +54,7 @@ export default function AdminGallery() {
   const [uploading, setUploading] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -75,20 +76,23 @@ export default function AdminGallery() {
 
   const fetchImages = async () => {
     setRefreshing(true);
+    setLoadError("");
     try {
-      const res = await fetch("/api/admin/gallery");
+      const res = await fetch("/api/admin/gallery", { cache: "no-store" });
+      if (!res.ok) throw new Error("Unable to load the media library.");
       const data = await res.json();
+      if (!Array.isArray(data)) throw new Error("The media library returned an invalid response.");
       setImages(data);
-    } catch (error) {
-      console.error("Failed to fetch images:", error);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Unable to load the media library.";
+      setLoadError(message);
+      console.error("Failed to fetch images:", cause);
     } finally {
       setRefreshing(false);
     }
   };
 
-  useEffect(() => {
-    fetchImages();
-  }, []);
+  useEffect(() => { const task = window.setTimeout(() => void fetchImages(), 0); return () => window.clearTimeout(task); }, []);
 
   useEffect(() => {
     if (editingId && editInputRef.current) {
@@ -177,268 +181,21 @@ export default function AdminGallery() {
     }
   };
 
-  // Show custom loading screen while initially loading (or refreshing with no images)
-  if (images.length === 0 && refreshing) {
-    return (
-      <div className="relative flex flex-col items-center justify-center py-10 sm:py-16 px-4 overflow-hidden bg-white rounded-3xl shadow-xl min-h-[420px] sm:min-h-[500px] border border-cyan-100/60 select-none">
-        {/* Subtle caustic light overlay for white bg */}
-        <motion.div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(circle at 30% 40%, rgba(0,255,255,0.06) 0%, transparent 50%), radial-gradient(circle at 70% 60%, rgba(0,200,255,0.05) 0%, transparent 55%), radial-gradient(circle at 50% 20%, rgba(255,255,255,0.3) 0%, transparent 40%)",
-          }}
-          animate={{
-            backgroundPosition: ["0% 0%", "100% 100%", "0% 0%"],
-            scale: [1, 1.1, 1],
-            opacity: [0.6, 1, 0.6],
-          }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        />
+  if (images.length === 0 && refreshing) return <AdminPageSkeleton />;
+  if (images.length === 0 && loadError) return (
+    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">PROPERTY / MEDIA LIBRARY</p>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Gallery unavailable</h1>
+      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{loadError}</p>
+      <button type="button" onClick={() => void fetchImages()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
+    </section>
+  );
 
-        {/* God rays – very light */}
-        <motion.div
-          className="absolute top-0 left-[12%] w-4 h-[70vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-12 pointer-events-none"
-          animate={{ opacity: [0.4, 0.7, 0.4], x: [-30, 30, -30] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
-          animate={{ opacity: [0.4, 0.8, 0.4], x: [25, -25, 25] }}
-          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        />
-        <motion.div
-          className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-6 pointer-events-none"
-          animate={{ opacity: [0.35, 0.6, 0.35], x: [-40, 15, -40] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        />
-
-        {/* Bottom ocean waves – layer 1 */}
-        <motion.div
-          className="absolute bottom-0 left-0 w-[200%] h-24 sm:h-32 md:h-40 flex pointer-events-none"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-        >
-          {[0, 1].map((i) => (
-            <svg key={i} className="w-1/2 h-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
-              <path fill="rgba(0,168,204,0.08)" d="M0,160 C240,220 480,100 720,160 C960,220 1200,100 1440,160 L1440,320 L0,320 Z" />
-            </svg>
-          ))}
-        </motion.div>
-
-        {/* Bottom ocean waves – layer 2 */}
-        <motion.div
-          className="absolute bottom-0 left-0 w-[200%] h-16 sm:h-24 md:h-32 flex pointer-events-none"
-          animate={{ x: ["-50%", "0%"] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-        >
-          {[0, 1].map((i) => (
-            <svg key={i} className="w-1/2 h-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
-              <path fill="rgba(56,189,248,0.05)" d="M0,220 C180,260 360,100 720,220 C1080,340 1260,160 1440,220 L1440,320 L0,320 Z" />
-            </svg>
-          ))}
-        </motion.div>
-
-        {/* Bottom ocean waves – layer 3 */}
-        <motion.div
-          className="absolute bottom-0 left-0 w-[200%] h-10 sm:h-16 md:h-24 flex pointer-events-none"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-        >
-          {[0, 1].map((i) => (
-            <svg key={i} className="w-1/2 h-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
-              <path fill="rgba(14,165,233,0.03)" d="M0,280 C300,240 600,320 900,280 C1200,240 1320,300 1440,280 L1440,320 L0,320 Z" />
-            </svg>
-          ))}
-        </motion.div>
-
-        {/* Floating gallery icons with micro-interactions */}
-        {[
-          { Icon: ImageIcon, top: "18%", left: "10%", delay: 0.4, size: "w-6 h-6 sm:w-8 sm:h-8", rotate: [0, 10, 0] },
-          { Icon: Images, top: "22%", right: "12%", delay: 1.1, size: "w-5 h-5 sm:w-7 sm:h-7", rotate: [0, -8, 0] },
-          { Icon: Star, bottom: "25%", left: "8%", delay: 1.8, size: "w-6 h-6 sm:w-8 sm:h-8", rotate: [0, 6, 0] },
-          { Icon: BarChart3, bottom: "20%", right: "10%", delay: 2.5, size: "w-5 h-5 sm:w-7 sm:h-7", rotate: [0, -10, 0] },
-        ].map(({ Icon, top, right, bottom, left, delay, size, rotate }, i) => (
-          <motion.div
-            key={i}
-            className={`absolute ${size} text-slate-300 pointer-events-none`}
-            style={{ top, right, bottom, left }}
-            animate={{
-              y: [0, -15, 0],
-              rotate: rotate,
-              opacity: [0.4, 0.8, 0.4],
-            }}
-            transition={{
-              duration: 4 + i,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay,
-            }}
-          >
-            <Icon className="w-full h-full" />
-          </motion.div>
-        ))}
-
-        {/* Central loader with gallery icon and water circle */}
-        <motion.div
-          className="relative z-10 flex flex-col items-center"
-          animate={{ y: [0, -5, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <div className="relative w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 mb-4 sm:mb-6">
-            <motion.div
-              className="absolute inset-0 rounded-full bg-slate-100/80 blur-xl pointer-events-none"
-              animate={{ scale: [1, 1.25, 1], opacity: [0.4, 0.7, 0.4] }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-            />
-
-            <svg
-              width="100%"
-              height="100%"
-              viewBox="0 0 100 100"
-              fill="none"
-              className="relative z-10"
-            >
-              <defs>
-                <clipPath id="galleryLoaderClip">
-                  <circle cx="50" cy="50" r="42" />
-                </clipPath>
-                <linearGradient id="galleryWaterGradLight" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#67E8F9" stopOpacity="0.9" />
-                  <stop offset="45%" stopColor="#22D3EE" stopOpacity="0.8" />
-                  <stop offset="100%" stopColor="#0E7490" stopOpacity="0.9" />
-                </linearGradient>
-              </defs>
-
-              <g clipPath="url(#galleryLoaderClip)">
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="translate"
-                    from="0 0"
-                    to="-100 0"
-                    dur="4s"
-                    repeatCount="indefinite"
-                  />
-                  <path
-                    d="M0 65 Q 12 60 25 65 T50 65 T75 65 T100 65 L100 100 L0 100 Z"
-                    fill="url(#galleryWaterGradLight)"
-                  />
-                  <path
-                    d="M100 65 Q112 60 125 65 T150 65 T175 65 T200 65 L200 100 L100 100 Z"
-                    fill="url(#galleryWaterGradLight)"
-                  />
-                </g>
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="translate"
-                    from="0 0"
-                    to="-50 0"
-                    dur="7s"
-                    repeatCount="indefinite"
-                  />
-                  <path
-                    d="M0 70 Q 6 67 12 70 T24 70 T36 70 T48 70 T60 70 L60 100 L0 100 Z"
-                    fill="rgba(255,255,255,0.2)"
-                  />
-                </g>
-              </g>
-
-              <circle
-                cx="50"
-                cy="50"
-                r="47"
-                stroke="rgba(0,168,204,0.25)"
-                strokeWidth="1"
-                strokeDasharray="4 6"
-                fill="none"
-              >
-                <animateTransform
-                  attributeName="transform"
-                  type="rotate"
-                  from="0 50 50"
-                  to="360 50 50"
-                  dur="12s"
-                  repeatCount="indefinite"
-                />
-              </circle>
-
-              <circle
-                cx="50"
-                cy="50"
-                r="42"
-                stroke="rgba(0,168,204,0.5)"
-                strokeWidth="1.5"
-                fill="rgba(255,255,255,0.8)"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r="39"
-                stroke="rgba(0,168,204,0.12)"
-                strokeWidth="0.5"
-                fill="none"
-              />
-
-              {/* Gallery icon with bright cyan stroke */}
-              <motion.g
-                transform="translate(50,50)"
-                animate={{ scale: [1, 1.08, 1], opacity: [0.85, 1, 0.85] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <rect
-                  x="-14"
-                  y="-11"
-                  width="28"
-                  height="22"
-                  rx="3"
-                  stroke="#00A8CC"
-                  strokeWidth="1.5"
-                  fill="none"
-                />
-                <circle cx="-5" cy="-4" r="2.5" fill="#00A8CC" />
-                <path
-                  d="M-14 7 L-5 -2 L2 5 L6 1 L14 7"
-                  stroke="#00A8CC"
-                  strokeWidth="1.5"
-                  fill="none"
-                  strokeLinejoin="round"
-                />
-              </motion.g>
-            </svg>
-          </div>
-
-          <motion.h2
-            className="text-xl sm:text-2xl md:text-3xl font-bold text-cyan-600 tracking-wide drop-shadow-sm text-center"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            Loading Gallery
-          </motion.h2>
-          <motion.p
-            className="mt-2 text-xs sm:text-sm text-slate-500 tracking-[0.2em] uppercase text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35 }}
-          >
-            Diving into your moments
-            <motion.span
-              className="inline-block ml-1"
-              animate={{ opacity: [0, 1, 0] }}
-              transition={{ repeat: Infinity, duration: 1.2, times: [0, 0.5, 1] }}
-            >
-              ...
-            </motion.span>
-          </motion.p>
-        </motion.div>
-      </div>
-    );
-  }
+  
 
   return (
     <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+      {loadError && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{loadError} <button type="button" onClick={() => void fetchImages()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Decorative light blobs (subtle cyan) */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
       <div className="absolute top-40 right-0 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />

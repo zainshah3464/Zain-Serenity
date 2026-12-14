@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useCallback, useRef } from "react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import RoomCard from "./RoomCard";
 
 
-const playfair = { className: "still-display" };
-const inter = { className: "still-sans" };
 
 interface RoomData {
   _id: string;
@@ -21,26 +20,11 @@ interface RoomData {
 }
 
 export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) {
-  const [itemsPerPage, setItemsPerPage] = useState<number>(3);
+  const isMobile = useMediaQuery("(max-width: 767px)");
+  const itemsPerPage = isMobile ? 1 : 3;
   const [currentPage, setCurrentPage] = useState(0);
   const [direction, setDirection] = useState(0);
   const touchStartX = useRef<number | null>(null);
-
-  // Responsive items per page (1 row per slide)
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setItemsPerPage(1); // mobile: 1 card per slide
-      } else {
-        setItemsPerPage(3);
-      }
-      setCurrentPage(0);
-    };
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   // Chunk rooms into pages
   const chunks = useCallback(() => {
@@ -53,23 +37,17 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
 
   const pages = chunks();
   const totalPages = pages.length;
+  const activePage = Math.min(currentPage, Math.max(0, totalPages - 1));
   const showStatic = rooms.length <= itemsPerPage;
-
-  // Reset current page if out of range when rooms change
-  useEffect(() => {
-    if (currentPage >= totalPages) {
-      setCurrentPage(0);
-    }
-  }, [totalPages, currentPage]);
 
   const goToPage = (pageIndex: number) => {
     if (pageIndex < 0 || pageIndex >= totalPages) return;
-    setDirection(pageIndex > currentPage ? 1 : -1);
+    setDirection(pageIndex > activePage ? 1 : -1);
     setCurrentPage(pageIndex);
   };
 
-  const nextPage = () => goToPage(currentPage + 1);
-  const prevPage = () => goToPage(currentPage - 1);
+  const nextPage = () => goToPage(activePage + 1);
+  const prevPage = () => goToPage(activePage - 1);
 
   // Touch swipe handlers
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -132,18 +110,18 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
           <div className="flex md:hidden items-center justify-between gap-3 mb-4">
             <button
               onClick={prevPage}
-              disabled={currentPage === 0}
+              disabled={activePage === 0}
               className="flex items-center gap-1 px-3 py-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white hover:scale-105 transition-all disabled:opacity-50 disabled:pointer-events-none"
             >
               <ChevronLeft className="w-4 h-4 text-teal-600" />
               <span className="text-xs font-medium text-gray-700">Prev</span>
             </button>
             <span className="text-xs font-medium text-gray-500 tabular-nums">
-              {currentPage + 1} / {totalPages}
+              {activePage + 1} / {totalPages}
             </span>
             <button
               onClick={nextPage}
-              disabled={currentPage >= totalPages - 1}
+              disabled={activePage >= totalPages - 1}
               className="flex items-center gap-1 px-3 py-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white hover:scale-105 transition-all disabled:opacity-50 disabled:pointer-events-none"
             >
               <span className="text-xs font-medium text-gray-700">Next</span>
@@ -153,7 +131,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
 
           <AnimatePresence initial={false} custom={direction} mode="popLayout">
             <motion.div
-              key={currentPage}
+              key={activePage}
               custom={direction}
               variants={slideVariants}
               initial="enter"
@@ -165,14 +143,14 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
               }}
               className={`${gridClasses} room-cards w-full`}
             >
-              {pages[currentPage].map((room, idx) => (
+              {pages[activePage].map((room, idx) => (
                 <RoomCard key={room._id} room={room} index={idx} />
               ))}
             </motion.div>
           </AnimatePresence>
 
           {/* Navigation Arrows - desktop only */}
-          {currentPage > 0 && (
+          {activePage > 0 && (
             <button
               onClick={prevPage}
               aria-label="Previous rooms"
@@ -181,7 +159,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
               <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-teal-600" />
             </button>
           )}
-          {currentPage < totalPages - 1 && (
+          {activePage < totalPages - 1 && (
             <button
               onClick={nextPage}
               aria-label="Next rooms"

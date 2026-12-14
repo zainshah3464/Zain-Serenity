@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import mongoose from "mongoose";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import PrintButton from "@/components/PrintButton";
 import dbConnect from "@/lib/dbConnect";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -47,7 +48,7 @@ export default async function BookingVoucherPage({
       <article className="mx-auto max-w-3xl overflow-hidden rounded-3xl bg-white shadow-xl print:rounded-none print:shadow-none">
         <header className="bg-gradient-to-r from-teal-950 via-teal-800 to-emerald-700 px-8 py-10 text-white sm:px-12">
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-teal-100">Reservation voucher</p>
-          <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">Zain's Serenity</h1>
+          <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">Zain&apos;s Serenity</h1>
           <p className="mt-2 text-sm text-teal-100">Guest booking voucher · Demonstration property</p>
         </header>
         <div className="grid gap-8 p-8 sm:grid-cols-[1fr_180px] sm:p-12">
@@ -62,7 +63,7 @@ export default async function BookingVoucherPage({
               <div><p className="text-xs uppercase tracking-wider text-stone-500">Length of stay</p><p className="mt-1 font-semibold text-stone-900">{nights} night{nights === 1 ? "" : "s"}</p></div>
             </div>
           </section>
-          {room.image ? <img src={room.image} alt={room.name} className="h-36 w-full rounded-2xl object-cover sm:h-40" /> : null}
+          {room.image ? <Image src={room.image} alt={room.name} width={960} height={540} unoptimized className="h-36 w-full rounded-2xl object-cover sm:h-40" /> : null}
         </div>
         <div className="mx-8 border-t border-dashed border-stone-300 sm:mx-12" />
         <footer className="flex flex-col gap-3 px-8 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-12">

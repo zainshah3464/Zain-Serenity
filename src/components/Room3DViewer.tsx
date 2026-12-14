@@ -42,7 +42,7 @@ function LoadingFallback() {
   const { progress } = useProgress();
   return (
     <Html center>
-      <div className="flex flex-col items-center justify-center bg-white/80 backdrop-blur-md rounded-2xl px-8 py-6 shadow-lg border border-white/60">
+      <div className="still-room-3d-loading flex flex-col items-center justify-center bg-white/80 backdrop-blur-md rounded-2xl px-8 py-6 shadow-lg border border-white/60" role="status" aria-live="polite">
         <div className="w-8 h-8 border-2 border-teal-300 border-t-teal-600 rounded-full animate-spin mb-4" />
         <p className="text-sm font-medium text-gray-600 mb-3">
           Loading 3D Room…
@@ -66,7 +66,7 @@ class ModelErrorBoundary extends Component<
   { children: React.ReactNode },
   { hasError: boolean }
 > {
-  constructor(props: any) {
+  constructor(props: { children: React.ReactNode }) {
     super(props);
     this.state = { hasError: false };
   }
@@ -78,7 +78,7 @@ class ModelErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex items-center justify-center h-full min-h-[400px] bg-gradient-to-br from-red-50/60 to-white p-8">
+        <div className="still-room-3d-error flex items-center justify-center h-full min-h-[400px] bg-gradient-to-br from-red-50/60 to-white p-8" role="status">
           <div className="text-center max-w-sm">
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center">
               <svg
@@ -115,7 +115,7 @@ class ModelErrorBoundary extends Component<
    ───────────────────────────────────── */
 export default function Room3DViewer() {
   return (
-    <div className="relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group">
+    <div className="still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group">
       <ModelErrorBoundary>
         <Canvas
           camera={{ position: [2.6, 1.3, 4.5], fov: 40 }}   // ⬅️ slight zoom in

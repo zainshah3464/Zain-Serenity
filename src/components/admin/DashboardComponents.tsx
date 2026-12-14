@@ -22,7 +22,57 @@ import {
   TrendingUp,
   ArrowUpRight,
   ArrowDownRight,
+  type LucideIcon,
 } from "lucide-react";
+
+export interface DashboardBooking {
+  _id: string;
+  guestName?: string;
+  guestEmail?: string;
+  roomName?: string;
+  roomType?: string;
+  user?: { name?: string; email?: string } | null;
+  checkIn: string;
+  checkOut: string;
+  status: string;
+  totalPrice?: number;
+  currency?: string;
+  createdAt?: string;
+}
+
+export interface DashboardUser {
+  _id?: string;
+  name?: string;
+  email?: string;
+  createdAt: string;
+}
+
+export interface DashboardReview {
+  _id?: string;
+  user?: { name?: string; email?: string } | null;
+  rating: number;
+  comment?: string;
+  createdAt: string;
+  roomName?: string;
+}
+
+export interface RoomAvailabilityRow {
+  roomId: string;
+  roomName: string;
+  status: string;
+  dayStatus: string[];
+}
+
+export interface RoomRevenueRow {
+  roomName: string;
+  roomType?: string;
+  thisMonthRevenue: number;
+  lastMonthRevenue: number;
+}
+
+export interface DashboardModalRow {
+  [key: string]: React.ReactNode;
+}
 
 export interface DashboardData {
   revenueData: { date: string; total: number }[];
@@ -44,21 +94,21 @@ export interface DashboardData {
   availableRooms: number;
   occupancyRate: number;
   pendingBookings: number;
-  recentBookings: any[];
-  upcomingArrivals: any[];
-  roomRevenue: any[];
-  roomAvailability: any[];
+  recentBookings: DashboardBooking[];
+  upcomingArrivals: DashboardBooking[];
+  roomRevenue: RoomRevenueRow[];
+  roomAvailability: RoomAvailabilityRow[];
   lastWeekReviews: number;
-  todayCheckinsList: any[];
-  todayCheckoutsList: any[];
-  todayNewUsersList: any[];
-  todayReviewsList: any[];
-  pendingBookingsList: any[];
-  totalBookingsList: any[];
+  todayCheckinsList: DashboardBooking[];
+  todayCheckoutsList: DashboardBooking[];
+  todayNewUsersList: DashboardUser[];
+  todayReviewsList: DashboardReview[];
+  pendingBookingsList: DashboardBooking[];
+  totalBookingsList: DashboardBooking[];
   totalRevenueBreakdown: Record<string, number>;
   totalRevenueBreakdownAll: Record<string, number>;
   totalReviewsCount: number;
-  allReviewsList: any[];
+  allReviewsList: DashboardReview[];
 }
 
 // ---------- Rating Stars ----------
@@ -77,7 +127,7 @@ export const RatingStars = ({ rating }: { rating: number }) => (
 );
 
 // ---------- Enhanced SummaryCard (Ocean Glass) ----------
-export const SummaryCard = ({ title, value, icon: Icon, color, bg, sub, onClick }: any) => (
+export const SummaryCard = ({ title, value, icon: Icon, color, bg, sub, onClick }: { title: string; value: React.ReactNode; icon: LucideIcon; color: string; bg: string; sub?: string; onClick?: () => void }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -149,7 +199,7 @@ export const StatusBadge = ({ status }: { status: string }) => {
 };
 
 // ---------- Room Availability Grid ----------
-export const RoomAvailabilityGrid = ({ data }: { data: any[] }) => {
+export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) => {
   if (!data || data.length === 0)
     return <p className="text-sm text-slate-500 py-4 text-center">No rooms data.</p>;
 
@@ -224,7 +274,7 @@ export const RoomAvailabilityGrid = ({ data }: { data: any[] }) => {
 };
 
 // ---------- Revenue by Room Type Table ----------
-export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: any[]; currency?: string }) => {
+export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: RoomRevenueRow[]; currency?: string }) => {
   if (!data || data.length === 0)
     return <p className="text-sm text-slate-500 py-4 text-center">No revenue data available.</p>;
 
@@ -274,7 +324,7 @@ export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: any[]
 };
 
 // ---------- Custom Tooltip for Revenue Chart ----------
-export const CustomTooltip = ({ active, payload, label, currency = "USD" }: any) => {
+export const CustomTooltip = ({ active, payload, label, currency = "USD" }: { active?: boolean; payload?: { value?: number | string }[]; label?: string; currency?: string }) => {
   if (active && payload && payload.length) {
     const date = new Date(label + "T00:00:00");
     const formatted = date.toLocaleDateString("en-US", {
@@ -287,7 +337,7 @@ export const CustomTooltip = ({ active, payload, label, currency = "USD" }: any)
       <div className="bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl border border-cyan-100 text-sm">
         <p className="font-medium text-slate-700 mb-1">{formatted}</p>
         <p className="text-cyan-700 font-bold">
-          {formatCurrency(payload[0]?.value ?? 0, currency)}
+          {formatCurrency(Number(payload[0]?.value ?? 0), currency)}
         </p>
       </div>
     );
@@ -296,15 +346,17 @@ export const CustomTooltip = ({ active, payload, label, currency = "USD" }: any)
 };
 
 // ---------- Revenue Chart (Ocean Styled with Area Gradient) ----------
-export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "USD" }: any) => {
+export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "USD" }: { data: { date: string; total: number }[]; onRangeChange: (range: string, start?: string, end?: string) => void; currentRange: string; currency?: string }) => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
   useEffect(() => {
-    if (currentRange !== "custom") {
+    if (currentRange === "custom") return;
+    const task = window.setTimeout(() => {
       setStartDate("");
       setEndDate("");
-    }
+    }, 0);
+    return () => window.clearTimeout(task);
   }, [currentRange]);
 
   const applyCustomRange = () => {

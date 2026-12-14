@@ -11,11 +11,17 @@ declare module "next-auth" {
   interface User extends DefaultUser {
     role: string;
   }
+
+  interface User extends DefaultUser {
+    role: string;
+    sessionVersion?: number;
+  }
 }
 
 declare module "next-auth/jwt" {
   interface JWT {
     id: string;
     role: string;
+    sessionVersion?: number;
   }
 }

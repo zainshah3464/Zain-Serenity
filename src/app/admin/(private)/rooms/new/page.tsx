@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import Image from "next/image";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Upload, DollarSign, Users, List, FileText, Star,
   Sparkles, ArrowLeft, Save, Image as ImageIcon,
-  X, Loader2, Plus, Info, BedDouble, Wifi, Tv, Wind,
-  Bath, Coffee, Mountain, Car, Camera, Trash2, Eye
+  Loader2, Plus, Info, BedDouble, Trash2, Eye
 } from "lucide-react";
 
 const AMENITIES_LIST = [
@@ -101,7 +101,7 @@ export default function NewRoom() {
     }
 
     setUploading(true);
-    let imageUrls: string[] = [];
+    const imageUrls: string[] = [];
 
     try {
       for (const file of files) {
@@ -148,8 +148,8 @@ export default function NewRoom() {
         const errData = await res.json();
         setError(errData.error || "Failed to create room");
       }
-    } catch (err: any) {
-      setError(err.message || "Something went wrong");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setUploading(false);
     }
@@ -465,7 +465,7 @@ export default function NewRoom() {
                         exit={{ scale: 0.8 }}
                         className="relative rounded-2xl overflow-hidden bg-slate-100 group shadow-sm"
                       >
-                        <img src={url} alt="Preview" className="w-full h-28 object-cover" />
+                        <Image src={url} alt="Preview" fill unoptimized sizes="(max-width: 640px) 33vw, 180px" className="object-cover" />
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition flex items-center justify-center">
                           <motion.button
                             whileHover={{ scale: 1.1 }}

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { Types } from "mongoose";
+
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/lib/dbConnect";
@@ -51,13 +53,12 @@ export async function GET(req: Request) {
 
   // ---------- REVENUE DATA (Solid) ----------
   const buildRevenueData = async (startDate: Date, endDate?: Date) => {
-    const filter: any = {
+    const createdAtFilter: { $gte: Date; $lt?: Date } = { $gte: startDate };
+    if (endDate) createdAtFilter.$lt = endDate;
+    const filter = {
       status: { $in: ["confirmed", "checked_in", "checked_out"] },
-      createdAt: { $gte: startDate },
+      createdAt: createdAtFilter,
     };
-    if (endDate) {
-      filter.createdAt.$lt = endDate;
-    }
 
     const dailyTotals = await Booking.aggregate([
       { $match: filter },
@@ -130,7 +131,7 @@ export async function GET(req: Request) {
     .lean();
 
   // Batch-enrich booking rows to avoid one room and user lookup per booking.
-  const populateBookings = async (bookings: any[]) => {
+  const populateBookings = async <T extends { roomId: string | Types.ObjectId; userId: string | Types.ObjectId }>(bookings: T[]) => {
     if (bookings.length === 0) return [];
     const roomIds = [...new Set(bookings.map((booking) => String(booking.roomId)))];
     const userIds = [...new Set(bookings.map((booking) => String(booking.userId)))];
@@ -173,13 +174,17 @@ export async function GET(req: Request) {
     totalRevenueBreakdownAll[roomInfo?.name || "Deleted Room"] = Number(row.total || 0);
   }
 
-  const statusCountsRaw = await Booking.aggregate([
+  const statusCountsRaw = await Booking.aggregate<{ _id: string; count: number }>([
     { $group: { _id: "$status", count: { $sum: 1 } } },
   ]);
 
-  const statusCounts: any = { pending: 0, confirmed: 0, cancelled: 0 };
-  statusCountsRaw.forEach((s: any) => {
-    statusCounts[s._id] = s.count;
+  const statusCounts: { pending: number; confirmed: number; cancelled: number } = {
+    pending: 0, confirmed: 0, cancelled: 0,
+  };
+  statusCountsRaw.forEach((status) => {
+    if (status._id in statusCounts) {
+      statusCounts[status._id as keyof typeof statusCounts] = status.count;
+    }
   });
 
   // ---------- ROOM STATS ----------

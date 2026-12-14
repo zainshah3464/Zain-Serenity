@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1;
   const limit = Number.isSafeInteger(limitValue) && limitValue > 0 ? Math.min(limitValue, 100) : 25;
   const status = searchParams.get("status");
-  const filter: Record<string, any> = ["new", "contacted", "qualified", "closed"].includes(status || "") ? { status } : {};
+  const filter: Record<string, unknown> = ["new", "contacted", "qualified", "closed"].includes(status || "") ? { status } : {};
   await dbConnect();
   const [items, total] = await Promise.all([Enquiry.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(), Enquiry.countDocuments(filter)]);
   return NextResponse.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } }, { headers: { "Cache-Control": "private, no-store" } });

@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import {
   Search,
   Trash2,
@@ -14,6 +15,7 @@ import {
   AlertTriangle,
   RefreshCw,
   Filter,
+  type LucideIcon,
 } from "lucide-react";
 
 interface UserType {
@@ -35,7 +37,7 @@ const StatCard = ({
 }: {
   title: string;
   value: number;
-  icon: any;
+  icon: LucideIcon;
   color: string;
   bg: string;
 }) => (
@@ -65,6 +67,7 @@ export default function AdminUsers() {
   const [usersTotal, setUsersTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
 
   // Filters
   const [search, setSearch] = useState("");
@@ -77,8 +80,11 @@ export default function AdminUsers() {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   // Fetch users
-  const fetchUsers = async () => {
+  const hasFetchedUsers = useRef(false);
+  const fetchUsers = useCallback(async () => {
+    if (!hasFetchedUsers.current) setLoading(true);
     setRefreshing(true);
+    setError("");
     try {
       const params = new URLSearchParams({ page: String(usersPage), limit: "50" });
       if (search.trim()) params.set("q", search.trim());
@@ -88,22 +94,26 @@ export default function AdminUsers() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Unable to load users.");
       setUsers(Array.isArray(data) ? data : Array.isArray(data.users) ? data.users : []);
+      hasFetchedUsers.current = true;
       setUsersPages(data.pagination?.pages || 1);
       setUsersTotal(data.pagination?.total || 0);
       setLoading(false);
-    } catch (err) {
-      console.error(err);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Unable to load guest accounts.";
+      setError(message);
+      console.error("Failed to fetch users:", cause);
       setLoading(false);
     } finally {
       setRefreshing(false);
     }
-  };
-
-  useEffect(() => {
-    fetchUsers();
   }, [usersPage, search, roleFilter, verifiedFilter]);
 
-  useEffect(() => { setUsersPage(1); }, [search, roleFilter, verifiedFilter]);
+  useEffect(() => {
+    const task = window.setTimeout(() => void fetchUsers(), 0);
+    return () => window.clearTimeout(task);
+  }, [fetchUsers]);
+
+  useEffect(() => { const task = window.setTimeout(() => setUsersPage(1), 0); return () => window.clearTimeout(task); }, [search, roleFilter, verifiedFilter]);
 
   // Stats computed from users
   const stats = useMemo(() => {
@@ -144,7 +154,7 @@ export default function AdminUsers() {
       body: JSON.stringify({ role: newRole }),
     });
     setUsers((prev) =>
-      prev.map((u) => (u._id === id ? { ...u, role: newRole as any } : u))
+      prev.map((u) => (u._id === id ? { ...u, role: newRole === "admin" ? "admin" : "customer" } : u))
     );
   };
 
@@ -180,279 +190,22 @@ export default function AdminUsers() {
   const isFiltersActive =
     search !== "" || roleFilter !== "all" || verifiedFilter !== "all";
 
+  if (loading) return <AdminPageSkeleton />;
+  if (error && users.length === 0) return (
+    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">GUEST EXPERIENCE / ACCOUNTS</p>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Guest accounts unavailable</h1>
+      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
+      <button type="button" onClick={() => void fetchUsers()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
+    </section>
+  );
+
   // ---------- White Personalized Loader for Users ----------
-  if (loading) {
-    return (
-      <div className="relative flex flex-col items-center justify-center py-10 sm:py-16 px-4 overflow-hidden bg-white rounded-3xl shadow-xl min-h-[420px] sm:min-h-[500px] border border-slate-200/60 select-none">
-        {/* Subtle caustic light overlay for white bg */}
-        <motion.div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(circle at 30% 40%, rgba(0,255,255,0.06) 0%, transparent 50%), radial-gradient(circle at 70% 60%, rgba(0,200,255,0.05) 0%, transparent 55%), radial-gradient(circle at 50% 20%, rgba(255,255,255,0.3) 0%, transparent 40%)",
-          }}
-          animate={{
-            backgroundPosition: ["0% 0%", "100% 100%", "0% 0%"],
-            scale: [1, 1.1, 1],
-            opacity: [0.6, 1, 0.6],
-          }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        />
 
-        {/* God rays – very light */}
-        <motion.div
-          className="absolute top-0 left-[12%] w-4 h-[70vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-12 pointer-events-none"
-          animate={{ opacity: [0.4, 0.7, 0.4], x: [-30, 30, -30] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute top-0 left-[45%] w-5 h-[80vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-[-10deg] pointer-events-none"
-          animate={{ opacity: [0.4, 0.8, 0.4], x: [25, -25, 25] }}
-          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        />
-        <motion.div
-          className="absolute top-0 right-[8%] w-3 h-[60vh] bg-gradient-to-b from-cyan-100/60 via-cyan-50/30 to-transparent blur-2xl rotate-6 pointer-events-none"
-          animate={{ opacity: [0.35, 0.6, 0.35], x: [-40, 15, -40] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        />
 
-        {/* Bottom ocean waves – layer 1 */}
-        <motion.div
-          className="absolute bottom-0 left-0 w-[200%] h-24 sm:h-32 md:h-40 flex pointer-events-none"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-        >
-          {[0, 1].map((i) => (
-            <svg key={i} className="w-1/2 h-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
-              <path fill="rgba(0,168,204,0.08)" d="M0,160 C240,220 480,100 720,160 C960,220 1200,100 1440,160 L1440,320 L0,320 Z" />
-            </svg>
-          ))}
-        </motion.div>
-
-        {/* Bottom ocean waves – layer 2 */}
-        <motion.div
-          className="absolute bottom-0 left-0 w-[200%] h-16 sm:h-24 md:h-32 flex pointer-events-none"
-          animate={{ x: ["-50%", "0%"] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-        >
-          {[0, 1].map((i) => (
-            <svg key={i} className="w-1/2 h-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
-              <path fill="rgba(56,189,248,0.05)" d="M0,220 C180,260 360,100 720,220 C1080,340 1260,160 1440,220 L1440,320 L0,320 Z" />
-            </svg>
-          ))}
-        </motion.div>
-
-        {/* Bottom ocean waves – layer 3 */}
-        <motion.div
-          className="absolute bottom-0 left-0 w-[200%] h-10 sm:h-16 md:h-24 flex pointer-events-none"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-        >
-          {[0, 1].map((i) => (
-            <svg key={i} className="w-1/2 h-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
-              <path fill="rgba(14,165,233,0.03)" d="M0,280 C300,240 600,320 900,280 C1200,240 1320,300 1440,280 L1440,320 L0,320 Z" />
-            </svg>
-          ))}
-        </motion.div>
-
-        {/* Floating user-related icons with micro-interactions */}
-        {[
-          { Icon: Users, top: "18%", left: "10%", delay: 0.4, size: "w-6 h-6 sm:w-8 sm:h-8", rotate: [0, 10, 0] },
-          { Icon: UserPlus, top: "22%", right: "12%", delay: 1.1, size: "w-5 h-5 sm:w-7 sm:h-7", rotate: [0, -8, 0] },
-          { Icon: Shield, bottom: "25%", left: "8%", delay: 1.8, size: "w-6 h-6 sm:w-8 sm:h-8", rotate: [0, 6, 0] },
-          { Icon: BadgeCheck, bottom: "20%", right: "10%", delay: 2.5, size: "w-5 h-5 sm:w-7 sm:h-7", rotate: [0, -10, 0] },
-        ].map(({ Icon, top, right, bottom, left, delay, size, rotate }, i) => (
-          <motion.div
-            key={i}
-            className={`absolute ${size} text-slate-300 pointer-events-none`}
-            style={{ top, right, bottom, left }}
-            animate={{
-              y: [0, -15, 0],
-              rotate: rotate,
-              opacity: [0.4, 0.8, 0.4],
-            }}
-            transition={{
-              duration: 4 + i,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay,
-            }}
-          >
-            <Icon className="w-full h-full" />
-          </motion.div>
-        ))}
-
-        {/* Central loader with users icon and water circle */}
-        <motion.div
-          className="relative z-10 flex flex-col items-center"
-          animate={{ y: [0, -5, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <div className="relative w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 mb-4 sm:mb-6">
-            {/* Pulsing ring */}
-            <motion.div
-              className="absolute inset-0 rounded-full bg-slate-100/80 blur-xl pointer-events-none"
-              animate={{ scale: [1, 1.25, 1], opacity: [0.4, 0.7, 0.4] }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-            />
-
-            <svg
-              width="100%"
-              height="100%"
-              viewBox="0 0 100 100"
-              fill="none"
-              className="relative z-10"
-            >
-              <defs>
-                <clipPath id="usersLoaderClip">
-                  <circle cx="50" cy="50" r="42" />
-                </clipPath>
-                <linearGradient id="usersWaterGradLight" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#67E8F9" stopOpacity="0.9" />
-                  <stop offset="45%" stopColor="#22D3EE" stopOpacity="0.8" />
-                  <stop offset="100%" stopColor="#0E7490" stopOpacity="0.9" />
-                </linearGradient>
-              </defs>
-
-              {/* Animated water fill inside circle */}
-              <g clipPath="url(#usersLoaderClip)">
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="translate"
-                    from="0 0"
-                    to="-100 0"
-                    dur="4s"
-                    repeatCount="indefinite"
-                  />
-                  <path
-                    d="M0 65 Q 12 60 25 65 T50 65 T75 65 T100 65 L100 100 L0 100 Z"
-                    fill="url(#usersWaterGradLight)"
-                  />
-                  <path
-                    d="M100 65 Q112 60 125 65 T150 65 T175 65 T200 65 L200 100 L100 100 Z"
-                    fill="url(#usersWaterGradLight)"
-                  />
-                </g>
-                {/* Second slower water surface */}
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="translate"
-                    from="0 0"
-                    to="-50 0"
-                    dur="7s"
-                    repeatCount="indefinite"
-                  />
-                  <path
-                    d="M0 70 Q 6 67 12 70 T24 70 T36 70 T48 70 T60 70 L60 100 L0 100 Z"
-                    fill="rgba(255,255,255,0.2)"
-                  />
-                </g>
-              </g>
-
-              {/* Outer rotating dashed ring */}
-              <circle
-                cx="50"
-                cy="50"
-                r="47"
-                stroke="rgba(0,168,204,0.25)"
-                strokeWidth="1"
-                strokeDasharray="4 6"
-                fill="none"
-              >
-                <animateTransform
-                  attributeName="transform"
-                  type="rotate"
-                  from="0 50 50"
-                  to="360 50 50"
-                  dur="12s"
-                  repeatCount="indefinite"
-                />
-              </circle>
-
-              {/* Frame */}
-              <circle
-                cx="50"
-                cy="50"
-                r="42"
-                stroke="rgba(0,168,204,0.5)"
-                strokeWidth="1.5"
-                fill="rgba(255,255,255,0.8)"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r="39"
-                stroke="rgba(0,168,204,0.12)"
-                strokeWidth="0.5"
-                fill="none"
-              />
-
-              {/* Users icon with pulse - bright cyan */}
-              <motion.g
-                transform="translate(50,50)"
-                animate={{ scale: [1, 1.08, 1], opacity: [0.85, 1, 0.85] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <circle cx="-7" cy="-6" r="4" fill="#00A8CC" />
-                <path d="M-13 6 Q-10 -2 -7 -2 Q-4 -2 -1 6" stroke="#00A8CC" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-                <circle cx="7" cy="-6" r="4" fill="#00A8CC" />
-                <path d="M1 6 Q4 -2 7 -2 Q10 -2 13 6" stroke="#00A8CC" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-              </motion.g>
-            </svg>
-          </div>
-
-          {/* Loading text */}
-          <motion.h2
-            className="text-xl sm:text-2xl md:text-3xl font-bold text-cyan-600 tracking-wide drop-shadow-sm text-center"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            Loading Users
-          </motion.h2>
-          <motion.p
-            className="mt-2 text-xs sm:text-sm text-slate-500 tracking-[0.2em] uppercase text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35 }}
-          >
-            Diving into your community
-            <motion.span
-              className="inline-block ml-1"
-              animate={{ opacity: [0, 1, 0] }}
-              transition={{ repeat: Infinity, duration: 1.2, times: [0, 0.5, 1] }}
-            >
-              ...
-            </motion.span>
-          </motion.p>
-        </motion.div>
-
-        {/* Skeleton stat cards */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3 w-full max-w-3xl mt-6 sm:mt-8 px-2">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <motion.div
-              key={i}
-              className="bg-slate-200/60 backdrop-blur-md rounded-xl h-16 sm:h-20 relative overflow-hidden"
-              animate={{ opacity: [0.5, 1, 0.5] }}
-              transition={{ repeat: Infinity, duration: 2, ease: "easeInOut", delay: i * 0.1 }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-              <div className="p-2 sm:p-3">
-                <div className="h-1.5 bg-slate-300/60 rounded w-2/3 mb-2" />
-                <div className="h-3 bg-slate-300/60 rounded w-1/3" />
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // ---------- Main Content (white background, neutral shadows) ----------
   return (
     <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+      {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchUsers()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Subtle decorative blobs (very light) */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
       <div className="absolute top-40 right-0 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />

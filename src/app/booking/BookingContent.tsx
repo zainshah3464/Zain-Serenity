@@ -1,5 +1,6 @@
 "use client";
 import { useSearchParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import { useState, useEffect, useRef } from "react"; // ← useEffect added
 import { useSession } from "next-auth/react";
 import DatePicker from "react-datepicker";
@@ -8,49 +9,42 @@ import "./datepicker-custom.css";
 import { motion, AnimatePresence } from "framer-motion";
 import { trackBeginCheckout, trackAddGuest } from "@/lib/ga4"; // ← GA4 tracking imports
 import {
-  CalendarDays, Users, DollarSign, AlertCircle,
-  Plus, Minus, Star, Wifi, Mountain, Car, Coffee,
+  CalendarDays, Users, AlertCircle,
+  Plus, Minus, Star,
   MessageSquare, Loader2, ArrowLeft, Info, ChevronDown,
   Baby, Check
 } from "lucide-react";
 import Link from "next/link";
 import { formatCurrency } from "@/lib/formatCurrency";
+import PublicPageSkeleton from "@/components/PublicPageSkeleton";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 
-const amenities = [
-  { icon: Wifi, label: "Free Wi-Fi" },
-  { icon: Mountain, label: "Mountain View" },
-  { icon: Coffee, label: "Breakfast Included" },
-  { icon: Car, label: "Free Parking" },
-];
-
 const SPECIAL_REQUEST_OPTIONS = [
-  "Extra pillows",
-  "Late check-out",
-  "Early check-in",
-  "Airport pickup",
-  "Vegetarian meals",
-  "High floor",
-  "Crib for baby",
+  "Extra pillows request",
+  "Early check-in request",
+  "Late check-out request",
+  "Accessibility requirements",
+  "Additional bedding request",
+  "Special occasion",
 ];
 
 export default function BookingContent() {
   const searchParams = useSearchParams();
   const roomId = searchParams.get("roomId") || "";
-  const requestedRoomName = searchParams.get("roomName") || "";
-  const requestedRoomImage = searchParams.get("image") || "/images/room-placeholder.jpg";
-  const requestedPricePerNight = Number(searchParams.get("price")) || 0;
-  const requestedRoomRating = Number(searchParams.get("rating")) || 0;
   const [roomDetails, setRoomDetails] = useState<{ name: string; price: number; discount?: number; image?: string; images?: string[]; capacity: number; rating?: number; amenities?: string[] } | null>(null);
   const [roomLoading, setRoomLoading] = useState(true);
   const [propertySettings, setPropertySettings] = useState<{ taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean }[] }>({ taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] });
   const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([]);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!roomId) { setRoomLoading(false); return; }
     const controller = new AbortController();
-    setRoomLoading(true);
+    const loadingTask = window.setTimeout(() => setRoomLoading(Boolean(roomId)), 0);
+    if (!roomId) {
+      const emptyTask = window.setTimeout(() => { setRoomDetails(null); setRoomLoading(false); }, 0);
+      return () => { window.clearTimeout(loadingTask); window.clearTimeout(emptyTask); controller.abort(); };
+    }
     fetch(`/api/rooms/${roomId}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("This room is no longer available.");
@@ -59,7 +53,7 @@ export default function BookingContent() {
       .then((data) => setRoomDetails(data))
       .catch((cause) => { if (cause.name !== "AbortError") setError(cause.message || "Unable to verify room details."); })
       .finally(() => setRoomLoading(false));
-    return () => controller.abort();
+    return () => { window.clearTimeout(loadingTask); controller.abort(); };
   }, [roomId]);
 
   useEffect(() => {
@@ -68,10 +62,12 @@ export default function BookingContent() {
     return () => controller.abort();
   }, []);
 
-  const roomName = roomDetails?.name || requestedRoomName;
-  const roomImage = roomDetails?.image || roomDetails?.images?.[0] || requestedRoomImage;
-  const pricePerNight = roomDetails ? Number(roomDetails.price) * (1 - Math.min(100, Math.max(0, Number(roomDetails.discount || 0))) / 100) : requestedPricePerNight;
-  const roomRating = roomDetails?.rating ?? requestedRoomRating;
+  const roomName = roomDetails?.name || "";
+  const roomImage = roomDetails?.image || roomDetails?.images?.[0] || "";
+  const pricePerNight = roomDetails
+    ? Number(roomDetails.price) * (1 - Math.min(100, Math.max(0, Number(roomDetails.discount || 0))) / 100)
+    : 0;
+  const roomRating = roomDetails?.rating;
 
   const { data: session } = useSession();
   const router = useRouter();
@@ -82,7 +78,6 @@ export default function BookingContent() {
   const [children, setChildren] = useState(0);
   const [selectedRequests, setSelectedRequests] = useState<string[]>([]);
   const [customRequest, setCustomRequest] = useState("");
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPolicy, setShowPolicy] = useState(false);
 
@@ -103,10 +98,13 @@ export default function BookingContent() {
   const money = (amount: number) => formatCurrency(amount, propertySettings.currency);
 
   const checkoutTracked = useRef("");
+  const maxOccupancy = Math.max(1, Number(roomDetails?.capacity || 5));
+  const maxAdults = Math.max(1, maxOccupancy - children);
+  const maxChildren = Math.max(0, maxOccupancy - guests);
 
   const handleGuestChange = (delta: number) => {
     setGuests((prev) => {
-      const newGuests = Math.min(5, Math.max(1, prev + delta));
+      const newGuests = Math.min(maxAdults, Math.max(1, prev + delta));
       // GA4: add_guest event for guests count
       trackAddGuest({
         guest_count: newGuests,
@@ -117,7 +115,7 @@ export default function BookingContent() {
 
   const handleChildrenChange = (delta: number) => {
     setChildren((prev) => {
-      const newChildren = Math.min(5, Math.max(0, prev + delta));
+      const newChildren = Math.min(maxChildren, Math.max(0, prev + delta));
       // GA4: add_guest event for children count
       trackAddGuest({
         child_count: newChildren,
@@ -210,15 +208,31 @@ export default function BookingContent() {
         const data = await res.json();
         setError(data.error || "Booking failed. Please try again.");
       }
-    } catch (err) {
+    } catch {
       setError("Network error. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
+  if (roomLoading) return <PublicPageSkeleton variant="booking" />;
+
+  if (!roomId || !roomDetails) {
+    return (
+      <section className="still-booking-unavailable" aria-labelledby="booking-unavailable-title">
+        <div>
+          <span>YOUR STAY / ROOM SELECTION</span>
+          <p className="still-booking-unavailable-code">01 / SELECT</p>
+          <h1 id="booking-unavailable-title">Choose a room before booking.</h1>
+          <p>{error || "The selected room is no longer available. Explore the current room collection and choose a room to continue."}</p>
+          <Link href="/rooms">BROWSE AVAILABLE ROOMS <ArrowLeft size={14} aria-hidden="true" /></Link>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-teal-50/20 pt-20 pb-16">
+    <div className="still-booking-page min-h-screen pt-20 pb-16">
       <div className="max-w-3xl mx-auto px-4">
         <Link
           href={`/rooms/${roomId}`}
@@ -233,32 +247,44 @@ export default function BookingContent() {
           className="bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl shadow-xl p-6 mb-8"
         >
           <div className="flex flex-col sm:flex-row gap-6">
-            <div className="relative w-full sm:w-48 h-32 rounded-xl overflow-hidden">
-              <img src={roomImage} alt={roomName} className="w-full h-full object-cover" />
+            <div className="relative h-32 w-full overflow-hidden rounded-xl bg-[var(--st-paper-muted)] sm:w-48">
+              {roomImage ? (
+                <Image src={roomImage} alt={roomName + " room"} fill unoptimized sizes="(max-width: 640px) 100vw, 192px" className="object-cover" />
+              ) : (
+                <div role="img" aria-label="No room image supplied" className="grid h-full w-full place-items-center px-3 text-center">
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)]">Room image not supplied</span>
+                </div>
+              )}
             </div>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <h1 className="text-2xl font-bold text-gray-800">{roomName}</h1>
-              <div className="flex items-center gap-1 mt-1">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    size={16}
-                    className={i < roomRating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}
-                  />
-                ))}
-                <span className="text-sm text-gray-500 ml-2">({roomRating}/5)</span>
-              </div>
+              {typeof roomRating === "number" && Number.isFinite(roomRating) && roomRating > 0 && (
+                <div className="mt-1 flex items-center gap-1" aria-label={"Guest rating " + roomRating.toFixed(1) + " out of 5"}>
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      size={16}
+                      className={i < roomRating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}
+                    />
+                  ))}
+                  <span className="ml-2 text-sm text-gray-500">({roomRating.toFixed(1)}/5)</span>
+                </div>
+              )}
               <p className="text-teal-600 font-bold text-2xl mt-2">
                 {money(pricePerNight)}
                 <span className="text-sm text-gray-500 font-normal"> / night</span>
               </p>
-              <div className="flex flex-wrap gap-3 mt-3">
-                {amenities.map((item, i) => (
-                  <div key={i} className="flex items-center gap-1 text-gray-600 text-sm">
-                    <item.icon size={14} className="text-teal-600" />
-                    {item.label}
-                  </div>
-                ))}
+              <div className="flex flex-wrap gap-3 mt-3" aria-label="Room amenities">
+                {roomDetails?.amenities?.length ? (
+                  roomDetails.amenities.slice(0, 5).map((amenity, i) => (
+                    <div key={amenity + "-" + i} className="flex min-w-0 items-center gap-1.5 text-gray-600 text-sm">
+                      <Check size={14} className="text-teal-600" aria-hidden="true" />
+                      <span>{amenity}</span>
+                    </div>
+                  ))
+                ) : (
+                  <span className="text-sm text-gray-500">Room amenities have not been listed for this room.</span>
+                )}
               </div>
             </div>
           </div>
@@ -324,10 +350,10 @@ export default function BookingContent() {
                   <Minus size={18} />
                 </button>
                 <span className="text-xl font-semibold text-gray-800 w-8 text-center">{guests}</span>
-                <button type="button" onClick={() => handleGuestChange(1)} disabled={guests >= 5} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
+                <button type="button" onClick={() => handleGuestChange(1)} disabled={guests >= maxAdults} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
                   <Plus size={18} />
                 </button>
-                <span className="text-sm text-gray-500">Max 5</span>
+                <span className="text-sm text-gray-500">Max {maxAdults}</span>
               </div>
             </div>
             <div>
@@ -339,10 +365,10 @@ export default function BookingContent() {
                   <Minus size={18} />
                 </button>
                 <span className="text-xl font-semibold text-gray-800 w-8 text-center">{children}</span>
-                <button type="button" onClick={() => handleChildrenChange(1)} disabled={children >= 5} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
+                <button type="button" onClick={() => handleChildrenChange(1)} disabled={children >= maxChildren} className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-teal-50 disabled:opacity-40">
                   <Plus size={18} />
                 </button>
-                <span className="text-sm text-gray-500">Max 5</span>
+                <span className="text-sm text-gray-500">Max {maxChildren}</span>
               </div>
             </div>
           </div>

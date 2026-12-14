@@ -1,4 +1,5 @@
 "use client";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -10,7 +11,7 @@ type Data={booking:{_id:string;userId:string;roomId:string;checkIn:string;checkO
 export default function AdminBookingDetailPage(){
  const params=useParams<{id:string}>();const [data,setData]=useState<Data|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  useEffect(()=>{let active=true;fetch("/api/admin/bookings/"+encodeURIComponent(params.id),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load booking.");if(active)setData(d);}).catch(e=>{if(active)setError(e instanceof Error?e.message:"Unable to load booking.");}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[params.id]);
- if(loading)return <p className="p-8 text-sm text-slate-500">Loading booking detail…</p>;
+ if(loading)return <AdminPageSkeleton />;
  if(error||!data)return <div className="p-8"><p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-700">{error}</p><Link href="/admin/bookings" className="mt-4 inline-block text-cyan-700">Back to bookings</Link></div>;
  const {booking,guest,room,payment}=data;
  return <div className="space-y-6"><Link href="/admin/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-800"><ArrowLeft size={16}/> Bookings</Link><header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-cyan-700">Operations record</p><h1 className="mt-1 text-3xl font-bold text-slate-900">Reservation detail</h1><p className="mt-1 text-sm text-slate-500">Reference {booking._id}</p></div><div className="flex flex-wrap gap-2"><a href={`/api/bookings/${booking._id}/invoice`} className="inline-flex items-center gap-2 rounded-xl bg-cyan-700 px-4 py-3 text-sm font-semibold text-white"><Download size={16}/> Invoice PDF</a><Link href="/admin/payments" className="inline-flex items-center gap-2 rounded-xl border border-cyan-200 px-4 py-3 text-sm font-semibold text-cyan-800"><CreditCard size={16}/> Payments</Link></div></header>

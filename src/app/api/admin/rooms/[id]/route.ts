@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
-import Room from "@/models/Room";
+import Room, { type IRoom } from "@/models/Room";
 import HousekeepingTask from "@/models/HousekeepingTask";
 import mongoose from "mongoose";
 import AdminAuditLog from "@/models/AdminAuditLog";
@@ -28,7 +28,7 @@ export async function GET(
     const room = await Room.findById(id).lean();
     if (!room) return NextResponse.json({ error: "Room not found" }, { status: 404 });
     return NextResponse.json(room, { headers: { "Cache-Control": "private, no-store" } });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to fetch room" }, { status: 500 });
   }
 }
@@ -82,7 +82,7 @@ export async function PUT(
     }
     await AdminAuditLog.create({ actorId: (await getServerSession(authOptions))?.user?.id || "unknown", action: "room.updated", entityType: "room", entityId: id, summary: "Room details updated" });
     return NextResponse.json(room, { headers: { "Cache-Control": "private, no-store" } });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to update room" }, { status: 400 });
   }
 }
@@ -110,7 +110,7 @@ export async function DELETE(
     const actor = await getServerSession(authOptions);
     await AdminAuditLog.create({ actorId: actor?.user?.id || "unknown", action: "room.archived", entityType: "room", entityId: id, summary: "Room archived and removed from guest availability" });
     return NextResponse.json({ success: true, archived: true, message: "Room archived and removed from public availability." });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to delete room" }, { status: 500 });
   }
 }
@@ -127,14 +127,16 @@ export async function PATCH(
   if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Invalid room ID." }, { status: 400 });
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
-  const { status, isFeatured, isNewRoom } = body;
-  if (status !== undefined && !["active", "inactive", "maintenance"].includes(String(status))) return NextResponse.json({ error: "Invalid room status." }, { status: 400 });
+  const statusValue = body.status;
+  const { isFeatured, isNewRoom } = body;
+  if (statusValue !== undefined && !["active", "inactive", "maintenance"].includes(String(statusValue))) return NextResponse.json({ error: "Invalid room status." }, { status: 400 });
+  const status = statusValue as IRoom["status"] | undefined;
   if (isFeatured !== undefined && typeof isFeatured !== "boolean") return NextResponse.json({ error: "Featured must be a boolean." }, { status: 400 });
   if (isNewRoom !== undefined && typeof isNewRoom !== "boolean") return NextResponse.json({ error: "New room flag must be a boolean." }, { status: 400 });
   await dbConnect();
   if (status === "active" && await HousekeepingTask.exists({ roomId: id, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } })) return NextResponse.json({ error: "Complete all open housekeeping tasks before making this room available." }, { status: 409 });
 
-  const updateFields: any = {};
+  const updateFields: Partial<Pick<IRoom, "status" | "isFeatured" | "isNewRoom">> = {};
   if (status) updateFields.status = status;
   if (isFeatured !== undefined) updateFields.isFeatured = isFeatured;
   if (isNewRoom !== undefined) updateFields.isNewRoom = isNewRoom; // ✅ renamed

@@ -4,6 +4,7 @@ import Providers from "@/components/Providers";
 import PublicLayoutWrapper from "@/components/PublicLayoutWrapper";
 import { HeroLoadingProvider } from "@/components/HeroLoadingContext";
 import Analytics from "@/components/Analytics";
+import Script from "next/script";
 
 // ─── Professional Metadata ───────────────────────────────
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: "Zain's Serenity | Hospitality Website Demo", template: "%s | Zain's Serenity Demo" },
   description: "A fictional single-property hospitality website demo and software development portfolio project. Property details and content are illustrative placeholders.",
   keywords: ["hospitality website demo", "hotel website template", "single-property booking website", "Zain's Serenity demo"],
-  authors: [{ name: "Zain Shah", url: "https://github.com/zainshah3464" }, { name: "Ceylivo Studio", url: "https://github.com/ceylivo" }],
+  authors: [{ name: "Ceylivo Studio", url: "https://github.com/ceylivo" }],
   publisher: "Ceylivo Studio",
   openGraph: {
     type: "website",
@@ -45,7 +46,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: "#F1EFE6",
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
 
 // ─── Root Layout ─────────────────────────────────────────
@@ -57,6 +58,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <body className="min-h-screen flex flex-col antialiased">
+        <Script id="still-theme-bootstrap" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: "(function(){try{var saved=window.localStorage.getItem('still-theme');var selected=saved==='dark'||saved==='light'?saved:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=selected;}catch(_){document.documentElement.dataset.theme='light';}})();" }} />
         <Analytics measurementId={process.env.NEXT_PUBLIC_GA_ID || ""} />
 
         <HeroLoadingProvider>

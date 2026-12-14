@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   }
   await dbConnect();
   try {
-    const roomData: any = {
+    const roomData = {
       name, description, price, image: image || images[0], images, capacity, amenities, status,
       isFeatured: body.isFeatured === true, isNewRoom: body.isNewRoom !== false,
       view: typeof body.view === "string" ? body.view.trim().slice(0, 100) : "",
@@ -64,8 +64,8 @@ export async function POST(req: Request) {
     const room = await Room.create(roomData);
     await AdminAuditLog.create({ actorId: session.user.id, action: "room.created", entityType: "room", entityId: room._id.toString(), summary: "Room created", metadata: { name: room.name, status: room.status } });
     return NextResponse.json(room, { status: 201, headers: { "Cache-Control": "private, no-store" } });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Create room error:", error);
-    return NextResponse.json({ error: error.message || "Failed to create room" }, { status: 400 });
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Failed to create room" }, { status: 400 });
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { MapPin, Phone, Mail, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, useInView, Variants } from "framer-motion"; // ✅ Variants import karo
@@ -45,7 +46,7 @@ export default function Footer() {
   const [newsletterConsent, setNewsletterConsent] = useState(false);
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [newsletterBusy, setNewsletterBusy] = useState(false);
-  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Where the ocean meets timeless elegance.", description: "A luxury coastal sanctuary on the Crystal Coast. Unwind, explore, and create memories that last a lifetime.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com", facebookUrl: "", instagramUrl: "", xUrl: "" });
+  const [property, setProperty] = useState({ propertyName: "Zain’s Serenity", tagline: "Rooms, reservations and guest information, in one place.", description: "Explore room options, plan your dates and contact the property team through one connected guest journey.", address: "", contactPhone: "", contactEmail: "", facebookUrl: "", instagramUrl: "", xUrl: "" });
   useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then((response) => response.ok ? response.json() : null).then((data) => { if (data) setProperty((current) => ({ ...current, ...data })); }).catch(() => undefined); return () => controller.abort(); }, []);
   const socialLinks = [
     { icon: FacebookIcon, href: property.facebookUrl, label: "Facebook" },
@@ -97,9 +98,9 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-10">
         {/* Brand */}
         <motion.div custom={0} variants={columnVariants}>
-          <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity — Hospitality / Stays" className="still-footer-logo mb-5" />
+          <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity — Hospitality / Stays" width={220} height={64} priority={false} className="still-footer-logo mb-5 h-auto w-[180px]" />
           <p className="still-footer-kicker">STAY · RELAX · ENJOY</p>
-          <p className="still-demo-disclosure">Portfolio showcase · Property details, facilities and guest stories are illustrative demo content.</p>
+          <p className="still-demo-disclosure">Portfolio showcase · Property profile, imagery and sample content are illustrative until replaced with verified details.</p>
           <p className="text-gray-600 text-sm leading-relaxed">
             {property.description}
           </p>
@@ -139,25 +140,36 @@ export default function Footer() {
         {/* Contact */}
         <motion.div custom={2} variants={columnVariants}>
           <h5 className="font-semibold text-gray-800 mb-3">Reach Us</h5>
-          <div className="space-y-3 text-sm text-gray-600">
-            <motion.p
-              className="flex items-center gap-2 hover:text-teal-700 transition cursor-default"
-              whileHover={{ x: 4 }}
-            >
-              <MapPin size={16} className="text-teal-600" /> {property.address}
-            </motion.p>
-            <motion.p
-              className="flex items-center gap-2 hover:text-teal-700 transition cursor-default"
-              whileHover={{ x: 4 }}
-            >
-              <Phone size={16} className="text-teal-600" /> {property.contactPhone}
-            </motion.p>
-            <motion.p
-              className="flex items-center gap-2 hover:text-teal-700 transition cursor-default"
-              whileHover={{ x: 4 }}
-            >
-              <Mail size={16} className="text-teal-600" /> {property.contactEmail}
-            </motion.p>
+          <div className="still-footer-contact-list space-y-3 text-sm text-gray-600">
+            {property.address?.trim() && (
+              <motion.a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.address)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="still-footer-contact-link flex items-center gap-2 transition"
+                whileHover={{ x: 4 }}
+              >
+                <MapPin size={16} aria-hidden="true" /> <span>{property.address}</span>
+              </motion.a>
+            )}
+            {property.contactPhone?.trim() && (
+              <motion.a
+                href={`tel:${property.contactPhone.replace(/[^0-9+]/g, "")}`}
+                className="still-footer-contact-link flex items-center gap-2 transition"
+                whileHover={{ x: 4 }}
+              >
+                <Phone size={16} aria-hidden="true" /> <span>{property.contactPhone}</span>
+              </motion.a>
+            )}
+            {property.contactEmail?.trim() && (
+              <motion.a
+                href={`mailto:${property.contactEmail}`}
+                className="still-footer-contact-link flex items-center gap-2 transition"
+                whileHover={{ x: 4 }}
+              >
+                <Mail size={16} aria-hidden="true" /> <span>{property.contactEmail}</span>
+              </motion.a>
+            )}
           </div>
         </motion.div>
 
@@ -247,7 +259,6 @@ export default function Footer() {
             <div className="flex items-center gap-2 ml-2">
               {[
                 { icon: GitHubIcon, href: "https://github.com/ceylivo", label: "GitHub" },
-                { icon: InstagramIcon, href: "mailto:hello.ceylivo@gmail.com", label: "Studio email" },
                 { icon: Mail, href: "mailto:hello.ceylivo@gmail.com", label: "Email" },
               ].map(({ icon: Icon, href, label }) => (
                 <motion.a

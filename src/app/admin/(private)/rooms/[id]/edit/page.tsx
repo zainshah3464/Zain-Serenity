@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import Image from "next/image";
 import { useRouter, useParams } from "next/navigation";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { motion, AnimatePresence } from "framer-motion";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import {
-  Upload, DollarSign, Users, List, FileText, Star,
+  Upload, DollarSign, List, FileText, Star,
   Sparkles, ArrowLeft, Save, Image as ImageIcon,
   X, Loader2, Plus, Info, BedDouble, Trash2, Eye,
 } from "lucide-react";
@@ -160,7 +162,7 @@ export default function EditRoom() {
           const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
           const data = await res.json();
           if (res.ok) finalImages.push(data.url);
-        } catch (err) {
+        } catch {
           setError("Failed to upload some images");
           setUploading(false);
           return;
@@ -202,7 +204,7 @@ export default function EditRoom() {
         const errData = await res.json().catch(() => null);
         setError(errData?.error || "Failed to update room");
       }
-    } catch (err) {
+    } catch {
       setError("Network error. Please try again.");
     } finally {
       setUploading(false);
@@ -213,12 +215,7 @@ export default function EditRoom() {
     a.toLowerCase().includes(searchAmenity.toLowerCase())
   );
 
-  if (loading)
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <Loader2 className="animate-spin text-cyan-600" size={40} />
-      </div>
-    );
+  if (loading) return <AdminPageSkeleton />;
   if (error && !form.name)
     return (
       <div className="text-center py-20">
@@ -510,7 +507,7 @@ export default function EditRoom() {
                     whileHover={{ scale: 1.02 }}
                     className="relative rounded-xl overflow-hidden bg-slate-100 group shadow-sm"
                   >
-                    <img src={url} alt="Existing" className="w-full h-28 object-cover" />
+                    <Image src={url} alt="Existing" fill unoptimized sizes="(max-width: 640px) 33vw, 180px" className="object-cover" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition flex items-center justify-center">
                       <motion.button
                         whileHover={{ scale: 1.1 }}
@@ -566,7 +563,7 @@ export default function EditRoom() {
                     animate={{ scale: 1 }}
                     className="relative rounded-xl overflow-hidden bg-slate-100 group shadow-sm"
                   >
-                    <img src={url} alt="New" className="w-full h-28 object-cover" />
+                    <Image src={url} alt="New" fill unoptimized sizes="(max-width: 640px) 33vw, 180px" className="object-cover" />
                     <motion.button
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.9 }}

@@ -12,8 +12,8 @@ test("admin can edit homepage hero content and save property settings", async ({
   await signInAsAdmin(page);
   await page.goto("/admin/settings");
   await expect(page.getByRole("heading", { name: /property settings/i })).toBeVisible();
-  const heroHeadline = page.getByLabel("Hero headline");
-  await expect(heroHeadline).toHaveValue("Aerial Awakening");
+  const heroHeadline = page.getByLabel("Opening scene title");
+  await expect(heroHeadline).toHaveValue("A place to pause");
   await heroHeadline.fill("A Place to Exhale");
   await page.getByLabel("Instagram profile URL").fill("https://instagram.com/zainsserenity-demo");
   await page.getByRole("button", { name: /save property settings/i }).click();
@@ -194,3 +194,100 @@ test("admin room and housekeeping changes respect an active booking lock", async
   const task = await page.request.post("/api/admin/housekeeping", { data: { roomId, notes: "E2E lock guard verification" } });
   expect(task.status()).toBe(409);
 });
+
+test("admin pages remain horizontally contained on a narrow mobile viewport", async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.goto("/admin/bookings");
+  const exportLink = page.getByRole("link", { name: "Export CSV" });
+  await expect(exportLink).toBeVisible();
+  await expect(exportLink).toHaveAttribute("href", "/api/admin/bookings/export");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/admin/login");
+  await expect.poll(
+    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
+  ).toBeLessThanOrEqual(320);
+  const routes = [
+    "/admin",
+    "/admin/bookings",
+    "/admin/bookings/650000000000000000000006",
+    "/admin/rooms",
+    "/admin/rooms/650000000000000000000002/edit",
+    "/admin/gallery",
+    "/admin/settings",
+    "/admin/housekeeping",
+    "/admin/messages",
+    "/admin/payments",
+    "/admin/users",
+    "/admin/cancellations",
+    "/admin/reviews",
+    "/admin/enquiries",
+    "/admin/audit-logs",
+    "/admin/analytics",
+    "/admin/reports",
+    "/admin/visitors",
+    "/admin/emails",
+    "/admin/rooms/new",
+    "/admin/demo",
+  ];
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator(".still-admin-main")).toBeVisible();
+    await expect.poll(
+      () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+      { message: route + " should not overflow horizontally at 320px" }
+    ).toBeLessThanOrEqual(320);
+  }
+});
+
+
+test("admin workspace exposes and persists the shared appearance control", async ({ page }) => {
+  await page.goto("/admin/login");
+  await page.evaluate(() => window.localStorage.removeItem("still-theme"));
+  await page.reload();
+  await signInAsAdmin(page);
+  const themeToggle = page.locator(".still-topbar [data-theme-toggle]");
+  await expect(themeToggle).toBeVisible();
+  const current = await page.locator("html").getAttribute("data-theme");
+  await themeToggle.click();
+  const expected = current === "dark" ? "light" : "dark";
+  await expect(page.locator("html")).toHaveAttribute("data-theme", expected);
+  await expect.poll(() => page.evaluate(() => window.localStorage.getItem("still-theme"))).toBe(expected);
+  await page.goto("/admin/settings");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", expected);
+  await expect(page.locator(".still-topbar [data-theme-toggle]")).toBeVisible();
+});
+
+
+test("admin primary lists show retry states instead of false empty results on API failure", async ({ page }) => {
+  await signInAsAdmin(page);
+  const routes = [
+    { path: "**/api/bookings", page: "/admin/bookings", title: /reservations unavailable/i },
+    { path: "**/api/admin/users*", page: "/admin/users", title: /guest accounts unavailable/i },
+    { path: "**/api/admin/rooms**", page: "/admin/rooms", title: /room inventory unavailable/i },
+    { path: "**/api/admin/gallery", page: "/admin/gallery", title: /gallery unavailable/i },
+    { path: "**/api/admin/dashboard*", page: "/admin", title: /dashboard unavailable/i },
+    { path: "**/api/admin/reports", page: "/admin/reports", title: /reports unavailable/i },
+    { path: "**/api/admin/visitors", page: "/admin/visitors", title: /visitor sessions unavailable/i },
+    { path: "**/api/admin/emails?*", page: "/admin/emails", title: /email activity unavailable/i },
+    { path: "**/api/admin/payments", page: "/admin/payments", title: /payment ledger unavailable/i },
+    { path: "**/api/admin/analytics?*", page: "/admin/analytics", title: /analytics unavailable/i },
+    { path: "**/api/bookings", page: "/admin/messages", title: /booking inbox unavailable/i },
+  ];
+
+  for (const item of routes) {
+    await page.route(item.path, (route) => route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "E2E simulated service outage" }),
+    }));
+    await page.goto(item.page);
+    await expect(page.getByRole("heading", { name: item.title })).toBeVisible();
+    const retry = page.getByRole("button", { name: /try again|retry/i });
+    await expect(retry).toBeVisible();
+    await page.unroute(item.path);
+    await retry.click();
+    await expect(page.locator(".admin-page-skeleton")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: item.title })).toHaveCount(0);
+  }
+});
+

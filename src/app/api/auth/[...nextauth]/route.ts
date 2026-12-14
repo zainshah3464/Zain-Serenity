@@ -48,7 +48,7 @@ export const authOptions: AuthOptions = {
           email: user.email,
           role: user.role,
           sessionVersion: user.sessionVersion || 0,
-        } as any;
+        };
       },
     }),
   ],
@@ -76,7 +76,7 @@ export const authOptions: AuthOptions = {
         if (dbUser) {
           user.id = dbUser._id.toString();
           user.role = dbUser.role;
-          (user as any).sessionVersion = dbUser.sessionVersion || 0;
+          user.sessionVersion = dbUser.sessionVersion || 0;
         }
       }
 
@@ -105,7 +105,7 @@ export const authOptions: AuthOptions = {
       if (user) {
         token.id = user.id;
         token.role = user.role;
-        token.sessionVersion = (user as any).sessionVersion ?? 0;
+        token.sessionVersion = user.sessionVersion ?? 0;
       } else if (typeof token.id === "string") {
         try {
           await dbConnect();

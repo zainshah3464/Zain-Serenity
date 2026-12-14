@@ -1,695 +1,291 @@
 "use client";
-import { useRef, useState, useEffect, useMemo, useCallback } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  AnimatePresence,
-  useMotionValue,
-  useSpring,
-} from "framer-motion";
-import {
-  Heart,
-  Leaf,
-  Shield,
-  Star,
-  PenTool,
-  Mountain,
-  Waves,
-  Sun,
-  Anchor,
-  Camera,
-  Quote,
-  Clock,
-  MapPin,
-  ChevronLeft,
-  ChevronRight,
-  Home,
-  Building2,
-  UtensilsCrossed,
-  Trophy,
-  Sparkles,
-  BedDouble,
-  Globe,
-} from "lucide-react";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, BedDouble, CalendarDays, CheckCircle2, Clock3, MessageCircle, MapPin, Search, ShieldCheck, ChevronLeft, ChevronRight, Waves, Leaf } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
-/* ────────────────────────────────────
-   Content – completely unchanged
-   ──────────────────────────────────── */
-const heroPhases = [
-  {
-    id: 1,
-    heading: "The Discovery",
-    sub: "A coastal setting designed around guest comfort",
-    quote:
-      "“A slower pace, thoughtful spaces and a closer connection to the coast.”",
-    image: "/images/about/discovery.jpg",
-  },
-  {
-    id: 2,
-    heading: "The First Stone",
-    sub: "From bamboo pavilion to a dream",
-    quote:
-      "“I didn’t want to compete with nature. I wanted to become part of it.” — Sample brand voice (illustrative)",
-    image: "/images/about/first-stone.jpg",
-  },
-  {
-    id: 3,
-    heading: "Rising from the Shore",
-    sub: "A sanctuary carved from volcanic rock",
-    quote: "",
-    image: "/images/about/rising.jpg",
-  },
-  {
-    id: 4,
-    heading: "More Than a Resort",
-    sub: "A legacy of community and conservation",
-    quote:
-      "“Every detail should help guests feel welcome, comfortable and connected to the place.”",
-    image: "/images/about/the-soul.jpg",
-  },
+type Milestone = { year: string; event: string };
+type PropertyProfile = {
+  propertyName: string;
+  tagline: string;
+  address: string;
+  aboutTitle: string;
+  aboutIntroduction: string;
+  aboutMilestones: Milestone[];
+};
+
+const initialProfile: PropertyProfile = {
+  propertyName: "Zain’s Serenity",
+  tagline: "Rooms, reservations and guest information, in one place.",
+  address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius",
+  aboutTitle: "A story shaped by the sea",
+  aboutIntroduction: "Explore room options, plan your dates, review property information and connect with the team through one clear guest journey.",
+  aboutMilestones: [],
+};
+
+const journey = [
+  { number: "01", icon: Search, title: "Discover the rooms", copy: "Browse active room listings and compare photographs, capacity, amenities and nightly rates.", href: "/rooms", action: "EXPLORE ROOMS" },
+  { number: "02", icon: CalendarDays, title: "Plan your stay", copy: "Choose check-in and check-out dates, enter your guest count and review availability information.", href: "/rooms", action: "FIND A STAY" },
+  { number: "03", icon: ShieldCheck, title: "Review the details", copy: "See the current room price, configured services, taxes, arrival notes and cancellation policy.", href: "/rooms", action: "VIEW ROOM DETAILS" },
+  { number: "04", icon: MessageCircle, title: "Stay connected", copy: "Send a property enquiry, sign in to revisit reservation information and contact the team.", href: "/contact", action: "CONTACT THE TEAM" },
 ];
 
-const milestones = [
-  { year: "2009", event: "The fictional coastal property concept is introduced.", icon: Mountain },
-  { year: "2011", event: "The sample guest arrival and room experience is developed.", icon: Home },
-  { year: "2013", event: "Room categories and illustrative stay options are expanded.", icon: Building2 },
-  { year: "2015", event: "Dining and local-experience content is added to the showcase.", icon: UtensilsCrossed },
-  { year: "2017", event: "Guest service and property operations workflows are refined.", icon: Trophy },
-  { year: "2019", event: "Optional wellness and relaxation experiences are introduced.", icon: Sparkles },
-  { year: "2021", event: "Arrival, departure and activity information is expanded.", icon: Anchor },
-  { year: "2023", event: "Guest workspace and reservation tools are introduced.", icon: BedDouble },
-  { year: "2025", event: "The hospitality showcase receives a new feature and quality review.", icon: Globe },
-];
-
-const values = [
-  {
-    icon: Shield,
-    label: "Guest comfort & safety information",
-    desc: "Use this section to publish the property's verified cleanliness, accessibility and guest-safety procedures.",
-  },
-  {
-    icon: Leaf,
-    label: "Sustainable Luxury",
-    desc: "Replace this sample copy with verified sustainability practices and measurable property initiatives.",
-  },
-  {
-    icon: Heart,
-    label: "Locally Inspired Cuisine",
-    desc: "Describe the dining venues, menus and local partnerships that the property actually offers.",
-  },
-  {
-    icon: Star,
-    label: "Around‑the‑Clock Personal Host",
-    desc: "Explain the real guest-support model, service hours and contact channels for this property.",
-  },
-];
-
-const extraHighlights = [
-  { icon: Sun, text: "Example experience: sunrise yoga or guided wellness sessions" },
-  { icon: Anchor, text: "Example experience: locally operated sailing or coastal excursions" },
-  { icon: Camera, text: "Example experience: guided marine or nature activities" },
+const heroScenes = [
+  { kicker: "THE SETTING", title: "A slower kind of arrival.", copy: "A visual introduction to the property and the guest experience.", image: "/images/about/discovery.jpg", alt: "Coastal property showcase scene" },
+  { kicker: "THE DETAILS", title: "Spaces shaped around comfort.", copy: "Room information, thoughtful details and a clear view of what is available.", image: "/images/about/first-stone.jpg", alt: "Hospitality design and room detail" },
+  { kicker: "THE EXPERIENCE", title: "Find your own rhythm.", copy: "Explore the spaces, amenities and information that help guests plan a stay.", image: "/images/about/rising.jpg", alt: "Property experience showcase" },
+  { kicker: "THE GUEST JOURNEY", title: "Everything in its place.", copy: "From choosing a room to reviewing reservation details, each step connects.", image: "/images/about/the-soul.jpg", alt: "A calm hospitality experience" },
 ];
 
 const storyChapters = [
-  {
-    icon: PenTool,
-    chapterImage: "/images/about/discovery.jpg",
-    title: "The Discovery",
-    paragraphs: [
-      `The concept for this sample property begins with a familiar hospitality ambition: to create a calm retreat where thoughtful architecture, local character, and considered service feel connected. The fictional Crystal Cove setting gives the design team a visual language of turquoise water, tropical greenery, and natural textures. In this illustrative story, the brief is not to compete with nature, but to design a guest experience that feels in harmony with it.`,
-      `This is an illustrative design narrative, not a documented founder biography or property history. Replace it with verified information about the real property, its location and the people who operate it.`,
-    ],
-  },
-  {
-    icon: Mountain,
-    chapterImage: "/images/about/first-stone.jpg",
-    title: "The First Stone",
-    paragraphs: [
-      `Use this chapter to describe verified property origins, design choices, local craftsmanship and the actual guest experience. The current text is illustrative sample copy and should not be presented as a factual history.`,
-      `“I didn’t want to compete with nature. I wanted to become part of it.” — Sample brand voice (illustrative)`,
-      `Replace this example with authentic guest experiences, partnerships and milestones that the property can substantiate.`,
-    ],
-  },
-  {
-    icon: Waves,
-    chapterImage: "/images/about/rising.jpg",
-    title: "Rising from the Shore",
-    paragraphs: [
-      `Use this section to present verified accommodation details, architectural features and sustainability initiatives. Avoid publishing environmental or operational claims that have not been confirmed by the property.`,
-      `Replace this illustrative dining story with the actual restaurants, food and beverage options, and local suppliers offered by the property.`,
-    ],
-  },
-  {
-    icon: Heart,
-    chapterImage: "/images/about/the-soul.jpg",
-    title: "More Than a Resort",
-    paragraphs: [
-      `Use this chapter to describe real facilities, services, accessibility, activities and guest support. Remove any item that is not actually available at the property.`,
-      `Publish only verified information about the property team, community programmes, certifications and awards. All figures, partnerships and recognitions in a client deployment must be confirmed and attributable.`,
-    ],
-  },
+  { number: "01", label: "DISCOVER", title: "Start with the place.", copy: "Introduce the setting, the property profile and the visual character of the stay. Replace demonstration imagery with approved property photography.", image: "/images/about/discovery.jpg", alt: "Property discovery showcase" },
+  { number: "02", label: "EXPLORE", title: "See the details clearly.", copy: "Bring room photographs, capacity, amenities and practical information together before a guest chooses their dates.", image: "/images/about/first-stone.jpg", alt: "Room and hospitality design detail" },
+  { number: "03", label: "CONNECT", title: "Keep the journey simple.", copy: "Make it easy to review arrival information, contact the property and return to a reservation when needed.", image: "/images/about/rising.jpg", alt: "Hospitality guest experience" },
 ];
 
-/* ────────────────────────────────────
-   Ambient orbs & particles (neutral colors – no green glow)
-   ──────────────────────────────────── */
-function AmbientOrbs() {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  const orbs = useMemo(() => {
-    if (!ready) return [];
-    return Array.from({ length: 6 }).map(() => ({
-      size: 80 + Math.random() * 120,
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      duration: 12 + Math.random() * 18,
-      delay: Math.random() * 10,
-      color: Math.random() > 0.5 ? "bg-gray-200/20" : "bg-gray-300/15", // neutral
-    }));
-  }, [ready]);
-  return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-      {orbs.map((o, i) => (
-        <motion.div
-          key={i}
-          className={`absolute rounded-full blur-3xl ${o.color}`}
-          style={{ width: o.size, height: o.size, left: o.left, top: o.top }}
-          animate={{ scale: [1, 1.4, 1], x: [0, 30, -20, 0], y: [0, -20, 30, 0], rotate: [0, 15, -10, 0] }}
-          transition={{ duration: o.duration, repeat: Infinity, delay: o.delay, ease: "easeInOut" }}
-        />
-      ))}
-    </div>
-  );
-}
+const values = [
+  { icon: BedDouble, title: "Useful room information", copy: "Clear photographs, capacity, amenities and rates help guests compare the available rooms." },
+  { icon: ShieldCheck, title: "Confident decisions", copy: "Policies, stay details and reservation summaries remain visible throughout the booking journey." },
+  { icon: MessageCircle, title: "Connected support", copy: "Contact and booking conversations give guests a direct route to the property team." },
+];
 
-function FloatingParticles() {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  const particles = useMemo(() => {
-    if (!ready) return [];
-    return Array.from({ length: 25 }).map(() => ({
-      left: `${Math.random() * 100}%`,
-      size: 2 + Math.random() * 6,
-      duration: 6 + Math.random() * 12,
-      delay: Math.random() * 15,
-      yDrift: -(window.innerHeight * (0.5 + Math.random())),
-    }));
-  }, [ready]);
-  return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-      {particles.map((p, i) => (
-        <motion.div
-          key={i}
-          className="absolute rounded-full bg-gray-400/40" // neutral
-          style={{ left: p.left, bottom: "-5%", width: p.size, height: p.size }}
-          animate={{ y: [0, p.yDrift], opacity: [0.6, 0.2], scale: [0.8, 1.6] }}
-          transition={{ duration: p.duration, repeat: Infinity, delay: p.delay, ease: "linear" }}
-        />
-      ))}
-    </div>
-  );
-}
+const highlights = [
+  { icon: Search, title: "Discover", copy: "Explore the room collection and property gallery." },
+  { icon: CalendarDays, title: "Plan", copy: "Choose dates and guest numbers before requesting a stay." },
+  { icon: Waves, title: "Understand", copy: "Review property details, amenities and arrival information." },
+  { icon: Leaf, title: "Stay connected", copy: "Return to booking information and contact the property." },
+];
 
-function RevealSection({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/* ────────────────────────────────────
-   1) Hero – split layout + micro‑interactions
-   ──────────────────────────────────── */
-function HeroCarousel() {
-  const [active, setActive] = useState(0);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const startAutoplay = useCallback(() => {
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    intervalRef.current = setInterval(() => setActive((prev) => (prev + 1) % heroPhases.length), 6000);
-  }, []);
-  useEffect(() => {
-    startAutoplay();
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [startAutoplay]);
-
-  const phase = heroPhases[active];
-  return (
-    <section className="relative min-h-[80vh] md:min-h-screen flex items-center bg-gradient-to-br from-slate-50 via-white to-teal-50/50 py-10 md:py-20 overflow-hidden">
-      <AmbientOrbs />
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-6 md:gap-10 items-center">
-        {/* Text column */}
-        <motion.div
-          key={active}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 20 }}
-          transition={{ duration: 0.6 }}
-          className="space-y-4 md:space-y-5"
-        >
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: "2rem" }}
-            transition={{ duration: 0.5 }}
-            className="h-0.5 bg-teal-500"
-          />
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-semibold"
-          >
-            Chapter {active + 1}
-          </motion.span>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif-luxury font-bold text-gray-800 leading-tight"
-          >
-            {phase.heading}
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="text-sm md:text-base text-gray-600 font-light"
-          >
-            {phase.sub}
-          </motion.p>
-          {phase.quote && (
-            <motion.blockquote
-              initial={{ opacity: 0, borderColor: "transparent" }}
-              animate={{ opacity: 1, borderColor: "#2DD4BF" }}
-              transition={{ delay: 0.4 }}
-              className="border-l-4 border-teal-400 pl-3 md:pl-4 italic text-gray-500 text-sm md:text-base"
-            >
-              {phase.quote}
-            </motion.blockquote>
-          )}
-          {/* Controls */}
-          <div className="flex items-center gap-3 md:gap-4 pt-2">
-            <button
-              onClick={() => { setActive((prev) => (prev - 1 + heroPhases.length) % heroPhases.length); startAutoplay(); }}
-              className="p-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-teal-100 hover:text-teal-700 active:scale-95 transition"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <div className="flex gap-1.5">
-              {heroPhases.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setActive(i); startAutoplay(); }}
-                  className={`w-6 h-1.5 rounded-full transition-all duration-300 ${
-                    i === active ? "bg-teal-500 w-8" : "bg-gray-300"
-                  }`}
-                />
-              ))}
-            </div>
-            <button
-              onClick={() => { setActive((prev) => (prev + 1) % heroPhases.length); startAutoplay(); }}
-              className="p-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-teal-100 hover:text-teal-700 active:scale-95 transition"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Image card with micro‑interaction */}
-        <motion.div
-          key={`img-${active}`}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          transition={{ duration: 0.7 }}
-          whileHover={{ scale: 1.02, rotate: 0.5 }}
-          className="relative aspect-[4/5] md:aspect-auto md:h-[450px] rounded-3xl overflow-hidden shadow-2xl group"
-        >
-          <Image
-            src={phase.image}
-            alt={phase.heading}
-            fill
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-          <div className="absolute bottom-4 left-4 text-white">
-            <p className="text-xs font-medium tracking-wider opacity-80">Phase {active + 1}</p>
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-/* ────────────────────────────────────
-   2) Milestones – modern horizontal scroll (mobile no buttons, PC with improved buttons)
-   ──────────────────────────────────── */
-function VerticalTimeline({ items }: { items?: { year: string; event: string }[] }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-
-  const timelineItems = items?.length ? items.map((item, index) => ({ ...milestones[index % milestones.length], ...item })) : milestones;
-
-  const updateScrollState = useCallback(() => {
-    const el = containerRef.current;
-    if (el) {
-      const maxScroll = el.scrollWidth - el.clientWidth;
-      setCanScrollLeft(el.scrollLeft > 0);
-      setCanScrollRight(el.scrollLeft < maxScroll - 1);
-    }
-  }, []);
+export default function AboutContent() {
+  const [profile, setProfile] = useState<PropertyProfile>(initialProfile);
+  const [activeScene, setActiveScene] = useState(0);
+  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   useEffect(() => {
-    updateScrollState();
-    const el = containerRef.current;
-    if (el) {
-      el.addEventListener("scroll", updateScrollState, { passive: true });
-      window.addEventListener("resize", updateScrollState);
-      return () => {
-        el.removeEventListener("scroll", updateScrollState);
-        window.removeEventListener("resize", updateScrollState);
-      };
-    }
-  }, [updateScrollState]);
+    if (prefersReducedMotion) return;
+    const timer = window.setInterval(() => {
+      setActiveScene((current) => (current + 1) % heroScenes.length);
+    }, 7_500);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion]);
 
-  const scroll = (dir: "left" | "right") => {
-    if (containerRef.current) {
-      containerRef.current.scrollBy({ left: dir === "left" ? -300 : 300, behavior: "smooth" });
-      // update state after smooth scroll starts, will be updated by scroll event
-      setTimeout(updateScrollState, 400);
-    }
+  const showScene = (index: number) => {
+    setActiveScene((index + heroScenes.length) % heroScenes.length);
   };
 
-  return (
-    <section className="relative bg-gradient-to-b from-white to-teal-50/30 py-12 md:py-20 overflow-hidden">
-      <style>{`
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
-      <AmbientOrbs />
-      <div className="relative z-10 max-w-7xl mx-auto px-4">
-        <RevealSection className="text-center mb-8 md:mb-12">
-          <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">Our Journey</p>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif-luxury font-bold text-gray-800 mt-1 md:mt-2">
-            Milestones
-          </h2>
-        </RevealSection>
+  const activeHero = heroScenes[activeScene];
 
-        <div className="relative">
-          {/* Background line for timeline effect */}
-          <div className="absolute left-0 right-0 top-1/2 h-0.5 bg-gradient-to-r from-transparent via-teal-200 to-transparent transform -translate-y-1/2 hidden md:block" />
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Property profile unavailable");
+        return response.json();
+      })
+      .then((settings) => {
+        setProfile((current) => ({
+          propertyName: typeof settings.propertyName === "string" && settings.propertyName.trim() ? settings.propertyName : current.propertyName,
+          tagline: typeof settings.tagline === "string" && settings.tagline.trim() ? settings.tagline : current.tagline,
+          address: typeof settings.address === "string" && settings.address.trim() ? settings.address : current.address,
+          aboutTitle: typeof settings.aboutTitle === "string" && settings.aboutTitle.trim() ? settings.aboutTitle : current.aboutTitle,
+          aboutIntroduction: typeof settings.aboutIntroduction === "string" && settings.aboutIntroduction.trim() ? settings.aboutIntroduction : current.aboutIntroduction,
+          aboutMilestones: Array.isArray(settings.aboutMilestones)
+            ? settings.aboutMilestones.filter((item: unknown): item is Milestone =>
+                typeof item === "object" && item !== null && "year" in item && "event" in item &&
+                typeof item.year === "string" && typeof item.event === "string" &&
+                item.year.trim().length > 0 && item.event.trim().length > 0)
+            : current.aboutMilestones,
+        }));
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
-          {/* Left button - hidden on mobile, disabled state when can't scroll left */}
-          <button
-            onClick={() => scroll("left")}
-            disabled={!canScrollLeft}
-            className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-20 items-center justify-center bg-white/90 backdrop-blur p-3 rounded-full shadow-lg hover:shadow-xl hover:bg-teal-50 active:scale-90 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/90 disabled:hover:shadow-lg disabled:active:scale-100"
-            aria-label="Scroll left"
-          >
-            <ChevronLeft className="text-teal-600 w-6 h-6" />
-          </button>
+  const hasTimeline = profile.aboutMilestones.length > 0;
+  const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(profile.address);
 
-          <div
-            ref={containerRef}
-            className="flex overflow-x-auto overflow-y-hidden gap-4 md:gap-6 snap-x snap-mandatory scrollbar-hide scroll-smooth pb-6 md:pb-8 px-4 md:px-12"
-          >
-            {timelineItems.map((m, i) => {
-              const Icon = m.icon;
-              return (
-                <motion.div
-                  key={m.year}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.05, duration: 0.4, ease: "easeOut" }}
-                  whileHover={{ y: -4, scale: 1.03, boxShadow: "0 20px 40px rgba(0,0,0,0.1)" }}
-                  className="relative flex-shrink-0 snap-center w-[220px] md:w-[240px] bg-white/90 backdrop-blur-sm border border-white/80 rounded-2xl p-4 md:p-5 shadow-md group cursor-default transition-all duration-300"
-                >
-                  <div className="w-10 h-10 md:w-12 md:h-12 bg-teal-100 rounded-xl flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
-                    <Icon className="w-5 h-5 md:w-6 md:h-6 text-teal-700" />
-                  </div>
-                  <span className="text-2xl md:text-3xl font-black text-teal-700 mb-1 block">{m.year}</span>
-                  <p className="text-gray-600 text-xs md:text-sm leading-relaxed">{m.event}</p>
-                  <div className="mt-3 w-10 h-0.5 bg-teal-400 group-hover:w-full transition-all duration-500" />
-                </motion.div>
-              );
-            })}
-          </div>
-
-          {/* Right button - hidden on mobile, disabled state when can't scroll right */}
-          <button
-            onClick={() => scroll("right")}
-            disabled={!canScrollRight}
-            className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-20 items-center justify-center bg-white/90 backdrop-blur p-3 rounded-full shadow-lg hover:shadow-xl hover:bg-teal-50 active:scale-90 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/90 disabled:hover:shadow-lg disabled:active:scale-100"
-            aria-label="Scroll right"
-          >
-            <ChevronRight className="text-teal-600 w-6 h-6" />
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ────────────────────────────────────
-   3) Story Chapters – big images instead of icons
-   ──────────────────────────────────── */
-function StoryChapters() {
-  return (
-    <div className="relative bg-gradient-to-b from-teal-50/30 to-white py-16 md:py-24 overflow-hidden">
-      <AmbientOrbs />
-      <div className="relative z-10 max-w-6xl mx-auto px-4 space-y-20 md:space-y-28">
-        {storyChapters.map((chapter, idx) => (
-          <RevealSection key={chapter.title}>
-            <div
-              className={`flex flex-col md:flex-row gap-8 md:gap-12 items-center ${
-                idx % 2 === 1 ? "md:flex-row-reverse" : ""
-              }`}
-            >
-              {/* Large image */}
-              <motion.div
-                whileHover={{ scale: 1.03, rotate: 1 }}
-                className="w-full md:w-2/5 relative aspect-[4/5] rounded-3xl overflow-hidden shadow-xl border border-teal-100/50"
-              >
-                <Image
-                  src={chapter.chapterImage}
-                  alt={chapter.title}
-                  fill
-                  className="object-cover transition-transform duration-700 hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-teal-900/20 to-transparent" />
-              </motion.div>
-
-              {/* Text column */}
-              <div className="w-full md:w-3/5 space-y-4 md:space-y-5">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 md:w-12 md:h-12 bg-teal-100 rounded-xl flex items-center justify-center">
-                    <chapter.icon className="w-5 h-5 md:w-6 md:h-6 text-teal-700" />
-                  </div>
-                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-serif-luxury font-bold text-gray-800">
-                    {chapter.title}
-                  </h2>
-                </div>
-                {chapter.paragraphs.map((para, i) => (
-                  <p
-                    key={i}
-                    className={`text-xs sm:text-sm md:text-base text-gray-700 leading-relaxed ${
-                      i === 0
-                        ? "first-letter:text-4xl md:first-letter:text-5xl first-letter:font-bold first-letter:text-teal-600 first-letter:mr-1 first-letter:float-left"
-                        : ""
-                    } ${para.startsWith("“") ? "italic border-l-4 border-teal-500 pl-3 md:pl-4 text-gray-600 text-sm md:text-lg" : ""}`}
-                    dangerouslySetInnerHTML={{ __html: para }}
-                  />
-                ))}
-              </div>
-            </div>
-          </RevealSection>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ────────────────────────────────────
-   4) Values – back to original icons, image visible on mobile
-   ──────────────────────────────────── */
-function ValuesSection() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
-  const yImage = useTransform(scrollYProgress, [0, 1], ["0%", "-8%"]);
-
-  return (
-    <section ref={sectionRef} className="relative py-16 md:py-28 overflow-hidden bg-white">
-      <AmbientOrbs />
-      <div className="relative z-10 max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-10 md:gap-14 items-center">
-        <div className="space-y-6 md:space-y-8">
-          <RevealSection>
-            <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">Our Promise</p>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif-luxury font-bold text-gray-800 mt-1 md:mt-2">
-              What We Stand For
-            </h2>
-          </RevealSection>
-          {values.map((v, i) => (
-            <motion.div
-              key={v.label}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              whileHover={{ x: 6, boxShadow: "0 8px 20px rgba(0,0,0,0.08)" }}
-              className="flex gap-4 p-3 md:p-4 bg-white/70 backdrop-blur-sm rounded-2xl border border-white/80 shadow-sm transition-all group"
-            >
-              <div className="w-10 h-10 md:w-12 md:h-12 flex-shrink-0 bg-teal-100 rounded-xl flex items-center justify-center group-hover:bg-teal-200 transition-colors">
-                <v.icon className="w-5 h-5 md:w-6 md:h-6 text-teal-700" />
-              </div>
-              <div>
-                <h3 className="font-bold text-gray-800 text-sm md:text-base mb-1">{v.label}</h3>
-                <p className="text-gray-600 text-xs md:text-sm leading-relaxed">{v.desc}</p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Side image – now visible on mobile too */}
-        <motion.div style={{ y: yImage }} className="mt-8 md:mt-0">
-          <div className="relative w-full aspect-[3/4] rounded-3xl overflow-hidden shadow-2xl">
-            <Image src="/images/about/values-bg.jpg" alt="Our values" fill className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-teal-900/60 to-transparent" />
-            <div className="absolute bottom-6 left-6 text-white">
-              <Star className="w-6 h-6 md:w-8 md:h-8 mb-1 md:mb-2" />
-              <p className="text-lg md:text-2xl font-serif-luxury font-semibold">Crafted with Love</p>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-/* ────────────────────────────────────
-   5) Highlights – mobile horizontal scroll without buttons, desktop grid with smooth hover
-   ──────────────────────────────────── */
-function HighlightsSection() {
-  return (
-    <div className="relative bg-gradient-to-b from-white to-teal-50/20 py-16 md:py-24 overflow-hidden">
-      <FloatingParticles />
-      <div className="relative z-10 max-w-6xl mx-auto px-4">
-        <RevealSection className="text-center mb-10 md:mb-14">
-          <p className="text-teal-600 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-medium">Experiences</p>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif-luxury font-bold text-gray-800 mt-1 md:mt-2">
-            Moments That Inspire
-          </h2>
-        </RevealSection>
-
-        {/* Mobile: horizontal scroll with hint, no buttons */}
-        <div className="md:hidden">
-          <div className="flex items-center justify-center gap-2 mb-4 text-gray-400 text-xs uppercase tracking-wider">
-            <span className="inline-block w-6 h-px bg-gray-300" />
-            Swipe to explore
-            <span className="inline-block w-6 h-px bg-gray-300" />
-          </div>
-          <div className="flex overflow-x-auto gap-4 snap-x snap-mandatory scrollbar-hide py-4">
-            {extraHighlights.map((item, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="flex-shrink-0 snap-center w-[240px] bg-white/80 backdrop-blur-sm rounded-2xl p-5 text-center shadow-md border border-white/60"
-              >
-                <div className="w-12 h-12 mx-auto bg-teal-100 rounded-xl flex items-center justify-center mb-3">
-                  <item.icon className="w-6 h-6 text-teal-700" />
-                </div>
-                <p className="text-gray-700 text-xs leading-relaxed">{item.text}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* Desktop grid with smooth hover animation */}
-        <div className="hidden md:grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {extraHighlights.map((item, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              whileHover={{ scale: 1.04, boxShadow: "0 20px 40px rgba(0,0,0,0.1)" }}
-              className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 text-center shadow-sm hover:shadow-xl transition-shadow duration-300 border border-white/60 group"
-            >
-              <div className="w-14 h-14 mx-auto bg-teal-100 rounded-2xl flex items-center justify-center mb-4 group-hover:bg-teal-200 transition-colors">
-                <item.icon className="w-7 h-7 text-teal-700" />
-              </div>
-              <p className="text-gray-700 text-sm md:text-base leading-relaxed">{item.text}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ────────────────────────────────────
-   6) Final Quote – image bg + blobs/particles back (neutral now)
-   ──────────────────────────────────── */
-function FinalQuote() {
-  return (
-    <div className="relative py-20 md:py-32 overflow-hidden">
-      <div className="absolute inset-0 z-0">
-        <Image src="/images/about/quote-bg.jpg" alt="Background" fill className="object-cover" />
-        <div className="absolute inset-0 bg-white/50 backdrop-blur-sm" />
-      </div>
-      <AmbientOrbs />
-      <FloatingParticles />
-      <RevealSection className="relative z-10 max-w-3xl mx-auto px-4 text-center">
-        <Quote className="inline w-10 h-10 md:w-12 md:h-12 mb-6 text-teal-600 opacity-80" />
-        <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-light leading-snug italic text-gray-800">
-          “This place is not just my life’s work; it’s a love letter to the sea, the mountains, and every
-          traveller who dares to dream. Welcome to our home.”
-        </p>
-        <p className="mt-6 md:mt-8 text-teal-700 text-base md:text-lg font-medium tracking-wide">— Sample brand statement</p>
-      </RevealSection>
-    </div>
-  );
-}
-
-/* ────────────────────────────────────
-   Main About Page — illustrative demo content
-   ──────────────────────────────────── */
-export default function AboutContent() {
-  const [editableContent, setEditableContent] = useState<{ aboutTitle?: string; aboutIntroduction?: string; aboutMilestones?: { year: string; event: string }[] }>({});
-  useEffect(() => { const controller = new AbortController(); fetch("/api/property-settings", { cache: "no-store", signal: controller.signal }).then(r => r.ok ? r.json() : null).then(data => { if (data) setEditableContent(data); }).catch(() => undefined); return () => controller.abort(); }, []);
   return (
     <div className="still-about-content">
-      <section role="note" aria-label="Portfolio demonstration disclaimer" className="mx-auto w-full max-w-7xl px-4 pt-8">
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-relaxed text-amber-950">
-          <strong className="block mb-1">Portfolio demonstration — fictional property</strong>
-          Zain’s Serenity is a fictional sample property created to demonstrate a hospitality website. The destination, timeline, facilities, awards, staff, guest experiences, quotations, and operational claims on this page are illustrative placeholders, not factual claims about a real hotel or resort. Replace them with verified property information before client launch.
+      <section className="still-about-hero" aria-labelledby="about-title">
+        <div className="still-about-hero-copy">
+          <p className="still-about-eyebrow">THE PROPERTY / OUR STORY</p>
+          <h1 id="about-title">
+            {profile.aboutTitle.split(" ").slice(0, -2).join(" ") || profile.aboutTitle}
+            {profile.aboutTitle.split(" ").length > 2 && <> <em>{profile.aboutTitle.split(" ").slice(-2).join(" ")}</em></>}
+          </h1>
+          <p className="still-about-lead">{profile.aboutIntroduction}</p>
+          <div className="still-about-hero-actions">
+            <Link href="/rooms" className="still-about-primary-link">EXPLORE THE ROOMS <ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <Link href="/contact" className="still-about-secondary-link">SPEAK TO THE TEAM <ArrowRight size={14} aria-hidden="true" /></Link>
+          </div>
+          <div className="still-about-property-note">
+            <span>01 / PROPERTY PROFILE</span>
+            <strong>{profile.propertyName}</strong>
+            <a href={mapsUrl} target="_blank" rel="noreferrer"><MapPin size={13} aria-hidden="true" /> {profile.address}</a>
+          </div>
+        </div>
+        <div className="still-about-hero-image" aria-label="Property story carousel">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeHero.image}
+              className="still-about-hero-scene"
+              initial={{ opacity: 0, scale: 1.035 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.015 }}
+              transition={{ duration: 0.65, ease: [0.2, 0.72, 0.2, 1] }}
+            >
+              <Image src={activeHero.image} alt={activeHero.alt} fill priority sizes="(max-width: 820px) 100vw, 52vw" className="object-cover" />
+              <div className="still-about-image-caption">
+                <span>{String(activeScene + 1).padStart(2, "0")} / 04 · {activeHero.kicker}</span>
+                <strong>{activeHero.title}</strong>
+                <p>{activeHero.copy}</p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+          <div className="still-about-hero-controls" aria-label="Story scene controls">
+            <button type="button" onClick={() => showScene(activeScene - 1)} aria-label="Previous story scene"><ChevronLeft size={18} /></button>
+            <div className="still-about-hero-dots">
+              {heroScenes.map((scene, index) => (
+                <button key={scene.kicker} type="button" onClick={() => showScene(index)} aria-label={"Show scene " + (index + 1) + ": " + scene.kicker} aria-pressed={activeScene === index} className={activeScene === index ? "is-active" : ""} />
+              ))}
+            </div>
+            <button type="button" onClick={() => showScene(activeScene + 1)} aria-label="Next story scene"><ChevronRight size={18} /></button>
+          </div>
+        </div>
+        <span className="still-about-hero-index" aria-hidden="true">01 — 04</span>
+      </section>
+
+      <section className="still-about-intro">
+        <div><p className="still-about-eyebrow">A MORE CONSIDERED GUEST JOURNEY</p><h2>Good stays begin with <em>good information.</em></h2></div>
+        <p>This hospitality website brings the practical parts of planning a stay into one clear experience: room discovery, date selection, reservation details and a direct way to contact the property. The information shown across this portfolio demonstration is illustrative until replaced with verified client content.</p>
+      </section>
+
+      <section className="still-about-journey" aria-labelledby="about-journey-title">
+        <header className="still-about-section-heading">
+          <p className="still-about-eyebrow">FROM DISCOVERY TO ARRIVAL</p>
+          <h2 id="about-journey-title">A stay, <em>step by step.</em></h2>
+          <p>Each step connects to an existing part of the guest website.</p>
+        </header>
+        <div className="still-about-journey-grid">
+          {journey.map((step) => (
+            <article className="still-about-journey-card" key={step.number}>
+              <div className="still-about-step-top"><span>{step.number}</span><step.icon size={21} aria-hidden="true" /></div>
+              <h3>{step.title}</h3><p>{step.copy}</p>
+              <Link href={step.href}>{step.action} <ArrowUpRight size={13} aria-hidden="true" /></Link>
+            </article>
+          ))}
         </div>
       </section>
-      
-      <HeroCarousel />
-      <section className="mx-auto max-w-5xl px-5 py-14 text-center"><p className="text-xs font-semibold uppercase tracking-[0.25em] text-teal-700">The property story</p><h2 className="mt-3 text-3xl font-bold text-slate-900">{editableContent.aboutTitle || "A story shaped by the sea"}</h2><p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-slate-600">{editableContent.aboutIntroduction || "This single-property hospitality experience is shaped around thoughtful design, warm service and a strong connection to its surroundings."}</p><p className="mx-auto mt-4 max-w-3xl text-xs leading-6 text-slate-500">Demonstration content: property history, milestones, services, awards and experience descriptions are illustrative examples. Replace them with verified property information before launch.</p></section>
-      <VerticalTimeline items={editableContent.aboutMilestones} />
-      <StoryChapters />
-      <ValuesSection />
-      <HighlightsSection />
-      <FinalQuote />
+
+      <section className="still-about-chapters" aria-labelledby="about-chapters-title">
+        <header className="still-about-section-heading">
+          <p className="still-about-eyebrow">THE STILL / SOLA APPROACH</p>
+          <h2 id="about-chapters-title">A story told through <em>the details.</em></h2>
+          <p>Explore the guest-facing parts of the property experience, with room to replace every sample image and description with verified client content.</p>
+        </header>
+        <div className="still-about-chapters-grid">
+          {storyChapters.map((chapter, index) => (
+            <motion.article key={chapter.number} className="still-about-chapter-card" initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.55, delay: index * 0.08 }}>
+              <div className="still-about-chapter-image">
+                <Image src={chapter.image} alt={chapter.alt} fill sizes="(max-width: 760px) 88vw, 32vw" className="object-cover" />
+                <span>{chapter.number}</span>
+              </div>
+              <div className="still-about-chapter-copy">
+                <p className="still-about-eyebrow">{chapter.label}</p>
+                <h3>{chapter.title}</h3>
+                <p>{chapter.copy}</p>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </section>
+
+      <section className="still-about-story">
+        <div className="still-about-story-image"><Image src="/images/about/first-stone.jpg" alt="A detail from the hospitality design showcase" fill sizes="(max-width: 820px) 100vw, 46vw" className="object-cover" /></div>
+        <div className="still-about-story-copy">
+          <p className="still-about-eyebrow">THE DETAILS THAT MATTER</p>
+          <h2>Designed around the <em>way guests choose.</em></h2>
+          <p>Room pages bring together the images, capacity, amenities, rate and availability information a guest needs before continuing to booking. Property settings control public contact details, arrival information, policies and optional services.</p>
+          <div className="still-about-facts">
+            <div><BedDouble size={17} /><span>Room information</span></div>
+            <div><CalendarDays size={17} /><span>Stay dates & guests</span></div>
+            <div><Clock3 size={17} /><span>Arrival details</span></div>
+            <div><CheckCircle2 size={17} /><span>Reservation summary</span></div>
+          </div>
+          <Link href="/rooms" className="still-about-text-link">VIEW THE ROOM COLLECTION <ArrowUpRight size={14} aria-hidden="true" /></Link>
+        </div>
+      </section>
+
+      <section className="still-about-values" aria-labelledby="about-values-title">
+        <header className="still-about-section-heading">
+          <p className="still-about-eyebrow">GOOD INFORMATION / BETTER STAYS</p>
+          <h2 id="about-values-title">The essentials, <em>thoughtfully arranged.</em></h2>
+          <p>These principles describe the guest experience demonstrated by this single-property website template.</p>
+        </header>
+        <div className="still-about-values-grid">
+          {values.map((value, index) => {
+            const Icon = value.icon;
+            return (
+              <motion.article key={value.title} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.45, delay: index * 0.08 }} className="still-about-value-card">
+                <span className="still-about-value-icon"><Icon size={20} aria-hidden="true" /></span>
+                <h3>{value.title}</h3>
+                <p>{value.copy}</p>
+              </motion.article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="still-about-highlights" aria-labelledby="about-highlights-title">
+        <div className="still-about-highlights-heading">
+          <div>
+            <p className="still-about-eyebrow">A CLEARER GUEST JOURNEY</p>
+            <h2 id="about-highlights-title">Every step, <em>connected.</em></h2>
+          </div>
+          <span>SWIPE TO EXPLORE <ArrowRight size={14} aria-hidden="true" /></span>
+        </div>
+        <div className="still-about-highlights-track">
+          {highlights.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <article className="still-about-highlight-card" key={item.title}>
+                <span className="still-about-highlight-index">0{index + 1}</span>
+                <Icon size={22} aria-hidden="true" />
+                <h3>{item.title}</h3>
+                <p>{item.copy}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="still-about-timeline" aria-labelledby="about-timeline-title">
+        <header className="still-about-section-heading">
+          <p className="still-about-eyebrow">PROPERTY / EDITABLE CONTENT</p>
+          <h2 id="about-timeline-title">{hasTimeline ? "The property " : "The guest "}<em>{hasTimeline ? "timeline." : "essentials."}</em></h2>
+          <p>{hasTimeline ? "Milestones below are managed in Property Settings and should describe verified property information." : "The starting points guests can explore now. Add verified property milestones from the admin workspace when ready."}</p>
+        </header>
+        {hasTimeline ? (
+          <ol className="still-about-timeline-list">
+            {profile.aboutMilestones.map((item, index) => <li key={item.year + "-" + index}><span>{item.year}</span><p>{item.event}</p></li>)}
+          </ol>
+        ) : (
+          <div className="still-about-timeline-empty"><p>No property milestones have been added yet.</p><span>Use Property Settings → About page content to publish a verified timeline.</span></div>
+        )}
+      </section>
+
+      <section className="still-about-cta">
+        <div><p className="still-about-eyebrow">YOUR NEXT STEP / THE ROOM COLLECTION</p><h2>Make room for <em>a little wonder.</em></h2><p>Explore the available rooms, then choose the dates and details that work for your stay.</p></div>
+        <div className="still-about-cta-actions">
+          <Link href="/rooms" className="still-about-cta-button">EXPLORE ROOMS <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          <Link href="/contact" className="still-about-cta-secondary">HAVE A QUESTION? CONTACT US</Link>
+        </div>
+      </section>
+
+      <p className="still-about-disclaimer">PORTFOLIO DEMONSTRATION — property profile, imagery and sample content are illustrative. Replace them with verified information before using this template for a real property.</p>
     </div>
   );
 }

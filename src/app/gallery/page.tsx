@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X, ImageIcon } from "lucide-react";
 
@@ -28,7 +29,7 @@ export default function GalleryPage() {
         if (Array.isArray(data)) {
           // If viewing all, sort featured first
           const sorted = category === "all"
-            ? [...data].sort((a, b) => (a.category === "featured" ? -1 : 1))
+            ? [...data].sort((a, b) => Number(b.category === "featured") - Number(a.category === "featured"))
             : data;
           setImages(sorted);
         }
@@ -38,8 +39,8 @@ export default function GalleryPage() {
   };
 
   useEffect(() => {
-    fetchImages("featured"); // default to Featured
-    setPage(1);
+    const task = window.setTimeout(() => fetchImages("featured"), 0); // default to Featured
+    return () => window.clearTimeout(task);
   }, []);
 
   const handleTabChange = (tab: string) => {
@@ -52,8 +53,8 @@ export default function GalleryPage() {
   const paginatedImages = images.slice((page - 1) * limit, page * limit);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-teal-50/20 py-16">
-      <div className="max-w-7xl mx-auto px-4">
+    <div className="still-gallery-page min-h-screen py-16">
+      <div className="still-gallery-inner max-w-7xl mx-auto px-4">
         <motion.h1
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -68,7 +69,8 @@ export default function GalleryPage() {
             <button
               key={tab}
               onClick={() => handleTabChange(tab)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition ${
+              aria-pressed={activeCategory === tab}
+              className={`still-gallery-filter px-4 py-2 rounded-full text-sm font-medium transition ${
                 activeCategory === tab
                   ? "bg-teal-500 text-white shadow-md"
                   : "bg-white/70 text-gray-600 hover:bg-teal-50 border border-gray-200"
@@ -80,15 +82,15 @@ export default function GalleryPage() {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="still-gallery-skeleton-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" role="status" aria-label="Loading gallery images" aria-busy="true">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="bg-white/40 backdrop-blur-md border border-white/60 rounded-2xl h-48 animate-pulse"
-              >
-                <div className="h-full bg-gradient-to-r from-teal-100/50 via-white/50 to-teal-100/50 animate-shimmer" />
+              <div className="still-gallery-skeleton-card" key={i}>
+                <span className="media" />
+                <span className="line wide" />
+                <span className="line" />
               </div>
             ))}
+            <span className="sr-only">Loading property gallery…</span>
           </div>
         ) : images.length === 0 ? (
           <motion.div
@@ -97,7 +99,9 @@ export default function GalleryPage() {
             className="text-center py-20 bg-white/50 backdrop-blur-lg rounded-3xl border border-white/80"
           >
             <ImageIcon className="w-12 h-12 text-teal-300 mx-auto mb-4" />
-            <p className="text-gray-500 text-lg">No images yet in this category.</p>
+            <p className="text-gray-500 text-lg">No images have been added to this collection yet.</p>
+            <p className="mt-2 text-sm text-gray-500">Explore the active rooms while the property gallery is being prepared.</p>
+            <Link href="/rooms" className="still-gallery-empty-link">EXPLORE THE ROOMS <ChevronRight size={14} aria-hidden="true" /></Link>
           </motion.div>
         ) : (
           <>

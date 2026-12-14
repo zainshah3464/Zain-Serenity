@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import dbConnect from "@/lib/dbConnect";
-import Booking, { type BookingStatus } from "@/models/Booking";
+import Booking, { type BookingStatus, type IBooking } from "@/models/Booking";
 import Room from "@/models/Room";
 import User from "@/models/User";
 import { getServerSession } from "next-auth";
@@ -125,13 +125,13 @@ export async function PATCH(
       if (!roomState || roomState.status !== "active" || openTask) return NextResponse.json({ error: "Room is not ready for check-in. Complete housekeeping and maintenance first." }, { status: 409 });
     }
   }
-  const updateFields: Record<string, unknown> = { status };
+  const updateFields: Partial<Pick<IBooking, "status" | "checkedInAt" | "checkedOutAt" | "noShowAt">> = { status };
   if (status === "checked_in") updateFields.checkedInAt = new Date();
   if (status === "checked_out") updateFields.checkedOutAt = new Date();
   if (status === "no_show") updateFields.noShowAt = new Date();
   const updateResult = await Booking.collection.updateOne(
-    { _id: new mongoose.Types.ObjectId(id), status: { $in: allowedFrom[status] } } as any,
-    { $set: updateFields as any },
+    { _id: new mongoose.Types.ObjectId(id), status: { $in: allowedFrom[status] } },
+    { $set: updateFields },
   );
   const updatedBooking = updateResult.matchedCount ? await Booking.findById(id) : null;
   if (!updatedBooking) {

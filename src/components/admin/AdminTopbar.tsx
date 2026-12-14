@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
+import type { Session } from "next-auth";
 import { signOut } from "next-auth/react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Bell,
@@ -13,9 +15,13 @@ import {
   Menu,
   LayoutDashboard,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
+
+interface DashboardNotificationResponse {
+  recentBookings?: { _id: string; status: string; guestName?: string; roomName?: string; checkIn: string }[];
+  todayCheckins?: number;
+}
 
 interface NotificationItem {
   _id: string;
@@ -29,7 +35,7 @@ export default function AdminTopbar({
   user,
   onToggleSidebar,
 }: {
-  user: any;
+  user: Session["user"];
   onToggleSidebar?: () => void;
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
@@ -37,7 +43,6 @@ export default function AdminTopbar({
   const [currentTime, setCurrentTime] = useState(new Date());
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const router = useRouter();
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -49,20 +54,20 @@ export default function AdminTopbar({
       try {
         const res = await fetch("/api/admin/dashboard?range=7d");
         if (!res.ok) return;
-        const data = await res.json();
+        const data = await res.json() as DashboardNotificationResponse;
 
         const items: NotificationItem[] = [];
 
         if (data.recentBookings) {
           data.recentBookings
-            .filter((b: any) => b.status === "pending")
-            .forEach((b: any) => {
+            .filter((booking) => booking.status === "pending")
+            .forEach((booking) => {
               items.push({
-                _id: b._id,
+                _id: booking._id,
                 type: "booking_pending",
-                guestName: b.guestName,
-                roomName: b.roomName,
-                checkIn: b.checkIn,
+                guestName: booking.guestName || "Guest",
+                roomName: booking.roomName || "Room details unavailable",
+                checkIn: booking.checkIn,
               });
             });
         }
@@ -116,8 +121,8 @@ export default function AdminTopbar({
         )}
 
         <div className="still-topbar-brand flex flex-col justify-center">
-          <img src="/brand/still-horizontal-light.svg" alt="Zain's Serenity" className="still-topbar-logo still-logo-light" />
-          <img src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" className="still-topbar-logo still-logo-dark" />
+          <Image src="/brand/still-horizontal-light.svg" alt="Zain's Serenity" width={180} height={54} unoptimized className="still-topbar-logo still-logo-light" />
+          <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" width={180} height={54} unoptimized className="still-topbar-logo still-logo-dark" />
           <span className="still-topbar-label">PROPERTY OPERATIONS</span>
         </div>
 
@@ -131,12 +136,15 @@ export default function AdminTopbar({
 
       {/* Right section */}
       <div className="flex items-center gap-2 sm:gap-3">
+        <ThemeToggle className="still-admin-theme-control" />
         {/* Notifications */}
         <div className="relative">
           <motion.button
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={() => setNotifOpen(!notifOpen)}
+            aria-label="Open notifications"
+            aria-expanded={notifOpen}
             className="relative text-slate-600 hover:text-cyan-700 p-1.5 sm:p-2 rounded-full bg-white/70 backdrop-blur-sm border border-cyan-100/60 transition hover:bg-cyan-50"
           >
             <Bell size={18} className="sm:w-5 sm:h-5" />
@@ -157,7 +165,7 @@ export default function AdminTopbar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-2 w-80 sm:w-96 bg-white/95 backdrop-blur-xl border border-cyan-100/60 rounded-2xl shadow-xl shadow-cyan-100/30 z-50 overflow-hidden"
+                className="admin-topbar-popover absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] bg-white/95 backdrop-blur-xl border border-cyan-100/60 rounded-2xl shadow-xl shadow-cyan-100/30 z-50 overflow-hidden"
               >
                 <div className="px-4 py-3 border-b border-cyan-100/50 flex items-center justify-between">
                   <p className="text-sm font-semibold text-slate-800">Notifications</p>
@@ -229,6 +237,8 @@ export default function AdminTopbar({
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => setProfileOpen(!profileOpen)}
+            aria-label="Open account menu"
+            aria-expanded={profileOpen}
             className="flex items-center gap-1.5 sm:gap-2 bg-white/70 backdrop-blur-sm border border-cyan-100/60 px-2 sm:px-3 py-1.5 sm:py-2 rounded-full hover:bg-white/90 transition shadow-sm"
           >
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-cyan-600 to-cyan-400 flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-inner">
@@ -247,7 +257,7 @@ export default function AdminTopbar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-2 w-48 sm:w-56 bg-white/95 backdrop-blur-xl border border-cyan-100/60 rounded-2xl shadow-xl shadow-cyan-100/30 z-50 overflow-hidden"
+                className="admin-topbar-popover absolute right-0 mt-2 w-48 sm:w-56 max-w-[calc(100vw-24px)] bg-white/95 backdrop-blur-xl border border-cyan-100/60 rounded-2xl shadow-xl shadow-cyan-100/30 z-50 overflow-hidden"
               >
                 <div className="px-4 py-3 border-b border-cyan-100/50">
                   <p className="text-sm font-semibold text-slate-800">{user?.name}</p>

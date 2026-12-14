@@ -31,18 +31,18 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-teal-50/20 flex items-center justify-center py-12 px-4">
+    <div className="still-auth-page still-auth-recovery min-h-screen flex items-center justify-center py-12 px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-xl"
+        className="still-auth-card w-full max-w-md rounded-3xl p-8"
       >
         <Link href="/login" className="inline-flex items-center gap-1 text-sm text-teal-600 hover:text-teal-800 mb-4 transition">
           <ArrowLeft size={16} /> Back to login
         </Link>
         <h1 className="text-3xl font-bold text-gray-800 mb-2">Forgot Password?</h1>
-        <p className="text-gray-500 mb-6">No worries, we'll send you a reset link.</p>
+        <p className="text-gray-500 mb-6">No worries, we&apos;ll send you a reset link.</p>
 
         <AnimatePresence>
           {message && (

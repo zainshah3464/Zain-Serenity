@@ -2,6 +2,8 @@
 import { signIn, useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 
@@ -42,28 +44,38 @@ export default function AdminLoginPage() {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <Loader2 className="w-8 h-8 text-cyan-600 animate-spin" />
+      <div className="still-admin-auth min-h-screen flex items-center justify-center p-5">
+        <div className="still-admin-auth-card w-full max-w-md" role="status" aria-busy="true" aria-label="Preparing secure admin sign in">
+          <span className="still-auth-skeleton still-auth-skeleton-kicker" />
+          <span className="still-auth-skeleton still-auth-skeleton-title" />
+          <span className="still-auth-skeleton still-auth-skeleton-copy" />
+          <span className="still-auth-skeleton still-auth-skeleton-field" />
+          <span className="still-auth-skeleton still-auth-skeleton-field" />
+          <span className="still-auth-skeleton still-auth-skeleton-action" />
+          <span className="sr-only">Preparing admin sign in…</span>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="still-admin-auth min-h-screen bg-gradient-to-br from-white via-cyan-50/20 to-white flex items-center justify-center py-12 px-4">
+    <div className="still-admin-auth min-h-screen flex items-center justify-center py-12 px-4">
+      <div className="still-admin-auth-theme"><ThemeToggle /></div>
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-xl"
+        className="still-admin-auth-card w-full max-w-md"
       >
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800">Admin Login</h1>
-          <p className="text-gray-500 mt-2">Secure access for panel management</p>
+          <p className="still-auth-eyebrow">STILL / PROPERTY OPERATIONS</p><h1 className="still-auth-title">Welcome back.</h1>
+          <p className="still-auth-description">Sign in to manage reservations, rooms and guest operations.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="relative group">
             <label
+              htmlFor="admin-email"
               className={`absolute left-10 transition-all duration-200 pointer-events-none ${
                 focusedField === "email" || email
                   ? "-top-3 text-xs text-cyan-600 bg-white/80 px-1 rounded"
@@ -74,18 +86,21 @@ export default function AdminLoginPage() {
             </label>
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-600 w-5 h-5" />
             <input
+              id="admin-email"
               type="email"
+              autoComplete="username"
               required
               value={email}
               onFocus={() => setFocusedField("email")}
               onBlur={() => setFocusedField(null)}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full pl-10 pr-4 py-3.5 bg-white/80 border border-gray-200 rounded-xl focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 text-gray-700"
+              className="still-admin-auth-input w-full pl-10 pr-4 py-3.5 rounded-xl"
             />
           </div>
 
           <div className="relative group">
             <label
+              htmlFor="admin-password"
               className={`absolute left-10 transition-all duration-200 pointer-events-none ${
                 focusedField === "password" || password
                   ? "-top-3 text-xs text-cyan-600 bg-white/80 px-1 rounded"
@@ -96,19 +111,22 @@ export default function AdminLoginPage() {
             </label>
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-600 w-5 h-5" />
             <input
+              id="admin-password"
               type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
               required
               value={password}
               onFocus={() => setFocusedField("password")}
               onBlur={() => setFocusedField(null)}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-10 pr-12 py-3.5 bg-white/80 border border-gray-200 rounded-xl focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 text-gray-700"
+              className="still-admin-auth-input w-full pl-10 pr-12 py-3.5 rounded-xl"
             />
             <motion.button
               whileTap={{ scale: 0.9 }}
               type="button"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-cyan-600"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </motion.button>
@@ -132,12 +150,13 @@ export default function AdminLoginPage() {
             whileTap={{ scale: 0.99 }}
             type="submit"
             disabled={loading}
-            className="w-full bg-cyan-600 hover:bg-cyan-700 disabled:opacity-60 text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition shadow-md"
+            className="still-admin-auth-submit w-full py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition"
           >
             {loading ? <Loader2 size={20} className="animate-spin" /> : null}
             {loading ? "Signing in..." : "Sign In"}
           </motion.button>
         </form>
+      <p className="still-admin-auth-foot"><Link href="/">Return to the guest website <span aria-hidden="true">↗</span></Link></p>
       </motion.div>
     </div>
   );

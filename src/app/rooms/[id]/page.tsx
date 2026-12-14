@@ -5,6 +5,7 @@ import User from "@/models/User";
 import Booking from "@/models/Booking";
 import mongoose from "mongoose";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds } from "@/lib/propertyTime";
 import { expireStalePendingBookings } from "@/lib/checkAvailability";
@@ -16,7 +17,7 @@ async function getRoom(id: string) {
   const room = await Room.findOne({ _id: id, status: "active" })
     .select("name description price image images capacity amenities isFeatured isNewRoom view rating roomType bedType size discount")
     .lean();
-  if (!room) return null;
+  if (!room) notFound();
   const plain = JSON.parse(JSON.stringify(room));
   plain.isNew = plain.isNewRoom;
   delete plain.isNewRoom;
@@ -87,13 +88,7 @@ export default async function RoomDetailPage({
 }) {
   const { id } = await params;
   const room = await getRoom(id);
-  if (!room) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white via-teal-50/20 to-white">
-        <p className="text-gray-500 text-xl">Room not found or currently unavailable.</p>
-      </div>
-    );
-  }
+  if (!room) notFound();
   const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone currency").lean();
   const propertyTimezone = propertySettings?.timezone || "Indian/Mauritius";
   const propertyCurrency = propertySettings?.currency || "USD";

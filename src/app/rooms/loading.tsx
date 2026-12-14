@@ -1,5 +1,5 @@
-import RoomsPageSkeleton from "@/components/RoomsPageSkeleton";
+import PublicPageSkeleton from "@/components/PublicPageSkeleton";
 
 export default function Loading() {
-  return <RoomsPageSkeleton />;
+  return <PublicPageSkeleton variant="rooms" />;
 }

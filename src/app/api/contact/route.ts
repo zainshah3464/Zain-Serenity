@@ -1,16 +1,10 @@
 import { NextResponse } from "next/server";
 import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
-import { getEmailWrapper, styledButton, styledDivider } from "@/lib/emailTemplates";
 import { rateLimit } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/requestIp";
 import dbConnect from "@/lib/dbConnect";
 import Enquiry from "@/models/Enquiry";
 
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[character] || character);
-}
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);

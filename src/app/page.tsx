@@ -31,8 +31,8 @@ export default async function HomePage() {
     const blockedRoomSet = new Set(blockedRoomIds.map(String));
     const rawRooms = await Room.find({ status: "active", isFeatured: true }).sort({ createdAt: -1 }).lean();
     rooms = rawRooms
-      .filter((room: any) => !blockedRoomSet.has(room._id.toString()))
-      .map((room: any) => ({
+      .filter((room) => !blockedRoomSet.has(room._id.toString()))
+      .map((room) => ({
         _id: room._id.toString(),
         name: room.name,
         price: room.price,
