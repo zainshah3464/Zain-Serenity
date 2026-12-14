@@ -194,7 +194,6 @@ export default function RoomDetailContent({
   if (staySearch?.checkIn) bookingParams.set("checkIn", staySearch.checkIn);
   if (staySearch?.checkOut) bookingParams.set("checkOut", staySearch.checkOut);
   if (staySearch?.guests) bookingParams.set("guests", staySearch.guests);
-  const bookingHref = "";
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [readMoreOpen, setReadMoreOpen] = useState(false);
