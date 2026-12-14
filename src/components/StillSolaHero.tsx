@@ -4,21 +4,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Pause, Play, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import SearchBar from "@/components/SearchBar";
 
 const scenes = [
-  { title: "Aerial Awakening", copy: "Drone cameras rise over Crystal Cove: turquoise shallows, volcanic cliffs and a sky that never ends.", start: 0, end: 7 },
-  { title: "Rush of the Waves", copy: "Water bikes carve white arcs across the lagoon — pure energy with a backdrop of paradise.", start: 7, end: 13 },
-  { title: "Sky Symphony", copy: "A choreographed drone show lights up the ocean sky, where technology dances with the sea breeze.", start: 13, end: 19 },
-  { title: "Beneath the Surface", copy: "Coral gardens, shimmering schools of fish and clear water reveal another world below.", start: 19, end: 25 },
-  { title: "Poolside Stillness", copy: "Infinity edges melt into the horizon while palm shadows drift across the water.", start: 25, end: 31 },
-  { title: "A Table by the Sea", copy: "Candlelight, sea spray and dishes shaped by the local harvest make dinner a slow ritual.", start: 31, end: 37 },
-  { title: "The Art of the Stay", copy: "Sunlit suites and thoughtful details make space for a quieter kind of luxury.", start: 37, end: 43 },
-  { title: "The Estate", copy: "Water villas, winding pathways and pavilions sit gently within the landscape.", start: 43, end: 49 },
-  { title: "Endless Horizon", copy: "From cliff-top sunsets to sweeping tropical canopies, the panorama never stops.", start: 49, end: 56 },
-  { title: "Golden Hour", copy: "The last light turns the sky to amber as the cove settles into twilight.", start: 56, end: 63 },
-  { title: "Arrival to Remember", copy: "A considered arrival begins a journey into timeless calm.", start: 63, end: 70 },
-  { title: "Forever Zain’s Serenity", copy: "A story of nature, design and hospitality — waiting for your own chapter.", start: 70, end: 80 },
+  { title: "A place to pause", copy: "Explore the property profile, its room collection and the guest information that brings the stay together.", start: 0, end: 7 },
+  { title: "Find your room", copy: "Compare active room options by nightly rate, guest capacity, amenities and the details that matter.", start: 7, end: 13 },
+  { title: "The room details", copy: "Open a room profile to explore its gallery, features, capacity and practical information before you book.", start: 13, end: 19 },
+  { title: "Choose your dates", copy: "Search with your check-in, check-out and guest count to find the right room for your stay.", start: 19, end: 25 },
+  { title: "A clear reservation", copy: "Review your guest details, selected dates and price breakdown before sending a booking request.", start: 25, end: 31 },
+  { title: "A considered arrival", copy: "Keep the property address, check-in details and arrival notes close as your stay approaches.", start: 31, end: 37 },
+  { title: "Guest support", copy: "Send a question through the contact page and keep reservation conversations connected to your booking.", start: 37, end: 43 },
+  { title: "Your guest account", copy: "Sign in to revisit your reservations and keep your guest details together in one place.", start: 43, end: 49 },
+  { title: "A closer look", copy: "Browse the gallery for a visual overview of the rooms, spaces and property details.", start: 49, end: 56 },
+  { title: "Stay informed", copy: "Check your booking status and review the reservation information available to your account.", start: 56, end: 63 },
+  { title: "A helpful property team", copy: "Property information and guest messages make it easier to get the details you need before arrival.", start: 63, end: 70 },
+  { title: "Your next chapter", copy: "When you are ready, choose a room, select your stay dates and start a reservation.", start: 70, end: 80 },
 ];
 
 export default function StillSolaHero() {
@@ -27,6 +28,24 @@ export default function StillSolaHero() {
   const [activeScene, setActiveScene] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [propertyHero, setPropertyHero] = useState<{ title: string; description: string } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/property-settings", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Hero settings unavailable");
+        return response.json();
+      })
+      .then((settings) => {
+        setPropertyHero({
+          title: typeof settings.heroTitle === "string" ? settings.heroTitle.trim() : "",
+          description: typeof settings.heroDescription === "string" ? settings.heroDescription.trim() : "",
+        });
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   const loadAndPlay = useCallback(async () => {
     const video = videoRef.current;
@@ -102,12 +121,19 @@ export default function StillSolaHero() {
     }
   };
 
-  const scene = scenes[activeScene];
+  const baseScene = scenes[activeScene];
+  const scene = activeScene === 0 && propertyHero
+    ? {
+        ...baseScene,
+        title: propertyHero.title || baseScene.title,
+        copy: propertyHero.description || baseScene.copy,
+      }
+    : baseScene;
 
   return (
     <section ref={rootRef} className="hero" id="topHero" aria-label="Zain's Serenity introduction">
       <div className="hero-media">
-        <img className="hero-poster" src="/images/hero-fallback.jpg" alt="" fetchPriority="high" />
+        <Image className="hero-poster" src="/images/hero-fallback.jpg" alt="" fill priority sizes="100vw" unoptimized />
         <video
           ref={videoRef}
           data-src="/videos/hero-video.mp4"

@@ -4,7 +4,6 @@ import { parseBookingDate, validateBookingInput } from "../src/lib/bookingValida
 import { hashAuthToken } from "../src/lib/authTokens.ts";
 
 const today = new Date();
-const todayString = today.toISOString().slice(0, 10);
 const tomorrow = new Date(today.getTime() + 86_400_000).toISOString().slice(0, 10);
 const dayAfter = new Date(today.getTime() + 2 * 86_400_000).toISOString().slice(0, 10);
 

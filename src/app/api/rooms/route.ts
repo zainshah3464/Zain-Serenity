@@ -34,7 +34,7 @@ export async function GET(req: Request) {
 
   await dbConnect();
   await expireStalePendingBookings();
-  const filter: Record<string, any> = { status: "active" };
+  const filter: Record<string, unknown> = { status: "active" };
   const housekeepingBlockedIds = await HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
   const blockedIds = new Set(housekeepingBlockedIds.filter((id): id is string => typeof id === "string" && mongoose.isValidObjectId(id)));
   if (featured === "true") filter.isFeatured = true;

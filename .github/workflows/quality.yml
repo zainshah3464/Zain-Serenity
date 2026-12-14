@@ -50,9 +50,8 @@ jobs:
         run: npm test
       - name: Type check
         run: npm run typecheck
-      - name: ESLint audit (non-blocking baseline)
-        run: npm run lint
-        continue-on-error: true
+      - name: ESLint (blocking, zero warnings)
+        run: npm run lint -- --max-warnings=0
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
       - name: Production build

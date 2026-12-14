@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
@@ -18,23 +19,22 @@ export default function Navbar() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const [isHero, setIsHero] = useState(pathname === "/");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [menuState, setMenuState] = useState({ path: pathname, open: false });
+  const [profileState, setProfileState] = useState({ path: pathname, open: false });
+  const menuOpen = menuState.path === pathname && menuState.open;
+  const profileOpen = profileState.path === pathname && profileState.open;
+  const setMenuOpen = useCallback((next: boolean | ((current: boolean) => boolean)) => setMenuState((current) => ({ path: pathname, open: typeof next === "function" ? next(current.path === pathname && current.open) : next })), [pathname]);
+  const setProfileOpen = useCallback((next: boolean | ((current: boolean) => boolean)) => setProfileState((current) => ({ path: pathname, open: typeof next === "function" ? next(current.path === pathname && current.open) : next })), [pathname]);
 
   const syncHeader = useCallback(() => {
     setIsHero(pathname === "/" && window.scrollY < Math.max(420, window.innerHeight * 0.68));
   }, [pathname]);
 
   useEffect(() => {
-    syncHeader();
+    const frame = window.requestAnimationFrame(syncHeader);
     window.addEventListener("scroll", syncHeader, { passive: true });
-    return () => window.removeEventListener("scroll", syncHeader);
+    return () => { window.cancelAnimationFrame(frame); window.removeEventListener("scroll", syncHeader); };
   }, [syncHeader]);
-
-  useEffect(() => {
-    setMenuOpen(false);
-    setProfileOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -45,7 +45,7 @@ export default function Navbar() {
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, []);
+  }, [setMenuOpen, setProfileOpen]);
 
   const initial = session?.user?.name?.charAt(0)?.toUpperCase()
     || session?.user?.email?.charAt(0)?.toUpperCase() || "G";
@@ -55,10 +55,10 @@ export default function Navbar() {
       <div className="header-inner">
         <Link href="/" className="brand" aria-label="Zain's Serenity home">
           <span className="brand-symbol">
-            <img src="/brand/favicon-dark.svg" alt="" width="48" height="48" fetchPriority="high" />
+            <Image src="/brand/favicon-dark.svg" alt="" width={48} height={48} priority unoptimized />
           </span>
           <span className="brand-word">
-            <strong>Zain's Serenity</strong>
+            <strong>Zain&apos;s Serenity</strong>
             <small>STILL · HOSPITALITY / STAYS</small>
           </span>
         </Link>
@@ -72,7 +72,7 @@ export default function Navbar() {
         </nav>
 
         <div className="header-actions">
-          <Link href="/booking" className="btn btn--volt btn--small header-book-link">BOOK A STAY <span aria-hidden="true">↗</span></Link>
+          <Link href="/rooms" className="btn btn--volt btn--small header-book-link">FIND A ROOM <span aria-hidden="true">↗</span></Link>
           <ThemeToggle className="theme-toggle" />
           {session?.user ? (
             <div className="profile-wrap">
@@ -111,7 +111,7 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Link href="/booking" className="mobile-book-link">BOOK A STAY ↗</Link>
+          <Link href="/rooms" className="mobile-book-link">FIND A ROOM ↗</Link>
           {session?.user ? (
             <>
               <Link href="/my-bookings">MY BOOKINGS</Link>

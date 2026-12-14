@@ -1,12 +1,92 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import BookingMessages from "@/components/BookingMessages";
-import { MessageCircle, Search } from "lucide-react";
-type Booking={_id:string;roomName:string;userEmail:string;status:string;checkIn:string;checkOut:string};
-export default function MessagesPage(){
- const [items,setItems]=useState<Booking[]>([]);const [selected,setSelected]=useState("");const [q,setQ]=useState("");const [loading,setLoading]=useState(true);
- useEffect(()=>{void fetch("/api/bookings",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then((rows:Booking[])=>{setItems(Array.isArray(rows)?rows:[]);if(rows?.length)setSelected(rows[0]._id);}).finally(()=>setLoading(false));},[]);
- const filtered=items.filter(x=>(x.roomName+" "+x.userEmail+" "+x._id).toLowerCase().includes(q.toLowerCase()));
- const current=items.find(x=>x._id===selected);
- return <div className="space-y-6"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-cyan-700">Guest communications</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-bold"><MessageCircle/> Booking inbox</h1><p className="mt-1 text-sm text-slate-500">Private conversations stay attached to their reservation.</p></div><div className="grid gap-4 lg:grid-cols-[minmax(260px,340px)_1fr]"><section className="overflow-hidden rounded-2xl border border-cyan-100 bg-white"><div className="flex items-center gap-2 border-b border-slate-100 p-3"><Search size={16} className="text-slate-400"/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Find guest, room or booking" className="w-full text-sm outline-none"/></div><div className="max-h-[70vh] overflow-y-auto">{filtered.map(item=><button key={item._id} onClick={()=>setSelected(item._id)} className={"block w-full border-b border-slate-100 p-4 text-left hover:bg-cyan-50 "+(selected===item._id?"bg-cyan-50":"")}><p className="font-semibold text-slate-900">{item.roomName}</p><p className="mt-1 truncate text-xs text-slate-500">{item.userEmail}</p><p className="mt-1 text-[11px] text-slate-400">{item._id.slice(-8)} · {item.status}</p></button>)}{!loading&&!filtered.length&&<p className="p-6 text-sm text-slate-500">No bookings found.</p>}</div></section><div>{current?<BookingMessages bookingId={current._id} admin/>:<div className="rounded-2xl border border-dashed p-12 text-center text-sm text-slate-500">{loading?"Loading bookings…":"Select a booking to open its conversation."}</div>}</div></div></div>;
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import { MessageCircle, Search, RefreshCw } from "lucide-react";
+
+type Booking = {
+  _id: string;
+  roomName: string;
+  userEmail: string;
+  status: string;
+  checkIn: string;
+  checkOut: string;
+};
+
+export default function MessagesPage() {
+  const [items, setItems] = useState<Booking[]>([]);
+  const [selected, setSelected] = useState("");
+  const [q, setQ] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/bookings", { cache: "no-store" });
+      if (!response.ok) throw new Error("Unable to load booking conversations.");
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("The booking inbox returned an invalid response.");
+      setItems(rows);
+      setSelected((current) => current && rows.some((row: Booking) => row._id === current) ? current : rows[0]?._id || "");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to load booking conversations.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { const task = window.setTimeout(() => void load(), 0); return () => window.clearTimeout(task); }, []);
+
+  const filtered = items.filter((item) =>
+    (item.roomName + " " + item.userEmail + " " + item._id).toLowerCase().includes(q.toLowerCase())
+  );
+  const current = items.find((item) => item._id === selected);
+
+  if (loading) return <AdminPageSkeleton />;
+  if (error && !items.length) {
+    return (
+      <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">GUEST OPERATIONS / MESSAGES</p>
+        <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Booking inbox unavailable</h1>
+        <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
+        <button type="button" onClick={() => void load()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
+      </section>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error} <button type="button" onClick={() => void load()} className="ml-2 font-semibold underline">Retry</button></p>}
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[.2em] text-cyan-700">Guest communications</p>
+        <h1 className="mt-1 flex items-center gap-2 text-3xl font-bold"><MessageCircle/> Booking inbox</h1>
+        <p className="mt-1 text-sm text-slate-500">Private conversations stay attached to their reservation.</p>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(260px,340px)_1fr]">
+        <section className="overflow-hidden rounded-2xl border border-cyan-100 bg-white">
+          <div className="flex items-center gap-2 border-b border-slate-100 p-3">
+            <Search size={16} className="text-slate-400"/>
+            <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Find guest, room or booking" className="w-full min-w-0 text-sm outline-none"/>
+            <button type="button" aria-label="Refresh booking inbox" onClick={() => void load()} className="rounded-lg border border-slate-200 p-2"><RefreshCw size={15}/></button>
+          </div>
+          <div className="max-h-[70vh] overflow-y-auto">
+            {filtered.map((item) => (
+              <button key={item._id} onClick={() => setSelected(item._id)} className={"block w-full border-b border-slate-100 p-4 text-left hover:bg-cyan-50 "+(selected===item._id?"bg-cyan-50":"")}>
+                <p className="font-semibold text-slate-900">{item.roomName}</p>
+                <p className="mt-1 truncate text-xs text-slate-500">{item.userEmail}</p>
+                <p className="mt-1 text-[11px] text-slate-400">{item._id.slice(-8)} · {item.status}</p>
+              </button>
+            ))}
+            {!filtered.length && <p className="p-6 text-sm text-slate-500">{items.length ? "No matching reservations." : "No bookings yet. New guest conversations appear when a reservation exists."}</p>}
+          </div>
+        </section>
+        <div>
+          {current ? <BookingMessages bookingId={current._id} admin/> : <div className="rounded-2xl border border-dashed p-12 text-center text-sm text-slate-500">Select a booking to open its conversation.</div>}
+        </div>
+      </div>
+    </div>
+  );
 }

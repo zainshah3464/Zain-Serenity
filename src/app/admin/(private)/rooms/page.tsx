@@ -1,8 +1,10 @@
 "use client";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import {
   Pencil,
   Trash2,
@@ -15,10 +17,8 @@ import {
   BedDouble,
   TrendingUp,
   BadgeCheck,
-  AlertTriangle,
   Building,
-  KeyRound,
-  DoorOpen,
+  type LucideIcon,
 } from "lucide-react";
 
 // ---------- Types ----------
@@ -52,7 +52,7 @@ const statusConfig = {
 };
 
 // ---------- Stat Card (Bright neutral shadow) ----------
-const StatCard = ({ title, value, icon: Icon, color, bg }: any) => (
+const StatCard = ({ title, value, icon: Icon, color, bg }: { title: string; value: number; icon: LucideIcon; color: string; bg: string }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -78,29 +78,32 @@ export default function AdminRooms() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [stats, setStats] = useState<RoomStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const formatPrice = (amount: number) => formatCurrency(amount, stats?.currency || "USD");
 
   const fetchData = async () => {
     setLoading(true);
+    setError("");
     try {
       const [roomsRes, statsRes] = await Promise.all([
-        fetch("/api/admin/rooms"),
-        fetch("/api/admin/rooms/stats"),
+        fetch("/api/admin/rooms", { cache: "no-store" }),
+        fetch("/api/admin/rooms/stats", { cache: "no-store" }),
       ]);
-      const roomsData = await roomsRes.json();
-      const statsData = await statsRes.json();
-      setRooms(Array.isArray(roomsData) ? roomsData : []);
+      if (!roomsRes.ok || !statsRes.ok) throw new Error("Unable to load the room inventory.");
+      const [roomsData, statsData] = await Promise.all([roomsRes.json(), statsRes.json()]);
+      if (!Array.isArray(roomsData) || !statsData || typeof statsData !== "object") throw new Error("The room inventory returned an invalid response.");
+      setRooms(roomsData);
       setStats(statsData);
-    } catch (error) {
-      console.error("Failed to fetch rooms data", error);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Unable to load the room inventory.";
+      setError(message);
+      console.error("Failed to fetch rooms data:", cause);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  useEffect(() => { const task = window.setTimeout(() => void fetchData(), 0); return () => window.clearTimeout(task); }, []);
 
   const handleDelete = async (id: string) => {
     if (!confirm("Archive this room? It will be removed from guest availability while its records are preserved.")) return;
@@ -113,7 +116,7 @@ export default function AdminRooms() {
     await fetchData();
   };
 
-  const toggleStatus = async (id: string, field: string, value: any) => {
+  const toggleStatus = async (id: string, field: "status" | "isFeatured" | "isNewRoom", value: Room["status"] | boolean) => {
     const res = await fetch(`/api/admin/rooms/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -128,264 +131,21 @@ export default function AdminRooms() {
   };
 
   // ---------- Room Management Loader (Bright, white, personalized) ----------
-  if (loading) {
-    return (
-      <div className="relative flex flex-col items-center justify-center py-10 sm:py-16 px-4 overflow-hidden bg-white rounded-3xl shadow-xl min-h-[420px] sm:min-h-[500px] border border-slate-200/60">
-        {/* Bottom ocean waves – layer 1 */}
-        <motion.div
-          className="absolute bottom-0 left-0 w-[200%] h-24 sm:h-32 md:h-40 flex pointer-events-none"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-        >
-          {[0, 1].map((i) => (
-            <svg key={i} className="w-1/2 h-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
-              <path fill="rgba(0,168,204,0.08)" d="M0,160 C240,220 480,100 720,160 C960,220 1200,100 1440,160 L1440,320 L0,320 Z" />
-            </svg>
-          ))}
-        </motion.div>
+  if (loading) return <AdminPageSkeleton />;
+  if (error && rooms.length === 0 && !stats) return (
+    <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">PROPERTY / ROOMS</p>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Room inventory unavailable</h1>
+      <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
+      <button type="button" onClick={() => void fetchData()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
+    </section>
+  );
 
-        {/* Bottom ocean waves – layer 2 */}
-        <motion.div
-          className="absolute bottom-0 left-0 w-[200%] h-16 sm:h-24 md:h-32 flex pointer-events-none"
-          animate={{ x: ["-50%", "0%"] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-        >
-          {[0, 1].map((i) => (
-            <svg key={i} className="w-1/2 h-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
-              <path fill="rgba(56,189,248,0.05)" d="M0,220 C180,260 360,100 720,220 C1080,340 1260,160 1440,220 L1440,320 L0,320 Z" />
-            </svg>
-          ))}
-        </motion.div>
 
-        {/* Bottom ocean waves – layer 3 */}
-        <motion.div
-          className="absolute bottom-0 left-0 w-[200%] h-10 sm:h-16 md:h-24 flex pointer-events-none"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-        >
-          {[0, 1].map((i) => (
-            <svg key={i} className="w-1/2 h-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
-              <path fill="rgba(14,165,233,0.03)" d="M0,280 C300,240 600,320 900,280 C1200,240 1320,300 1440,280 L1440,320 L0,320 Z" />
-            </svg>
-          ))}
-        </motion.div>
 
-        {/* Floating bubbles */}
-        {Array.from({ length: 12 }).map((_, i) => (
-          <motion.span
-            key={i}
-            className="absolute bottom-8 rounded-full bg-cyan-100/40 pointer-events-none"
-            style={{
-              left: `${(i * 53) % 100}%`,
-              width: `${(i % 3) + 1}px`,
-              height: `${(i % 3) + 1}px`,
-            }}
-            animate={{
-              y: [0, -220],
-              x: [0, i % 2 === 0 ? 15 : -15],
-              opacity: [0, 0.5, 0],
-              scale: [0.8, 1.3, 0.8],
-            }}
-            transition={{
-              duration: 5 + (i % 5),
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 0.5,
-            }}
-          />
-        ))}
-
-        {/* Floating room icons (bed, key, door) with micro-interactions */}
-        {[
-          { Icon: BedDouble, top: "18%", left: "12%", delay: 0.5, size: "w-6 h-6 sm:w-8 sm:h-8" },
-          { Icon: KeyRound, top: "25%", right: "14%", delay: 1.2, size: "w-5 h-5 sm:w-7 sm:h-7" },
-          { Icon: DoorOpen, bottom: "22%", left: "8%", delay: 2.0, size: "w-6 h-6 sm:w-8 sm:h-8" },
-          { Icon: Building, bottom: "18%", right: "10%", delay: 2.8, size: "w-5 h-5 sm:w-7 sm:h-7" },
-        ].map(({ Icon, top, right, bottom, left, delay, size }, i) => (
-          <motion.div
-            key={i}
-            className={`absolute ${size} text-slate-300 pointer-events-none`}
-            style={{ top, right, bottom, left }}
-            animate={{
-              y: [0, -15, 0],
-              rotate: [0, i % 2 === 0 ? 10 : -10, 0],
-              opacity: [0.4, 0.8, 0.4],
-            }}
-            transition={{
-              duration: 4 + i,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay,
-            }}
-          >
-            <Icon className="w-full h-full" />
-          </motion.div>
-        ))}
-
-        {/* Central loader with bed icon and water circle */}
-        <motion.div
-          className="relative z-10 flex flex-col items-center"
-          animate={{ y: [0, -5, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <div className="relative w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 mb-4 sm:mb-6">
-            {/* Pulsing ring */}
-            <motion.div
-              className="absolute inset-0 rounded-full bg-slate-100/80 blur-xl pointer-events-none"
-              animate={{ scale: [1, 1.25, 1], opacity: [0.4, 0.7, 0.4] }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-            />
-
-            <svg
-              width="100%"
-              height="100%"
-              viewBox="0 0 100 100"
-              fill="none"
-              className="relative z-10"
-            >
-              <defs>
-                <clipPath id="roomsLoaderClip">
-                  <circle cx="50" cy="50" r="42" />
-                </clipPath>
-                <linearGradient id="roomsWaterGradLight" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#67E8F9" stopOpacity="0.9" />
-                  <stop offset="45%" stopColor="#22D3EE" stopOpacity="0.8" />
-                  <stop offset="100%" stopColor="#0E7490" stopOpacity="0.9" />
-                </linearGradient>
-              </defs>
-
-              {/* Water wave inside circle */}
-              <g clipPath="url(#roomsLoaderClip)">
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="translate"
-                    from="0 0"
-                    to="-100 0"
-                    dur="4s"
-                    repeatCount="indefinite"
-                  />
-                  <path
-                    d="M0 65 Q 12 60 25 65 T50 65 T75 65 T100 65 L100 100 L0 100 Z"
-                    fill="url(#roomsWaterGradLight)"
-                  />
-                  <path
-                    d="M100 65 Q112 60 125 65 T150 65 T175 65 T200 65 L200 100 L100 100 Z"
-                    fill="url(#roomsWaterGradLight)"
-                  />
-                </g>
-                <g>
-                  <animateTransform
-                    attributeName="transform"
-                    type="translate"
-                    from="0 0"
-                    to="-50 0"
-                    dur="7s"
-                    repeatCount="indefinite"
-                  />
-                  <path
-                    d="M0 70 Q 6 67 12 70 T24 70 T36 70 T48 70 T60 70 L60 100 L0 100 Z"
-                    fill="rgba(255,255,255,0.2)"
-                  />
-                </g>
-              </g>
-
-              {/* Outer dashed ring rotating */}
-              <circle
-                cx="50"
-                cy="50"
-                r="47"
-                stroke="rgba(0,168,204,0.25)"
-                strokeWidth="1"
-                strokeDasharray="4 6"
-                fill="none"
-              >
-                <animateTransform
-                  attributeName="transform"
-                  type="rotate"
-                  from="0 50 50"
-                  to="360 50 50"
-                  dur="12s"
-                  repeatCount="indefinite"
-                />
-              </circle>
-
-              <circle
-                cx="50"
-                cy="50"
-                r="42"
-                stroke="rgba(0,168,204,0.5)"
-                strokeWidth="1.5"
-                fill="rgba(255,255,255,0.8)"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r="39"
-                stroke="rgba(0,168,204,0.12)"
-                strokeWidth="0.5"
-                fill="none"
-              />
-
-              {/* Bed icon with pulse (bright cyan) */}
-              <motion.g
-                transform="translate(50,50)"
-                animate={{ scale: [1, 1.08, 1], opacity: [0.85, 1, 0.85] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <path d="M10 14 L10 -4 M-10 14 L-10 -4" stroke="#00A8CC" strokeWidth="1.5" strokeLinecap="round" />
-                <path d="M-14 -4 L14 -4" stroke="#00A8CC" strokeWidth="1.5" strokeLinecap="round" />
-                <path d="M-12 -4 L-12 4 M-6 -4 L-6 4 M0 -4 L0 4 M6 -4 L6 4 M12 -4 L12 4" stroke="#00A8CC" strokeWidth="1" strokeLinecap="round" />
-                <path d="M-14 10 L14 10" stroke="#00A8CC" strokeWidth="1.5" strokeLinecap="round" />
-              </motion.g>
-            </svg>
-          </div>
-
-          <motion.h2
-            className="text-xl sm:text-2xl md:text-3xl font-bold text-cyan-600 tracking-wide drop-shadow-sm text-center"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            Room Management
-          </motion.h2>
-          <motion.p
-            className="mt-2 text-xs sm:text-sm text-slate-500 tracking-[0.2em] uppercase text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35 }}
-          >
-            Diving into your accommodations
-            <motion.span
-              className="inline-block ml-1"
-              animate={{ opacity: [0, 1, 0] }}
-              transition={{ repeat: Infinity, duration: 1.2, times: [0, 0.5, 1] }}
-            >
-              ...
-            </motion.span>
-          </motion.p>
-        </motion.div>
-
-        {/* Skeleton stats + room cards */}
-        <div className="relative z-10 w-full max-w-3xl mt-6 sm:mt-8 space-y-3 sm:space-y-4 px-2">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-14 sm:h-16 bg-slate-200/60 backdrop-blur-md rounded-xl animate-pulse" />
-            ))}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-            {[0, 1].map((i) => (
-              <div key={i} className="bg-slate-200/60 backdrop-blur-md rounded-xl h-28 sm:h-32 animate-pulse" />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ---------- Main Content ----------
   return (
     <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+      {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchData()} className="ml-2 font-semibold underline">Retry</button></p>}
       <div className="relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
         {/* ---------- Stats ---------- */}
         {stats && (
@@ -450,7 +210,7 @@ export default function AdminRooms() {
             }}
             className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
           >
-            {rooms.map((room, index) => {
+            {rooms.map((room) => {
               const StatusIcon = statusConfig[room.status].icon;
               return (
                 <motion.div
@@ -463,10 +223,13 @@ export default function AdminRooms() {
                   className="bg-white/70 backdrop-blur-xl border border-slate-200/60 rounded-3xl overflow-hidden shadow-lg shadow-slate-200/50 hover:shadow-2xl hover:shadow-slate-300/50 transition-all group"
                 >
                   <div className="relative h-48 overflow-hidden">
-                    <img
+                    <Image
                       src={room.image}
                       alt={room.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     {/* Fade overlay removed for clear image */}
                     <div className="absolute top-3 left-3 flex gap-1.5">
@@ -504,7 +267,7 @@ export default function AdminRooms() {
                       <select
                         value={room.status}
                         onChange={(e) =>
-                          toggleStatus(room._id, "status", e.target.value)
+                          toggleStatus(room._id, "status", e.target.value as Room["status"])
                         }
                         className="bg-white/80 backdrop-blur border border-slate-200 text-slate-700 text-xs rounded-xl px-2 py-1.5 focus:ring-2 focus:ring-cyan-300 transition"
                       >

@@ -23,7 +23,6 @@ import Image from "next/image";
 const playfair = { className: "still-display" };
 const inter = { className: "still-sans" };
 const caveat = { className: "still-display-italic" };
-const poppins = { className: "still-sans" };
 
 /* ────────────────────────────────────
    Content phases – same 4 phases
@@ -90,6 +89,19 @@ function AnimatedCounter({
   value: number | string;
   suffix?: string;
 }) {
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    if (typeof value !== "number") return;
+    const controls = animate(0, value, {
+      duration: 1.2,
+      ease: "easeOut",
+      delay: 0.25,
+      onUpdate: (latest) => setDisplayValue(Math.round(latest)),
+    });
+    return () => controls.stop();
+  }, [value]);
+
   if (typeof value !== "number") {
     return (
       <motion.span
@@ -102,18 +114,6 @@ function AnimatedCounter({
       </motion.span>
     );
   }
-
-  const [displayValue, setDisplayValue] = useState(0);
-
-  useEffect(() => {
-    const controls = animate(0, value, {
-      duration: 1.2,
-      ease: "easeOut",
-      delay: 0.25,
-      onUpdate: (latest) => setDisplayValue(Math.round(latest)),
-    });
-    return () => controls.stop();
-  }, [value]);
 
   return (
     <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -239,12 +239,6 @@ export default function WhyChooseUs() {
     });
     return () => unsubscribe();
   }, [scrollYProgress]);
-
-  const phaseLocalProgress = useTransform(
-    smoothProgress,
-    [activePhase / phases.length, (activePhase + 1) / phases.length],
-    [0, 1]
-  );
 
   const currentPhase = phases[activePhase];
   const IconComponent = currentPhase.icon;

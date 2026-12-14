@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../styles/still-sola.css";
 @import "../styles/sola-reference.css";
+@import "../styles/site-polish.css";
 
 /* Shared horizontal carousel helper. */
 .no-scrollbar::-webkit-scrollbar { display:none; }

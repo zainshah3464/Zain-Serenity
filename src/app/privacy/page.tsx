@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <section><h2>How information is used</h2><p>Information is used to operate guest accounts, respond to enquiries, manage reservations, provide requested communications, protect the service and improve the guest experience.</p></section>
         <section><h2>Service providers and retention</h2><p>A deployment may use MongoDB hosting, Vercel hosting, Cloudinary media storage, SMTP email and optional Google Analytics. The property operator must document its actual providers, retention periods and transfer arrangements.</p></section>
         <section><h2>Your choices</h2><p>Guests should be able to contact the property to request access, correction or deletion where applicable. Newsletter recipients can request to unsubscribe using the property contact address.</p></section>
-        <section><h2>Contact</h2><p>Replace this section with the real property operator's legal name and privacy contact before production use.</p></section>
+        <section><h2>Contact</h2><p>Replace this section with the real property operator&apos;s legal name and privacy contact before production use.</p></section>
       </div>
     </article>
   );

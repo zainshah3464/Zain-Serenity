@@ -11,9 +11,9 @@ function UserIDTracker() {
       status === "authenticated" &&
       session?.user?.id &&
       typeof window !== "undefined" &&
-      (window as any).gtag
+      window.gtag
     ) {
-      const gtag = (window as any).gtag;
+      const gtag = window.gtag;
       const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
       // 1. User-ID feature ke liye (reserved parameter)

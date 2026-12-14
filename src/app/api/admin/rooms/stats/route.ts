@@ -8,8 +8,8 @@ import PropertySettings from "@/models/PropertySettings";
 import HousekeepingTask from "@/models/HousekeepingTask";
 import { getPropertyDateBounds } from "@/lib/propertyTime";
 
-const REVENUE_STATUSES = ["confirmed", "checked_in", "checked_out"];
-const OCCUPANCY_STATUSES = ["pending", "confirmed", "checked_in"];
+const REVENUE_STATUSES = ["confirmed", "checked_in", "checked_out"] as const;
+const OCCUPANCY_STATUSES = ["pending", "confirmed", "checked_in"] as const;
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -28,7 +28,7 @@ export async function GET() {
     Room.countDocuments({ isNewRoom: true }),
     Room.find({ status: "active" }).select("_id").lean(),
     HousekeepingTask.distinct("roomId", { status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } }),
-    Booking.distinct("roomId", { checkIn: { $lt: todayEnd }, checkOut: { $gt: todayStart }, status: { $in: OCCUPANCY_STATUSES as any } }),
+    Booking.distinct("roomId", { checkIn: { $lt: todayEnd }, checkOut: { $gt: todayStart }, status: { $in: OCCUPANCY_STATUSES } }),
     Booking.aggregate([{ $match: { status: { $in: REVENUE_STATUSES } } }, { $group: { _id: "$roomId", revenue: { $sum: "$totalPrice" } } }]),
   ]);
 

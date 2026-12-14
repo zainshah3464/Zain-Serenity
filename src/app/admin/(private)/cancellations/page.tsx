@@ -1,4 +1,5 @@
 "use client";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarX, Check, RefreshCw, X } from "lucide-react";
 import { formatCurrency } from "@/lib/formatCurrency";
@@ -15,14 +16,14 @@ export default function CancellationRequestsPage() {
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to load requests."); }
     finally { setLoading(false); }
   }, []);
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { const task = window.setTimeout(() => void refresh(), 0); return () => window.clearTimeout(task); }, [refresh]);
   async function decide(id: string, decision: "approve" | "reject") {
     setBusy(id); setError(""); setNotice("");
     try { const response = await fetch("/api/admin/cancellations", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, decision }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Unable to review request."); setItems((current) => current.filter((item) => item._id !== id)); setNotice(decision === "approve" ? "Cancellation approved; reservation is now cancelled." : "Cancellation request declined."); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to review request."); }
     finally { setBusy(""); }
   }
-  return <div className="mx-auto max-w-6xl space-y-6">
+  if(loading)return <AdminPageSkeleton />; return <div className="mx-auto max-w-6xl space-y-6">
     <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-800">Guest service</p><h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold text-slate-900"><CalendarX className="text-cyan-700"/> Cancellation Requests</h1><p className="mt-2 text-sm text-slate-500">Review guest requests before changing reservation status.</p></div><button onClick={() => void refresh()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-cyan-200 bg-white px-4 py-2.5 text-sm font-semibold text-cyan-800 hover:bg-cyan-50 disabled:opacity-50"><RefreshCw size={16} className={loading ? "animate-spin" : ""}/> Refresh</button></header>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
     {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}

@@ -76,7 +76,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
         setMessage(data.error || "Failed to submit review");
         setMessageType("error");
       }
-    } catch (error) {
+    } catch {
       setMessage("Something went wrong. Please try again.");
       setMessageType("error");
     } finally {

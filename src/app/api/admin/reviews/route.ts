@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1;
   const limit = Number.isSafeInteger(limitValue) && limitValue > 0 ? Math.min(limitValue, 100) : 30;
   const query = (searchParams.get("q") || "").trim().slice(0, 80);
-  const filter: Record<string, any> = {};
+  const filter: Record<string, unknown> = {};
   if (status === "pending" || status === "approved" || status === "rejected") {
     if (status === "approved") filter.$or = [{ moderationStatus: "approved" }, { moderationStatus: { $exists: false } }];
     else filter.moderationStatus = status;

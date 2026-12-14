@@ -7,8 +7,8 @@ interface DetailModalProps {
   onClose: () => void;
   title: string;
   columns: { key: string; label: string }[];
-  data: Record<string, any>[];
-  renderCell?: (item: any, columnKey: string) => React.ReactNode;
+  data: Record<string, React.ReactNode>[];
+  renderCell?: (item: Record<string, React.ReactNode>, columnKey: string) => React.ReactNode;
 }
 
 export default function DetailModal({
