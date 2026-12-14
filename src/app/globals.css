@@ -3,6 +3,7 @@
 @import "../styles/sola-reference.css";
 @import "../styles/site-polish.css";
 @import "../styles/sola-final-polish.css";
+@import "../styles/sola-route-parity.css";
 
 /* Shared horizontal carousel helper. */
 .no-scrollbar::-webkit-scrollbar { display:none; }
