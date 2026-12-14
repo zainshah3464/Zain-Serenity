@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { signIn, useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -62,7 +63,7 @@ export default function LoginContent() {
   return (
     <div className="still-auth-page auth-wrap min-h-screen flex items-center justify-center py-12 px-4">
               <a href="/" className="still-auth-brand" aria-label="Zain Serenity home">
-          <span className="still-auth-brand-symbol"><img src="/brand/favicon-dark.svg" alt="" /></span>
+          <span className="still-auth-brand-symbol"><Image src="/brand/still-pwa-icon.svg" alt="" width={48} height={48} /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>
         </Link>
       <motion.div
