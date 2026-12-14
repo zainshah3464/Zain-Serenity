@@ -51,7 +51,8 @@ export default function RoomCard({ room, index = 0, staySearch }: { room: RoomPr
   if (staySearch?.checkIn) roomHrefParams.set("checkIn", staySearch.checkIn);
   if (staySearch?.checkOut) roomHrefParams.set("checkOut", staySearch.checkOut);
   if (staySearch?.guests) roomHrefParams.set("guests", staySearch.guests);
-  const roomHref = `/rooms/${room._id}${roomHrefParams.size ? `?${roomHrefParams.toString()}` : ""}`;
+  const roomHrefQuery = roomHrefParams.toString();
+  const roomHref = `/rooms/${room._id}${roomHrefQuery ? `?${roomHrefQuery}` : ""}`;
 
   // GA4: select_item event handler
   const handleSelect = () => {
