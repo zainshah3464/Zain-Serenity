@@ -19,6 +19,18 @@ import { formatCurrency } from "@/lib/formatCurrency";
 import PublicPageSkeleton from "@/components/PublicPageSkeleton";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 
+function parseStayDate(value: string | null): Date | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+}
+
+function parseGuestCount(value: string | null): number {
+  const count = Number(value || 1);
+  return Number.isInteger(count) && count >= 1 && count <= 12 ? count : 1;
+}
+
 const SPECIAL_REQUEST_OPTIONS = [
   "Extra pillows request",
   "Early check-in request",
@@ -31,6 +43,9 @@ const SPECIAL_REQUEST_OPTIONS = [
 export default function BookingContent() {
   const searchParams = useSearchParams();
   const roomId = searchParams.get("roomId") || "";
+  const initialCheckIn = parseStayDate(searchParams.get("checkIn"));
+  const initialCheckOut = parseStayDate(searchParams.get("checkOut"));
+  const initialGuests = parseGuestCount(searchParams.get("guests"));
   const [roomDetails, setRoomDetails] = useState<{ name: string; price: number; discount?: number; image?: string; images?: string[]; capacity: number; rating?: number; amenities?: string[] } | null>(null);
   const [roomLoading, setRoomLoading] = useState(true);
   const [propertySettings, setPropertySettings] = useState<{ taxRate: number; currency: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; addOns: { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean }[] }>({ taxRate: 10, currency: "USD", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", addOns: [] });
@@ -72,9 +87,9 @@ export default function BookingContent() {
   const { data: session } = useSession();
   const router = useRouter();
 
-  const [checkIn, setCheckIn] = useState<Date | null>(null);
-  const [checkOut, setCheckOut] = useState<Date | null>(null);
-  const [guests, setGuests] = useState(1);
+  const [checkIn, setCheckIn] = useState<Date | null>(() => initialCheckIn);
+  const [checkOut, setCheckOut] = useState<Date | null>(() => initialCheckOut);
+  const [guests, setGuests] = useState(initialGuests);
   const [children, setChildren] = useState(0);
   const [selectedRequests, setSelectedRequests] = useState<string[]>([]);
   const [customRequest, setCustomRequest] = useState("");
