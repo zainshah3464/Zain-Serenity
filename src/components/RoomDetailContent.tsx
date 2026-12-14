@@ -242,12 +242,12 @@ export default function RoomDetailContent({
   const prevImage = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
     setSelectedImage((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
-  }, [galleryImages.length]);
+  }, [galleryImages.length, setSelectedImage]);
 
   const nextImage = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
     setSelectedImage((prev) => (prev + 1) % galleryImages.length);
-  }, [galleryImages.length]);
+  }, [galleryImages.length, setSelectedImage]);
 
   // Keyboard navigation for lightbox
   useEffect(() => {
