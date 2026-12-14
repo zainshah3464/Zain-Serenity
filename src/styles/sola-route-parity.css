@@ -1009,7 +1009,6 @@ body{min-width:320px;overflow-x:clip}
 .admin-reference-page .admin-route :where(.bg-cyan-600,.bg-cyan-700,.bg-cyan-800,.bg-teal-600,.bg-teal-700,.bg-teal-800,.bg-emerald-600) { background:var(--volt)!important; color:var(--forest)!important; border-color:var(--volt)!important; }
 .admin-reference-page .admin-route :where(button.bg-cyan-600:hover,button.bg-cyan-700:hover,button.bg-cyan-800:hover,button.bg-teal-600:hover,button.bg-teal-700:hover) { background:var(--forest)!important; color:var(--volt)!important; border-color:var(--forest)!important; }
 .admin-reference-page .admin-route :where(.bg-cyan-100,.bg-teal-100,.bg-blue-100) { background:var(--panel-2)!important; color:var(--text)!important; }
-.admin-reference-page .admin-route :where(.text-white) { color:var(--forest); }
 .admin-reference-page .admin-route :where(.text-cyan-500,.text-cyan-600) { color:var(--coral)!important; }
 .admin-reference-page .admin-route :where(.text-rose-700,.text-red-700,.text-rose-800,.text-red-800) { color:var(--coral)!important; }
 .admin-reference-page .admin-route :where(.bg-rose-50,.bg-red-50) { background:color-mix(in srgb,var(--coral) 12%,var(--panel))!important; border-color:color-mix(in srgb,var(--coral) 30%,var(--border))!important; }
@@ -1032,7 +1031,6 @@ body{min-width:320px;overflow-x:clip}
 .admin-reference-page .admin-route .admin-panel .text-xs { line-height:1.6; }
 .admin-reference-page .admin-route .bg-gradient-to-r { background:var(--volt)!important; background-image:none!important; color:var(--forest)!important; border-color:var(--volt)!important; }
 .admin-reference-page .admin-route .bg-gradient-to-br { background:var(--panel-2)!important; color:var(--text)!important; }
-.admin-reference-page .admin-route .admin-panel .text-white { color:var(--forest); }
 .admin-reference-page .admin-route .admin-toolbar .rounded-xl { min-width:0; }
 .admin-reference-page .admin-route .task-board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
 .admin-reference-page .admin-route .inbox-layout { grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr); }
