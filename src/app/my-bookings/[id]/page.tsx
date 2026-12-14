@@ -61,7 +61,7 @@ export default function GuestBookingDetailPage() {
 
   if (error || !booking) {
     return (
-      <div className="page-shell still-guest-booking-detail">
+      <div className="page-shell still-guest-booking-detail" data-sola-screen="guest-booking-detail">
         <div className="still-guest-booking-state">
           <p className="eyebrow">GUEST SPACE / RESERVATION</p>
           <h1>We couldn&apos;t find this stay.</h1>
@@ -81,7 +81,7 @@ export default function GuestBookingDetailPage() {
     : ["cancelled", "expired", "no_show"].includes(booking.status) ? "cancelled" : "pending";
 
   return (
-    <div className="page-shell still-guest-booking-detail">
+    <div className="page-shell still-guest-booking-detail" data-sola-screen="guest-booking-detail">
       <div className="still-guest-booking-inner">
         <Link href="/my-bookings" className="still-guest-booking-back">
           <ArrowLeft size={15} aria-hidden="true" /> ALL RESERVATIONS

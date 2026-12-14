@@ -227,7 +227,7 @@ export default function EditRoom() {
     );
 
   return (
-    <div className="admin-route admin-content max-w-4xl mx-auto space-y-6 px-4 pb-12">
+    <div className="admin-route admin-content max-w-4xl mx-auto space-y-6 px-4 pb-12" data-sola-screen="admin-room-edit">
       {/* Header */}
       <div className="admin-header flex items-center gap-4 pt-4">
         <motion.button

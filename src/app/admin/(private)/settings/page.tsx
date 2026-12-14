@@ -29,7 +29,7 @@ export default function PropertySettingsPage() {
     finally { setSaving(false); }
   }
   if (loading) return <AdminPageSkeleton />;
-  return <div className="admin-route admin-content-flow mx-auto max-w-5xl space-y-7">
+  return <div className="admin-route admin-content-flow mx-auto max-w-5xl space-y-7" data-sola-screen="admin-settings">
     <header className="admin-header"><p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-800">Property configuration</p><h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold text-slate-900"><Settings2 className="text-cyan-700"/> Property Settings</h1><p className="mt-2 text-sm text-slate-500">Control checkout pricing, optional services and guest arrival information for this property.</p></header>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
     {success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}

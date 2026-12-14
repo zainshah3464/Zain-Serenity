@@ -120,7 +120,7 @@ export default function HousekeepingPage() {
 
   if (loading) return <AdminPageSkeleton />;
   return (
-    <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-7">
+    <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-7" data-sola-screen="admin-housekeeping">
       <header className="admin-header flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-700">Property operations</p>

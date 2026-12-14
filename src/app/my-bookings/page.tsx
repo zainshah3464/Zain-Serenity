@@ -131,7 +131,7 @@ export default function MyBookingsPage() {
   }
 
   return (
-    <div className="still-my-bookings-page page-shell min-h-screen py-16">
+    <div className="still-my-bookings-page page-shell min-h-screen py-16" data-sola-screen="my-bookings">
       <div className="wrap guest-booking max-w-4xl mx-auto px-4">
         {/* Header */}
         <div className="page-top flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">

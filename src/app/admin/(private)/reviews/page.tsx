@@ -100,8 +100,8 @@ export default function ReviewModerationPage() {
 
   if (loading && reviews.length === 0) return <AdminPageSkeleton />;
   return (
-    <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-6">
-      <header>
+    <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-6" data-sola-screen="admin-reviews">
+      <header className="admin-header">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-700">Guest experience</p>
         <h1 className="mt-2 text-3xl font-semibold text-slate-900">Review moderation</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Review guest-submitted feedback before it appears publicly. Every moderation decision is recorded in Activity History.</p>

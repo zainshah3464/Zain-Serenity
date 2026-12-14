@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const routes = [
+  ["src/app/page.tsx", "home"],
+  ["src/app/rooms/page.tsx", "rooms"],
+  ["src/components/RoomDetailContent.tsx", "room-detail"],
+  ["src/app/booking/BookingContent.tsx", "booking"],
+  ["src/app/gallery/page.tsx", "gallery"],
+  ["src/app/contact/page.tsx", "contact"],
+  ["src/components/AboutContent.tsx", "about"],
+  ["src/app/login/LoginContent.tsx", "login"],
+  ["src/app/register/page.tsx", "register"],
+  ["src/app/forgot-password/page.tsx", "forgot-password"],
+  ["src/app/reset-password/ResetPasswordContent.tsx", "reset-password"],
+  ["src/app/my-bookings/page.tsx", "my-bookings"],
+  ["src/app/my-bookings/[id]/page.tsx", "guest-booking-detail"],
+  ["src/app/my-bookings/[id]/voucher/page.tsx", "voucher"],
+  ["src/app/privacy/page.tsx", "privacy"],
+  ["src/app/terms/page.tsx", "terms"],
+  ["src/app/cookie-preferences/page.tsx", "cookie-preferences"],
+  ["src/app/admin/(public)/login/page.tsx", "admin-login"],
+  ["src/components/admin/AdminDashboard.tsx", "admin-dashboard"],
+  ["src/app/admin/(private)/analytics/page.tsx", "admin-analytics"],
+  ["src/app/admin/(private)/audit-logs/page.tsx", "admin-audit-logs"],
+  ["src/app/admin/(private)/bookings/page.tsx", "admin-bookings"],
+  ["src/app/admin/(private)/bookings/[id]/page.tsx", "admin-booking-detail"],
+  ["src/app/admin/(private)/cancellations/page.tsx", "admin-cancellations"],
+  ["src/app/admin/(private)/demo/page.tsx", "admin-demo"],
+  ["src/app/admin/(private)/emails/page.tsx", "admin-emails"],
+  ["src/app/admin/(private)/enquiries/page.tsx", "admin-enquiries"],
+  ["src/app/admin/(private)/gallery/page.tsx", "admin-gallery"],
+  ["src/app/admin/(private)/housekeeping/page.tsx", "admin-housekeeping"],
+  ["src/app/admin/(private)/messages/page.tsx", "admin-messages"],
+  ["src/app/admin/(private)/payments/page.tsx", "admin-payments"],
+  ["src/app/admin/(private)/reports/page.tsx", "admin-reports"],
+  ["src/app/admin/(private)/reviews/page.tsx", "admin-reviews"],
+  ["src/app/admin/(private)/rooms/page.tsx", "admin-rooms"],
+  ["src/app/admin/(private)/rooms/new/page.tsx", "admin-room-new"],
+  ["src/app/admin/(private)/rooms/[id]/edit/page.tsx", "admin-room-edit"],
+  ["src/app/admin/(private)/settings/page.tsx", "admin-settings"],
+  ["src/app/admin/(private)/users/page.tsx", "admin-users"],
+  ["src/app/admin/(private)/visitors/page.tsx", "admin-visitors"],
+];
+
+test("all guest, public, auth and admin screens expose one STILL SOLA route identity per root", async () => {
+  for (const [file, screen] of routes) {
+    const source = await readFile(new URL("../" + file, import.meta.url), "utf8");
+    assert.match(source, new RegExp('data-sola-screen="' + screen + '"'), file + " is missing its SOLA screen marker");
+    const tags = source.match(/<[^>]*data-sola-screen="[^"]+"[^>]*>/g) || [];
+    for (const tag of tags) {
+      assert.equal((tag.match(/data-sola-screen=/g) || []).length, 1, file + " contains a duplicate route marker");
+    }
+  }
+});
+
+test("SOLA application stylesheet is loaded after the approved base theme layers", async () => {
+  const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const imports = [
+    '@import "../styles/still-sola.css";',
+    '@import "../styles/sola-reference.css";',
+    '@import "../styles/sola-route-parity.css";',
+    '@import "../styles/sola-true-page-parity.css";',
+  ];
+  const positions = imports.map((value) => globals.indexOf(value));
+  assert.ok(positions.every((position) => position >= 0), "All theme layers must be imported");
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions, "SOLA parity layer must load after the shared theme layers");
+});
+
+test("SOLA token palette and responsive/reduced-motion rules are present", async () => {
+  const css = await readFile(new URL("../src/styles/sola-true-page-parity.css", import.meta.url), "utf8");
+  for (const token of ["#17211B", "#F1EFE6", "#FBFAF5", "#D9FB62", "#E47A5F", "#0E1510", "#223129", "#D9DED3"]) {
+    assert.ok(css.includes(token), "Missing SOLA color " + token);
+  }
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(css, /@media\s*\(max-width:\s*767px\)/);
+  assert.match(css, /@media\s*\(max-width:\s*420px\)/);
+});

@@ -76,7 +76,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="contact-page page-shell">
+    <div className="contact-page page-shell" data-sola-screen="contact">
       <div className="contact-page-inner">
         <header className="still-contact-page-heading">
           <p className="eyebrow">CONNECT / PROPERTY CONTACT</p>

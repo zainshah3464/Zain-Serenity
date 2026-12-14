@@ -194,13 +194,8 @@ export default function AdminGallery() {
   
 
   return (
-    <div className="admin-route relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+    <div className="admin-route relative min-h-screen pb-10 pt-6 px-3 sm:px-6 lg:px-8" data-sola-screen="admin-gallery">
       {loadError && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{loadError} <button type="button" onClick={() => void fetchImages()} className="ml-2 font-semibold underline">Retry</button></p>}
-      {/* Decorative light blobs (subtle cyan) */}
-      <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
-      <div className="absolute top-40 right-0 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
-      <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-blue-100/20 rounded-full blur-3xl pointer-events-none" />
-
       <div className="admin-content relative max-w-7xl mx-auto space-y-6 sm:space-y-8">
         {/* Header Section */}
         <div className="admin-header flex flex-col sm:flex-row sm:items-start justify-between gap-4">

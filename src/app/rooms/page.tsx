@@ -154,7 +154,7 @@ export default function RoomsPage() {
   });
 
   return (
-    <div className="page-shell still-rooms-page min-h-screen relative overflow-hidden">
+    <div className="page-shell still-rooms-page min-h-screen relative overflow-hidden" data-sola-screen="rooms">
       {/* Animated background blobs removed as requested */}
 
       <div className="rooms-page-inner wrap max-w-6xl mx-auto relative z-10">

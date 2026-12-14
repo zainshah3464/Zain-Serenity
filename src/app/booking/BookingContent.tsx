@@ -247,7 +247,7 @@ export default function BookingContent() {
   }
 
   return (
-    <div className="page-shell still-booking-page min-h-screen pt-20 pb-16">
+    <div className="page-shell still-booking-page min-h-screen pt-20 pb-16" data-sola-screen="booking">
       <div className="wrap booking-layout max-w-6xl mx-auto px-4">
         <header className="page-top still-booking-page-top">
           <div>
