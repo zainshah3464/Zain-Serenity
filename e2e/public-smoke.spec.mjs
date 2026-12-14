@@ -84,7 +84,7 @@ test("health endpoint reports database readiness without caching", async ({ requ
 
 test("public pages remain horizontally contained at mobile widths", async ({ page }) => {
   const routes = ["/", "/about", "/contact", "/gallery", "/booking", "/rooms", "/rooms/650000000000000000000005", "/login", "/register", "/forgot-password", "/my-bookings", "/privacy", "/terms", "/cookie-preferences"];
-  for (const width of [320, 375]) {
+  for (const width of [320, 375, 768]) {
     await page.setViewportSize({ width, height: 820 });
     for (const route of routes) {
       const response = await page.goto(route);
