@@ -194,7 +194,7 @@ export default function RoomDetailContent({
   if (staySearch?.checkIn) bookingParams.set("checkIn", staySearch.checkIn);
   if (staySearch?.checkOut) bookingParams.set("checkOut", staySearch.checkOut);
   if (staySearch?.guests) bookingParams.set("guests", staySearch.guests);
-  const bookingHref = `/booking?${bookingParams.toString()}`;
+  const bookingHref = "";
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [readMoreOpen, setReadMoreOpen] = useState(false);
@@ -227,6 +227,8 @@ export default function RoomDetailContent({
       ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)
       : null;
   const reviewCount = reviews.length;
+  bookingParams.set("rating", avgRating || "0");
+  const bookingHref = `/booking?${bookingParams.toString()}`;
 
   const featuredAmenitiesIcons: Record<string, LucideIcon> = {
     WiFi: Wifi,
