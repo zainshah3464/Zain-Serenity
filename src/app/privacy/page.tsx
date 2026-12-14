@@ -11,9 +11,8 @@ export default function PrivacyPage() {
       <header className="still-legal-heading">
         <p className="eyebrow">LEGAL / GUEST INFORMATION</p>
         <h1>Privacy<br /><em>policy.</em></h1>
-      <p className="legal-intro">Template policy — customize the actual operator, service providers and data-retention practices before launch.</p>
+        <p className="legal-intro">Template policy — customize the actual operator, service providers and data-retention practices before launch.</p>
       </header>
-      <div className="legal-sections">
       <div className="legal-sections">
         <section><h2>Information collected</h2><p>Depending on the features enabled by the property, the website may process account details, reservation details, contact enquiries, newsletter email addresses and basic security logs.</p></section>
         <section><h2>How information is used</h2><p>Information is used to operate guest accounts, respond to enquiries, manage reservations, provide requested communications, protect the service and improve the guest experience.</p></section>
