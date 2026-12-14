@@ -61,16 +61,19 @@ export default function LoginContent() {
 
   return (
     <div className="still-auth-page auth-wrap min-h-screen flex items-center justify-center py-12 px-4">
+              <Link href="/" className="still-auth-brand" aria-label="Zain's Serenity home">
+          <span className="still-auth-brand-symbol"><img src="/brand/favicon-dark.svg" alt="" /></span>
+          <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>
+        </Link>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="still-auth-card auth-card w-full max-w-md rounded-3xl p-8"
       >
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">
-          Welcome <span className="text-teal-600">Back</span>
-        </h1>
-        <p className="text-gray-500 mb-6">Sign in to your account</p>
+        <p className="eyebrow">GUEST ACCOUNT / SIGN IN</p>
+        <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome back.</h1>
+        <p className="text-gray-500 mb-6">Sign in to view reservations, manage guest details and follow your stay.</p>
 
         <AnimatePresence>
           {verified && (
