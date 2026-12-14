@@ -45,8 +45,13 @@ export default function GalleryPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetchImages("featured", controller.signal);
-    return () => controller.abort();
+    const task = window.setTimeout(() => {
+      void fetchImages("featured", controller.signal);
+    }, 0);
+    return () => {
+      window.clearTimeout(task);
+      controller.abort();
+    };
   }, [fetchImages]);
 
   useEffect(() => {
