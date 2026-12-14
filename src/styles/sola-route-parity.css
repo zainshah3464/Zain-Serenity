@@ -107,22 +107,22 @@ body{min-width:320px;overflow-x:clip}
 .still-rooms-page .still-rooms-title em{color:var(--coral)}
 .still-rooms-page .still-rooms-description{max-width:610px;color:var(--sub);font-size:13px;line-height:1.9}
 .still-rooms-header-mark{color:var(--muted);font:9px var(--mono);letter-spacing:.15em;white-space:nowrap}
-.still-rooms-date-search{margin:32px 0 28px;padding:clamp(18px,2.6vw,30px);border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--volt);color:var(--forest);box-shadow:0 16px 45px rgba(23,33,27,.07)}
+.still-rooms-date-search{margin:32px 0 28px;padding:clamp(18px,2.6vw,30px);border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--panel);color:var(--text);box-shadow:var(--shadow-sm)}
 .still-rooms-date-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
-.still-rooms-date-heading .eyebrow{color:rgba(23,33,27,.62)}
+.still-rooms-date-heading .eyebrow{color:var(--coral)}
 .still-rooms-date-heading h2{margin:9px 0 0;font:400 clamp(28px,4vw,42px)/1 var(--display);letter-spacing:-.04em}
-.still-rooms-date-heading h2 em{color:#58635A}
-.still-rooms-date-note{font:8px var(--mono);letter-spacing:.13em;color:rgba(23,33,27,.62);text-align:right}
+.still-rooms-date-heading h2 em{color:var(--coral)}
+.still-rooms-date-note{font:8px var(--mono);letter-spacing:.13em;color:var(--muted);text-align:right}
 .still-rooms-date-fields{display:grid;grid-template-columns:1fr 1fr .7fr auto;align-items:end;gap:12px}
 .still-rooms-date-fields label{display:grid;gap:7px;min-width:0}
-.still-rooms-date-fields label>span{font:9px var(--mono);letter-spacing:.13em;color:rgba(23,33,27,.65)}
-.still-rooms-date-fields input,.still-rooms-date-fields select{min-width:0;width:100%;min-height:48px;padding:10px 12px;border:1px solid rgba(23,33,27,.22)!important;border-radius:10px;background:rgba(251,250,245,.65)!important;color:var(--forest)!important;font-size:12px}
+.still-rooms-date-fields label>span{font:9px var(--mono);letter-spacing:.13em;color:var(--muted)}
+.still-rooms-date-fields input,.still-rooms-date-fields select{min-width:0;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--border)!important;border-radius:10px;background:var(--bg)!important;color:var(--text)!important;font-size:12px}
 .still-rooms-date-fields button{min-height:48px;white-space:nowrap;background:var(--forest)!important;color:var(--paper)!important;border-color:var(--forest)!important}
 .still-rooms-search-error{margin-top:12px;color:#8B3528;font-size:12px}
-.still-rooms-search-active{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;border-top:1px solid rgba(23,33,27,.18);padding-top:13px}
-.still-rooms-search-active>span{font:8px var(--mono);letter-spacing:.14em;color:rgba(23,33,27,.65)}
+.still-rooms-search-active{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--border);padding-top:13px}
+.still-rooms-search-active>span{font:8px var(--mono);letter-spacing:.14em;color:var(--muted)}
 .still-rooms-search-active strong{font-size:12px}
-.still-rooms-search-active button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--forest);font:9px var(--mono);text-decoration:underline}
+.still-rooms-search-active button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--coral);font:9px var(--mono);text-decoration:underline}
 .still-rooms-page .still-rooms-filter-row{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;width:100%;max-width:100%;margin:0 0 26px;padding:5px 1px 10px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--moss) transparent}
 .still-rooms-page .still-rooms-filter-row .chip{flex:0 0 auto;white-space:nowrap}
 .still-rooms-page .room-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:18px}
@@ -1149,4 +1149,13 @@ body{min-width:320px;overflow-x:clip}
   .contact-page .contact-form-panel { grid-column:1; grid-row:2; }
   .contact-page .contact-editorial { grid-column:1; grid-row:3; }
   .contact-page .contact-location-visual { height:175px; }
+}
+
+@media(max-width:360px){
+ .site-header .theme-toggle{display:flex!important;min-width:36px;width:36px;min-height:36px;height:36px;padding:6px!important}
+ .site-header .header-auth{display:none!important}
+ .site-header .header-actions{gap:4px}
+ .site-header .header-inner{width:calc(100% - 20px)}
+ .site-header .brand-symbol{width:34px;height:34px}
+ .site-header .brand-word strong{font-size:14px}
 }
