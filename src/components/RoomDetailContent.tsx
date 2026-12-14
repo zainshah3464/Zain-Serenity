@@ -171,17 +171,29 @@ export default function RoomDetailContent({
   upcomingBookings,
   propertyTimezone = "UTC",
   propertyCurrency = "USD",
+  staySearch,
 }: {
   room: RoomData;
   reviews: ReviewData[];
   upcomingBookings: BookingData[];
   propertyTimezone?: string;
   propertyCurrency?: string;
+  staySearch?: { checkIn?: string; checkOut?: string; guests?: string };
 }) {
   const discountPercent = Math.min(100, Math.max(0, Number(room.discount || 0)));
   const discountedPrice = room.price * (1 - discountPercent / 100);
   const formattedPrice = formatCurrency(discountedPrice, propertyCurrency);
   const originalPrice = formatCurrency(room.price, propertyCurrency);
+  const bookingParams = new URLSearchParams({
+    roomId: room._id,
+    roomName: room.name,
+    price: String(discountedPrice),
+    image: room.image,
+    rating: String(0),
+  });
+  if (staySearch?.checkIn) bookingParams.set("checkIn", staySearch.checkIn);
+  if (staySearch?.checkOut) bookingParams.set("checkOut", staySearch.checkOut);
+  if (staySearch?.guests) bookingParams.set("guests", staySearch.guests);
   const [selectedImage, setSelectedImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [readMoreOpen, setReadMoreOpen] = useState(false);
@@ -214,6 +226,8 @@ export default function RoomDetailContent({
       ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)
       : null;
   const reviewCount = reviews.length;
+  bookingParams.set("rating", avgRating || "0");
+  const bookingHref = `/booking?${bookingParams.toString()}`;
 
   const featuredAmenitiesIcons: Record<string, LucideIcon> = {
     WiFi: Wifi,
@@ -228,12 +242,12 @@ export default function RoomDetailContent({
   const prevImage = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
     setSelectedImage((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
-  }, [galleryImages.length]);
+  }, [galleryImages.length, setSelectedImage]);
 
   const nextImage = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
     setSelectedImage((prev) => (prev + 1) % galleryImages.length);
-  }, [galleryImages.length]);
+  }, [galleryImages.length, setSelectedImage]);
 
   // Keyboard navigation for lightbox
   useEffect(() => {
@@ -254,6 +268,14 @@ export default function RoomDetailContent({
   return (
     <div className="page-shell still-room-detail min-h-screen pb-10 md:pb-16 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 space-y-12 md:space-y-16 w-full">
+        <header className="still-room-detail-heading page-top">
+          <div>
+            <p className="eyebrow">ROOM COLLECTION / DETAIL</p>
+            <h1>A closer look<br />at the <em>stay.</em></h1>
+            <p>{room.description?.trim() || "Explore the room, review its included features and check the property availability calendar before choosing your stay dates."}</p>
+          </div>
+          <span className="still-room-detail-index">ACCOMMODATION / {room.roomType || "ROOM"}</span>
+        </header>
         {/* ───── GALLERY + INFO GRID ───── */}
         <div className="still-room-detail-layout room-detail-grid grid lg:grid-cols-5 gap-6 md:gap-8 w-full">
           {/* LEFT: Images */}
@@ -374,9 +396,9 @@ export default function RoomDetailContent({
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-800 leading-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-800 leading-tight">
               {room.name}
-            </h1>
+            </h2>
             {avgRating && (
               <div className="flex items-center gap-2 mt-2">
                 <div className="flex">
@@ -484,7 +506,7 @@ export default function RoomDetailContent({
               className="mt-auto pt-4 sm:pt-6 w-full"
             >
               <Link
-                href={`/booking?roomId=${room._id}&roomName=${encodeURIComponent(room.name)}&price=${discountedPrice}&image=${encodeURIComponent(room.image)}&rating=${avgRating || 0}`}
+                href={bookingHref}
                 className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white py-3.5 sm:py-4 rounded-2xl font-bold text-base sm:text-lg shadow-lg hover:shadow-xl transition-all min-h-[48px] whitespace-nowrap"
               >
                 Book Now <ChevronRight size={20} />

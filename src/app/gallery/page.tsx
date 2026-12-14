@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -17,36 +17,56 @@ export default function GalleryPage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState("featured"); // default Featured
+  const [activeCategory, setActiveCategory] = useState("featured");
+  const [loadError, setLoadError] = useState("");
   const limit = 12;
 
-  const fetchImages = (category: string) => {
+  const fetchImages = useCallback(async (category: string, signal?: AbortSignal) => {
     setLoading(true);
+    setLoadError("");
     const url = category === "all" ? "/api/gallery" : `/api/gallery?category=${category}`;
-    fetch(url)
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data)) {
-          // If viewing all, sort featured first
-          const sorted = category === "all"
-            ? [...data].sort((a, b) => Number(b.category === "featured") - Number(a.category === "featured"))
-            : data;
-          setImages(sorted);
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  };
+    try {
+      const response = await fetch(url, { cache: "no-store", signal });
+      if (!response.ok) throw new Error("The gallery could not be loaded. Please try again.");
+      const data: unknown = await response.json();
+      if (!Array.isArray(data)) throw new Error("The gallery response was not valid.");
+      const sorted = category === "all"
+        ? [...data].sort((a, b) => Number(b.category === "featured") - Number(a.category === "featured"))
+        : data;
+      setImages(sorted as GalleryImage[]);
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setImages([]);
+      setLoadError(error instanceof Error ? error.message : "The gallery could not be loaded.");
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const task = window.setTimeout(() => fetchImages("featured"), 0); // default to Featured
-    return () => window.clearTimeout(task);
-  }, []);
+    const controller = new AbortController();
+    const task = window.setTimeout(() => {
+      void fetchImages("featured", controller.signal);
+    }, 0);
+    return () => {
+      window.clearTimeout(task);
+      controller.abort();
+    };
+  }, [fetchImages]);
+
+  useEffect(() => {
+    if (!selectedImage) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedImage(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedImage]);
 
   const handleTabChange = (tab: string) => {
     setActiveCategory(tab);
     setPage(1);
-    fetchImages(tab);
+    void fetchImages(tab);
   };
 
   const totalPages = Math.ceil(images.length / limit);
@@ -55,16 +75,22 @@ export default function GalleryPage() {
   return (
     <div className="page-shell still-gallery-page gallery-section min-h-screen py-16">
       <div className="still-gallery-inner wrap max-w-7xl mx-auto px-4">
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="page-top text-4xl md:text-5xl font-bold text-gray-800 mb-6"
-        >
-          Our <span className="text-teal-600">Gallery</span>
-        </motion.h1>
+        <header className="page-top still-gallery-page-top">
+          <div>
+            <p className="eyebrow">VISUAL JOURNAL / THE PROPERTY</p>
+            <motion.h1
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="still-gallery-title"
+            >
+              A closer look<br />at the <em>details.</em>
+            </motion.h1>
+            <p className="still-gallery-intro">Explore the rooms, shared spaces and small details that shape the property experience.</p>
+          </div>
+          <span className="still-gallery-count">{images.length.toString().padStart(2, "0")} / IMAGES IN THIS VIEW</span>
+        </header>
 
-        {/* Category Tabs – now includes "All" right after Featured */}
-        <div className="filter-row gallery-filter-row flex flex-wrap gap-2 mb-8">
+        <div className="filter-row gallery-filter-row flex flex-wrap gap-2 mb-8" role="group" aria-label="Filter gallery by category">
           {["featured", "all", "rooms", "bathroom", "exterior", "amenities", "pool", "other"].map((tab) => (
             <button
               key={tab}
@@ -91,6 +117,13 @@ export default function GalleryPage() {
               </div>
             ))}
             <span className="sr-only">Loading property gallery…</span>
+          </div>
+        ) : loadError ? (
+          <div className="still-gallery-state" role="alert">
+            <p className="eyebrow">GALLERY / TEMPORARILY UNAVAILABLE</p>
+            <h2>The images could not be loaded.</h2>
+            <p>{loadError}</p>
+            <button type="button" className="btn btn--volt" onClick={() => void fetchImages(activeCategory)}>TRY AGAIN <ChevronRight size={14} /></button>
           </div>
         ) : images.length === 0 ? (
           <motion.div
@@ -156,7 +189,8 @@ export default function GalleryPage() {
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="bg-white/70 backdrop-blur-lg border border-white/80 text-gray-700 hover:text-teal-600 px-5 py-3 rounded-full font-medium disabled:opacity-40 disabled:cursor-not-allowed shadow-md transition-all"
+                  aria-label="Previous gallery page"
+                  className="btn btn--outline btn--small rounded-full disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft size={20} />
                 </motion.button>
@@ -168,7 +202,8 @@ export default function GalleryPage() {
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="bg-white/70 backdrop-blur-lg border border-white/80 text-gray-700 hover:text-teal-600 px-5 py-3 rounded-full font-medium disabled:opacity-40 disabled:cursor-not-allowed shadow-md transition-all"
+                  aria-label="Next gallery page"
+                  className="btn btn--outline btn--small rounded-full disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ChevronRight size={20} />
                 </motion.button>
@@ -204,10 +239,12 @@ export default function GalleryPage() {
                 className="w-full h-auto object-contain"
               />
               <button
+                type="button"
                 onClick={() => setSelectedImage(null)}
-                className="absolute top-4 right-4 bg-white/20 hover:bg-white/40 backdrop-blur-md rounded-full p-2 text-white transition"
+                aria-label="Close gallery image"
+                className="still-gallery-lightbox-close absolute top-4 right-4"
               >
-                <X size={24} />
+                <X size={22} />
               </button>
             </motion.div>
           </motion.div>

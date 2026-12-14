@@ -84,7 +84,7 @@ test("health endpoint reports database readiness without caching", async ({ requ
 
 test("public pages remain horizontally contained at mobile widths", async ({ page }) => {
   const routes = ["/", "/about", "/contact", "/gallery", "/booking", "/rooms", "/rooms/650000000000000000000005", "/login", "/register", "/forgot-password", "/my-bookings", "/privacy", "/terms", "/cookie-preferences"];
-  for (const width of [320, 375]) {
+  for (const width of [320, 375, 768]) {
     await page.setViewportSize({ width, height: 820 });
     for (const route of routes) {
       const response = await page.goto(route);
@@ -93,6 +93,10 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
         () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
         { message: route + " should not overflow horizontally at " + width + "px" }
       ).toBeLessThanOrEqual(width);
+      if (route === "/" && width <= 360) {
+        await expect(page.locator("[data-theme-toggle]").first()).toBeVisible();
+        await expect(page.locator(".mobile-menu").first()).toBeVisible();
+      }
     }
   }
 });
@@ -158,6 +162,30 @@ test("SOLA Volt buttons keep Forest Ink contrast in both themes", async ({ page 
     expect(theme.legacy.background).toBe("rgb(217, 251, 98)");
     expect(theme.legacy.color).toBe("rgb(23, 33, 27)");
   }
+});
+
+
+test("room availability search carries dates and guest count through detail to booking", async ({ page }) => {
+  const checkIn = "2027-03-20";
+  const checkOut = "2027-03-21";
+  const query = new URLSearchParams({ checkIn, checkOut, guests: "2" });
+  await page.goto("/rooms?" + query.toString());
+
+  await expect(page.locator('input[name="checkIn"]')).toHaveValue(checkIn);
+  await expect(page.locator('input[name="checkOut"]')).toHaveValue(checkOut);
+  await expect(page.locator('select[name="guests"]')).toHaveValue("2");
+
+  const roomLink = page.getByRole("link", { name: "View details for E2E Test Room" });
+  await expect(roomLink).toBeVisible();
+  await expect(roomLink).toHaveAttribute("href", /checkIn=2027-03-20/);
+  await expect(roomLink).toHaveAttribute("href", /checkOut=2027-03-21/);
+  await roomLink.click();
+
+  await expect(page).toHaveURL(/checkIn=2027-03-20/);
+  const bookingLink = page.getByRole("link", { name: /book now/i });
+  await expect(bookingLink).toHaveAttribute("href", /checkIn=2027-03-20/);
+  await expect(bookingLink).toHaveAttribute("href", /checkOut=2027-03-21/);
+  await expect(bookingLink).toHaveAttribute("href", /guests=2/);
 });
 
 test("room category chips filter the live room catalogue", async ({ page }) => {

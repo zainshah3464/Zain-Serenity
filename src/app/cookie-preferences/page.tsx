@@ -1,9 +1,69 @@
 "use client";
+
 import { useEffect, useState } from "react";
+import { Check, ShieldCheck, SlidersHorizontal } from "lucide-react";
+
 export default function CookiePreferencesPage() {
   const [saved, setSaved] = useState(false);
   const [analytics, setAnalytics] = useState(false);
-  useEffect(() => { const task = window.setTimeout(() => setAnalytics(document.cookie.split("; ").some((item) => item === "analytics_consent=accepted")), 0); return () => window.clearTimeout(task); }, []);
-  function save() { try { document.cookie = `analytics_consent=${analytics ? "accepted" : "rejected"}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`; window.dispatchEvent(new Event("analytics-consent-change")); setSaved(true); } catch { setSaved(false); } }
-  return <article className="cookie-preferences-page still-legal-page legal-page legal-copy page-shell"><p className="text-sm font-semibold uppercase tracking-widest text-teal-700">Privacy controls</p><h1 className="mt-3 text-4xl font-bold text-slate-900">Cookie preferences</h1><p className="mt-4 leading-7 text-slate-600">Choose whether optional analytics cookies may be used. Essential application cookies required for sign-in and security cannot be disabled here.</p><label className="mt-8 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5"><input type="checkbox" checked={analytics} onChange={e=>setAnalytics(e.target.checked)} className="mt-1 h-4 w-4 accent-teal-700"/><span><strong className="block text-slate-900">Optional analytics</strong><span className="mt-1 block text-sm text-slate-600">Allow analytics measurement to help understand website usage.</span></span></label><button onClick={save} className="mt-6 rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white hover:bg-teal-800">Save preferences</button>{saved&&<p role="status" className="mt-3 text-sm text-teal-700">Your preference has been saved in this browser.</p>}</article>;
+
+  useEffect(() => {
+    const task = window.setTimeout(() => {
+      setAnalytics(document.cookie.split("; ").some((item) => item === "analytics_consent=accepted"));
+    }, 0);
+    return () => window.clearTimeout(task);
+  }, []);
+
+  function save() {
+    try {
+      document.cookie = "analytics_consent=" + (analytics ? "accepted" : "rejected") + "; Path=/; Max-Age=31536000; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
+      window.dispatchEvent(new Event("analytics-consent-change"));
+      setSaved(true);
+    } catch {
+      setSaved(false);
+    }
+  }
+
+  return (
+    <div className="page-shell still-legal-page still-cookie-page">
+      <div className="still-legal-inner">
+        <header className="still-legal-heading">
+          <p className="eyebrow">PRIVACY CONTROLS / YOUR CHOICE</p>
+          <h1>Your privacy,<br /><em>your choice.</em></h1>
+          <p>Choose whether optional analytics measurement may be used. Essential application cookies required for sign-in and security remain active.</p>
+        </header>
+
+        <section className="still-cookie-card">
+          <div className="still-cookie-card-heading">
+            <span className="still-cookie-icon"><SlidersHorizontal size={19} /></span>
+            <div>
+              <p className="eyebrow">CONSENT SETTINGS</p>
+              <h2>Choose what you share.</h2>
+            </div>
+          </div>
+          <div className="still-cookie-option">
+            <div className="still-cookie-option-icon"><ShieldCheck size={18} /></div>
+            <div className="still-cookie-option-copy">
+              <strong>Essential application cookies</strong>
+              <p>Required for authentication, security and core application behaviour.</p>
+            </div>
+            <span className="still-cookie-always">ALWAYS ON</span>
+          </div>
+          <label className="still-cookie-option still-cookie-option--toggle">
+            <span className="still-cookie-option-icon"><SlidersHorizontal size={18} /></span>
+            <span className="still-cookie-option-copy">
+              <strong>Optional analytics</strong>
+              <p>Allow first-party usage measurement and aggregate visitor insights.</p>
+            </span>
+            <input type="checkbox" checked={analytics} onChange={(event) => { setAnalytics(event.target.checked); setSaved(false); }} />
+          </label>
+          <div className="still-cookie-actions">
+            <button type="button" className="btn btn--volt" onClick={save}>SAVE PREFERENCES <Check size={15} /></button>
+            {saved && <p role="status">Your preference has been saved in this browser.</p>}
+          </div>
+          <p className="still-cookie-disclaimer">Optional measurement follows consent. You can return to this page at any time to update your choice.</p>
+        </section>
+      </div>
+    </div>
+  );
 }

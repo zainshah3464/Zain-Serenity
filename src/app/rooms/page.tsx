@@ -19,6 +19,11 @@ interface RoomApiResponse {
   rating?: number;
   status?: string;
   roomType?: string;
+  bedType?: string;
+  capacity?: number;
+  size?: string;
+  view?: string;
+  description?: string;
 }
 
 interface Room {
@@ -59,6 +64,7 @@ export default function RoomsPage() {
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
   const [roomFilter, setRoomFilter] = useState("all");
+  const [searchError, setSearchError] = useState("");
   const limit = 6;
 
   const updateURL = (newPage: number) => {
@@ -118,7 +124,23 @@ export default function RoomsPage() {
   }, [rooms]);
 
   const clearDates = () => {
+    setSearchError("");
     router.replace("/rooms");
+  };
+
+  const submitAvailabilitySearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const nextCheckIn = String(form.get("checkIn") || "");
+    const nextCheckOut = String(form.get("checkOut") || "");
+    const nextGuests = String(form.get("guests") || "2");
+    if (!nextCheckIn || !nextCheckOut || nextCheckOut <= nextCheckIn) {
+      setSearchError("Choose a valid check-in and check-out date.");
+      return;
+    }
+    const params = new URLSearchParams({ checkIn: nextCheckIn, checkOut: nextCheckOut, guests: nextGuests, page: "1" });
+    setSearchError("");
+    router.push(`/rooms?${params.toString()}`, { scroll: false });
   };
 
   const goToPage = (page: number) => {
@@ -175,17 +197,45 @@ export default function RoomsPage() {
               </div>
             )}
           </div>
-          {!checkIn && !checkOut && (
-            <motion.a
-              href="/#stay-search"
-              whileHover={{ scale: 1.05, boxShadow: "0 10px 25px -5px rgba(20, 184, 166, 0.4)" }}
-              whileTap={{ scale: 0.95 }}
-              className="still-rooms-search-cta btn btn--volt mt-6 md:mt-0 flex items-center gap-2 self-start"
-            >
-              <Search size={18} /> Search Availability
-            </motion.a>
-          )}
+          <span className="still-rooms-header-mark">STILL / THE COLLECTION</span>
         </motion.div>
+
+        <form className="still-rooms-date-search" onSubmit={submitAvailabilitySearch}>
+          <div className="still-rooms-date-heading">
+            <div>
+              <p className="eyebrow">PLAN YOUR STAY</p>
+              <h2>Find your <em>room.</em></h2>
+            </div>
+            <span className="still-rooms-date-note">LIVE AVAILABILITY / PROPERTY TIMEZONE</span>
+          </div>
+          <div className="still-rooms-date-fields">
+            <label>
+              <span>CHECK-IN</span>
+              <input type="date" name="checkIn" defaultValue={checkIn} required />
+            </label>
+            <label>
+              <span>CHECK-OUT</span>
+              <input type="date" name="checkOut" defaultValue={checkOut} required />
+            </label>
+            <label>
+              <span>GUESTS</span>
+              <select name="guests" defaultValue={guests || "2"}>
+                {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => (
+                  <option key={count} value={count}>{count} {count === 1 ? "guest" : "guests"}</option>
+                ))}
+              </select>
+            </label>
+            <button className="btn btn--volt" type="submit"><Search size={16} /> CHECK AVAILABILITY <span aria-hidden="true">↗</span></button>
+          </div>
+          {searchError && <p className="still-rooms-search-error" role="alert">{searchError}</p>}
+          {(checkIn || checkOut) && (
+            <div className="still-rooms-search-active">
+              <span>ACTIVE SEARCH</span>
+              <strong>{checkIn || "Any date"} → {checkOut || "Any date"} · {guests || "2"} guests</strong>
+              <button type="button" onClick={clearDates}>CLEAR DATES <X size={13} /></button>
+            </div>
+          )}
+        </form>
 
         <nav className="filter-row still-rooms-filter-row" aria-label="Filter rooms by category">
           {[
@@ -266,7 +316,7 @@ export default function RoomsPage() {
                     }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
                   >
-                    <RoomCard room={room} index={0} />
+                    <RoomCard room={room} index={0} staySearch={{ checkIn, checkOut, guests }} />
                   </motion.div>
                 ))}
               </AnimatePresence>

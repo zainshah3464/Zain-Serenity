@@ -83,15 +83,22 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function RoomDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const staySearch = {
+    checkIn: Array.isArray(query.checkIn) ? query.checkIn[0] : query.checkIn,
+    checkOut: Array.isArray(query.checkOut) ? query.checkOut[0] : query.checkOut,
+    guests: Array.isArray(query.guests) ? query.guests[0] : query.guests,
+  };
   const room = await getRoom(id);
   if (!room) notFound();
   const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone currency").lean();
   const propertyTimezone = propertySettings?.timezone || "Indian/Mauritius";
   const propertyCurrency = propertySettings?.currency || "USD";
   const [reviews, upcomingBookings] = await Promise.all([getReviews(id), getUpcomingBookings(id, propertyTimezone)]);
-  return <RoomDetailContent room={room} reviews={reviews} upcomingBookings={upcomingBookings} propertyTimezone={propertyTimezone} propertyCurrency={propertyCurrency} />;
+  return <RoomDetailContent room={room} reviews={reviews} upcomingBookings={upcomingBookings} propertyTimezone={propertyTimezone} propertyCurrency={propertyCurrency} staySearch={staySearch} />;
 }
