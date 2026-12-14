@@ -33,9 +33,10 @@ interface RoomProps {
   description?: string;
   discount?: number;
   index?: number;
+  staySearch?: { checkIn?: string; checkOut?: string; guests?: string };
 }
 
-export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?: number }) {
+export default function RoomCard({ room, index = 0, staySearch }: { room: RoomProps; index?: number; staySearch?: { checkIn?: string; checkOut?: string; guests?: string } }) {
   const isMaintenance = room.status === "maintenance";
   const [currency, setCurrency] = useState("USD");
   useEffect(() => {
@@ -46,6 +47,11 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
   const discount = Math.min(100, Math.max(0, Number(room.discount || 0)));
   const displayPrice = room.price * (1 - discount / 100);
   const formattedPrice = formatCurrency(displayPrice, currency);
+  const roomHrefParams = new URLSearchParams();
+  if (staySearch?.checkIn) roomHrefParams.set("checkIn", staySearch.checkIn);
+  if (staySearch?.checkOut) roomHrefParams.set("checkOut", staySearch.checkOut);
+  if (staySearch?.guests) roomHrefParams.set("guests", staySearch.guests);
+  const roomHref = `/rooms/${room._id}${roomHrefParams.size ? `?${roomHrefParams.toString()}` : ""}`;
 
   // GA4: select_item event handler
   const handleSelect = () => {
@@ -129,7 +135,7 @@ export default function RoomCard({ room, index = 0 }: { room: RoomProps; index?:
             <span className="room-unavailable">Currently unavailable</span>
           ) : (
             <Link
-              href={`/rooms/${room._id}`}
+              href={roomHref}
               onClick={handleSelect}
               className="room-details-link"
               aria-label={`View details for ${room.name}`}
