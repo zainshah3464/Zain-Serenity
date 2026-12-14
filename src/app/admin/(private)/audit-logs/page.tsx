@@ -55,8 +55,8 @@ export default function AuditPage() {
 
   if (loading) return <AdminPageSkeleton />;
   return (
-    <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-6">
-      <header>
+    <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-6" data-sola-screen="admin-audit-logs">
+      <header className="admin-header">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-700">Security & accountability</p>
         <h1 className="mt-2 text-3xl font-semibold text-slate-900">Activity history</h1>
         <p className="mt-2 text-sm text-slate-500">A chronological, searchable record of sensitive administrative changes.</p>

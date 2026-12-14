@@ -23,7 +23,7 @@ export default function CancellationRequestsPage() {
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to review request."); }
     finally { setBusy(""); }
   }
-  if(loading)return <AdminPageSkeleton />; return <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-6">
+  if(loading)return <AdminPageSkeleton />; return <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-6" data-sola-screen="admin-cancellations">
     <header className="admin-header flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-800">Guest service</p><h1 className="mt-2 flex items-center gap-3 text-3xl font-semibold text-slate-900"><CalendarX className="text-cyan-700"/> Cancellation Requests</h1><p className="mt-2 text-sm text-slate-500">Review guest requests before changing reservation status.</p></div><button onClick={() => void refresh()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-cyan-200 bg-white px-4 py-2.5 text-sm font-semibold text-cyan-800 hover:bg-cyan-50 disabled:opacity-50"><RefreshCw size={16} className={loading ? "animate-spin" : ""}/> Refresh</button></header>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
     {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}

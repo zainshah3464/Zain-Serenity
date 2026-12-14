@@ -144,28 +144,9 @@ export default function AdminRooms() {
 
 
   return (
-    <div className="admin-route relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+    <div className="admin-route relative min-h-screen pb-10 pt-6 px-3 sm:px-6 lg:px-8" data-sola-screen="admin-rooms">
       {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchData()} className="ml-2 font-semibold underline">Retry</button></p>}
       <div className="admin-content relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
-        {/* ---------- Stats ---------- */}
-        {stats && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="metric-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
-          >
-            <StatCard title="Total Rooms" value={stats.total} icon={Building} color="text-slate-600" bg="bg-slate-50" />
-            <StatCard title="Active" value={stats.active} icon={BadgeCheck} color="text-cyan-600" bg="bg-cyan-50" />
-            <StatCard title="Inactive" value={stats.inactive} icon={EyeOff} color="text-slate-500" bg="bg-slate-100" />
-            <StatCard title="Maintenance" value={stats.maintenance} icon={Wrench} color="text-amber-600" bg="bg-amber-50" />
-            <StatCard title="Featured" value={stats.featured} icon={Star} color="text-yellow-600" bg="bg-yellow-50" />
-            <StatCard title="New Rooms" value={stats.newRooms} icon={Sparkles} color="text-cyan-600" bg="bg-cyan-50" />
-            <StatCard title="Booked Now" value={stats.booked} icon={BedDouble} color="text-purple-600" bg="bg-purple-50" />
-            <StatCard title="Available" value={stats.availableRooms} icon={TrendingUp} color="text-emerald-600" bg="bg-emerald-50" />
-          </motion.div>
-        )}
-
         {/* ---------- Header ---------- */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -188,6 +169,26 @@ export default function AdminRooms() {
             <PlusCircle size={18} /> Add New Room
           </motion.button>
         </motion.div>
+
+
+        {/* ---------- Stats ---------- */}
+        {stats && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="metric-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+          >
+            <StatCard title="Total Rooms" value={stats.total} icon={Building} color="text-slate-600" bg="bg-slate-50" />
+            <StatCard title="Active" value={stats.active} icon={BadgeCheck} color="text-cyan-600" bg="bg-cyan-50" />
+            <StatCard title="Inactive" value={stats.inactive} icon={EyeOff} color="text-slate-500" bg="bg-slate-100" />
+            <StatCard title="Maintenance" value={stats.maintenance} icon={Wrench} color="text-amber-600" bg="bg-amber-50" />
+            <StatCard title="Featured" value={stats.featured} icon={Star} color="text-yellow-600" bg="bg-yellow-50" />
+            <StatCard title="New Rooms" value={stats.newRooms} icon={Sparkles} color="text-cyan-600" bg="bg-cyan-50" />
+            <StatCard title="Booked Now" value={stats.booked} icon={BedDouble} color="text-purple-600" bg="bg-purple-50" />
+            <StatCard title="Available" value={stats.availableRooms} icon={TrendingUp} color="text-emerald-600" bg="bg-emerald-50" />
+          </motion.div>
+        )}
 
         {/* ---------- Room Cards ---------- */}
         {rooms.length === 0 ? (

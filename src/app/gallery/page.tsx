@@ -73,7 +73,7 @@ export default function GalleryPage() {
   const paginatedImages = images.slice((page - 1) * limit, page * limit);
 
   return (
-    <div className="page-shell still-gallery-page gallery-section min-h-screen py-16">
+    <div className="page-shell still-gallery-page gallery-section min-h-screen py-16" data-sola-screen="gallery">
       <div className="still-gallery-inner wrap max-w-7xl mx-auto px-4">
         <header className="page-top still-gallery-page-top">
           <div>

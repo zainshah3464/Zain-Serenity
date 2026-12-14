@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="still-admin-auth min-h-screen flex items-center justify-center py-12 px-4">
+    <div className="still-admin-auth min-h-screen flex items-center justify-center py-12 px-4" data-sola-screen="admin-login">
       <div className="still-admin-auth-theme"><ThemeToggle /></div>
       <motion.div
         initial={{ opacity: 0, y: 30 }}

@@ -25,7 +25,7 @@ export default function CookiePreferencesPage() {
   }
 
   return (
-    <div className="page-shell still-legal-page still-cookie-page">
+    <div className="page-shell still-legal-page still-cookie-page" data-sola-screen="cookie-preferences">
       <div className="still-legal-inner">
         <header className="still-legal-heading">
           <p className="eyebrow">PRIVACY CONTROLS / YOUR CHOICE</p>

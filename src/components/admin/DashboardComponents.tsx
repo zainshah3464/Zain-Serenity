@@ -126,13 +126,13 @@ export const RatingStars = ({ rating }: { rating: number }) => (
   </span>
 );
 
-// ---------- Enhanced SummaryCard (Ocean Glass) ----------
+// ---------- SummaryCard (STILL / SOLA) ----------
 export const SummaryCard = ({ title, value, icon: Icon, color, bg, sub, onClick }: { title: string; value: React.ReactNode; icon: LucideIcon; color: string; bg: string; sub?: string; onClick?: () => void }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.4, ease: "easeOut" }}
-    whileHover={onClick ? { scale: 1.03, boxShadow: "0 12px 24px rgba(0,168,204,0.15)" } : {}}
+    whileHover={onClick ? { scale: 1.03, boxShadow: "0 12px 24px rgba(23,33,27,0.12)" } : {}}
     onClick={onClick}
     className={`metric relative group flex items-center bg-white/70 backdrop-blur-xl border border-white/60 rounded-3xl p-4 sm:p-5 shadow-lg shadow-cyan-100/40 transition-all duration-200 ${
       onClick ? "cursor-pointer" : "cursor-default"
@@ -148,7 +148,7 @@ export const SummaryCard = ({ title, value, icon: Icon, color, bg, sub, onClick 
     </div>
     {onClick && (
       <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        <span className="text-xs bg-gradient-to-r from-[#D9FB62] to-[#D9FB62] text-white px-2 py-0.5 rounded-full shadow-sm">
+        <span className="text-xs bg-gradient-to-r from-[#D9FB62] to-[#D9FB62] text-[#17211B] px-2 py-0.5 rounded-full shadow-sm">
           View
         </span>
       </div>

@@ -186,7 +186,7 @@ export default function AdminBookings() {
 
 
   return (
-    <div className="admin-route admin-content-flow space-y-6 sm:space-y-8 pb-10">
+    <div className="admin-route admin-content-flow space-y-6 sm:space-y-8 pb-10" data-sola-screen="admin-bookings">
       {error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchBookings()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Header */}
       <div className="admin-header flex items-center justify-between gap-3">

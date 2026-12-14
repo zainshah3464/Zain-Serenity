@@ -204,7 +204,7 @@ export default function AdminUsers() {
 
 
   return (
-    <div className="admin-route relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+    <div className="admin-route relative min-h-screen pb-10 pt-6 px-3 sm:px-6 lg:px-8" data-sola-screen="admin-users">
       {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchUsers()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Subtle decorative blobs (very light) */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
@@ -212,18 +212,8 @@ export default function AdminUsers() {
       <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-blue-100/20 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto space-y-6 sm:space-y-8">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
-          <StatCard title="Total Users" value={stats.total} icon={Users} color="text-slate-600" bg="bg-slate-50" />
-          <StatCard title="New This Month" value={stats.newThisMonth} icon={UserPlus} color="text-cyan-600" bg="bg-cyan-50" />
-          <StatCard title="Admins" value={stats.admins} icon={Shield} color="text-purple-600" bg="bg-purple-50" />
-          <StatCard title="Customers" value={stats.customers} icon={Users} color="text-cyan-600" bg="bg-cyan-50" />
-          <StatCard title="Verified" value={stats.verified} icon={BadgeCheck} color="text-emerald-600" bg="bg-emerald-50" />
-          <StatCard title="Unverified" value={stats.unverified} icon={AlertTriangle} color="text-rose-600" bg="bg-rose-50" />
-        </div>
-
         {/* Header & Refresh */}
-        <div className="flex items-center justify-between gap-3">
+        <header className="admin-header flex items-center justify-between gap-3">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -245,6 +235,17 @@ export default function AdminUsers() {
               <RefreshCw size={18} className={`${refreshing ? "animate-spin" : ""}`} />
             </motion.button>
           </div>
+        </header>
+
+
+        {/* Stats Cards */}
+        <div className="metric-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
+          <StatCard title="Total Users" value={stats.total} icon={Users} color="text-slate-600" bg="bg-slate-50" />
+          <StatCard title="New This Month" value={stats.newThisMonth} icon={UserPlus} color="text-cyan-600" bg="bg-cyan-50" />
+          <StatCard title="Admins" value={stats.admins} icon={Shield} color="text-purple-600" bg="bg-purple-50" />
+          <StatCard title="Customers" value={stats.customers} icon={Users} color="text-cyan-600" bg="bg-cyan-50" />
+          <StatCard title="Verified" value={stats.verified} icon={BadgeCheck} color="text-emerald-600" bg="bg-emerald-50" />
+          <StatCard title="Unverified" value={stats.unverified} icon={AlertTriangle} color="text-rose-600" bg="bg-rose-50" />
         </div>
 
         {/* Filters - Mobile version */}

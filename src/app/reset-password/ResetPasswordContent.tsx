@@ -43,7 +43,7 @@ export default function ResetPasswordContent() {
   };
 
   return (
-    <div className="still-auth-page auth-wrap page-shell min-h-screen flex flex-col items-center justify-center py-12 px-4">
+    <div className="still-auth-page auth-wrap page-shell min-h-screen flex flex-col items-center justify-center py-12 px-4" data-sola-screen="reset-password">
               <Link href="/" className="still-auth-brand" aria-label="Zain Serenity home">
           <span className="still-auth-brand-symbol"><Image src="/brand/still-pwa-icon.svg" alt="" width={48} height={48} /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>

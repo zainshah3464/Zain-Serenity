@@ -160,7 +160,7 @@ export default function NewRoom() {
   );
 
   return (
-    <div className="admin-route relative min-h-screen bg-white px-4 pb-12 pt-6 overflow-hidden">
+    <div className="admin-route relative min-h-screen px-4 pb-12 pt-6" data-sola-screen="admin-room-new">
       <div className="admin-content max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="admin-header flex items-center gap-4 pt-2">
