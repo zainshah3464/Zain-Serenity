@@ -57,16 +57,19 @@ export default function RegisterPage() {
 
   return (
     <div className="still-auth-page still-auth-register auth-wrap page-shell min-h-screen flex items-center justify-center py-12 px-4">
+              <Link href="/" className="still-auth-brand" aria-label="Zain's Serenity home">
+          <span className="still-auth-brand-symbol"><img src="/brand/favicon-dark.svg" alt="" /></span>
+          <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>
+        </Link>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="still-auth-card auth-card w-full max-w-md rounded-3xl p-8"
       >
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">
-          Create <span className="text-teal-600">Account</span>
-        </h1>
-        <p className="text-gray-500 mb-6">Join our community today</p>
+        <p className="eyebrow">GUEST ACCOUNT / REGISTER</p>
+        <h1 className="text-3xl font-bold text-gray-800 mb-2">Your stay starts here.</h1>
+        <p className="text-gray-500 mb-6">Create an account to manage reservations and guest communications.</p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Name */}
