@@ -160,6 +160,30 @@ test("SOLA Volt buttons keep Forest Ink contrast in both themes", async ({ page 
   }
 });
 
+
+test("room availability search carries dates and guest count through detail to booking", async ({ page }) => {
+  const checkIn = "2027-03-20";
+  const checkOut = "2027-03-21";
+  const query = new URLSearchParams({ checkIn, checkOut, guests: "2" });
+  await page.goto("/rooms?" + query.toString());
+
+  await expect(page.locator('input[name="checkIn"]')).toHaveValue(checkIn);
+  await expect(page.locator('input[name="checkOut"]')).toHaveValue(checkOut);
+  await expect(page.locator('select[name="guests"]')).toHaveValue("2");
+
+  const roomLink = page.getByRole("link", { name: "View details for E2E Test Room" });
+  await expect(roomLink).toBeVisible();
+  await expect(roomLink).toHaveAttribute("href", /checkIn=2027-03-20/);
+  await expect(roomLink).toHaveAttribute("href", /checkOut=2027-03-21/);
+  await roomLink.click();
+
+  await expect(page).toHaveURL(/checkIn=2027-03-20/);
+  const bookingLink = page.getByRole("link", { name: /book now/i });
+  await expect(bookingLink).toHaveAttribute("href", /checkIn=2027-03-20/);
+  await expect(bookingLink).toHaveAttribute("href", /checkOut=2027-03-21/);
+  await expect(bookingLink).toHaveAttribute("href", /guests=2/);
+});
+
 test("room category chips filter the live room catalogue", async ({ page }) => {
   await page.goto("/rooms");
   const filters = page.locator(".still-rooms-filter-row");
