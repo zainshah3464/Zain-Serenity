@@ -31,8 +31,8 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="still-auth-page still-auth-recovery auth-wrap page-shell min-h-screen flex items-center justify-center py-12 px-4">
-              <Link href="/" className="still-auth-brand" aria-label="Zain's Serenity home">
+    <div className="still-auth-page still-auth-recovery auth-wrap page-shell min-h-screen flex flex-col items-center justify-center py-12 px-4">
+              <a href="/" className="still-auth-brand" aria-label="Zain Serenity home">
           <span className="still-auth-brand-symbol"><img src="/brand/favicon-dark.svg" alt="" /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>
         </Link>
