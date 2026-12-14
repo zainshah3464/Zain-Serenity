@@ -252,16 +252,16 @@ export default function RoomDetailContent({
   }, [lightboxOpen, galleryImages.length]);
 
   return (
-    <div className="still-room-detail min-h-screen pb-10 md:pb-16 overflow-x-clip">
+    <div className="page-shell still-room-detail min-h-screen pb-10 md:pb-16 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 space-y-12 md:space-y-16 w-full">
         {/* ───── GALLERY + INFO GRID ───── */}
-        <div className="still-room-detail-layout grid lg:grid-cols-5 gap-6 md:gap-8 w-full">
+        <div className="still-room-detail-layout room-detail-grid grid lg:grid-cols-5 gap-6 md:gap-8 w-full">
           {/* LEFT: Images */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="still-room-detail-gallery lg:col-span-3 space-y-4 w-full min-w-0"
+            className="still-room-detail-gallery room-gallery-main lg:col-span-3 space-y-4 w-full min-w-0"
           >
             <div
               className="relative w-full h-[240px] sm:h-[320px] md:h-[450px] rounded-2xl overflow-hidden shadow-2xl border border-white/60 cursor-zoom-in group"
@@ -314,7 +314,7 @@ export default function RoomDetailContent({
             </div>
 
             {/* Horizontal scrollable thumbnail row with hint */}
-            <div className="relative group w-full overflow-hidden">
+            <div className="room-thumbs relative group w-full overflow-hidden">
               <div
                 className="flex overflow-x-auto gap-2 sm:gap-3 py-2 px-1 scrollbar-thin scrollbar-thumb-teal-200 scrollbar-track-transparent touch-pan-x"
                 style={{ scrollbarWidth: "thin", WebkitOverflowScrolling: "touch" }}
@@ -360,7 +360,7 @@ export default function RoomDetailContent({
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="still-room-detail-panel lg:col-span-2 bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-6 md:p-8 shadow-xl flex flex-col w-full min-w-0"
+            className="still-room-detail-panel detail-panel panel lg:col-span-2 bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-6 md:p-8 shadow-xl flex flex-col w-full min-w-0"
           >
             <div className="flex flex-wrap items-center gap-2 mb-2">
               {room.isNew && (
@@ -431,7 +431,7 @@ export default function RoomDetailContent({
               )}
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="spec-grid mt-6 grid grid-cols-2 gap-2 sm:gap-3">
               {room.capacity && (
                 <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700 bg-teal-50/50 rounded-xl p-2.5 sm:p-3">
                   <Users size={16} className="text-teal-600 flex-shrink-0" />
@@ -459,7 +459,7 @@ export default function RoomDetailContent({
             </div>
 
             {room.amenities && room.amenities.length > 0 && (
-              <div className="mt-6">
+              <div className="amenity-list mt-6">
                 <h3 className="font-semibold text-gray-800 mb-3 text-sm sm:text-base">Amenities</h3>
                 <div className="flex flex-wrap gap-2">
                   {room.amenities.map((a) => {
@@ -499,7 +499,7 @@ export default function RoomDetailContent({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.6 }}
-          className="still-room-detail-support-grid grid lg:grid-cols-2 gap-6 md:gap-8 w-full"
+          className="still-room-detail-support-grid admin-grid grid lg:grid-cols-2 gap-6 md:gap-8 w-full"
         >
           <div className="flex flex-col w-full min-w-0">
             <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6 flex items-center gap-2">
@@ -532,7 +532,7 @@ export default function RoomDetailContent({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="still-room-detail-reviews bg-white/50 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-8 shadow-xl w-full"
+          className="still-room-detail-reviews panel bg-white/50 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-8 shadow-xl w-full"
         >
           <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-6 md:mb-8 flex items-center gap-2">
             <Star className="text-yellow-500 fill-yellow-400" /> Guest Reviews

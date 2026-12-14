@@ -134,7 +134,7 @@ export const SummaryCard = ({ title, value, icon: Icon, color, bg, sub, onClick 
     transition={{ duration: 0.4, ease: "easeOut" }}
     whileHover={onClick ? { scale: 1.03, boxShadow: "0 12px 24px rgba(0,168,204,0.15)" } : {}}
     onClick={onClick}
-    className={`relative group flex items-center bg-white/70 backdrop-blur-xl border border-white/60 rounded-3xl p-4 sm:p-5 shadow-lg shadow-cyan-100/40 transition-all duration-200 ${
+    className={`metric relative group flex items-center bg-white/70 backdrop-blur-xl border border-white/60 rounded-3xl p-4 sm:p-5 shadow-lg shadow-cyan-100/40 transition-all duration-200 ${
       onClick ? "cursor-pointer" : "cursor-default"
     }`}
   >
@@ -148,7 +148,7 @@ export const SummaryCard = ({ title, value, icon: Icon, color, bg, sub, onClick 
     </div>
     {onClick && (
       <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        <span className="text-xs bg-gradient-to-r from-[#05668D] to-[#00A8CC] text-white px-2 py-0.5 rounded-full shadow-sm">
+        <span className="text-xs bg-gradient-to-r from-[#D9FB62] to-[#D9FB62] text-white px-2 py-0.5 rounded-full shadow-sm">
           View
         </span>
       </div>
@@ -210,7 +210,7 @@ export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) 
   });
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-cyan-100/60">
+    <div className="table-wrap overflow-x-auto rounded-2xl border border-cyan-100/60">
       <table className="min-w-full text-xs">
         <thead>
           <tr className="bg-gradient-to-r from-cyan-50 to-cyan-50 text-slate-600">
@@ -334,7 +334,7 @@ export const CustomTooltip = ({ active, payload, label, currency = "USD" }: { ac
       year: "numeric",
     });
     return (
-      <div className="bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl border border-cyan-100 text-sm">
+      <div className="chart-tooltip bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl border border-cyan-100 text-sm">
         <p className="font-medium text-slate-700 mb-1">{formatted}</p>
         <p className="text-cyan-700 font-bold">
           {formatCurrency(Number(payload[0]?.value ?? 0), currency)}
@@ -374,8 +374,8 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
   ];
 
   return (
-    <div>
-      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 mb-5 sm:items-center">
+    <div className="chart-wrap">
+      <div className="admin-toolbar flex flex-col sm:flex-row sm:flex-wrap gap-2 mb-5 sm:items-center">
         <div className="flex bg-white/80 backdrop-blur rounded-xl p-1 gap-1 border border-cyan-100/60 shadow-sm">
           {ranges.map((r) => (
             <button
@@ -427,17 +427,17 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
           <LineChart data={data} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
             <defs>
               <linearGradient id="oceanRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#00A8CC" stopOpacity={0.25} />
+                <stop offset="0%" stopColor="#D9FB62" stopOpacity={0.25} />
                 <stop offset="100%" stopColor="#00A8CC" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e0f2fe" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis
               dataKey="date"
               tickFormatter={(dateStr) =>
                 new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric" })
               }
-              tick={{ fontSize: 12, fill: "#64748b" }}
+              tick={{ fontSize: 12, fill: "var(--sub)" }}
               axisLine={false}
               tickLine={false}
             />
@@ -458,7 +458,7 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
             <Line
               type="monotone"
               dataKey="total"
-              stroke="#00A8CC"
+              stroke="#D9FB62"
               strokeWidth={3}
               dot={false}
               activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}

@@ -232,8 +232,8 @@ export default function BookingContent() {
   }
 
   return (
-    <div className="still-booking-page min-h-screen pt-20 pb-16">
-      <div className="max-w-3xl mx-auto px-4">
+    <div className="page-shell still-booking-page min-h-screen pt-20 pb-16">
+      <div className="wrap booking-layout max-w-6xl mx-auto px-4">
         <Link
           href={`/rooms/${roomId}`}
           className="inline-flex items-center gap-1 text-sm text-teal-600 hover:text-teal-800 mb-4 transition"
@@ -241,10 +241,11 @@ export default function BookingContent() {
           <ArrowLeft size={16} /> Back to room
         </Link>
 
+        <div className="content-grid booking-content-grid">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl shadow-xl p-6 mb-8"
+          className="booking-room-summary detail-panel panel bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl shadow-xl p-6 mb-8"
         >
           <div className="flex flex-col sm:flex-row gap-6">
             <div className="relative h-32 w-full overflow-hidden rounded-xl bg-[var(--st-paper-muted)] sm:w-48">
@@ -295,7 +296,7 @@ export default function BookingContent() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-xl space-y-6"
+          className="booking-form-panel panel bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-xl space-y-6"
         >
           <h2 className="text-xl font-bold text-gray-800 mb-1">Reservation Details</h2>
           {roomLoading && <p className="text-sm text-teal-700">Verifying current room price and availability details…</p>}
@@ -486,6 +487,7 @@ export default function BookingContent() {
             )}
           </motion.button>
         </motion.form>
+        </div>
       </div>
     </div>
   );

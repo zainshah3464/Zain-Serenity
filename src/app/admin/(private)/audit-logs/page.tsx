@@ -55,7 +55,7 @@ export default function AuditPage() {
 
   if (loading) return <AdminPageSkeleton />;
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-6">
       <header>
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-700">Security & accountability</p>
         <h1 className="mt-2 text-3xl font-semibold text-slate-900">Activity history</h1>
@@ -69,7 +69,7 @@ export default function AuditPage() {
       </form>
 
       {error && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <section className="table-wrap admin-panel overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
           <p className="text-sm font-medium text-slate-700">Recorded activity</p>
           <p className="text-xs text-slate-500">{pagination.total.toLocaleString()} total events</p>

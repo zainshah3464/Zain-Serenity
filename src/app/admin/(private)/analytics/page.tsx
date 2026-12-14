@@ -65,24 +65,24 @@ export default function AnalyticsPage() {
   const conversion = summary?.bookingStarts ? (100 * summary.bookingsCreated / summary.bookingStarts).toFixed(1) : "0.0";
 
   return (
-    <div className="space-y-6">
+    <div className="admin-route admin-content-flow space-y-6">
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error} <button type="button" onClick={() => void load()} className="ml-2 font-semibold underline">Retry</button></p>}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="admin-header flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[.2em] text-cyan-700">First-party measurement</p>
           <h1 className="mt-1 text-3xl font-bold text-slate-900">Analytics</h1>
           <p className="mt-1 text-sm text-slate-500">Consent-based sessions, visitor trends and booking conversion.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="admin-toolbar flex gap-2">
           <select value={range} onChange={event => setRange(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
             <option value="7d">7 days</option><option value="30d">30 days</option><option value="90d">90 days</option><option value="all">12 months</option>
           </select>
           <button type="button" onClick={() => void load()} aria-label="Refresh analytics" className="rounded-xl border border-slate-200 p-2"><RefreshCw size={18}/></button>
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="metric-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map(({label,value,icon:Icon}) => (
-          <div key={label} className={panel}>
+          <div key={label} className={`admin-panel ${panel}`}>
             <div className="flex items-center justify-between text-slate-500"><span className="text-sm">{label}</span><Icon size={18} className="text-cyan-700"/></div>
             <p className="mt-3 text-3xl font-bold tabular-nums text-slate-900">{value.toLocaleString()}</p>
           </div>
@@ -93,7 +93,7 @@ export default function AnalyticsPage() {
           <h2 className="font-semibold text-slate-900">Traffic and engagement</h2>
           <p className="text-xs text-slate-500">Average engagement: {Math.round((summary?.engagementMs || 0) / Math.max(1, summary?.pageViews || 1) / 1000)}s per page view · booking start conversion: {conversion}%</p>
         </div>
-        <div className="mt-4 h-72">
+        <div className="chart-wrap mt-4 h-72">
           {data?.daily.length ? (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data.daily}>
@@ -107,11 +107,11 @@ export default function AnalyticsPage() {
           ) : <p className="pt-20 text-center text-sm text-slate-500">No analytics data yet. Accept optional analytics in the public cookie preferences and browse the site.</p>}
         </div>
       </div>
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="admin-grid grid gap-4 xl:grid-cols-2">
         <div className={panel}><h2 className="mb-3 font-semibold text-slate-900">Top pages</h2>{data?.topPages.map(item=><div key={item.path} className="flex justify-between gap-4 border-b border-slate-100 py-3 text-sm"><span className="truncate">{item.path}</span><span className="font-semibold tabular-nums">{item.views} views</span></div>)}</div>
         <div className={panel}><h2 className="mb-3 font-semibold text-slate-900">Traffic sources</h2>{data?.referrers.map(item=><div key={item.source} className="flex justify-between gap-4 border-b border-slate-100 py-3 text-sm"><span className="truncate">{item.source}</span><span className="font-semibold tabular-nums">{item.sessions} sessions</span></div>)}{(!data?.referrers.length)&&<p className="text-sm text-slate-500">No referral source recorded.</p>}</div>
       </div>
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="admin-grid grid gap-4 xl:grid-cols-2">
         <div className={panel}><h2 className="mb-3 font-semibold">Devices</h2>{data?.devices.map(item=><div key={item.device} className="flex justify-between border-b border-slate-100 py-3 text-sm"><span className="capitalize">{item.device}</span><span className="font-semibold">{item.sessions} sessions</span></div>)}</div>
         <div className={panel}><h2 className="mb-3 font-semibold">Event mix</h2>{data?.events.slice(0,10).map(item=><div key={item.eventName} className="flex justify-between border-b border-slate-100 py-3 text-sm"><span>{item.eventName.replaceAll("_"," ")}</span><span className="font-semibold">{item.count}</span></div>)}</div>
       </div>

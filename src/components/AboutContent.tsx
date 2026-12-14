@@ -108,7 +108,7 @@ export default function AboutContent() {
   const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(profile.address);
 
   return (
-    <div className="still-about-content">
+    <div className="still-about-content page-shell">
       <section className="still-about-hero" aria-labelledby="about-title">
         <div className="still-about-hero-copy">
           <p className="still-about-eyebrow">THE PROPERTY / OUR STORY</p>
@@ -158,20 +158,20 @@ export default function AboutContent() {
         <span className="still-about-hero-index" aria-hidden="true">01 — 04</span>
       </section>
 
-      <section className="still-about-intro">
+      <section className="still-about-intro section">
         <div><p className="still-about-eyebrow">A MORE CONSIDERED GUEST JOURNEY</p><h2>Good stays begin with <em>good information.</em></h2></div>
         <p>This hospitality website brings the practical parts of planning a stay into one clear experience: room discovery, date selection, reservation details and a direct way to contact the property. The information shown across this portfolio demonstration is illustrative until replaced with verified client content.</p>
       </section>
 
       <section className="still-about-journey" aria-labelledby="about-journey-title">
-        <header className="still-about-section-heading">
+        <header className="still-about-section-heading section-head">
           <p className="still-about-eyebrow">FROM DISCOVERY TO ARRIVAL</p>
           <h2 id="about-journey-title">A stay, <em>step by step.</em></h2>
           <p>Each step connects to an existing part of the guest website.</p>
         </header>
-        <div className="still-about-journey-grid">
+        <div className="still-about-journey-grid why-grid">
           {journey.map((step) => (
-            <article className="still-about-journey-card" key={step.number}>
+            <article className="still-about-journey-card why-card" key={step.number}>
               <div className="still-about-step-top"><span>{step.number}</span><step.icon size={21} aria-hidden="true" /></div>
               <h3>{step.title}</h3><p>{step.copy}</p>
               <Link href={step.href}>{step.action} <ArrowUpRight size={13} aria-hidden="true" /></Link>
@@ -203,9 +203,9 @@ export default function AboutContent() {
         </div>
       </section>
 
-      <section className="still-about-story">
-        <div className="still-about-story-image"><Image src="/images/about/first-stone.jpg" alt="A detail from the hospitality design showcase" fill sizes="(max-width: 820px) 100vw, 46vw" className="object-cover" /></div>
-        <div className="still-about-story-copy">
+      <section className="still-about-story story-band">
+        <div className="still-about-story-image story-visual"><Image src="/images/about/first-stone.jpg" alt="A detail from the hospitality design showcase" fill sizes="(max-width: 820px) 100vw, 46vw" className="object-cover" /></div>
+        <div className="still-about-story-copy story-copy">
           <p className="still-about-eyebrow">THE DETAILS THAT MATTER</p>
           <h2>Designed around the <em>way guests choose.</em></h2>
           <p>Room pages bring together the images, capacity, amenities, rate and availability information a guest needs before continuing to booking. Property settings control public contact details, arrival information, policies and optional services.</p>

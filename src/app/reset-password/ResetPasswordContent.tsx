@@ -42,12 +42,12 @@ export default function ResetPasswordContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-teal-50/20 flex items-center justify-center py-12 px-4">
+    <div className="still-auth-page auth-wrap page-shell min-h-screen flex items-center justify-center py-12 px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-xl"
+        className="still-auth-card auth-card w-full max-w-md rounded-3xl p-8"
       >
         <Link href="/login" className="inline-flex items-center gap-1 text-sm text-teal-600 hover:text-teal-800 mb-4 transition">
           <ArrowLeft size={16} /> Back to login

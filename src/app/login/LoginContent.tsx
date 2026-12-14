@@ -53,19 +53,19 @@ export default function LoginContent() {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
+      <div className="still-auth-page auth-wrap page-shell min-h-screen flex items-center justify-center bg-white">
         <Loader2 className="w-8 h-8 text-teal-600 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-teal-50/20 flex items-center justify-center py-12 px-4">
+    <div className="still-auth-page auth-wrap min-h-screen flex items-center justify-center py-12 px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-xl"
+        className="still-auth-card auth-card w-full max-w-md rounded-3xl p-8"
       >
         <h1 className="text-3xl font-bold text-gray-800 mb-2">
           Welcome <span className="text-teal-600">Back</span>

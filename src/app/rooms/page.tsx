@@ -58,6 +58,7 @@ export default function RoomsPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
+  const [roomFilter, setRoomFilter] = useState("all");
   const limit = 6;
 
   const updateURL = (newPage: number) => {
@@ -124,43 +125,46 @@ export default function RoomsPage() {
     updateURL(page);
   };
 
+  const filteredRooms = rooms.filter((room) => {
+    if (roomFilter === "all") return true;
+    if (roomFilter === "featured") return Boolean(room.isFeatured);
+    return (room.roomType || "").toLowerCase().includes(roomFilter);
+  });
+
   return (
-    <div className="still-rooms-page min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-white relative overflow-hidden">
+    <div className="page-shell still-rooms-page min-h-screen relative overflow-hidden">
       {/* Animated background blobs removed as requested */}
 
-      <div className="rooms-page-inner max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 relative z-10">
+      <div className="rooms-page-inner wrap max-w-6xl mx-auto relative z-10">
         {/* Header + Date Filter */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="flex flex-col md:flex-row md:items-center justify-between mb-8 md:mb-12"
+          className="page-top flex flex-col md:flex-row md:items-center justify-between mb-8 md:mb-12"
         >
           <div>
             <motion.h1
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2, duration: 0.5 }}
-              className="still-rooms-title text-4xl md:text-5xl font-extrabold text-gray-800 tracking-tight"
+              className="still-rooms-title"
             >
-              Our{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-600">
-                Rooms
-              </span>
+              Rooms <em>&amp; suites.</em>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
-              className="still-rooms-description text-gray-500 mt-2 text-sm md:text-base"
+              className="still-rooms-description"
             >
               Browse room details, compare guest capacity and amenities, then choose the stay dates that work for you.
             </motion.p>
             {(checkIn || checkOut || guests) && (
-              <div className="still-rooms-active-search mt-4 flex flex-wrap items-center gap-2 text-gray-700 bg-white/80 backdrop-blur-lg border border-white/90 rounded-full px-5 py-2 w-fit shadow-lg shadow-teal-100/50">
-                <Calendar size={18} className="text-teal-600" />
+              <div className="still-rooms-active-search chip mt-4 flex flex-wrap items-center gap-2 w-fit">
+                <Calendar size={18} className="text-[var(--coral)]" />
                 <span className="text-sm">
-                  <span className="font-semibold text-teal-700">{checkIn || "Any date"}</span>
+                  <span className="font-semibold">{checkIn || "Any date"}</span>
                   {" "}→{" "}
                   <span className="font-semibold text-teal-700">{checkOut || "Any date"}</span>
                   {guests ? <span className="ml-2 font-medium">{guests} {Number(guests) === 1 ? "guest" : "guests"}</span> : null}
@@ -176,19 +180,40 @@ export default function RoomsPage() {
               href="/#stay-search"
               whileHover={{ scale: 1.05, boxShadow: "0 10px 25px -5px rgba(20, 184, 166, 0.4)" }}
               whileTap={{ scale: 0.95 }}
-              className="still-rooms-search-cta mt-6 md:mt-0 bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-6 py-3 rounded-full font-semibold flex items-center gap-2 shadow-lg shadow-teal-200/60 hover:shadow-xl transition-all self-start"
+              className="still-rooms-search-cta btn btn--volt mt-6 md:mt-0 flex items-center gap-2 self-start"
             >
               <Search size={18} /> Search Availability
             </motion.a>
           )}
         </motion.div>
 
+        <nav className="filter-row still-rooms-filter-row" aria-label="Filter rooms by category">
+          {[
+            { value: "all", label: "All rooms" },
+            { value: "standard", label: "Standard" },
+            { value: "deluxe", label: "Deluxe" },
+            { value: "suite", label: "Suite" },
+            { value: "villa", label: "Villa" },
+            { value: "featured", label: "Featured" },
+          ].map((filter) => (
+            <button
+              key={filter.value}
+              type="button"
+              className={"chip" + (roomFilter === filter.value ? " active" : "")}
+              aria-pressed={roomFilter === filter.value}
+              onClick={() => setRoomFilter(filter.value)}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </nav>
+
         {/* Rooms Grid */}
         {loading ? (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
+            className="room-list grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
           >
             {Array.from({ length: limit }).map((_, i) => (
               <ShimmerCard key={i} />
@@ -205,10 +230,21 @@ export default function RoomsPage() {
             }
             className="room-empty-state"
           />
+        ) : filteredRooms.length === 0 ? (
+          <EmptyState
+            title="No rooms in this category yet."
+            description="Choose another room type or return to all rooms."
+            action={
+              <button type="button" onClick={() => setRoomFilter("all")} className="btn btn--volt">
+                VIEW ALL ROOMS <span aria-hidden="true">↗</span>
+              </button>
+            }
+            className="room-empty-state"
+          />
         ) : (
           <>
             <motion.div
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
+              className="room-list grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
               initial="hidden"
               animate="visible"
               variants={{
@@ -220,7 +256,7 @@ export default function RoomsPage() {
               }}
             >
               <AnimatePresence mode="popLayout">
-                {rooms.map((room) => (
+                {filteredRooms.map((room) => (
                   <motion.div
                     key={room._id}
                     layout
@@ -241,20 +277,20 @@ export default function RoomsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="flex justify-center items-center gap-4 md:gap-6 mt-12 md:mt-16"
+              className="room-pagination flex justify-center items-center gap-4 md:gap-6 mt-12 md:mt-16"
             >
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => goToPage(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="flex items-center gap-2 bg-white/80 backdrop-blur-lg border border-white/90 text-gray-700 hover:text-teal-600 px-4 md:px-5 py-2.5 md:py-3 rounded-full font-medium disabled:opacity-40 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all"
+                className="btn btn--outline btn--small flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ArrowLeft size={16} />{" "}
                 <span className="hidden sm:inline">Previous</span>
               </motion.button>
               <motion.div
-                className="still-rooms-pagination-current bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-5 py-2 rounded-full text-sm font-bold shadow-lg shadow-teal-200/60"
+                className="still-rooms-pagination-current chip active"
                 whileHover={{ scale: 1.05 }}
               >
                 Page {currentPage}

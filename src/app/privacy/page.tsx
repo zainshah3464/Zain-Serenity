@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <article className="legal-page">
+    <article className="legal-page legal-copy page-shell">
       <p className="eyebrow">LEGAL / GUEST INFORMATION</p>
       <h1>Privacy policy</h1>
       <p className="legal-intro">Template policy — customize and obtain appropriate legal review before using this template for a real property.</p>

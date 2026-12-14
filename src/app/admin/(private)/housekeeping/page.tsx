@@ -120,8 +120,8 @@ export default function HousekeepingPage() {
 
   if (loading) return <AdminPageSkeleton />;
   return (
-    <div className="mx-auto max-w-6xl space-y-7">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-7">
+      <header className="admin-header flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-700">Property operations</p>
           <h1 className="mt-2 text-3xl font-semibold text-slate-900">Housekeeping</h1>
@@ -155,7 +155,7 @@ export default function HousekeepingPage() {
         </button>
       </form>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="task-board admin-panel overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <div><h2 className="font-semibold text-slate-900">Room task board</h2><p className="mt-1 text-xs text-slate-500">{tasks.length} recent tasks · showing up to 100</p></div>
           <button type="button" onClick={() => void refresh()} disabled={loading} aria-label="Refresh tasks" className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={16} className={loading ? "animate-spin" : ""} /></button>

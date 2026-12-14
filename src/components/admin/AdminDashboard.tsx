@@ -165,11 +165,11 @@ export default function AdminDashboard() {
 
   return (
     <DashboardEntryAnimation>
-      <div className="still-admin-dashboard relative min-h-screen bg-cyan-50 pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+      <div className="still-admin-dashboard admin-dashboard-page relative min-h-screen bg-cyan-50 pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
         {error && <p className="mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchDashboard(chartRange, customStart, customEnd, true)} className="ml-2 font-semibold underline">Retry</button></p>}
-        <div className="relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
+        <div className="admin-content relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
           {/* Header with refresh button */}
-          <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <motion.div variants={itemVariants} className="admin-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cyan-600">
                 Admin Dashboard
@@ -193,7 +193,7 @@ export default function AdminDashboard() {
           </motion.div>
 
           {/* Row 1: Super Summary Cards */}
-          <motion.div variants={itemVariants} className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
+          <motion.div variants={itemVariants} className="metric-grid grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
             <SummaryCard
               title="Today Revenue"
               value={formatCurrency(data.todayRevenue, data.currency || "USD")}
@@ -444,7 +444,7 @@ export default function AdminDashboard() {
 
           {/* Row 3: Revenue & Booking Status Charts */}
           <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-cyan-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
+            <div className="admin-panel bg-white border border-cyan-100 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/20 hover:shadow-2xl hover:shadow-slate-900/30 transition-shadow">
               <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
                 <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
                 Revenue Over Time
@@ -528,7 +528,7 @@ export default function AdminDashboard() {
                 <span className="h-6 w-1.5 bg-cyan-500 rounded-full" />
                 Recent Bookings
               </h2>
-              <div className="overflow-x-auto rounded-2xl border border-cyan-100">
+              <div className="table-wrap overflow-x-auto rounded-2xl border border-cyan-100">
                 <table className="min-w-full text-sm">
                   <thead className="bg-cyan-50 text-slate-700">
                     <tr>

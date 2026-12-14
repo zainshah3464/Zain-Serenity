@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <article className="legal-page">
+    <article className="legal-page legal-copy page-shell">
       <p className="eyebrow">LEGAL / GUEST INFORMATION</p>
       <h1>Terms of use</h1>
       <p className="legal-intro">Template terms — replace with property-specific booking terms and obtain legal review before launch.</p>

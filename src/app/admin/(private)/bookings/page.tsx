@@ -186,10 +186,10 @@ export default function AdminBookings() {
 
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-10">
+    <div className="admin-route admin-content-flow space-y-6 sm:space-y-8 pb-10">
       {error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchBookings()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Header */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="admin-header flex items-center justify-between gap-3">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -200,7 +200,7 @@ export default function AdminBookings() {
           <p className="text-sm text-slate-500 mt-1 font-medium">Manage guest reservations</p>
         </motion.div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="admin-actions flex items-center gap-2 sm:gap-3">
           <a href="/api/admin/bookings/export" download className="inline-flex min-h-10 items-center rounded-full border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 text-xs font-semibold text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)]">Export CSV</a>
           {/* Refresh button */}
           <motion.button
@@ -333,7 +333,7 @@ export default function AdminBookings() {
           animate={{ opacity: 1, y: 0 }}
           className="bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl p-4 shadow-lg shadow-slate-200/50"
         >
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="admin-toolbar flex flex-wrap items-center gap-3">
             {/* Search */}
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />

@@ -74,7 +74,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="contact-page">
+    <div className="contact-page page-shell">
       <div className="contact-page-inner">
         <section className="contact-editorial" aria-labelledby="contact-title">
           <p className="eyebrow">STILL / GET IN TOUCH</p>

@@ -100,14 +100,14 @@ export default function ReviewModerationPage() {
 
   if (loading && reviews.length === 0) return <AdminPageSkeleton />;
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="admin-route admin-content-flow mx-auto max-w-6xl space-y-6">
       <header>
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-700">Guest experience</p>
         <h1 className="mt-2 text-3xl font-semibold text-slate-900">Review moderation</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Review guest-submitted feedback before it appears publicly. Every moderation decision is recorded in Activity History.</p>
       </header>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="admin-toolbar flex flex-col gap-3 sm:flex-row">
         <label className="sr-only" htmlFor="review-status">Review status</label>
         <select id="review-status" value={status} onChange={(event) => { setLoading(true); setError(""); setStatus(event.target.value); setPagination((current) => ({ ...current, page: 1 })); }} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700">
           <option value="pending">Pending approval</option>

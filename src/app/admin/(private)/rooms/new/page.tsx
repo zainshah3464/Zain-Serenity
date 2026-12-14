@@ -160,10 +160,10 @@ export default function NewRoom() {
   );
 
   return (
-    <div className="relative min-h-screen bg-white px-4 pb-12 pt-6 overflow-hidden">
-      <div className="relative max-w-4xl mx-auto space-y-6">
+    <div className="admin-route relative min-h-screen bg-white px-4 pb-12 pt-6 overflow-hidden">
+      <div className="admin-content max-w-4xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex items-center gap-4 pt-2">
+        <div className="admin-header flex items-center gap-4 pt-2">
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -181,7 +181,7 @@ export default function NewRoom() {
         </div>
 
         {/* Step Indicator */}
-        <div className="flex items-center gap-2 mb-2">
+        <div className="steps flex items-center gap-2 mb-2">
           {[1, 2, 3].map((s) => (
             <motion.button
               key={s}
@@ -224,7 +224,7 @@ export default function NewRoom() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="bg-white/80 backdrop-blur-xl border border-slate-200 rounded-3xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
+              className="admin-panel bg-white/80 backdrop-blur-xl border border-slate-200 rounded-3xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
             >
               <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
                 <FileText size={22} className="text-cyan-600" /> Basic Information
@@ -500,7 +500,7 @@ export default function NewRoom() {
                   onChange={(e) => setSearchAmenity(e.target.value)}
                   className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-sm text-slate-700 placeholder-slate-400 mb-3 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
                 />
-                <div className="flex flex-wrap gap-2">
+                <div className="amenity-list flex flex-wrap gap-2">
                   {filteredAmenities.map((amenity) => (
                     <motion.button
                       key={amenity}

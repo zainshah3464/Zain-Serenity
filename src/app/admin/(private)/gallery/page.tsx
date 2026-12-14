@@ -194,16 +194,16 @@ export default function AdminGallery() {
   
 
   return (
-    <div className="relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
+    <div className="admin-route relative min-h-screen bg-white pb-10 pt-6 px-3 sm:px-6 lg:px-8 overflow-hidden">
       {loadError && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{loadError} <button type="button" onClick={() => void fetchImages()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Decorative light blobs (subtle cyan) */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
       <div className="absolute top-40 right-0 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
       <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-blue-100/20 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="relative max-w-7xl mx-auto space-y-6 sm:space-y-8">
+      <div className="admin-content relative max-w-7xl mx-auto space-y-6 sm:space-y-8">
         {/* Header Section */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="admin-header flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-1">
               <motion.h1
@@ -261,7 +261,7 @@ export default function AdminGallery() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="bg-white/90 backdrop-blur-xl border border-cyan-100/60 rounded-3xl shadow-lg shadow-cyan-100/40 overflow-hidden"
+          className="admin-panel bg-white/90 backdrop-blur-xl border border-cyan-100/60 rounded-3xl shadow-lg shadow-cyan-100/40 overflow-hidden"
         >
           <div className="bg-gradient-to-r from-cyan-500/10 to-cyan-500/10 px-5 sm:px-6 py-3 sm:py-4 border-b border-cyan-100/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -420,7 +420,7 @@ export default function AdminGallery() {
             <p className="text-slate-500 text-sm sm:text-base">No images found in this category.</p>
           </motion.div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+          <div className="admin-card-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
             <AnimatePresence mode="popLayout">
               {filteredImages.map((img) => (
                 <motion.div

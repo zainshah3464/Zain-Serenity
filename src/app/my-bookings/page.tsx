@@ -131,10 +131,10 @@ export default function MyBookingsPage() {
   }
 
   return (
-    <div className="still-my-bookings-page min-h-screen py-16">
-      <div className="max-w-4xl mx-auto px-4">
+    <div className="still-my-bookings-page page-shell min-h-screen py-16">
+      <div className="wrap guest-booking max-w-4xl mx-auto px-4">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+        <div className="page-top flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
           <motion.h1
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -205,7 +205,7 @@ export default function MyBookingsPage() {
             )}
           </motion.div>
         ) : (
-          <div className="space-y-5">
+          <div className="guest-booking-list space-y-5">
             <AnimatePresence mode="popLayout">
               {filteredBookings.map((booking, index) => (
                 <motion.div
