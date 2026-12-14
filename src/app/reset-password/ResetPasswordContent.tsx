@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -44,7 +45,7 @@ export default function ResetPasswordContent() {
   return (
     <div className="still-auth-page auth-wrap page-shell min-h-screen flex flex-col items-center justify-center py-12 px-4">
               <a href="/" className="still-auth-brand" aria-label="Zain Serenity home">
-          <span className="still-auth-brand-symbol"><img src="/brand/favicon-dark.svg" alt="" /></span>
+          <span className="still-auth-brand-symbol"><Image src="/brand/still-pwa-icon.svg" alt="" width={48} height={48} /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>
         </Link>
       <motion.div
