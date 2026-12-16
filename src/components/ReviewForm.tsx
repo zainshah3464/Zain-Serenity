@@ -28,16 +28,16 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="mt-6 p-5 sm:p-6 bg-white/60 backdrop-blur-lg border border-white/80 rounded-2xl shadow-md text-center"
+        className="still-review-login-prompt"
       >
-        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-teal-100 rounded-full mb-3">
-          <LogIn className="text-teal-600" size={22} />
+        <div className="still-review-login-icon">
+          <LogIn className="still-review-login-icon-mark" size={22} />
         </div>
-        <p className="text-gray-600 text-sm sm:text-base">
+        <p className="still-review-login-copy">
           Please{" "}
           <Link
             href={`/login?callbackUrl=/rooms/${roomId}`}
-            className="text-teal-600 font-semibold hover:underline"
+            className="still-review-login-link"
           >
             login
           </Link>{" "}
@@ -94,28 +94,28 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1, duration: 0.5 }}
-      className="mt-6 relative overflow-hidden bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-4 sm:p-6 md:p-8 shadow-xl hover:shadow-2xl transition-shadow duration-300"
+      className="still-review-form"
     >
       {/* Decorative gradient top bar */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-500 via-emerald-500 to-teal-500 opacity-80" />
+      <div className="still-review-form-rule" />
 
       {/* Header */}
-      <div className="flex items-start justify-between mb-4 sm:mb-6">
+      <div className="still-review-form-header">
         <div>
-          <h3 className="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2">
-            <Star className="text-yellow-500 fill-yellow-400" size={18} />
+          <h3 className="still-review-form-title">
+            <Star className="still-review-form-title-icon" size={18} aria-hidden="true" />
             Leave a Review
           </h3>
-          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+          <p className="still-review-form-description">
             Share your thoughts about this room
           </p>
         </div>
 
         {/* User badge (if name/email available) */}
         {session.user?.name && (
-          <div className="hidden sm:flex items-center gap-2 bg-white/80 border border-gray-100 rounded-full px-3 py-1.5 shadow-sm">
-            <UserRound size={14} className="text-teal-600" />
-            <span className="text-xs font-medium text-gray-600 truncate max-w-[120px]">
+          <div className="still-review-form-guest">
+            <UserRound size={14} className="still-review-form-guest-icon" aria-hidden="true" />
+            <span className="still-review-form-guest-name">
               {session.user.name}
             </span>
           </div>
@@ -130,10 +130,10 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className={`text-xs sm:text-sm mb-4 px-3 py-2 rounded-xl flex items-center gap-2 ${
+            className={`still-review-feedback ${
               messageType === "success"
-                ? "bg-green-50 text-green-700 border border-green-200"
-                : "bg-red-50 text-red-700 border border-red-200"
+                ? "is-success"
+                : "is-error"
             }`}
           >
             {message}
@@ -141,13 +141,13 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
         )}
       </AnimatePresence>
 
-      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+      <form onSubmit={handleSubmit} className="still-review-form-fields">
         {/* Rating Stars */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-          <span className="text-xs sm:text-sm font-medium text-gray-700 w-16 sm:w-auto">
+        <div className="still-review-rating-row">
+          <span className="still-review-rating-caption">
             Rating:
           </span>
-          <div className="flex items-center gap-0.5 sm:gap-1">
+          <div className="still-review-rating-stars">
             {[1, 2, 3, 4, 5].map((star) => (
               <motion.button
                 key={star}
@@ -157,10 +157,10 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
                 onClick={() => setRating(star)}
                 onMouseEnter={() => setHoverRating(star)}
                 onMouseLeave={() => setHoverRating(0)}
-                className={`text-2xl sm:text-3xl transition-all ${
+                className={`still-review-star ${
                   star <= (hoverRating || rating)
-                    ? "text-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.5)]"
-                    : "text-gray-300 hover:text-yellow-200"
+                    ? "is-active"
+                    : "is-inactive"
                 }`}
                 aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
               >
@@ -177,7 +177,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
                 initial={{ opacity: 0, x: -5 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 5 }}
-                className="text-xs sm:text-sm text-gray-500 font-medium bg-gray-100/80 px-2 py-1 rounded-full"
+                className="still-review-rating-label-pill"
               >
                 {activeLabel}
                 {rating > 0 && hoverRating === 0 && ` · ${rating}/5`}
@@ -187,21 +187,21 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
         </div>
 
         {/* Textarea with subtle icon and character count */}
-        <div className="relative">
+        <div className="still-review-textarea-wrap">
           <PenLine
             size={16}
-            className="absolute left-3 top-3 text-gray-400"
+            className="still-review-textarea-icon"
           />
           <textarea
             rows={3}
             placeholder="Share your experience..."
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            className="w-full pl-9 pr-12 py-3 text-sm sm:text-base bg-white/80 border border-gray-200 rounded-xl text-gray-700 placeholder-gray-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 resize-none transition-all"
+            className="still-review-textarea"
             required
           />
           {/* Character count (UI only, no max enforced) */}
-          <span className="absolute bottom-2 right-3 text-[10px] sm:text-xs text-gray-400 pointer-events-none">
+          <span className="still-review-char-count">
             {comment.length}
           </span>
         </div>
@@ -212,7 +212,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
           whileTap={{ scale: 0.98 }}
           type="submit"
           disabled={submitting}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl font-semibold text-sm sm:text-base transition-all disabled:opacity-60 shadow-md hover:shadow-lg"
+          className="still-review-submit"
         >
           {submitting ? (
             <Loader2 size={16} className="animate-spin" />

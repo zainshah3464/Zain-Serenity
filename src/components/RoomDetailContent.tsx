@@ -96,21 +96,21 @@ function BookedCalendar({ bookings, timezone }: { bookings: BookingData[]; timez
   };
 
   return (
-    <div className="bg-white/70 backdrop-blur-xl border border-white/80 rounded-2xl p-4 sm:p-6 shadow-lg h-full flex flex-col">
-      <div className="flex items-center justify-between mb-3 sm:mb-4">
-        <button onClick={prevMonth} className="text-teal-600 hover:text-teal-800 p-1 sm:p-1.5 rounded-full hover:bg-teal-50 transition">
+    <div className="still-booked-calendar h-full flex flex-col" aria-label="Room availability calendar">
+      <div className="still-booked-calendar-header flex items-center justify-between mb-3 sm:mb-4">
+        <button type="button" onClick={prevMonth} className="still-booked-calendar-nav" aria-label="Previous month">
           <ChevronLeft size={18} />
         </button>
-        <h4 className="text-base sm:text-lg font-bold text-gray-800">
+        <h4 className="still-booked-calendar-title">
           {viewDate.toLocaleString("default", { month: "long", year: "numeric", timeZone: "UTC" })}
         </h4>
-        <button onClick={nextMonth} className="text-teal-600 hover:text-teal-800 p-1 sm:p-1.5 rounded-full hover:bg-teal-50 transition">
+        <button type="button" onClick={nextMonth} className="still-booked-calendar-nav" aria-label="Next month">
           <ChevronRight size={18} />
         </button>
       </div>
-      <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center text-[10px] sm:text-xs flex-1">
+      <div className="still-booked-calendar-grid grid grid-cols-7 gap-0.5 sm:gap-1 text-center flex-1">
         {dayNames.map((d) => (
-          <div key={d} className="font-semibold text-gray-400 py-1 sm:py-1.5">{d}</div>
+          <div key={d} className="still-booked-calendar-day-name">{d}</div>
         ))}
         {Array.from({ length: firstDayOfWeek }).map((_, i) => (
           <div key={`empty-${i}`} />
@@ -119,34 +119,30 @@ function BookedCalendar({ bookings, timezone }: { bookings: BookingData[]; timez
           const day = i + 1;
           const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
           const isBooked = bookedDates.has(dateStr);
-          const todayClass = isToday(day) ? "ring-1 sm:ring-2 ring-teal-500 ring-offset-1" : "";
+          const todayClass = isToday(day) ? "is-today" : "";
           return (
             <div
               key={day}
-              className={`relative py-1 sm:py-1.5 rounded-md sm:rounded-lg text-xs sm:text-sm font-medium transition cursor-default select-none ${
-                isBooked
-                  ? "bg-red-100 text-red-600"
-                  : "bg-white/80 text-gray-700 hover:bg-teal-50"
-              } ${todayClass}`}
-              title={isBooked ? "Booked" : "Available"}
+              className={`still-booked-calendar-day ${isBooked ? "is-booked" : "is-available"} ${todayClass}`}
+              title={isBooked ? "Booked" : "Available"} aria-label={dateStr + ": " + (isBooked ? "booked" : "available")}
             >
               {day}
               {isBooked && (
-                <span className="absolute bottom-0.5 sm:bottom-0.5 left-1/2 -translate-x-1/2 w-0.5 h-0.5 sm:w-1 sm:h-1 bg-red-400 rounded-full" />
+                <span className="still-booked-calendar-dot" aria-hidden="true" />
               )}
             </div>
           );
         })}
       </div>
-      <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-3 sm:mt-4 text-[10px] sm:text-xs text-gray-500">
+      <div className="still-booked-calendar-legend flex flex-wrap items-center gap-3 sm:gap-4 mt-3 sm:mt-4">
         <div className="flex items-center gap-1 sm:gap-1.5">
-          <span className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 bg-red-100 border border-red-200 rounded" /> Booked
+          <span className="is-booked" aria-hidden="true" /> Booked
         </div>
         <div className="flex items-center gap-1 sm:gap-1.5">
-          <span className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 bg-white/80 border border-gray-200 rounded" /> Available
+          <span className="is-available" aria-hidden="true" /> Available
         </div>
         <div className="flex items-center gap-1 sm:gap-1.5">
-          <span className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 bg-white/80 rounded ring-1 sm:ring-2 ring-teal-500" /> Today
+          <span className="is-today" aria-hidden="true" /> Today
         </div>
       </div>
     </div>
@@ -272,7 +268,7 @@ export default function RoomDetailContent({
           <div>
             <p className="eyebrow">ROOM COLLECTION / DETAIL</p>
             <h1>A closer look<br />at the <em>stay.</em></h1>
-            <p>{room.description?.trim() || "Explore the room, review its included features and check the property availability calendar before choosing your stay dates."}</p>
+            <p>Explore the photos, room specifications, amenities and live availability for {room.name} before choosing your stay dates.</p>
           </div>
           <span className="still-room-detail-index">ACCOMMODATION / {room.roomType || "ROOM"}</span>
         </header>
@@ -283,11 +279,10 @@ export default function RoomDetailContent({
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="still-room-detail-gallery room-gallery-main lg:col-span-3 space-y-4 w-full min-w-0"
+            className="still-room-detail-gallery room-gallery-main space-y-4 w-full min-w-0"
           >
             <div
-              className="relative w-full h-[240px] sm:h-[320px] md:h-[450px] rounded-2xl overflow-hidden shadow-2xl border border-white/60 cursor-zoom-in group"
-              onClick={() => setLightboxOpen(true)}
+              className="still-room-detail-image-stage relative w-full h-[240px] sm:h-[320px] md:h-[450px] rounded-2xl overflow-hidden group" role="group" aria-label={room.name + " photo gallery"}
             >
               {/* AnimatePresence for smooth crossfade */}
               <AnimatePresence mode="wait">
@@ -311,12 +306,9 @@ export default function RoomDetailContent({
                 </motion.div>
               </AnimatePresence>
               <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none" />
-              <motion.div
-                whileHover={{ scale: 1.1 }}
-                className="absolute top-4 right-4 bg-white/60 backdrop-blur-sm p-2 rounded-full shadow"
-              >
-                <Maximize2 size={18} className="text-gray-700" />
-              </motion.div>
+              <motion.button type="button" whileHover={{ scale: 1.08 }} onClick={() => setLightboxOpen(true)} className="still-room-detail-zoom absolute top-4 right-4" aria-label="Open full-size room photos">
+                <Maximize2 size={18} aria-hidden="true" />
+              </motion.button>
 
               {/* Image navigation arrows (transparent) */}
               <button
@@ -338,20 +330,11 @@ export default function RoomDetailContent({
             {/* Horizontal scrollable thumbnail row with hint */}
             <div className="room-thumbs relative group w-full overflow-hidden">
               <div
-                className="flex overflow-x-auto gap-2 sm:gap-3 py-2 px-1 scrollbar-thin scrollbar-thumb-teal-200 scrollbar-track-transparent touch-pan-x"
+                className="still-room-detail-thumbnails flex overflow-x-auto gap-2 sm:gap-3 py-2 px-1 touch-pan-x"
                 style={{ scrollbarWidth: "thin", WebkitOverflowScrolling: "touch" }}
               >
                 {galleryImages.map((img, idx) => (
-                  <motion.div
-                    key={idx}
-                    whileHover={{ scale: 1.04, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setSelectedImage(idx)}
-                    className={`relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-xl overflow-hidden cursor-pointer border-2 transition-all ${
-                      selectedImage === idx
-                        ? "border-teal-500 shadow-lg shadow-teal-100"
-                        : "border-white/60 hover:border-teal-300"
-                    }`}
+                  <motion.button key={idx} type="button" whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} onClick={() => setSelectedImage(idx)} aria-label={"Show room photo " + (idx + 1)} aria-pressed={selectedImage === idx} className="still-room-detail-thumbnail relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-xl overflow-hidden"
                   >
                     <Image
                       src={img}
@@ -363,126 +346,47 @@ export default function RoomDetailContent({
                       loading="lazy"
                     />
                     {idx === 0 && (
-                      <span className="absolute top-1 left-1 bg-teal-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">
+                      <span className="still-room-detail-main-tag absolute top-1 left-1">
                         Main
                       </span>
                     )}
-                  </motion.div>
+                  </motion.button>
                 ))}
               </div>
               {/* Scroll hint - visible on mobile/touch devices */}
-              <div className="sm:hidden absolute right-0 top-1/2 -translate-y-1/2 bg-white/80 backdrop-blur-sm rounded-full p-1 shadow-md pointer-events-none">
-                <ChevronRight size={18} className="text-teal-600" />
+              <div className="still-room-detail-thumbs-hint sm:hidden absolute right-0 top-1/2 -translate-y-1/2 p-1 pointer-events-none" aria-hidden="true">
+                <ChevronRight size={18} />
               </div>
             </div>
-          </motion.div>
-
-          {/* RIGHT: Room Info Card */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="still-room-detail-panel detail-panel panel lg:col-span-2 bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-6 md:p-8 shadow-xl flex flex-col w-full min-w-0"
-          >
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              {room.isNew && (
-                <span className="bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1">
-                  <Sparkles size={12} /> New
-                </span>
-              )}
-              {room.isFeatured && (
-                <span className="bg-yellow-100 text-yellow-700 text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1">
-                  <Star size={12} /> Featured
-                </span>
-              )}
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-800 leading-tight">
-              {room.name}
-            </h2>
-            {avgRating && (
-              <div className="flex items-center gap-2 mt-2">
-                <div className="flex">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      size={16}
-                      className={
-                        star <= Math.round(Number(avgRating))
-                          ? "text-yellow-400 fill-yellow-400"
-                          : "text-gray-300"
-                      }
-                    />
-                  ))}
-                </div>
-                <span className="text-sm text-gray-500">
-                  {avgRating} ({reviewCount} review{reviewCount !== 1 ? "s" : ""})
-                </span>
-              </div>
-            )}
-            <div className="mt-4 flex items-baseline gap-2">
-              <div className="flex flex-wrap items-baseline gap-2"><p className="text-3xl sm:text-4xl font-bold text-teal-600">{formattedPrice}</p>{discountPercent > 0 && <p className="text-sm font-medium text-slate-400 line-through">{originalPrice}</p>}</div>
-              <span className="text-base sm:text-lg text-gray-400 font-normal">/ night</span>
-              {room.discount && room.discount > 0 && (
-                <span className="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded-full ml-2">
-                  {room.discount}% OFF
-                </span>
-              )}
-            </div>
-
-            {/* Description with preserved formatting and Read More */}
-            <div className="mt-5">
+            <section className="still-room-detail-description panel">
+              <p className="eyebrow">ROOM DESCRIPTION</p>
+              <h2 className="still-room-detail-description-heading">A space to settle in.</h2>
               <div
                 ref={descriptionRef}
                 className="relative overflow-hidden"
                 style={{ maxHeight: "6rem" }}
               >
-                <p className="text-gray-600 leading-relaxed whitespace-pre-line text-sm sm:text-base">
+                <p className="still-room-detail-description-copy">
                   {room.description}
                 </p>
                 {isDescriptionLong && (
-                  <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white/80 to-transparent pointer-events-none" />
+                  <div className="still-room-description-fade absolute bottom-0 left-0 right-0 h-8 pointer-events-none" />
                 )}
               </div>
               {isDescriptionLong && (
                 <button
                   onClick={() => setReadMoreOpen(true)}
-                  className="mt-2 text-teal-600 hover:text-teal-800 text-sm font-semibold flex items-center gap-1"
+                  className="still-room-description-more mt-2 flex items-center gap-1"
                 >
                   Read More <ChevronRight size={16} />
                 </button>
               )}
-            </div>
+            </section>
 
-            <div className="spec-grid mt-6 grid grid-cols-2 gap-2 sm:gap-3">
-              {room.capacity && (
-                <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700 bg-teal-50/50 rounded-xl p-2.5 sm:p-3">
-                  <Users size={16} className="text-teal-600 flex-shrink-0" />
-                  <span>Up to {room.capacity} guests</span>
-                </div>
-              )}
-              {room.bedType && (
-                <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700 bg-teal-50/50 rounded-xl p-2.5 sm:p-3">
-                  <BedDouble size={16} className="text-teal-600 flex-shrink-0" />
-                  <span>{room.bedType}</span>
-                </div>
-              )}
-              {room.size && (
-                <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700 bg-teal-50/50 rounded-xl p-2.5 sm:p-3">
-                  <Ruler size={16} className="text-teal-600 flex-shrink-0" />
-                  <span>{room.size} sq. ft.</span>
-                </div>
-              )}
-              {room.roomType && (
-                <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-700 bg-teal-50/50 rounded-xl p-2.5 sm:p-3">
-                  <Info size={16} className="text-teal-600 flex-shrink-0" />
-                  <span>{room.roomType}</span>
-                </div>
-              )}
-            </div>
 
             {room.amenities && room.amenities.length > 0 && (
-              <div className="amenity-list mt-6">
-                <h3 className="font-semibold text-gray-800 mb-3 text-sm sm:text-base">Amenities</h3>
+              <div className="still-room-detail-amenities amenity-list mt-6">
+                <h3 className="still-room-detail-amenities-heading">Amenities</h3>
                 <div className="flex flex-wrap gap-2">
                   {room.amenities.map((a) => {
                     const Icon = featuredAmenitiesIcons[a] || Check;
@@ -490,15 +394,96 @@ export default function RoomDetailContent({
                       <motion.span
                         key={a}
                         whileHover={{ scale: 1.05 }}
-                        className="inline-flex items-center gap-1.5 bg-white/80 border border-gray-200 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium text-gray-700"
+                        className="still-room-detail-amenity"
                       >
-                        <Icon size={14} className="text-teal-600" /> {a}
+                        <Icon size={14} aria-hidden="true" /> {a}
                       </motion.span>
                     );
                   })}
                 </div>
               </div>
             )}
+
+          </motion.div>
+
+          {/* RIGHT: Room Info Card */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="still-room-detail-panel detail-panel panel still-room-detail-summary flex flex-col w-full min-w-0"
+          >
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              {room.isNew && (
+                <span className="still-room-detail-badge is-new">
+                  <Sparkles size={12} /> New
+                </span>
+              )}
+              {room.isFeatured && (
+                <span className="still-room-detail-badge is-featured">
+                  <Star size={12} /> Featured
+                </span>
+              )}
+            </div>
+            <h2 className="still-room-detail-name">
+              {room.name}
+            </h2>
+            {avgRating && (
+              <div className="still-room-detail-rating flex items-center gap-2 mt-2">
+                <div className="flex">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      size={16}
+                      className={
+                        star <= Math.round(Number(avgRating))
+                          ? "still-room-detail-star is-active"
+                          : "still-room-detail-star"
+                      }
+                    />
+                  ))}
+                </div>
+                <span className="still-room-detail-rating-copy">
+                  {avgRating} ({reviewCount} review{reviewCount !== 1 ? "s" : ""})
+                </span>
+              </div>
+            )}
+            <div className="still-room-detail-rate-row mt-4 flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-2"><p className="still-room-detail-price">{formattedPrice}</p>{discountPercent > 0 && <p className="still-room-detail-original-price">{originalPrice}</p>}</div>
+              <span className="still-room-detail-price-unit">/ night</span>
+              {room.discount && room.discount > 0 && (
+                <span className="still-room-detail-discount ml-2">
+                  {room.discount}% OFF
+                </span>
+              )}
+            </div>
+
+            <div className="still-room-detail-spec-grid spec-grid mt-6">
+              {room.capacity && (
+                <div className="still-room-detail-spec">
+                  <Users size={16} className="still-room-detail-spec-icon" />
+                  <span>Up to {room.capacity} guests</span>
+                </div>
+              )}
+              {room.bedType && (
+                <div className="still-room-detail-spec">
+                  <BedDouble size={16} className="still-room-detail-spec-icon" />
+                  <span>{room.bedType}</span>
+                </div>
+              )}
+              {room.size && (
+                <div className="still-room-detail-spec">
+                  <Ruler size={16} className="still-room-detail-spec-icon" />
+                  <span>{room.size} sq. ft.</span>
+                </div>
+              )}
+              {room.roomType && (
+                <div className="still-room-detail-spec">
+                  <Info size={16} className="still-room-detail-spec-icon" />
+                  <span>{room.roomType}</span>
+                </div>
+              )}
+            </div>
 
             <motion.div
               whileHover={{ scale: 1.02 }}
@@ -507,7 +492,7 @@ export default function RoomDetailContent({
             >
               <Link
                 href={bookingHref}
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white py-3.5 sm:py-4 rounded-2xl font-bold text-base sm:text-lg shadow-lg hover:shadow-xl transition-all min-h-[48px] whitespace-nowrap"
+                className="still-room-detail-book-cta w-full flex items-center justify-center gap-2 min-h-[48px] whitespace-nowrap"
               >
                 Book Now <ChevronRight size={20} />
               </Link>
@@ -524,24 +509,24 @@ export default function RoomDetailContent({
           className="still-room-detail-support-grid admin-grid grid lg:grid-cols-2 gap-6 md:gap-8 w-full"
         >
           <div className="flex flex-col w-full min-w-0">
-            <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6 flex items-center gap-2">
-              <CalendarDays className="text-teal-600" /> Availability
+            <h2 className="still-room-detail-support-heading flex items-center gap-2">
+              <CalendarDays aria-hidden="true" /> Availability
             </h2>
             <BookedCalendar bookings={upcomingBookings} timezone={propertyTimezone} />
           </div>
 
           <div className="flex flex-col w-full min-w-0">
-            <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6 flex items-center gap-2">
-              <Box className="text-teal-600" /> Interactive 3D concept
+            <h2 className="still-room-detail-support-heading flex items-center gap-2">
+              <Box aria-hidden="true" /> Interactive 3D concept
             </h2>
             <p className="mb-3 max-w-xl text-xs leading-relaxed text-[var(--st-muted-ink)]">
               Illustrative sample bedroom model. It is not a room-specific replica of this property listing.
             </p>
-            <div className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group">
+            <div className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden group">
               <Suspense fallback={<ThreeDPlaceholder />}>
                 <Room3DViewer />
               </Suspense>
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-gray-500 bg-white/70 backdrop-blur-md px-4 py-1.5 rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div className="still-room-detail-viewer-hint absolute bottom-4 left-1/2 -translate-x-1/2">
                 Drag to rotate • Scroll to zoom
               </div>
             </div>
@@ -554,18 +539,18 @@ export default function RoomDetailContent({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="still-room-detail-reviews panel bg-white/50 backdrop-blur-xl border border-white/80 rounded-3xl p-5 sm:p-8 shadow-xl w-full"
+          className="still-room-detail-reviews panel w-full"
         >
-          <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-6 md:mb-8 flex items-center gap-2">
-            <Star className="text-yellow-500 fill-yellow-400" /> Guest Reviews
+          <h2 className="still-room-detail-reviews-heading flex items-center gap-2">
+            <Star className="still-room-detail-review-icon" aria-hidden="true" /> Guest Reviews
             {reviewCount > 0 && (
-              <span className="text-sm font-normal text-gray-500">({reviewCount})</span>
+              <span className="still-room-detail-review-count">({reviewCount})</span>
             )}
           </h2>
 
           {reviews.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <Coffee size={32} className="mx-auto mb-3 text-gray-300" />
+            <div className="still-room-detail-reviews-empty">
+              <Coffee size={32} className="still-room-detail-empty-icon" aria-hidden="true" />
               <p>No reviews yet. Be the first to share your experience!</p>
             </div>
           ) : (
@@ -574,14 +559,14 @@ export default function RoomDetailContent({
                 <motion.div
                   key={rev._id}
                   whileHover={{ y: -3 }}
-                  className="bg-white/70 backdrop-blur-sm border border-white/60 rounded-2xl p-4 sm:p-5 shadow-sm"
+                  className="still-room-detail-review-card"
                 >
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold text-sm">
+                    <div className="still-room-detail-review-avatar">
                       {rev.user?.name?.charAt(0) || "G"}
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-800 text-sm">
+                      <p className="still-room-detail-review-author">
                         {rev.user?.name || "Guest"}
                       </p>
                       <div className="flex gap-0.5 mt-0.5">
@@ -591,18 +576,18 @@ export default function RoomDetailContent({
                             size={14}
                             className={
                               i < rev.rating
-                                ? "text-yellow-400 fill-yellow-400"
-                                : "text-gray-300"
+                                ? "still-room-detail-star is-active"
+                                : "still-room-detail-star"
                             }
                           />
                         ))}
                       </div>
                     </div>
-                    <span className="ml-auto text-xs text-gray-400">
+                    <span className="still-room-detail-review-date ml-auto">
                       {formatDate(rev.createdAt)}
                     </span>
                   </div>
-                  <p className="text-gray-700 text-sm leading-relaxed italic">
+                  <p className="still-room-detail-review-copy">
                     “{rev.comment}”
                   </p>
                 </motion.div>
@@ -672,7 +657,7 @@ export default function RoomDetailContent({
 
               <button
                 onClick={() => setLightboxOpen(false)}
-                className="absolute top-4 right-4 bg-white/20 hover:bg-white/40 backdrop-blur-md rounded-full p-2 text-white transition"
+                className="still-room-lightbox-close absolute top-4 right-4"
               >
                 <X size={24} />
               </button>
@@ -701,19 +686,19 @@ export default function RoomDetailContent({
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
               transition={{ type: "spring", damping: 25 }}
-              className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6 md:p-8"
+              className="still-room-description-modal max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6 md:p-8"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex justify-between items-start mb-4">
-                <h3 className="text-xl font-bold text-gray-800">Room Description</h3>
+                <h3 className="still-room-description-modal-title">Room description</h3>
                 <button
                   onClick={() => setReadMoreOpen(false)}
-                  className="text-gray-500 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100 transition"
+                  className="still-room-description-modal-close"
                 >
                   <X size={24} />
                 </button>
               </div>
-              <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+              <p className="still-room-description-modal-copy">
                 {room.description}
               </p>
             </motion.div>

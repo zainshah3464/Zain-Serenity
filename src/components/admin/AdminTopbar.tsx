@@ -113,7 +113,7 @@ export default function AdminTopbar({
         {onToggleSidebar && (
           <button
             onClick={onToggleSidebar}
-            className="lg:hidden p-2 rounded-lg text-cyan-700 hover:bg-cyan-50 transition"
+            className="still-topbar-menu-button lg:hidden"
             aria-label="Open sidebar"
           >
             <Menu size={20} />
@@ -126,9 +126,9 @@ export default function AdminTopbar({
           <span className="still-topbar-label">PROPERTY OPERATIONS</span>
         </div>
 
-        <div className="still-topbar-date flex items-center gap-1 text-slate-500 border-l border-slate-200 pl-2 sm:pl-3 ml-1">
-          <Clock size={13} className="sm:w-4 sm:h-4 text-cyan-500" />
-          <span className="text-[10px] sm:text-xs font-medium tabular-nums">
+        <div className="still-topbar-date flex items-center gap-1 pl-2 sm:pl-3 ml-1">
+          <Clock size={13} className="still-topbar-date-icon sm:w-4 sm:h-4" />
+          <span className="still-topbar-date-copy text-[10px] sm:text-xs font-medium tabular-nums">
             {dateString} · {timeString}
           </span>
         </div>
@@ -145,15 +145,15 @@ export default function AdminTopbar({
             onClick={() => setNotifOpen(!notifOpen)}
             aria-label="Open notifications"
             aria-expanded={notifOpen}
-            className="relative text-slate-600 hover:text-cyan-700 p-1.5 sm:p-2 rounded-full bg-white/70 backdrop-blur-sm border border-cyan-100/60 transition hover:bg-cyan-50"
+            className="still-topbar-notifications-button relative p-1.5 sm:p-2 rounded-full"
           >
             <Bell size={18} className="sm:w-5 sm:h-5" />
             {unreadCount > 0 && (
               <>
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">
+                <span className="still-topbar-notification-count absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] rounded-full flex items-center justify-center px-1">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
-                <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white animate-ping" />
+                <span className="still-topbar-notification-ping absolute top-0 right-0 w-2.5 h-2.5 rounded-full border-2 animate-ping" />
               </>
             )}
           </motion.button>
@@ -165,18 +165,18 @@ export default function AdminTopbar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
-                className="admin-topbar-popover absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] bg-white/95 backdrop-blur-xl border border-cyan-100/60 rounded-2xl shadow-xl shadow-cyan-100/30 z-50 overflow-hidden"
+                className="admin-topbar-popover still-topbar-notification-popover absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] rounded-2xl z-50 overflow-hidden"
               >
-                <div className="px-4 py-3 border-b border-cyan-100/50 flex items-center justify-between">
-                  <p className="text-sm font-semibold text-slate-800">Notifications</p>
+                <div className="still-topbar-popover-header px-4 py-3 flex items-center justify-between">
+                  <p className="still-topbar-popover-title text-sm font-semibold">Notifications</p>
                   {unreadCount > 0 && (
-                    <span className="text-xs text-cyan-700 font-medium">{unreadCount} new</span>
+                    <span className="still-topbar-popover-count text-xs font-medium">{unreadCount} new</span>
                   )}
                 </div>
                 <div className="max-h-64 overflow-y-auto">
                   {notifications.length === 0 ? (
-                    <div className="py-8 text-center text-sm text-slate-500">
-                      <Bell size={24} className="mx-auto mb-2 text-slate-300" />
+                    <div className="still-topbar-notification-empty py-8 text-center text-sm">
+                      <Bell size={24} className="still-topbar-empty-icon mx-auto mb-2" />
                       All caught up! No new notifications.
                     </div>
                   ) : (
@@ -189,22 +189,22 @@ export default function AdminTopbar({
                             : `/admin`
                         }
                         onClick={() => setNotifOpen(false)}
-                        className="flex items-start gap-3 px-4 py-3 hover:bg-cyan-50/60 transition border-b border-cyan-100/30 last:border-none"
+                        className="still-admin-notification-item flex items-start gap-3 px-4 py-3 transition last:border-none"
                       >
-                        <div className="mt-0.5">
+                        <div className="still-topbar-notification-icon-wrap mt-0.5">
                           {notif.type === "booking_pending" ? (
-                            <AlertCircle size={18} className="text-amber-500" />
+                            <AlertCircle size={18} className="still-topbar-notification-icon is-warning" />
                           ) : (
-                            <CalendarCheck size={18} className="text-cyan-500" />
+                            <CalendarCheck size={18} className="still-topbar-notification-icon is-info" />
                           )}
                         </div>
                         <div className="flex-1">
-                          <p className="text-sm text-slate-800">
+                          <p className="still-topbar-notification-title text-sm">
                             {notif.type === "booking_pending"
                               ? `${notif.guestName} pending booking`
                               : `Today: ${notif.guestName}`}
                           </p>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="still-topbar-notification-copy text-xs mt-0.5">
                             {notif.type === "booking_pending"
                               ? `${notif.roomName} · check‑in ${new Date(
                                   notif.checkIn
@@ -212,7 +212,7 @@ export default function AdminTopbar({
                               : "Check‑ins today"}
                           </p>
                         </div>
-                        <ChevronRight size={16} className="text-slate-400 mt-1" />
+                        <ChevronRight size={16} className="still-topbar-notification-chevron mt-1" />
                       </Link>
                     ))
                   )}
@@ -221,7 +221,7 @@ export default function AdminTopbar({
                   <Link
                     href="/admin/bookings"
                     onClick={() => setNotifOpen(false)}
-                    className="block text-center text-xs text-cyan-700 font-medium py-2 border-t border-cyan-100/50 hover:bg-cyan-50/60 transition"
+                    className="still-admin-notification-footer block text-center text-xs font-medium py-2 border-t transition"
                   >
                     View all bookings
                   </Link>
@@ -239,15 +239,15 @@ export default function AdminTopbar({
             onClick={() => setProfileOpen(!profileOpen)}
             aria-label="Open account menu"
             aria-expanded={profileOpen}
-            className="flex items-center gap-1.5 sm:gap-2 bg-white/70 backdrop-blur-sm border border-cyan-100/60 px-2 sm:px-3 py-1.5 sm:py-2 rounded-full hover:bg-white/90 transition shadow-sm"
+            className="still-topbar-account-button flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-full"
           >
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-cyan-600 to-cyan-400 flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-inner">
+            <div className="still-topbar-account-avatar w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm">
               {user?.name?.charAt(0) || user?.email?.charAt(0) || "A"}
             </div>
-            <span className="text-xs sm:text-sm text-slate-700 hidden sm:inline font-medium max-w-[80px] truncate">
+            <span className="still-topbar-account-name text-xs sm:text-sm hidden sm:inline font-medium max-w-[80px] truncate">
               {user?.name || user?.email?.split("@")[0]}
             </span>
-            <ChevronDown size={14} className="text-slate-500 hidden sm:block" />
+            <ChevronDown size={14} className="still-topbar-account-chevron hidden sm:block" />
           </motion.button>
 
           <AnimatePresence>
@@ -257,16 +257,16 @@ export default function AdminTopbar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
-                className="admin-topbar-popover absolute right-0 mt-2 w-48 sm:w-56 max-w-[calc(100vw-24px)] bg-white/95 backdrop-blur-xl border border-cyan-100/60 rounded-2xl shadow-xl shadow-cyan-100/30 z-50 overflow-hidden"
+                className="admin-topbar-popover still-topbar-account-popover absolute right-0 mt-2 w-48 sm:w-56 max-w-[calc(100vw-24px)] rounded-2xl z-50 overflow-hidden"
               >
-                <div className="px-4 py-3 border-b border-cyan-100/50">
-                  <p className="text-sm font-semibold text-slate-800">{user?.name}</p>
-                  <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+                <div className="still-topbar-popover-header px-4 py-3">
+                  <p className="still-topbar-popover-title text-sm font-semibold">{user?.name}</p>
+                  <p className="still-topbar-account-email text-xs truncate">{user?.email}</p>
                 </div>
                 <Link
                   href="/admin"
                   onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-3 w-full px-4 py-3 text-slate-700 hover:bg-cyan-50 hover:text-cyan-700 transition"
+                  className="still-topbar-menu-action flex items-center gap-3 w-full px-4 py-3 transition"
                 >
                   <LayoutDashboard size={18} /> Dashboard
                 </Link>
@@ -275,7 +275,7 @@ export default function AdminTopbar({
                     signOut({ callbackUrl: "/" });
                     setProfileOpen(false);
                   }}
-                  className="flex items-center gap-3 w-full px-4 py-3 text-slate-700 hover:bg-red-50 hover:text-red-500 transition"
+                  className="still-topbar-menu-action is-danger flex items-center gap-3 w-full px-4 py-3 transition"
                 >
                   <LogOut size={18} /> Logout
                 </button>

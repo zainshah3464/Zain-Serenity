@@ -1,45 +1,79 @@
-/* app/booking/datepicker-custom.css – Light Theme */
-.light-calendar {
-  background-color: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 12px !important;
-  color: #1f2937 !important;
-  font-family: inherit !important;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.05) !important;
+/* STILL / SOLA date-picker — semantic theme tokens follow html[data-theme]. */
+.react-datepicker-popper { z-index:80!important; }
+.still-datepicker.react-datepicker {
+  overflow:hidden;
+  border:1px solid var(--st-line)!important;
+  border-radius:16px!important;
+  background:var(--st-soft-surface)!important;
+  color:var(--st-forest-ink)!important;
+  box-shadow:0 18px 45px rgba(23,33,27,.16)!important;
+  font-family:var(--st-sans)!important;
 }
-
-.light-calendar .react-datepicker__header {
-  background-color: #f0fdfa !important;
-  border-bottom: 1px solid #e2e8f0 !important;
-  border-radius: 12px 12px 0 0 !important;
+.still-datepicker .react-datepicker__header {
+  padding:12px 10px 9px;
+  border:0!important;
+  border-bottom:1px solid var(--st-line)!important;
+  border-radius:0!important;
+  background:var(--st-paper-muted)!important;
 }
-
-.light-calendar .react-datepicker__current-month,
-.light-calendar .react-datepicker__day-name {
-  color: #0f172a !important;
+.still-datepicker .react-datepicker__current-month {
+  margin-bottom:8px;
+  color:var(--st-forest-ink)!important;
+  font:10px var(--st-mono)!important;
+  letter-spacing:.1em;
+  text-transform:uppercase;
 }
-
-.light-calendar .react-datepicker__day {
-  color: #1f2937 !important;
-  border-radius: 50% !important;
+.still-datepicker .react-datepicker__day-name {
+  width:2rem;
+  margin:.16rem;
+  color:var(--st-muted-ink)!important;
+  font:8px var(--st-mono)!important;
+  text-transform:uppercase;
 }
-
-.light-calendar .react-datepicker__day:hover {
-  background-color: #ccfbf1 !important;
-  border-radius: 50% !important;
+.still-datepicker .react-datepicker__month { margin:9px 10px 11px!important; }
+.still-datepicker .react-datepicker__day {
+  width:2rem;
+  height:2rem;
+  line-height:2rem;
+  margin:.16rem;
+  border-radius:50%!important;
+  color:var(--st-forest-ink)!important;
+  font-size:11px;
+  transition:background .14s,color .14s;
 }
-
-.light-calendar .react-datepicker__day--selected,
-.light-calendar .react-datepicker__day--keyboard-selected {
-  background-color: #0d9488 !important;
-  border-radius: 50% !important;
-  color: white !important;
+.still-datepicker .react-datepicker__day:hover {
+  border-radius:50%!important;
+  background:var(--st-paper-muted)!important;
+  color:var(--st-forest-ink)!important;
 }
-
-.light-calendar .react-datepicker__day--disabled {
-  color: #cbd5e1 !important;
+.still-datepicker .react-datepicker__day--selected,
+.still-datepicker .react-datepicker__day--keyboard-selected,
+.still-datepicker .react-datepicker__day--in-selecting-range,
+.still-datepicker .react-datepicker__day--in-range {
+  border-radius:50%!important;
+  background:var(--st-volt-citron)!important;
+  color:var(--st-forest-ink)!important;
+  font-weight:700;
 }
-
-.light-calendar .react-datepicker__navigation-icon::before {
-  border-color: #0d9488 !important;
+.still-datepicker .react-datepicker__day--today {
+  border:1px solid var(--st-clay-coral);
+  background:transparent!important;
+  color:var(--st-forest-ink)!important;
+  font-weight:700;
+}
+.still-datepicker .react-datepicker__day--disabled,
+.still-datepicker .react-datepicker__day--outside-month {
+  color:var(--st-muted-ink)!important;
+  opacity:.38;
+}
+.still-datepicker .react-datepicker__navigation { top:13px; }
+.still-datepicker .react-datepicker__navigation-icon::before { border-color:var(--st-forest-ink)!important; }
+.still-datepicker .react-datepicker__triangle { display:none!important; }
+.still-datepicker .react-datepicker__month-container { background:var(--st-soft-surface)!important; }
+.still-datepicker .react-datepicker__day--selected:hover,
+.still-datepicker .react-datepicker__day--keyboard-selected:hover { background:var(--st-volt-citron)!important; }
+@media (max-width:380px) {
+  .still-datepicker.react-datepicker { font-size:11px; }
+  .still-datepicker .react-datepicker__day,
+  .still-datepicker .react-datepicker__day-name { width:1.85rem; }
 }

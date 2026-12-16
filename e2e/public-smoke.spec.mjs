@@ -1,5 +1,32 @@
 import { test, expect } from "@playwright/test";
 
+async function revealPageForScreenshot(page) {
+  await page.evaluate(async () => {
+    const previousBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "auto";
+    const step = Math.max(320, Math.floor(window.innerHeight * 0.75));
+    let y = 0;
+    let stableBottomFrames = 0;
+    while (stableBottomFrames < 2) {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      y = Math.min(y + step, maxScroll);
+      window.scrollTo(0, y);
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+      if (y >= Math.max(0, document.documentElement.scrollHeight - window.innerHeight)) {
+        stableBottomFrames += 1;
+      } else {
+        stableBottomFrames = 0;
+      }
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    window.scrollTo(0, 0);
+    document.documentElement.style.scrollBehavior = previousBehavior;
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+  });
+}
+
 test("home page renders the hospitality demo", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
@@ -82,20 +109,55 @@ test("health endpoint reports database readiness without caching", async ({ requ
   expect(health.responseTimeMs).toEqual(expect.any(Number));
 });
 
-test("public pages remain horizontally contained at mobile widths", async ({ page }) => {
-  const routes = ["/", "/about", "/contact", "/gallery", "/booking", "/rooms", "/rooms/650000000000000000000005", "/login", "/register", "/forgot-password", "/my-bookings", "/privacy", "/terms", "/cookie-preferences"];
-  for (const width of [320, 375, 768]) {
-    await page.setViewportSize({ width, height: 820 });
-    for (const route of routes) {
-      const response = await page.goto(route);
-      expect(response?.status(), route + " should load at " + width + "px").toBe(200);
-      await expect.poll(
-        () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
-        { message: route + " should not overflow horizontally at " + width + "px" }
-      ).toBeLessThanOrEqual(width);
-      if (route === "/" && width <= 360) {
-        await expect(page.locator("[data-theme-toggle]").first()).toBeVisible();
-        await expect(page.locator(".mobile-menu").first()).toBeVisible();
+test("public pages remain horizontally contained at mobile widths", async ({ page }, testInfo) => {
+  test.setTimeout(240_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const routes = [
+    { path: "/", screen: "home" },
+    { path: "/about", screen: "about" },
+    { path: "/contact", screen: "contact" },
+    { path: "/gallery", screen: "gallery" },
+    { path: "/booking?roomId=650000000000000000000005&checkIn=2027-03-20&checkOut=2027-03-21&guests=2", screen: "booking" },
+    { path: "/rooms", screen: "rooms" },
+    { path: "/rooms/650000000000000000000005", screen: "room-detail" },
+    { path: "/login", screen: "login" },
+    { path: "/register", screen: "register" },
+    { path: "/forgot-password", screen: "forgot-password" },
+    { path: "/reset-password?email=e2e@example.test&token=invalid", screen: "reset-password" },
+    { path: "/privacy", screen: "privacy" },
+    { path: "/terms", screen: "terms" },
+    { path: "/cookie-preferences", screen: "cookie-preferences" },
+  ];
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const item of routes) {
+        const response = await page.goto(item.path);
+        expect(response?.status(), item.path + " should load at " + width + "px").toBe(200);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        await expect(page.locator('[data-sola-route="' + item.screen + '"]').first(), item.path + " should expose its canonical screen identity").toBeVisible();
+        await expect(page.locator('[aria-busy="true"], .still-public-skeleton, .still-inline-room-skeleton, .still-gallery-skeleton-grid')).toHaveCount(0, { timeout: 15000 });
+        await expect.poll(
+          () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+          { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
+        ).toBeLessThanOrEqual(width);
+        if (width === 375 || width === 1440) {
+          await revealPageForScreenshot(page);
+          if (item.screen === "room-detail") {
+            await expect(page.locator(".still-room-3d-viewer").first()).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
+          }
+          await page.screenshot({
+            path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
+            fullPage: true,
+            animations: "disabled",
+            caret: "hide",
+          });
+        }
+        if (item.path === "/" && width <= 360) {
+          await expect(page.locator("[data-theme-toggle]").first()).toBeVisible();
+          await expect(page.locator(".mobile-menu").first()).toBeVisible();
+        }
       }
     }
   }
@@ -110,7 +172,7 @@ test("theme selection persists across navigation and switches the shared palette
   await page.locator("[data-theme-toggle]").first().click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem("still-theme"))).toBe("dark");
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(14, 21, 16)");
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(17, 25, 19)");
   await page.goto("/about");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.locator("[data-theme-toggle]").first().click();
@@ -199,4 +261,105 @@ test("room category chips filter the live room catalogue", async ({ page }) => {
   await expect(all).toHaveAttribute("aria-pressed", "false");
   await all.click();
   await expect(all).toHaveAttribute("aria-pressed", "true");
+});
+
+test("room catalogue service failures show a retry state instead of a false empty result", async ({ page }) => {
+  await page.route("**/api/rooms*", (route) => route.fulfill({
+    status: 503,
+    contentType: "application/json",
+    body: JSON.stringify({ error: "E2E room service outage" }),
+  }));
+  await page.goto("/rooms");
+  await expect(page.getByRole("heading", { name: "Room catalogue unavailable." })).toBeVisible();
+  await expect(page.getByText("E2E room service outage")).toBeVisible();
+  const retry = page.getByRole("button", { name: /try again/i });
+  await expect(retry).toBeVisible();
+  await page.unroute("**/api/rooms*");
+  await retry.click();
+  await expect(page.getByRole("link", { name: "View details for E2E Test Room" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Room catalogue unavailable." })).toHaveCount(0);
+});
+
+test("gallery renders seeded local imagery, category filters and an accessible lightbox", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/gallery");
+  const intro = page.locator(".still-gallery-intro");
+  await expect(intro).toBeVisible();
+  await expect.poll(async () => (await intro.boundingBox())?.width || 0).toBeGreaterThan(300);
+  const tiles = page.locator(".still-gallery-tile");
+  await expect(tiles).toHaveCount(4);
+  await expect(page.locator(".still-gallery-tile-image").first()).toBeVisible();
+  await tiles.first().click();
+  await expect(page.getByRole("dialog", { name: "Gallery image preview" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Gallery image preview" })).toHaveCount(0);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(tiles).toHaveCount(9);
+});
+
+test("room 3D concept stays present without external HDRI services", async ({ page }) => {
+  await page.route("https://**", (route) => route.abort());
+  await page.goto("/rooms/650000000000000000000005");
+  const viewer = page.locator(".still-room-3d-viewer").first();
+  await expect(viewer).toBeVisible();
+  await expect(page.getByText("3D Model Load Failed")).toHaveCount(0);
+  await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
+  await expect.poll(async () => {
+    return await viewer.locator("canvas").count() + await viewer.locator(".still-room-3d-fallback").count();
+  }).toBeGreaterThan(0);
+});
+
+test("a slow room model exits the 3D loading state and shows a useful fallback", async ({ page }) => {
+  test.setTimeout(30_000);
+  await page.route("**/models/bedroom.glb", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 15_000));
+    await route.abort();
+  });
+  await page.goto("/rooms/650000000000000000000005");
+  const viewer = page.locator(".still-room-3d-viewer").first();
+  await expect(viewer).toBeVisible();
+  await expect(viewer).toHaveAttribute("data-preview-state", "stalled", { timeout: 12_000 });
+  await expect(viewer.getByTestId("room-3d-stalled")).toBeVisible();
+  await expect(viewer.getByText(/room photography and live availability above remain available/i)).toBeVisible();
+});
+
+test("homepage availability search uses the full reference grid on desktop and stays contained on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const fields = page.locator("#stay-search .still-search-panel > div");
+  await expect(fields).toHaveCount(3);
+  const desktopRects = await fields.evaluateAll((nodes) => nodes.map((node) => {
+    const rect = node.getBoundingClientRect();
+    return { top: rect.top, height: rect.height, width: rect.width };
+  }));
+  const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]").boundingBox();
+  expect(submit).not.toBeNull();
+  const fieldTops = desktopRects.map((rect) => rect.top);
+  expect(Math.max(...fieldTops) - Math.min(...fieldTops)).toBeLessThan(12);
+  const rowTop = Math.min(...desktopRects.map((rect) => rect.top));
+  const rowBottom = Math.max(...desktopRects.map((rect) => rect.top + rect.height));
+  expect(submit?.y || 0).toBeLessThan(rowBottom);
+  expect((submit?.y || 0) + (submit?.height || 0)).toBeGreaterThan(rowTop);
+  expect(desktopRects.every((rect) => rect.width > 110)).toBeTruthy();
+
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect.poll(
+    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
+  ).toBeLessThanOrEqual(375);
+  await expect(page.locator("#stay-search .still-search-panel > button[type=submit]")).toBeVisible();
+});
+
+test("homepage featured collection renders three active room cards with local photographs", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await revealPageForScreenshot(page);
+  const cards = page.locator(".still-featured-rooms .room-card");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.filter({ hasText: "Lagoon View Suite" })).toBeVisible();
+  await expect(cards.filter({ hasText: "Garden Residence" })).toBeVisible();
+  await expect(cards.filter({ hasText: "Coastal Villa" })).toBeVisible();
+  const loadedImages = await cards.locator("img").evaluateAll((images) =>
+    images.length === 3 && images.every((image) => image.complete && image.naturalWidth > 0)
+  );
+  expect(loadedImages).toBeTruthy();
 });

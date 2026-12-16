@@ -44,15 +44,60 @@ const routes = [
   ["src/app/admin/(private)/visitors/page.tsx", "admin-visitors"],
 ];
 
-test("all guest, public, auth and admin screens expose one STILL SOLA route identity per root", async () => {
+test("all 39 screen implementations expose their expected STILL SOLA identity", async () => {
+  assert.equal(routes.length, 39);
+  const counts = { guest: 0, admin: 0 };
   for (const [file, screen] of routes) {
     const source = await readFile(new URL("../" + file, import.meta.url), "utf8");
-    assert.match(source, new RegExp('data-sola-screen="' + screen + '"'), file + " is missing its SOLA screen marker");
     const tags = source.match(/<[^>]*data-sola-screen="[^"]+"[^>]*>/g) || [];
+    assert.ok(tags.length > 0, file + " is missing its route identity");
     for (const tag of tags) {
-      assert.equal((tag.match(/data-sola-screen=/g) || []).length, 1, file + " contains a duplicate route marker");
+      const marker = tag.match(/data-sola-screen="([^"]+)"/);
+      assert.ok(marker, file + " contains an invalid route identity");
+      assert.equal(marker[1], screen, file + " contains a route identity for a different screen");
+      assert.equal((tag.match(/data-sola-screen=/g) || []).length, 1, file + " has more than one marker on a single element");
     }
   }
+  for (const [file] of routes) {
+    counts[file.includes("/admin/") || file.includes("/admin/(") || file.startsWith("src/components/admin/") ? "admin" : "guest"] += 1;
+  }
+  assert.deepEqual(counts, { guest: 17, admin: 22 });
+});
+
+test("canonical route registry covers 39 unique guest and admin screens", async () => {
+  const registry = await readFile(new URL("../src/lib/stillSolaRoutes.ts", import.meta.url), "utf8");
+  const entries = [...registry.matchAll(/area: "(guest|admin)", screen: "([^"]+)", path:/g)];
+  assert.equal(entries.length, 39);
+  const screens = entries.map((entry) => entry[2]);
+  assert.equal(new Set(screens).size, 39, "Screen identities must be unique");
+  assert.equal(entries.filter((entry) => entry[1] === "guest").length, 17);
+  assert.equal(entries.filter((entry) => entry[1] === "admin").length, 22);
+  for (const screen of routes.map(([, screen]) => screen)) {
+    assert.ok(screens.includes(screen), "Missing canonical route identity: " + screen);
+  }
+  for (const pattern of [
+    String.raw`match: /^\/rooms\/[^/]+$/`,
+    String.raw`match: /^\/my-bookings\/[^/]+$/`,
+    String.raw`match: /^\/my-bookings\/[^/]+\/voucher$/`,
+    String.raw`match: /^\/admin\/bookings\/[^/]+$/`,
+    String.raw`match: /^\/admin\/rooms\/[^/]+\/edit$/`,
+  ]) {
+    assert.ok(registry.includes(pattern), "Missing dynamic route matcher: " + pattern);
+  }
+  assert.match(registry, /export function getStillSolaScreenId/);
+});
+
+test("public and admin shells expose the canonical route identity, including loading layouts", async () => {
+  const publicShell = await readFile(new URL("../src/components/PublicLayoutWrapper.tsx", import.meta.url), "utf8");
+  const adminShell = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
+  const adminLogin = await readFile(new URL("../src/app/admin/(public)/login/page.tsx", import.meta.url), "utf8");
+  assert.match(publicShell, /getStillSolaScreenId\(pathname\)/);
+  assert.match(publicShell, /data-sola-route=\{screenId/);
+  assert.match(adminShell, /getStillSolaScreenId\(pathname\)/);
+  assert.match(adminShell, /data-sola-route=\{screenId/);
+  assert.match(adminShell, /className="admin-route admin-route-scope"/, "Every private admin screen must inherit the reference route scope");
+  assert.match(adminShell, /AdminLoadingScreen screenId=\{screenId\}/);
+  assert.match(adminLogin, /data-sola-route="admin-login"/);
 });
 
 test("SOLA application stylesheet is loaded after the approved base theme layers", async () => {
@@ -60,12 +105,21 @@ test("SOLA application stylesheet is loaded after the approved base theme layers
   const imports = [
     '@import "../styles/still-sola.css";',
     '@import "../styles/sola-reference.css";',
+    '@import "../styles/site-polish.css";',
+    '@import "../styles/sola-final-polish.css";',
     '@import "../styles/sola-route-parity.css";',
     '@import "../styles/sola-true-page-parity.css";',
   ];
   const positions = imports.map((value) => globals.indexOf(value));
   assert.ok(positions.every((position) => position >= 0), "All theme layers must be imported");
   assert.deepEqual([...positions].sort((a, b) => a - b), positions, "SOLA parity layer must load after the shared theme layers");
+});
+
+test("route parity CSS uses valid single-escaped utility selectors", async () => {
+  const css = await readFile(new URL("../src/styles/sola-route-parity.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /\\\\[:/]/, "Double-escaped class selectors can break the CSS parser");
+  assert.match(css, /still-admin-notification-item/);
+  assert.match(css, /still-admin-notification-footer/);
 });
 
 test("SOLA token palette and responsive/reduced-motion rules are present", async () => {

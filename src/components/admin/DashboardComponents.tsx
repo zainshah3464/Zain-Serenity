@@ -119,7 +119,7 @@ export const RatingStars = ({ rating }: { rating: number }) => (
         key={i}
         size={14}
         fill={i < rating ? "#f59e0b" : "none"}
-        className={i < rating ? "text-amber-500" : "text-slate-300"}
+        className={i < rating ? "still-dashboard-star is-active" : "still-dashboard-star"}
         strokeWidth={1.5}
       />
     ))}
@@ -127,28 +127,33 @@ export const RatingStars = ({ rating }: { rating: number }) => (
 );
 
 // ---------- SummaryCard (STILL / SOLA) ----------
-export const SummaryCard = ({ title, value, icon: Icon, color, bg, sub, onClick }: { title: string; value: React.ReactNode; icon: LucideIcon; color: string; bg: string; sub?: string; onClick?: () => void }) => (
+export const SummaryCard = ({ title, value, icon: Icon, sub, onClick }: { title: string; value: React.ReactNode; icon: LucideIcon; color: string; bg: string; sub?: string; onClick?: () => void }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.4, ease: "easeOut" }}
     whileHover={onClick ? { scale: 1.03, boxShadow: "0 12px 24px rgba(23,33,27,0.12)" } : {}}
     onClick={onClick}
-    className={`metric relative group flex items-center bg-white/70 backdrop-blur-xl border border-white/60 rounded-3xl p-4 sm:p-5 shadow-lg shadow-cyan-100/40 transition-all duration-200 ${
+    role={onClick ? "button" : undefined}
+    tabIndex={onClick ? 0 : undefined}
+    onKeyDown={(event) => {
+      if (!onClick || (event.key !== "Enter" && event.key !== " ")) return;
+      event.preventDefault();
+      onClick();
+    }}
+    className={`metric still-dashboard-metric relative group flex items-center rounded-3xl p-4 sm:p-5 transition-all duration-200 ${
       onClick ? "cursor-pointer" : "cursor-default"
     }`}
   >
     <div className="min-w-0 flex-1">
-      <p className="text-xs sm:text-sm font-semibold text-slate-500 tracking-wide uppercase">{title}</p>
-      <p className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">{value}</p>
-      {sub && <p className="text-xs text-slate-400 mt-1 font-medium">{sub}</p>}
+      <p className="still-dashboard-metric-label text-xs sm:text-sm font-semibold tracking-wide uppercase">{title}</p>
+      <p className="still-dashboard-metric-value text-xl sm:text-2xl font-bold mt-1">{value}</p>
+      {sub && <p className="still-dashboard-metric-sub text-xs mt-1 font-medium">{sub}</p>}
     </div>
-    <div className={`p-2.5 sm:p-3 rounded-2xl ${bg} ml-3 flex-shrink-0 shadow-inner`}>
-      <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${color}`} />
-    </div>
+    <div className="still-dashboard-metric-icon ml-3 flex-shrink-0"><Icon className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" /></div>
     {onClick && (
       <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        <span className="text-xs bg-gradient-to-r from-[#D9FB62] to-[#D9FB62] text-[#17211B] px-2 py-0.5 rounded-full shadow-sm">
+        <span className="still-dashboard-view-hint text-xs px-2 py-0.5 rounded-full">
           View
         </span>
       </div>
@@ -158,42 +163,23 @@ export const SummaryCard = ({ title, value, icon: Icon, color, bg, sub, onClick 
 
 // ---------- Status Badge ----------
 export const StatusBadge = ({ status }: { status: string }) => {
-  const config: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
-    pending: {
-      bg: "bg-yellow-100 border-yellow-200",
-      text: "text-yellow-800",
-      icon: <Clock size={14} className="mr-1" />,
-    },
-    confirmed: {
-      bg: "bg-green-100 border-green-200",
-      text: "text-green-800",
-      icon: <BadgeCheck size={14} className="mr-1" />,
-    },
-    cancelled: {
-      bg: "bg-red-100 border-red-200",
-      text: "text-red-800",
-      icon: <AlertTriangle size={14} className="mr-1" />,
-    },
-    checkedin: {
-      bg: "bg-blue-100 border-blue-200",
-      text: "text-blue-800",
-      icon: <CalendarCheck size={14} className="mr-1" />,
-    },
-    completed: {
-      bg: "bg-cyan-100 border-cyan-200",
-      text: "text-cyan-800",
-      icon: <TrendingUp size={14} className="mr-1" />,
-    },
+  const normalized = status.toLowerCase().replace(/[_\s-]/g, "");
+  const config: Record<string, { tone: string; icon: React.ReactNode }> = {
+    pending: { tone: "is-pending", icon: <Clock size={14} aria-hidden="true" /> },
+    confirmed: { tone: "is-confirmed", icon: <BadgeCheck size={14} aria-hidden="true" /> },
+    cancelled: { tone: "is-cancelled", icon: <AlertTriangle size={14} aria-hidden="true" /> },
+    checkedin: { tone: "is-checked-in", icon: <CalendarCheck size={14} aria-hidden="true" /> },
+    checkedout: { tone: "is-completed", icon: <BadgeCheck size={14} aria-hidden="true" /> },
+    completed: { tone: "is-completed", icon: <TrendingUp size={14} aria-hidden="true" /> },
+    expired: { tone: "is-expired", icon: <Clock size={14} aria-hidden="true" /> },
+    noshow: { tone: "is-cancelled", icon: <AlertTriangle size={14} aria-hidden="true" /> },
   };
-  const { bg, text, icon } = config[status] || {
-    bg: "bg-slate-100 border-slate-200",
-    text: "text-slate-800",
-    icon: null,
-  };
+  const selected = config[normalized] || { tone: "is-neutral", icon: null };
+  const label = status.replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${bg} ${text}`}>
-      {icon}
-      {status.charAt(0).toUpperCase() + status.slice(1)}
+    <span className={"still-dashboard-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold " + selected.tone}>
+      {selected.icon}
+      {label}
     </span>
   );
 };
@@ -201,7 +187,7 @@ export const StatusBadge = ({ status }: { status: string }) => {
 // ---------- Room Availability Grid ----------
 export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) => {
   if (!data || data.length === 0)
-    return <p className="text-sm text-slate-500 py-4 text-center">No rooms data.</p>;
+    return <p className="still-dashboard-empty py-4 text-center">No rooms data.</p>;
 
   const days = Array.from({ length: 14 }, (_, i) => {
     const d = new Date();
@@ -210,11 +196,11 @@ export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) 
   });
 
   return (
-    <div className="table-wrap overflow-x-auto rounded-2xl border border-cyan-100/60">
-      <table className="min-w-full text-xs">
+    <div className="still-dashboard-table-wrap table-wrap overflow-x-auto rounded-2xl">
+      <table className="still-dashboard-table min-w-full text-xs">
         <thead>
-          <tr className="bg-gradient-to-r from-cyan-50 to-cyan-50 text-slate-600">
-            <th className="text-left py-3 px-4 font-semibold sticky left-0 bg-cyan-50/80 backdrop-blur">Room</th>
+          <tr className="still-dashboard-table-heading">
+            <th className="still-dashboard-sticky-heading text-left py-3 px-4 font-semibold sticky left-0">Room</th>
             {days.map((day, idx) => (
               <th
                 key={idx}
@@ -231,8 +217,8 @@ export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) 
         </thead>
         <tbody>
           {data.map((room) => (
-            <tr key={room.roomId} className="border-t border-cyan-100/40 hover:bg-cyan-50/40 transition-colors">
-              <td className="py-2.5 px-4 font-semibold text-slate-700 truncate max-w-[120px] sticky left-0 bg-white/80 backdrop-blur">
+            <tr key={room.roomId} className="still-dashboard-table-row transition-colors">
+              <td className="still-dashboard-sticky-cell py-2.5 px-4 font-semibold truncate max-w-[120px] sticky left-0">
                 <span title={room.roomName}>{room.roomName}</span>
               </td>
               {Array.from({ length: 14 }).map((_, idx) => {
@@ -240,15 +226,7 @@ export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) 
                 return (
                   <td key={idx} className="text-center p-1">
                     <div
-                      className={`w-5 h-5 mx-auto rounded-md transition-transform hover:scale-110 shadow-sm ${
-                        status === "available"
-                          ? "bg-cyan-400/80 ring-1 ring-cyan-300"
-                          : status === "booked"
-                          ? "bg-rose-400/80 ring-1 ring-rose-300"
-                          : status === "housekeeping"
-                          ? "bg-violet-400/80 ring-1 ring-violet-300"
-                          : "bg-slate-300/80 ring-1 ring-slate-200"
-                      }`}
+                      className={`still-dashboard-availability-dot mx-auto rounded-md transition-transform hover:scale-110 is-${status === "available" ? "available" : status === "booked" ? "booked" : status === "housekeeping" ? "housekeeping" : "unavailable"}`}
                       title={`${room.roomName}: ${status}`}
                     />
                   </td>
@@ -258,15 +236,16 @@ export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) 
           ))}
         </tbody>
       </table>
-      <div className="flex gap-4 p-3 text-xs font-medium text-slate-600 bg-gradient-to-r from-cyan-50 to-cyan-50 border-t border-cyan-100/60">
+      <div className="still-dashboard-availability-legend flex flex-wrap gap-4 p-3 text-xs font-medium">
         <span className="flex items-center gap-1.5">
-          <span className="w-4 h-4 bg-cyan-400/80 rounded ring-1 ring-cyan-300" /> Available
+          <span className="is-available" aria-hidden="true" /> Available
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-4 h-4 bg-rose-400/80 rounded ring-1 ring-rose-300" /> Booked
+          <span className="is-booked" aria-hidden="true" /> Booked
         </span>
+        <span className="flex items-center gap-1.5"><span className="is-housekeeping" aria-hidden="true" /> Maintenance</span>
         <span className="flex items-center gap-1.5">
-          <span className="w-4 h-4 bg-slate-300/80 rounded ring-1 ring-slate-200" /> Unavailable
+          <span className="is-unavailable" aria-hidden="true" /> Unavailable
         </span>
       </div>
     </div>
@@ -276,12 +255,12 @@ export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) 
 // ---------- Revenue by Room Type Table ----------
 export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: RoomRevenueRow[]; currency?: string }) => {
   if (!data || data.length === 0)
-    return <p className="text-sm text-slate-500 py-4 text-center">No revenue data available.</p>;
+    return <p className="still-dashboard-empty py-4 text-center">No revenue data available.</p>;
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-cyan-100/60">
-      <table className="min-w-full text-sm">
-        <thead className="bg-gradient-to-r from-cyan-50 to-cyan-50 text-slate-700">
+    <div className="still-dashboard-table-wrap overflow-x-auto rounded-2xl">
+      <table className="still-dashboard-table min-w-full text-sm">
+        <thead className="still-dashboard-table-heading">
           <tr>
             <th className="text-left py-3 px-4 font-semibold">Room Type</th>
             <th className="text-right py-3 px-4 font-semibold">This Month</th>
@@ -299,15 +278,15 @@ export const RevenueByRoomTypeChart = ({ data, currency = "USD" }: { data: RoomR
                 ? "New"
                 : "0%";
             return (
-              <tr key={i} className="border-t border-cyan-100/40 hover:bg-cyan-50/40 transition-colors">
-                <td className="py-3 px-4 font-medium text-slate-700">
+              <tr key={i} className="still-dashboard-table-row transition-colors">
+                <td className="py-3 px-4 font-medium">
                   {item.roomName}
-                  {item.roomType && <span className="text-xs text-slate-400 ml-1">({item.roomType})</span>}
+                  {item.roomType && <span className="still-dashboard-table-subtext text-xs ml-1">({item.roomType})</span>}
                 </td>
                 <td className="text-right py-3 px-4">{formatCurrency(item.thisMonthRevenue, currency)}</td>
                 <td className="text-right py-3 px-4">{formatCurrency(item.lastMonthRevenue, currency)}</td>
                 <td className={`text-right py-3 px-4 font-medium ${
-                  change >= 0 ? "text-emerald-600" : "text-rose-600"
+                  change >= 0 ? "still-dashboard-positive" : "still-dashboard-negative"
                 }`}>
                   <span className="inline-flex items-center justify-end gap-1">
                     {change >= 0 ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />}
@@ -334,9 +313,9 @@ export const CustomTooltip = ({ active, payload, label, currency = "USD" }: { ac
       year: "numeric",
     });
     return (
-      <div className="chart-tooltip bg-white/95 backdrop-blur p-3 rounded-2xl shadow-xl border border-cyan-100 text-sm">
-        <p className="font-medium text-slate-700 mb-1">{formatted}</p>
-        <p className="text-cyan-700 font-bold">
+      <div className="still-dashboard-chart-tooltip chart-tooltip p-3 rounded-2xl text-sm">
+        <p className="font-medium mb-1">{formatted}</p>
+        <p className="still-dashboard-tooltip-value font-bold">
           {formatCurrency(Number(payload[0]?.value ?? 0), currency)}
         </p>
       </div>
@@ -374,18 +353,14 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
   ];
 
   return (
-    <div className="chart-wrap">
-      <div className="admin-toolbar flex flex-col sm:flex-row sm:flex-wrap gap-2 mb-5 sm:items-center">
-        <div className="flex bg-white/80 backdrop-blur rounded-xl p-1 gap-1 border border-cyan-100/60 shadow-sm">
+    <div className="still-dashboard-chart chart-wrap">
+      <div className="still-dashboard-chart-toolbar admin-toolbar flex flex-col sm:flex-row sm:flex-wrap gap-2 mb-5 sm:items-center">
+        <div className="still-dashboard-range-switcher flex rounded-xl p-1 gap-1">
           {ranges.map((r) => (
             <button
               key={r.value}
               onClick={() => onRangeChange(r.value)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                currentRange === r.value
-                  ? "bg-gradient-to-r from-[#05668D] to-[#00A8CC] text-white shadow-md shadow-cyan-200/50"
-                  : "text-slate-600 hover:text-cyan-700"
-              }`}
+              className={"still-dashboard-range-button px-3 py-1.5 text-xs font-semibold rounded-lg transition-all" + (currentRange === r.value ? " is-active" : "")}
             >
               {r.label}
             </button>
@@ -396,22 +371,18 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className={`px-3 py-1.5 text-xs border rounded-xl bg-white/80 backdrop-blur focus:ring-2 focus:ring-cyan-400 focus:border-transparent ${
-              currentRange === "custom" ? "border-cyan-300" : "border-cyan-100"
-            }`}
+            className="still-dashboard-date-input px-3 py-1.5 text-xs border rounded-xl"
           />
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className={`px-3 py-1.5 text-xs border rounded-xl bg-white/80 backdrop-blur focus:ring-2 focus:ring-cyan-400 focus:border-transparent ${
-              currentRange === "custom" ? "border-cyan-300" : "border-cyan-100"
-            }`}
+            className="still-dashboard-date-input px-3 py-1.5 text-xs border rounded-xl"
           />
           <button
             onClick={applyCustomRange}
             disabled={!startDate || !endDate}
-            className="px-4 py-1.5 text-xs font-bold bg-gradient-to-r from-[#05668D] to-[#00A8CC] text-white rounded-xl hover:shadow-lg hover:shadow-cyan-200/50 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            className="still-dashboard-range-apply px-4 py-1.5 text-xs font-bold rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Apply
           </button>
@@ -419,30 +390,30 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
       </div>
 
       {!data || data.length === 0 ? (
-        <div className="h-[280px] flex items-center justify-center text-slate-400 font-medium">
+        <div className="still-dashboard-chart-empty h-[280px] flex items-center justify-center font-medium">
           No revenue data available.
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={data} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
             <defs>
-              <linearGradient id="oceanRevenueFill" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id="stillRevenueFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#D9FB62" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="#00A8CC" stopOpacity={0.02} />
+                <stop offset="100%" stopColor="#A8B2A4" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--st-line)" />
             <XAxis
               dataKey="date"
               tickFormatter={(dateStr) =>
                 new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric" })
               }
-              tick={{ fontSize: 12, fill: "var(--sub)" }}
+              tick={{ fontSize: 12, fill: "var(--st-muted-ink)" }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              tick={{ fontSize: 12, fill: "#64748b" }}
+              tick={{ fontSize: 12, fill: "var(--st-muted-ink)" }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(value) => formatCurrency(value, currency)}
@@ -452,7 +423,7 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
               type="monotone"
               dataKey="total"
               stroke="none"
-              fill="url(#oceanRevenueFill)"
+              fill="url(#stillRevenueFill)"
               fillOpacity={1}
             />
             <Line
@@ -461,7 +432,7 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
               stroke="#D9FB62"
               strokeWidth={3}
               dot={false}
-              activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}
+              activeDot={{ r: 5, stroke: "var(--st-soft-surface)", strokeWidth: 2 }}
             />
           </LineChart>
         </ResponsiveContainer>

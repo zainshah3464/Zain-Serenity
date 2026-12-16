@@ -5,7 +5,7 @@ export default function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="rounded-full bg-teal-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-900"
+      className="still-voucher-print" aria-label="Print or save reservation voucher"
     >
       Download / Print voucher
     </button>

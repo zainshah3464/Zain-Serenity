@@ -362,7 +362,7 @@ body { min-width: 320px; overflow-x: clip; }
   .site-header .site-nav { gap: 18px; }
   .site-header .site-nav a { font-size: 10px; }
   .site-header .header-actions { gap: 7px; }
-  .sola-homepage .hero-search { right: 24px; width: 270px; }
+  .sola-homepage .hero-search { right: 32px; width: 245px; }
   .sola-homepage .hero-content { width: calc(100% - 48px); }
   .sola-homepage .intro-grid { gap: 5vw; }
   .admin-reference-page .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

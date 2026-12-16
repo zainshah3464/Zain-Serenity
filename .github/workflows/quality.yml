@@ -36,6 +36,8 @@ jobs:
       E2E_ADMIN_PASSWORD_3: E2E-Admin-Only-Password-2026!
       E2E_ADMIN_EMAIL_4: e2e-admin-4@example.test
       E2E_ADMIN_PASSWORD_4: E2E-Admin-Only-Password-2026!
+      E2E_ADMIN_EMAIL_5: e2e-admin-5@example.test
+      E2E_ADMIN_PASSWORD_5: E2E-Admin-Only-Password-2026!
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -64,6 +66,14 @@ jobs:
         run: node scripts/seed-e2e.mjs
       - name: Browser smoke and admin workflow tests
         run: npx playwright test
+      - name: Upload rendered STILL SOLA route review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: still-sola-route-review-${{ github.sha }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Report full dependency advisories
         if: always()
         run: |

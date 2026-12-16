@@ -41,9 +41,9 @@ body{min-width:320px;overflow-x:clip}
 .sola-homepage .hero h1{max-width:min(850px,72%);font-size:clamp(68px,8.3vw,122px);line-height:.87;text-wrap:balance}
 .sola-homepage .hero-copy{max-width:460px;font-size:14px;line-height:1.8}
 .sola-homepage .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.sola-homepage .hero-search{right:max(28px,calc((100vw - var(--max,1440px))/2));top:48%;transform:translateY(-4%);width:min(300px,27vw);border:1px solid rgba(241,239,230,.22);border-radius:22px;padding:22px;background:rgba(14,21,16,.47);box-shadow:0 18px 60px rgba(0,0,0,.2);backdrop-filter:blur(20px)}
-.sola-homepage .hero-search h3{color:var(--paper);font-size:clamp(23px,2.4vw,31px);line-height:1.04}
-.sola-homepage .hero-search .still-search-panel{display:grid;grid-template-columns:1fr;gap:11px}
+.sola-homepage .hero-search{position:absolute;right:32px;top:50%;bottom:auto;left:auto;transform:translateY(-10%);width:275px;max-width:calc(100% - 48px);border:1px solid rgba(241,239,230,.22);border-radius:22px;padding:22px;background:rgba(14,21,16,.36);backdrop-filter:blur(18px);z-index:4}
+.sola-homepage .hero-search h3{color:var(--paper);font:400 25px/1.1 var(--display);margin:12px 0 16px}
+.sola-homepage .hero-search .still-search-panel{display:grid!important;grid-template-columns:1fr;gap:11px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
 .sola-homepage .hero-search .still-search-panel>*{min-width:0}
 .sola-homepage .hero-search .still-search-panel label{color:rgba(241,239,230,.65);font:9px var(--mono);letter-spacing:.13em;text-transform:uppercase}
 .sola-homepage .hero-search .still-search-panel :where(input,select){min-width:0;width:100%;min-height:42px;padding:9px 10px;border:1px solid rgba(241,239,230,.22)!important;border-radius:9px;background:rgba(241,239,230,.08)!important;color:var(--paper)!important;font-size:12px}
@@ -66,7 +66,7 @@ body{min-width:320px;overflow-x:clip}
 .sola-homepage .why-card h3{font-size:clamp(22px,2.2vw,29px)}
 .sola-homepage .search-band{padding:30px 0}
 .sola-homepage .search-band-inner{grid-template-columns:minmax(190px,1.1fr) repeat(3,minmax(0,1fr)) auto;gap:12px}
-.sola-homepage .search-band .still-search-panel{display:contents}
+.sola-homepage .search-band .still-search-panel{display:contents!important;grid-template-columns:none!important;gap:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
 .sola-homepage .search-band .still-search-panel>*{min-width:0}
 .sola-homepage .search-band .still-search-panel label{display:block;margin-bottom:6px}
 .sola-homepage .search-band .still-search-panel :where(input,select){width:100%;min-width:0;min-height:45px;border:1px solid rgba(23,33,27,.24)!important;border-radius:10px;padding:10px 11px;background:rgba(251,250,245,.55)!important;color:var(--forest)!important}
@@ -164,7 +164,7 @@ body{min-width:320px;overflow-x:clip}
 .still-room-detail .detail-panel{min-width:0;position:sticky;top:calc(var(--header,86px) + 20px);border-radius:var(--radius-xl)!important;padding:clamp(20px,2.5vw,34px)!important}
 .still-room-detail .detail-panel h1{font:400 clamp(34px,4.1vw,54px)/.98 var(--display)!important;letter-spacing:-.055em;color:var(--text)!important}
 .still-room-detail .detail-panel :where(.text-teal-600,.text-teal-700,.text-cyan-700){color:var(--coral)!important}
-.still-room-detail .detail-panel :where(.bg-white,.bg-white\\/80,.bg-teal-50\\/50,.bg-blue-100,.bg-yellow-100){background:var(--panel-2)!important;color:var(--text)!important}
+.still-room-detail .detail-panel :where(.bg-white,.bg-white\/80,.bg-teal-50\/50,.bg-blue-100,.bg-yellow-100){background:var(--panel-2)!important;color:var(--text)!important}
 .still-room-detail .detail-panel :where(.text-gray-800,.text-gray-700,.text-gray-600,.text-gray-500){color:var(--sub)!important}
 .still-room-detail .spec-grid>div{min-width:0;border:1px solid var(--border);border-radius:12px;background:var(--panel-2)}
 .still-room-detail .still-room-detail-support-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
@@ -173,7 +173,7 @@ body{min-width:320px;overflow-x:clip}
 .still-room-detail .still-room-detail-viewer{min-height:380px;border:1px solid var(--border)!important;background:var(--panel-2)!important}
 .still-room-detail .still-room-detail-reviews{border:1px solid var(--border)!important;background:var(--panel)!important}
 .still-room-detail .still-room-detail-reviews h2{color:var(--text)!important;font:400 clamp(27px,3.3vw,40px)/1.05 var(--display)!important}
-.still-room-detail .still-room-detail-reviews :where(.bg-white,.bg-white\\/70,.bg-white\\/50,.bg-teal-100){background:var(--panel-2)!important;border-color:var(--border)!important}
+.still-room-detail .still-room-detail-reviews :where(.bg-white,.bg-white\/70,.bg-white\/50,.bg-teal-100){background:var(--panel-2)!important;border-color:var(--border)!important}
 .still-room-detail .still-room-detail-reviews :where(.text-gray-800,.text-gray-700,.text-gray-600,.text-gray-500){color:var(--sub)!important}
 .still-room-detail .still-room-detail-reviews .text-yellow-500{color:var(--coral)!important}
 
@@ -193,7 +193,7 @@ body{min-width:320px;overflow-x:clip}
 .still-booking-page .booking-form-panel h2{color:var(--text)!important;font:400 clamp(29px,3vw,40px)/1.02 var(--display)!important}
 .still-booking-page .booking-form-panel :where(.text-gray-800,.text-gray-700,.text-gray-600,.text-gray-500){color:var(--sub)!important}
 .still-booking-page .booking-form-panel :where(.text-teal-600,.text-teal-700,.text-teal-800,.text-cyan-800){color:var(--coral)!important}
-.still-booking-page .booking-form-panel :where(.bg-white\\/80,.bg-white,.bg-teal-50\\/60,.bg-cyan-50\\/70,.bg-amber-50\\/70){background:var(--panel-2)!important;border-color:var(--border)!important}
+.still-booking-page .booking-form-panel :where(.bg-white\/80,.bg-white,.bg-teal-50\/60,.bg-cyan-50\/70,.bg-amber-50\/70){background:var(--panel-2)!important;border-color:var(--border)!important}
 .still-booking-page .booking-form-panel .steps{display:flex;gap:12px;margin:0 0 26px}
 .still-booking-page .booking-form-panel .steps span{flex:1;padding-bottom:10px;border-bottom:2px solid var(--border);color:var(--muted);font:8px var(--mono);letter-spacing:.1em}
 .still-booking-page .booking-form-panel .steps span.active{border-color:var(--volt);color:var(--text)}
@@ -373,7 +373,7 @@ body{min-width:320px;overflow-x:clip}
 
 /* Guest bookings and detail */
 .still-my-bookings-page{width:100%;min-width:0}
-.still-my-bookings-page .guest-booking{width:100%}
+.still-my-bookings-page .still-bookings-inner{width:100%}
 .still-my-bookings-page .page-top{align-items:flex-end}
 .still-my-bookings-page .page-top h1{font:400 clamp(46px,6vw,74px)/.92 var(--display)!important;color:var(--text)!important;letter-spacing:-.06em}
 .still-my-bookings-intro{max-width:530px;margin-top:12px;color:var(--sub);font-size:12px;line-height:1.8}
@@ -485,7 +485,7 @@ body{min-width:320px;overflow-x:clip}
 .admin-theme .admin-workspace{min-width:0;min-height:0;background:var(--bg)}
 .admin-theme .still-sidebar{width:260px;flex:0 0 260px;border:0!important;background:var(--deep)!important;color:var(--paper)!important}
 .admin-theme .still-sidebar-rule{height:3px;width:100%;background:var(--volt)}
-.admin-theme .still-sidebar .border-cyan-100\\/50{border-color:rgba(168,178,164,.2)!important}
+.admin-theme .still-sidebar .border-cyan-100\/50{border-color:rgba(168,178,164,.2)!important}
 .admin-theme .admin-nav-group{padding:15px 12px 8px;color:var(--moss);font:8px var(--mono);letter-spacing:.16em}
 .admin-theme .admin-nav-link{color:rgba(241,239,230,.76)!important;border-radius:10px}
 .admin-theme .admin-nav-link:hover{background:rgba(241,239,230,.08)!important;color:var(--paper)!important}
@@ -497,8 +497,8 @@ body{min-width:320px;overflow-x:clip}
 .admin-theme .still-topbar-label{color:var(--muted)!important;font:8px var(--mono);letter-spacing:.15em}
 .admin-theme .still-topbar-date{color:var(--sub)!important;border-color:var(--border)!important}
 .admin-theme .still-topbar .text-slate-600,.admin-theme .still-topbar .text-slate-700{color:var(--text)!important}
-.admin-theme .still-topbar :where(.bg-white\\/70,.bg-white\\/90){background:var(--panel)!important}
-.admin-theme .still-topbar :where(.border-cyan-100\\/60,.border-slate-200,.border-cyan-100\\/50){border-color:var(--border)!important}
+.admin-theme .still-topbar :where(.bg-white\/70,.bg-white\/90){background:var(--panel)!important}
+.admin-theme .still-topbar :where(.border-cyan-100\/60,.border-slate-200,.border-cyan-100\/50){border-color:var(--border)!important}
 .admin-theme .still-topbar .bg-gradient-to-br{background:var(--volt)!important;color:var(--forest)!important}
 .admin-theme .still-admin-main{min-width:0;max-width:100%;padding:clamp(18px,2.6vw,38px);background:var(--bg)!important;color:var(--text);overscroll-behavior:contain}
 .admin-theme .admin-reference-page{width:min(100%,1600px);min-width:0;margin-inline:auto}
@@ -580,7 +580,7 @@ body{min-width:320px;overflow-x:clip}
  .sola-homepage .hero-search{width:280px;right:24px}
  .sola-homepage .hero h1{max-width:70%;font-size:clamp(65px,7.4vw,100px)}
  .sola-homepage .why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .sola-homepage .search-band-inner{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sola-homepage .search-band-inner{grid-template-columns:minmax(180px,1.1fr) repeat(3,minmax(0,1fr)) auto;gap:10px}
  .sola-homepage .room-collection-footer{flex-wrap:wrap}
  .still-rooms-page .room-list{grid-template-columns:repeat(2,minmax(0,1fr))}
  .still-room-detail .room-detail-grid{grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr)}
@@ -653,7 +653,8 @@ body{min-width:320px;overflow-x:clip}
  .sola-homepage .why-card{min-height:208px;padding:18px}
  .sola-homepage .why-card .line-icon{margin:20px 0 16px}
  .sola-homepage .search-band-inner{grid-template-columns:repeat(2,minmax(0,1fr))}
- .sola-homepage .search-band-inner>:first-child,.sola-homepage .search-band-inner>button{grid-column:1/-1}
+ .sola-homepage .search-band-inner>:first-child{grid-column:1/-1}
+ .sola-homepage .search-band .still-search-panel>button[type="submit"]{grid-column:2;min-width:0;padding-inline:9px;font-size:8px;white-space:normal}
  .sola-homepage .rooms-showcase .room-cards{grid-template-columns:minmax(0,1fr)}
  .sola-homepage .rooms-showcase .room-card:first-child{grid-column:auto}
  .sola-homepage .rooms-showcase .room-image,.sola-homepage .rooms-showcase .room-card:first-child .room-image{height:245px}
@@ -715,7 +716,7 @@ body{min-width:320px;overflow-x:clip}
  .still-about-cta{align-items:flex-start;flex-direction:column}
  .still-auth-page{padding:calc(var(--header,68px) + 24px) 16px 40px}
  .still-auth-card{padding:24px!important}
- .still-my-bookings-page .guest-booking{width:calc(100% - 32px)}
+ .still-my-bookings-page .still-bookings-inner{width:calc(100% - 32px)}
  .still-my-bookings-page .guest-booking-list>*{padding:17px!important}
  .still-my-bookings-page .guest-booking-list>* >div:last-child{justify-content:flex-start}
  .still-guest-booking-inner{width:calc(100% - 36px)}
@@ -805,8 +806,8 @@ body{min-width:320px;overflow-x:clip}
 .admin-reference-page .admin-dashboard-page .admin-content{max-width:1600px}
 .admin-reference-page .admin-dashboard-page .admin-header h1{color:var(--text)!important;font:400 clamp(38px,4.6vw,60px)/.96 var(--display)!important}
 .admin-reference-page .admin-dashboard-page .admin-header p{color:var(--sub)!important}
-.admin-reference-page .admin-dashboard-page :where(.bg-white,.bg-white\\/70,.bg-cyan-50,.bg-cyan-50\\/60){background:var(--panel)!important}
-.admin-reference-page .admin-dashboard-page :where(.border-cyan-100,.border-cyan-100\\/60,.border-cyan-100\\/50){border-color:var(--border)!important}
+.admin-reference-page .admin-dashboard-page :where(.bg-white,.bg-white\/70,.bg-cyan-50,.bg-cyan-50\/60){background:var(--panel)!important}
+.admin-reference-page .admin-dashboard-page :where(.border-cyan-100,.border-cyan-100\/60,.border-cyan-100\/50){border-color:var(--border)!important}
 .admin-reference-page .admin-dashboard-page :where(.text-slate-900,.text-slate-800,.text-slate-700){color:var(--text)!important}
 .admin-reference-page .admin-dashboard-page :where(.text-slate-600,.text-slate-500){color:var(--sub)!important}
 .admin-reference-page .admin-dashboard-page .text-cyan-600{color:var(--coral)!important}
@@ -821,11 +822,6 @@ body{min-width:320px;overflow-x:clip}
 .still-admin-auth .still-admin-auth-foot a{color:var(--coral)}
 .admin-theme .still-sidebar .still-sidebar-logo{width:190px;max-width:100%;height:auto}
 .admin-theme .still-topbar .still-topbar-logo{max-width:180px;height:auto}
-.admin-theme .still-topbar .admin-topbar-popover{background:var(--panel)!important;border-color:var(--border)!important;box-shadow:var(--shadow-editorial)!important}
-.admin-theme .still-topbar .admin-topbar-popover :where(.text-slate-800,.text-slate-700){color:var(--text)!important}
-.admin-theme .still-topbar .admin-topbar-popover :where(.text-slate-500,.text-slate-400){color:var(--sub)!important}
-.admin-theme .still-topbar .admin-topbar-popover :where(.border-cyan-100\\/50,.border-cyan-100\\/30){border-color:var(--border)!important}
-.admin-theme .still-topbar .admin-topbar-popover :where(.hover\\:bg-cyan-50\\/60:hover,.hover\\:bg-cyan-50:hover){background:var(--panel-2)!important}
 .admin-page-skeleton .admin-skeleton-heading{border-color:var(--border)}
 .admin-page-skeleton .admin-skeleton-title,.admin-page-skeleton .admin-skeleton-description,.admin-page-skeleton .admin-skeleton-kicker{background:var(--panel-2)}
 .admin-page-skeleton .admin-skeleton-panel{box-shadow:var(--shadow-sm)}
@@ -1000,9 +996,9 @@ body{min-width:320px;overflow-x:clip}
 .admin-reference-page .admin-route :where(.text-slate-900,.text-slate-800,.text-slate-700,.text-gray-900,.text-gray-800) { color:var(--text)!important; }
 .admin-reference-page .admin-route :where(.text-slate-600,.text-slate-500,.text-slate-400,.text-gray-700,.text-gray-600,.text-gray-500) { color:var(--sub)!important; }
 .admin-reference-page .admin-route :where(.text-cyan-600,.text-cyan-700,.text-cyan-800,.text-teal-600,.text-teal-700,.text-teal-800) { color:var(--coral)!important; }
-.admin-reference-page .admin-route :where(.bg-white,.bg-white\\/70,.bg-white\\/80,.bg-white\\/90,.bg-white\\/95) { background:var(--panel)!important; }
+.admin-reference-page .admin-route :where(.bg-white,.bg-white\/70,.bg-white\/80,.bg-white\/90,.bg-white\/95) { background:var(--panel)!important; }
 .admin-reference-page .admin-route :where(.bg-slate-50,.bg-gray-50,.bg-slate-100,.bg-gray-100,.bg-cyan-50,.bg-teal-50,.bg-blue-50) { background:var(--panel-2)!important; }
-.admin-reference-page .admin-route :where(.border-slate-100,.border-slate-200,.border-gray-100,.border-gray-200,.border-cyan-100,.border-cyan-100\\/50,.border-cyan-100\\/60) { border-color:var(--border)!important; }
+.admin-reference-page .admin-route :where(.border-slate-100,.border-slate-200,.border-gray-100,.border-gray-200,.border-cyan-100,.border-cyan-100\/50,.border-cyan-100\/60) { border-color:var(--border)!important; }
 .admin-reference-page .admin-route :where(.divide-slate-100 > :not(:first-child),.divide-slate-200 > :not(:first-child)) { border-color:var(--border)!important; }
 .admin-reference-page .admin-route :where(.shadow-md,.shadow-lg,.shadow-xl,.shadow-2xl) { box-shadow:var(--shadow-sm)!important; }
 .admin-reference-page .admin-route :where(.rounded-2xl,.rounded-3xl) { border-radius:18px!important; }
@@ -1040,7 +1036,7 @@ body{min-width:320px;overflow-x:clip}
 .admin-reference-page .admin-route .chart-wrap { max-width:100%; overflow:hidden; }
 .admin-reference-page .admin-route .chart-wrap svg { width:100%; height:auto; }
 .admin-reference-page .admin-route .metric-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.admin-reference-page .admin-route .bg-white\\/80 { backdrop-filter:blur(12px); }
+.admin-reference-page .admin-route .bg-white\/80 { backdrop-filter:blur(12px); }
 .admin-reference-page .admin-route .no-data { padding:36px 18px; border:1px dashed var(--border); border-radius:16px; color:var(--sub); text-align:center; }
 .admin-theme .still-sidebar .admin-nav-link { min-height:42px; padding:8px 10px; }
 .admin-theme .still-sidebar .admin-nav-link .admin-nav-current { position:absolute; right:0; top:10px; bottom:10px; width:3px; border-radius:99px; background:var(--forest); }
@@ -1050,18 +1046,26 @@ body{min-width:320px;overflow-x:clip}
 .admin-theme .still-topbar .still-topbar-brand { min-width:0; }
 .admin-theme .still-topbar .still-topbar-label { margin-top:3px; }
 .admin-theme .still-topbar .still-topbar-date { white-space:nowrap; }
-.admin-theme .still-topbar .admin-topbar-popover { background:var(--panel)!important; border-color:var(--border)!important; box-shadow:var(--shadow-sm)!important; }
+.admin-theme .still-topbar .admin-topbar-popover {
+  background:var(--panel)!important;
+  border-color:var(--border)!important;
+  box-shadow:var(--shadow-sm)!important;
+}
 .admin-theme .still-topbar .admin-topbar-popover :where(.text-slate-800,.text-slate-700) { color:var(--text)!important; }
 .admin-theme .still-topbar .admin-topbar-popover :where(.text-slate-500,.text-slate-400) { color:var(--sub)!important; }
-.admin-theme .still-topbar .admin-topbar-popover :where(.border-cyan-100\\/50,.border-cyan-100\\/30) { border-color:var(--border)!important; }
-.admin-theme .still-topbar .admin-topbar-popover :where(.hover\\:bg-cyan-50\\/60:hover,.hover\\:bg-cyan-50\\/60) { background:var(--panel-2)!important; }
+.admin-theme .still-topbar .admin-topbar-popover :where(.border-b,.border-t) { border-color:var(--border)!important; }
+.admin-theme .still-topbar .admin-topbar-popover :where(.still-admin-notification-item,.still-admin-notification-footer):hover {
+  background:var(--panel-2)!important;
+  color:var(--text)!important;
+}
 .admin-theme .still-topbar .admin-topbar-popover :where(.text-cyan-700,.text-cyan-800) { color:var(--coral)!important; }
 .admin-theme .still-topbar .admin-topbar-popover :where(button:hover,a:hover) { color:var(--text); }
+
 .admin-theme .still-topbar [aria-label="Open notifications"] { border:1px solid var(--border)!important; background:var(--panel)!important; color:var(--text)!important; }
 .admin-theme .still-topbar [aria-label="Open account menu"] { border-color:var(--border)!important; background:var(--panel)!important; }
 .admin-theme .still-topbar [aria-label="Open account menu"] .bg-gradient-to-br { background:var(--volt)!important; color:var(--forest)!important; }
-.still-auth-card :where(label.bg-white\\/80,label.bg-white\\/70) { background:var(--panel)!important; color:var(--coral)!important; }
-.still-auth-card :where(button.bg-white\\/80) { background:var(--panel-2)!important; color:var(--text)!important; border:1px solid var(--border)!important; }
+.still-auth-card :where(label.bg-white\/80,label.bg-white\/70) { background:var(--panel)!important; color:var(--coral)!important; }
+.still-auth-card :where(button.bg-white\/80) { background:var(--panel-2)!important; color:var(--text)!important; border:1px solid var(--border)!important; }
 @media(max-width:980px) {
  .admin-reference-page .admin-route .admin-grid { grid-template-columns:minmax(0,1fr); }
  .admin-reference-page .admin-route .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
