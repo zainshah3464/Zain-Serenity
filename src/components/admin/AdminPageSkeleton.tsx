@@ -10,17 +10,18 @@ function describeRoute(pathname: string) {
   if (pathname.startsWith("/admin/gallery")) return { title: "Media library", label: "PROPERTY / GALLERY", description: "Manage the imagery shown across the guest experience.", kind: "gallery" };
   if (pathname.startsWith("/admin/settings")) return { title: "Property settings", label: "PROPERTY / CONFIGURATION", description: "Your property profile, public content, policies and pricing rules.", kind: "form" };
   if (pathname.startsWith("/admin/messages")) return { title: "Guest inbox", label: "GUEST OPERATIONS / MESSAGES", description: "Review booking conversations and respond to guest messages.", kind: "inbox" };
-  if (pathname.startsWith("/admin/housekeeping")) return { title: "Housekeeping", label: "PROPERTY / ROOM READINESS", description: "Track cleaning, maintenance and room turnaround.", kind: "board" };
+  if (pathname.startsWith("/admin/housekeeping")) return { title: "Housekeeping", label: "PROPERTY / ROOM READINESS", description: "Manage manual cleaning, inspection and maintenance tasks that affect room readiness.", kind: "board" };
   if (pathname.startsWith("/admin/users")) return { title: "Guest accounts", label: "GUEST OPERATIONS / USERS", description: "Review guest profiles and account activity.", kind: "table" };
-  if (pathname.startsWith("/admin/analytics")) return { title: "Performance analytics", label: "INSIGHTS / ANALYTICS", description: "Understand booking activity, revenue and guest behavior.", kind: "dashboard" };
-  if (pathname.startsWith("/admin/reports")) return { title: "Property reports", label: "INSIGHTS / REPORTS", description: "Explore property performance and operational summaries.", kind: "dashboard" };
-  if (pathname.startsWith("/admin/payments")) return { title: "Payments", label: "FINANCE / PAYMENTS", description: "Review payment attempts, receipts and settlement status.", kind: "table" };
-  if (pathname.startsWith("/admin/cancellations")) return { title: "Cancellation requests", label: "GUEST OPERATIONS / CANCELLATIONS", description: "Review guest requests and booking outcomes.", kind: "table" };
+  if (pathname.startsWith("/admin/analytics")) return { title: "Performance analytics", label: "INSIGHTS / ANALYTICS", description: "Review consented visits, sessions, page views and reservation-funnel activity.", kind: "dashboard" };
+  if (pathname.startsWith("/admin/reports")) return { title: "Property reports", label: "INSIGHTS / REPORTS", description: "Compare reservation values with amounts manually recorded in the payment ledger.", kind: "dashboard" };
+  if (pathname.startsWith("/admin/payments")) return { title: "Payment ledger", label: "FINANCE / OFFLINE PAYMENT RECORDS", description: "Review amounts manually recorded against reservations. This ledger does not charge cards, move money or confirm processor settlement.", kind: "table" };
+  if (pathname.startsWith("/admin/cancellations")) return { title: "Cancellation requests", label: "GUEST OPERATIONS / CANCELLATIONS", description: "Review guest requests and booking outcomes. Approval updates the reservation; it does not issue a payment refund.", kind: "table" };
   if (pathname.startsWith("/admin/reviews")) return { title: "Guest reviews", label: "GUEST EXPERIENCE / MODERATION", description: "Moderate feedback and publish approved reviews.", kind: "table" };
   if (pathname.startsWith("/admin/enquiries")) return { title: "Enquiries", label: "GUEST EXPERIENCE / ENQUIRIES", description: "Review questions sent through the public contact form.", kind: "table" };
   if (pathname.startsWith("/admin/audit-logs")) return { title: "Activity history", label: "OPERATIONS / AUDIT TRAIL", description: "A traceable record of important property actions.", kind: "table" };
   if (pathname.startsWith("/admin/visitors")) return { title: "Visitors", label: "INSIGHTS / VISITORS", description: "Explore public-site traffic and visitor activity.", kind: "table" };
-  if (pathname.startsWith("/admin/emails")) return { title: "Email activity", label: "OPERATIONS / EMAIL", description: "Review delivery and notification activity.", kind: "table" };
+  if (pathname.startsWith("/admin/emails")) return { title: "Email activity", label: "OPERATIONS / EMAIL", description: "Review transactional delivery metadata and safe error summaries. Message bodies are not stored.", kind: "table" };
+  if (pathname.startsWith("/admin/demo")) return { title: "Demo walkthrough", label: "SHOWCASE / PROPERTY OPERATIONS", description: "Explore the guest journey, property workflows and demo boundaries.", kind: "guide" };
   return { title: "Workspace", label: "PROPERTY OPERATIONS", description: "Preparing your property workspace.", kind: "table" };
 }
 
@@ -33,10 +34,11 @@ export default function AdminPageSkeleton() {
   const page = describeRoute(pathname || "/admin");
   const isDashboard = page.kind === "dashboard";
   const isForm = page.kind === "form";
-  const isCards = page.kind === "cards" || page.kind === "gallery";
+  const isCards = page.kind === "cards" || page.kind === "gallery" || page.kind === "guide";
+  const showToolbar = !["form", "board", "guide"].includes(page.kind);
   const isInbox = page.kind === "inbox";
   const isBoard = page.kind === "board";
-  const cardCount = page.kind === "gallery" ? 8 : 3;
+  const cardCount = page.kind === "gallery" ? 8 : page.kind === "guide" ? 5 : 3;
 
   return (
     <section className="admin-page-skeleton" role="status" aria-busy="true" aria-label={"Loading " + page.title}>
@@ -61,11 +63,13 @@ export default function AdminPageSkeleton() {
         </div>
       )}
 
-      <div className="admin-skeleton-toolbar">
-        <SkeletonBlock className="admin-skeleton-search" />
-        <SkeletonBlock className="admin-skeleton-filter" />
-        <SkeletonBlock className="admin-skeleton-filter" />
-      </div>
+      {showToolbar && (
+        <div className="admin-skeleton-toolbar">
+          <SkeletonBlock className="admin-skeleton-search" />
+          <SkeletonBlock className="admin-skeleton-filter" />
+          <SkeletonBlock className="admin-skeleton-filter" />
+        </div>
+      )}
 
       {isForm ? (
         <div className="admin-skeleton-form-grid">

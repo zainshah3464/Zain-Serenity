@@ -579,7 +579,7 @@ html,body{max-width:100%;overflow-x:clip}
 .contact-input-wrap{display:flex;align-items:center;gap:11px;min-width:0;padding:0 14px;border:1px solid var(--border);border-radius:11px;background:var(--bg);color:var(--muted);transition:border-color .2s ease,box-shadow .2s ease}
 .contact-input-wrap:focus-within{border-color:var(--coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 14%,transparent)}
 .contact-input-wrap svg{flex:none}
-.contact-input-wrap input,.contact-input-wrap textarea{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:var(--text)!important;font:13px/1.6 var(--sans);padding:14px 0}
+.contact-input-wrap input,.contact-input-wrap textarea{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:var(--text)!important;font:13px/1.6 var(--st-sans);padding:14px 0}
 .contact-input-wrap input::placeholder,.contact-input-wrap textarea::placeholder{color:var(--muted)!important}
 .contact-textarea-wrap{align-items:flex-start;padding-top:12px}
 .contact-textarea-wrap svg{margin-top:4px}

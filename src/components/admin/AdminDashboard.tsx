@@ -170,12 +170,11 @@ export default function AdminDashboard() {
         <div className="admin-content relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
           {/* Header with refresh button */}
           <motion.div variants={itemVariants} className="admin-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cyan-600">
-                Admin Dashboard
-              </h1>
-              <p className="text-sm text-slate-500 mt-1 font-medium">
-                Real-time hotel performance &amp; booking insights
+            <div className="still-dashboard-heading-copy">
+              <p className="eyebrow">OVERVIEW / LIVE PROPERTY PULSE</p>
+              <h1 className="still-dashboard-page-heading">Good morning.<br /><em>Here&apos;s the picture.</em></h1>
+              <p className="still-dashboard-page-description">
+                Hotel performance, booking activity and room operations — from the current property records.
               </p>
             </div>
 

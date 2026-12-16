@@ -31,15 +31,50 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
     } catch (err) { setError(err instanceof Error ? err.message : "Message could not be sent."); }
     finally { setBusy(false); }
   }
-  return <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm">
-    <div className="flex items-center justify-between gap-3"><div><h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900"><MessageCircle size={18} className="text-cyan-700"/> Booking conversation</h2><p className="mt-1 text-sm text-slate-500">Private messages between the guest and property team.</p></div><button onClick={() => void refresh()} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50" aria-label="Refresh messages"><RefreshCw size={16}/></button></div>
-    <div className="mt-4 max-h-96 space-y-3 overflow-y-auto rounded-xl bg-slate-50 p-3" aria-live="polite">
-      {messages.length === 0 && <p className="py-8 text-center text-sm text-slate-500">No messages yet. Start the conversation.</p>}
-      {messages.map((item) => <div key={item._id} className={"max-w-[88%] rounded-2xl px-4 py-3 text-sm " + ((admin ? item.senderRole === "admin" : item.senderRole === "customer") ? "ml-auto bg-cyan-700 text-white" : "bg-white text-slate-800 shadow-sm")}>
-        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide opacity-70">{item.senderRole === "admin" ? "Property team" : "Guest"}</p><p className="whitespace-pre-wrap break-words">{item.message}</p><time className="mt-2 block text-right text-[10px] opacity-65">{new Date(item.createdAt).toLocaleString()}</time>
-      </div>)}
-    </div>
-    <form onSubmit={send} className="mt-3 flex gap-2"><label className="sr-only" htmlFor={"message-" + bookingId}>Write a message</label><input id={"message-" + bookingId} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder="Write a message…" className="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100"/><button disabled={busy || !draft.trim()} className="inline-flex items-center gap-2 rounded-xl bg-cyan-700 px-4 py-3 text-sm font-semibold text-white hover:bg-cyan-800 disabled:opacity-50"><Send size={16}/><span className="hidden sm:inline">{busy ? "Sending…" : "Send"}</span></button></form>
-    {error && <p role="alert" className="mt-2 text-sm text-rose-600">{error}</p>}
-  </section>;
+  return (
+    <section className={"still-booking-messages " + (admin ? "still-booking-messages--admin" : "still-booking-messages--guest")} aria-label="Booking conversation">
+      <header className="still-booking-messages-header">
+        <div className="min-w-0">
+          <p className="still-booking-messages-kicker">GUEST / PROPERTY TEAM</p>
+          <h2 className="still-booking-messages-title"><MessageCircle size={18} aria-hidden="true" /> Booking conversation</h2>
+          <p className="still-booking-messages-copy">Private messages between the guest and property team.</p>
+        </div>
+        <button type="button" onClick={() => void refresh()} className="still-booking-messages-refresh" aria-label="Refresh messages" title="Refresh messages">
+          <RefreshCw size={16} aria-hidden="true" />
+        </button>
+      </header>
+
+      <div className="still-booking-messages-feed" aria-live="polite" aria-relevant="additions text">
+        {messages.length === 0 && <p className="still-booking-messages-empty">No messages yet. Start the conversation.</p>}
+        {messages.map((item) => {
+          const own = admin ? item.senderRole === "admin" : item.senderRole === "customer";
+          return (
+            <article key={item._id} className="still-booking-message" data-own={own ? "true" : "false"}>
+              <p className="still-booking-message-sender">{item.senderRole === "admin" ? "Property team" : "Guest"}</p>
+              <p className="still-booking-message-copy">{item.message}</p>
+              <time className="still-booking-message-time" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time>
+            </article>
+          );
+        })}
+      </div>
+
+      <form onSubmit={send} className="still-booking-message-composer">
+        <label className="sr-only" htmlFor={"message-" + bookingId}>Write a message</label>
+        <input
+          id={"message-" + bookingId}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          maxLength={2000}
+          placeholder="Write a message…"
+          autoComplete="off"
+          className="still-booking-message-input"
+        />
+        <button type="submit" disabled={busy || !draft.trim()} className="still-booking-message-send">
+          <Send size={16} aria-hidden="true" />
+          <span>{busy ? "Sending…" : "Send"}</span>
+        </button>
+      </form>
+      {error && <p role="alert" className="still-booking-message-error">{error}</p>}
+    </section>
+  );
 }

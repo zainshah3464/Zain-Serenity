@@ -49,13 +49,13 @@ const allNavItems = navGroups.flatMap((group) => group.items);
 
 function SidebarContent({ pathname, closeSidebar }: { pathname: string; closeSidebar: () => void }) {
   return (
-    <div className="still-sidebar flex h-full flex-col border-r text-slate-700">
+    <div className="still-sidebar flex h-full flex-col">
       <div className="still-sidebar-rule" aria-hidden="true" />
-      <div className="flex items-center justify-between border-b border-cyan-100/50 p-5">
+      <div className="still-sidebar-header flex items-center justify-between p-5">
         <Link href="/admin" className="group flex min-w-0 items-center gap-2" onClick={closeSidebar} aria-label="Zain's Serenity admin home">
           <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" width={210} height={64} unoptimized className="still-sidebar-logo" />
         </Link>
-        <button type="button" aria-label="Close navigation menu" className="text-slate-400 transition hover:text-cyan-600 lg:hidden" onClick={closeSidebar}>
+        <button type="button" aria-label="Close navigation menu" className="still-sidebar-close lg:hidden" onClick={closeSidebar}>
           <X size={22} />
         </button>
       </div>
@@ -94,7 +94,7 @@ function SidebarContent({ pathname, closeSidebar }: { pathname: string; closeSid
           </section>
         ))}
       </nav>
-      <div className="space-y-1 border-t border-cyan-100/50 p-4">
+      <div className="still-sidebar-footer space-y-1 p-4">
         <Link href="/" className="admin-nav-link flex min-h-10 items-center gap-3 rounded-lg px-3 py-2" onClick={closeSidebar}>
           <span className="admin-nav-icon grid h-7 w-7 shrink-0 place-items-center"><Home size={17}/></span>
           <span className="text-xs">View guest site</span>
@@ -126,7 +126,7 @@ export default function AdminSidebar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.5 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-slate-900 backdrop-blur-sm lg:hidden"
+            className="still-sidebar-backdrop fixed inset-0 z-40 lg:hidden"
             onClick={closeSidebar}
             aria-hidden="true"
           />

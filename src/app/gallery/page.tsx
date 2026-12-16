@@ -96,11 +96,7 @@ export default function GalleryPage() {
               key={tab}
               onClick={() => handleTabChange(tab)}
               aria-pressed={activeCategory === tab}
-              className={`still-gallery-filter chip px-4 py-2 rounded-full text-sm font-medium transition ${
-                activeCategory === tab
-                  ? "active bg-teal-500 text-white shadow-md"
-                  : "bg-white/70 text-gray-600 hover:bg-teal-50 border border-gray-200"
-              }`}
+              className={"still-gallery-filter chip" + (activeCategory === tab ? " active" : "")}
             >
               {tab === "all" ? "All" : tab.charAt(0).toUpperCase() + tab.slice(1)}
             </button>
@@ -129,11 +125,11 @@ export default function GalleryPage() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-center py-20 bg-white/50 backdrop-blur-lg rounded-3xl border border-white/80"
+            className="still-gallery-empty-state"
           >
-            <ImageIcon className="w-12 h-12 text-teal-300 mx-auto mb-4" />
-            <p className="text-gray-500 text-lg">No images have been added to this collection yet.</p>
-            <p className="mt-2 text-sm text-gray-500">Explore the active rooms while the property gallery is being prepared.</p>
+            <span className="still-gallery-empty-icon"><ImageIcon size={24} aria-hidden="true" /></span>
+            <p className="still-gallery-empty-copy">No images have been added to this collection yet.</p>
+            <p className="still-gallery-empty-note">Explore the active rooms while the property gallery is being prepared.</p>
             <Link href="/rooms" className="still-gallery-empty-link">EXPLORE THE ROOMS <ChevronRight size={14} aria-hidden="true" /></Link>
           </motion.div>
         ) : (
@@ -161,17 +157,17 @@ export default function GalleryPage() {
                       visible: { opacity: 1, scale: 1 }
                     }}
                     whileHover={{ scale: 1.03 }}
-                    className="gallery-tile relative w-full h-48 md:h-56 rounded-2xl overflow-hidden bg-white/60 backdrop-blur-lg border border-white/80 shadow-sm hover:shadow-lg transition-shadow cursor-pointer group"
+                    className="gallery-tile still-gallery-tile relative w-full h-48 md:h-56 overflow-hidden group"
                     onClick={() => setSelectedImage(img.url)}
                   >
                     <Image
                       src={img.url}
                       alt={img.caption || "Gallery image"}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="still-gallery-tile-image object-cover"
                     />
                     {img.caption && (
-                      <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/50 to-transparent p-3">
+                      <div className="still-gallery-tile-caption absolute bottom-0 inset-x-0 p-3">
                         <p className="text-white text-sm font-medium truncate">
                           {img.caption}
                         </p>
@@ -183,7 +179,7 @@ export default function GalleryPage() {
             </motion.div>
 
             {totalPages > 1 && (
-              <div className="flex justify-center items-center gap-6 mt-16">
+              <div className="still-gallery-pagination flex justify-center items-center gap-6 mt-16">
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -220,7 +216,10 @@ export default function GalleryPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+            className="still-gallery-lightbox fixed inset-0 z-50 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Gallery image preview"
             onClick={() => setSelectedImage(null)}
           >
             <motion.div
@@ -228,7 +227,7 @@ export default function GalleryPage() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.8, y: 50 }}
               transition={{ type: "spring", damping: 20 }}
-              className="relative max-w-5xl w-full max-h-[90vh] rounded-2xl overflow-hidden"
+              className="still-gallery-lightbox-frame relative max-w-5xl w-full max-h-[90vh] overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <Image

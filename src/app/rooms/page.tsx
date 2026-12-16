@@ -65,6 +65,7 @@ export default function RoomsPage() {
   const [hasMore, setHasMore] = useState(true);
   const [roomFilter, setRoomFilter] = useState("all");
   const [searchError, setSearchError] = useState("");
+  const [roomsError, setRoomsError] = useState("");
   const limit = 6;
 
   const updateURL = (newPage: number) => {
@@ -78,6 +79,7 @@ export default function RoomsPage() {
 
   const fetchRooms = useCallback(async (page: number) => {
     setLoading(true);
+    setRoomsError("");
     const params = new URLSearchParams();
     if (checkIn) params.set("checkIn", checkIn);
     if (checkOut) params.set("checkOut", checkOut);
@@ -86,8 +88,14 @@ export default function RoomsPage() {
     params.set("limit", limit.toString());
 
     try {
-      const res = await fetch(`/api/rooms?${params.toString()}`);
+      const res = await fetch(`/api/rooms?${params.toString()}`, { cache: "no-store" });
       const data = await res.json() as unknown;
+      if (!res.ok) {
+        const message = data && typeof data === "object" && "error" in data && typeof data.error === "string"
+          ? data.error
+          : "The room catalogue is temporarily unavailable.";
+        throw new Error(message);
+      }
       const mapped: Room[] = Array.isArray(data)
         ? data.filter((room: unknown): room is RoomApiResponse => Boolean(room && typeof room === "object" && "_id" in room && "name" in room && "price" in room && "image" in room)).map((room) => ({
             ...room,
@@ -100,6 +108,8 @@ export default function RoomsPage() {
     } catch (error) {
       console.error("Failed to fetch rooms:", error);
       setRooms([]);
+      setHasMore(false);
+      setRoomsError(error instanceof Error ? error.message : "The room catalogue is temporarily unavailable.");
     } finally {
       setLoading(false);
     }
@@ -188,10 +198,10 @@ export default function RoomsPage() {
                 <span className="text-sm">
                   <span className="font-semibold">{checkIn || "Any date"}</span>
                   {" "}→{" "}
-                  <span className="font-semibold text-teal-700">{checkOut || "Any date"}</span>
+                  <span className="still-rooms-search-date-value">{checkOut || "Any date"}</span>
                   {guests ? <span className="ml-2 font-medium">{guests} {Number(guests) === 1 ? "guest" : "guests"}</span> : null}
                 </span>
-                <button type="button" onClick={clearDates} className="ml-2 text-gray-400 hover:text-red-500 transition-colors" aria-label="Clear search filters">
+                <button type="button" onClick={clearDates} className="still-rooms-clear-search" aria-label="Clear search filters">
                   <X size={16} />
                 </button>
               </div>
@@ -269,6 +279,17 @@ export default function RoomsPage() {
               <ShimmerCard key={i} />
             ))}
           </motion.div>
+        ) : roomsError ? (
+          <EmptyState
+            title="Room catalogue unavailable."
+            description={roomsError}
+            action={
+              <button type="button" onClick={() => void fetchRooms(currentPage)} disabled={loading} className="btn btn--volt">
+                {loading ? "LOADING…" : "TRY AGAIN"} <span aria-hidden="true">↗</span>
+              </button>
+            }
+            className="room-empty-state"
+          />
         ) : rooms.length === 0 ? (
           <EmptyState
             title="No rooms found for this stay."
@@ -350,7 +371,7 @@ export default function RoomsPage() {
                 whileTap={{ scale: 0.95 }}
                 onClick={() => goToPage(currentPage + 1)}
                 disabled={!hasMore}
-                className="flex items-center gap-2 bg-white/80 backdrop-blur-lg border border-white/90 text-gray-700 hover:text-teal-600 px-4 md:px-5 py-2.5 md:py-3 rounded-full font-medium disabled:opacity-40 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all"
+                className="still-rooms-next-page btn btn--outline btn--small flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <span className="hidden sm:inline">Next</span>{" "}
                 <ArrowRight size={16} />

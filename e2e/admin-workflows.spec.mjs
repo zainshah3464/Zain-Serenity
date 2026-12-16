@@ -1,5 +1,32 @@
 import { test, expect } from "@playwright/test";
 
+async function revealPageForScreenshot(page) {
+  await page.evaluate(async () => {
+    const previousBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "auto";
+    const step = Math.max(320, Math.floor(window.innerHeight * 0.75));
+    let y = 0;
+    let stableBottomFrames = 0;
+    while (stableBottomFrames < 2) {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      y = Math.min(y + step, maxScroll);
+      window.scrollTo(0, y);
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+      if (y >= Math.max(0, document.documentElement.scrollHeight - window.innerHeight)) {
+        stableBottomFrames += 1;
+      } else {
+        stableBottomFrames = 0;
+      }
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    window.scrollTo(0, 0);
+    document.documentElement.style.scrollBehavior = previousBehavior;
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+  });
+}
+
 async function signInAsAdmin(page, email = process.env.E2E_ADMIN_EMAIL, password = process.env.E2E_ADMIN_PASSWORD) {
   await page.goto("/admin/login");
   await page.locator('input[type="email"]').fill(email);
@@ -195,56 +222,163 @@ test("admin room and housekeeping changes respect an active booking lock", async
   expect(task.status()).toBe(409);
 });
 
-test("admin pages remain horizontally contained on a narrow mobile viewport", async ({ page }) => {
-  await signInAsAdmin(page);
+test("admin login and all private admin routes remain contained on mobile", async ({ page }, testInfo) => {
+  test.setTimeout(240_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/admin/login");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.locator('[data-sola-route="admin-login"]')).toBeVisible();
+      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 15000 });
+      await expect.poll(
+        () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+        { message: "admin login should not overflow at " + width + "px in " + theme + " mode" }
+      ).toBeLessThanOrEqual(width);
+      await revealPageForScreenshot(page);
+      await page.screenshot({
+        path: testInfo.outputPath("admin-login-" + theme + "-" + width + ".png"),
+        fullPage: true,
+        animations: "disabled",
+        caret: "hide",
+      });
+    }
+  }
+
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
   await page.goto("/admin/bookings");
   const exportLink = page.getByRole("link", { name: "Export CSV" });
   await expect(exportLink).toBeVisible();
   await expect(exportLink).toHaveAttribute("href", "/api/admin/bookings/export");
-  await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto("/admin/login");
-  await expect.poll(
-    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
-  ).toBeLessThanOrEqual(320);
+
   const routes = [
-    "/admin",
-    "/admin/bookings",
-    "/admin/bookings/650000000000000000000006",
-    "/admin/rooms",
-    "/admin/rooms/650000000000000000000002/edit",
-    "/admin/gallery",
-    "/admin/settings",
-    "/admin/housekeeping",
-    "/admin/messages",
-    "/admin/payments",
-    "/admin/users",
-    "/admin/cancellations",
-    "/admin/reviews",
-    "/admin/enquiries",
-    "/admin/audit-logs",
-    "/admin/analytics",
-    "/admin/reports",
-    "/admin/visitors",
-    "/admin/emails",
-    "/admin/rooms/new",
-    "/admin/demo",
+    { path: "/admin", screen: "admin-dashboard" },
+    { path: "/admin/bookings", screen: "admin-bookings" },
+    { path: "/admin/bookings/650000000000000000000006", screen: "admin-booking-detail" },
+    { path: "/admin/rooms", screen: "admin-rooms" },
+    { path: "/admin/rooms/650000000000000000000002/edit", screen: "admin-room-edit" },
+    { path: "/admin/gallery", screen: "admin-gallery" },
+    { path: "/admin/settings", screen: "admin-settings" },
+    { path: "/admin/housekeeping", screen: "admin-housekeeping" },
+    { path: "/admin/messages", screen: "admin-messages" },
+    { path: "/admin/payments", screen: "admin-payments" },
+    { path: "/admin/users", screen: "admin-users" },
+    { path: "/admin/cancellations", screen: "admin-cancellations" },
+    { path: "/admin/reviews", screen: "admin-reviews" },
+    { path: "/admin/enquiries", screen: "admin-enquiries" },
+    { path: "/admin/audit-logs", screen: "admin-audit-logs" },
+    { path: "/admin/analytics", screen: "admin-analytics" },
+    { path: "/admin/reports", screen: "admin-reports" },
+    { path: "/admin/visitors", screen: "admin-visitors" },
+    { path: "/admin/emails", screen: "admin-emails" },
+    { path: "/admin/rooms/new", screen: "admin-room-new" },
+    { path: "/admin/demo", screen: "admin-demo" },
   ];
-  for (const route of routes) {
-    await page.goto(route);
-    await expect(page.locator(".still-admin-main")).toBeVisible();
-    await expect.poll(
-      () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
-      { message: route + " should not overflow horizontally at 320px" }
-    ).toBeLessThanOrEqual(320);
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const route of routes) {
+        await page.goto(route.path);
+          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        await expect(page.locator(".still-admin-main")).toBeVisible();
+        await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
+        await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
+        if (route.screen === "admin-dashboard") {
+          const heading = page.getByRole("heading", { name: /Good morning\./i });
+          await expect(heading).toBeVisible();
+          await expect(heading).toContainText("Here's the picture.");
+          const values = page.locator(".still-dashboard-metric-value");
+          await expect(values.first()).toBeVisible();
+          await expect.poll(async () => values.evaluateAll((nodes) => nodes.every((node) => {
+            const style = getComputedStyle(node);
+            return style.whiteSpace === "nowrap" && node.getBoundingClientRect().height <= 30 && node.scrollHeight <= node.clientHeight + 1;
+          }))).toBeTruthy();
+        }
+        await expect(page.locator(".still-admin-main > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
+        await expect.poll(
+          () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+          { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
+        ).toBeLessThanOrEqual(width);
+        await revealPageForScreenshot(page);
+        if (route.screen === "admin-gallery") {
+          const thumbnails = page.locator(".admin-card-grid img[alt*='E2E visual fixture']");
+          await expect(thumbnails).toHaveCount(9);
+          await expect.poll(async () => thumbnails.evaluateAll((images) =>
+            images.every((img) => img.complete && img.naturalWidth > 0)
+          )).toBeTruthy();
+        }
+        await page.screenshot({
+          path: testInfo.outputPath("admin-" + route.screen + "-" + theme + "-" + width + ".png"),
+          fullPage: true,
+          animations: "disabled",
+          caret: "hide",
+        });
+      }
+    }
   }
 });
 
+test("guest booking history, reservation detail and printable voucher are responsive for the authenticated booking owner", async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
+  const bookingId = "650000000000000000000018";
+  const reservationResponse = await page.request.get("/api/bookings");
+  expect(reservationResponse.ok()).toBeTruthy();
+  const reservations = await reservationResponse.json();
+  const printableBooking = reservations.find((booking) => booking._id === bookingId);
+  expect(printableBooking).toBeTruthy();
+  const bookingDay = new Date(printableBooking.checkIn).toISOString().slice(0, 10);
+  await page.goto("/my-bookings");
+  await page.getByLabel("CHECK-IN FROM").fill(bookingDay);
+  await page.getByLabel("CHECK-IN TO").fill(bookingDay);
+  const printableCard = page.locator(".still-booking-list-card").filter({ hasText: "Dedicated printable voucher E2E fixture" });
+  await expect(printableCard).toBeVisible();
+  await page.getByLabel("Filter reservations by status").selectOption("expired");
+  await expect(page.locator(".still-bookings-empty-copy")).toContainText("No reservations match");
+  await page.locator(".still-bookings-toolbar .still-bookings-clear-all").click();
+  await expect(printableCard).toBeVisible();
+
+  const routes = [
+    { path: "/my-bookings", screen: "my-bookings", selector: ".still-my-bookings-page" },
+    { path: "/my-bookings/" + bookingId, screen: "guest-booking-detail", selector: ".still-guest-booking-detail" },
+    { path: "/my-bookings/" + bookingId + "/voucher", screen: "voucher", selector: ".booking-voucher article.still-voucher" },
+  ];
+
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const route of routes) {
+        await page.goto(route.path);
+          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
+        await expect(page.locator(route.selector).last()).toBeVisible();
+        await expect(page.locator('[aria-busy="true"], .still-my-bookings-loading')).toHaveCount(0, { timeout: 15000 });
+        await expect.poll(
+          () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+          { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
+        ).toBeLessThanOrEqual(width);
+        await revealPageForScreenshot(page);
+        await page.screenshot({
+          path: testInfo.outputPath("guest-" + route.screen + "-" + theme + "-" + width + ".png"),
+          fullPage: true,
+          animations: "disabled",
+          caret: "hide",
+        });
+      }
+    }
+  }
+});
 
 test("admin workspace exposes and persists the shared appearance control", async ({ page }) => {
   await page.goto("/admin/login");
   await page.evaluate(() => window.localStorage.removeItem("still-theme"));
   await page.reload();
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_4, process.env.E2E_ADMIN_PASSWORD_4);
   const themeToggle = page.locator(".still-topbar [data-theme-toggle]");
   await expect(themeToggle).toBeVisible();
   const current = await page.locator("html").getAttribute("data-theme");
@@ -259,7 +393,7 @@ test("admin workspace exposes and persists the shared appearance control", async
 
 
 test("admin primary lists show retry states instead of false empty results on API failure", async ({ page }) => {
-  await signInAsAdmin(page);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
   const routes = [
     { path: "**/api/bookings", page: "/admin/bookings", title: /reservations unavailable/i },
     { path: "**/api/admin/users*", page: "/admin/users", title: /guest accounts unavailable/i },
@@ -291,3 +425,34 @@ test("admin primary lists show retry states instead of false empty results on AP
   }
 });
 
+test("guest reservation workspace distinguishes API outages from an empty booking history", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
+  await page.route("**/api/bookings", (route) => route.fulfill({
+    status: 503,
+    contentType: "application/json",
+    body: JSON.stringify({ error: "E2E reservation service outage" }),
+  }));
+  await page.goto("/my-bookings");
+  await expect(page.locator(".still-bookings-feedback.is-error")).toContainText("E2E reservation service outage");
+  await expect(page.getByText(/No reservations yet/i)).toHaveCount(0);
+  const retry = page.getByRole("button", { name: /try again/i });
+  await expect(retry).toBeVisible();
+  await page.unroute("**/api/bookings");
+  await retry.click();
+  await expect(page.locator(".still-bookings-feedback.is-error")).toHaveCount(0);
+  await expect(page.getByText("E2E Test Room").first()).toBeVisible();
+});
+
+test("guest voucher keeps its booking facts readable and hides navigation controls in print layout", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
+  await page.goto("/my-bookings/650000000000000000000018/voucher");
+  await expect(page.locator(".still-voucher-document").first()).toBeVisible();
+  await expect(page.getByText("Dedicated printable voucher E2E fixture")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeHidden();
+  await expect(page.locator(".still-voucher-document").first()).toBeVisible();
+  await expect(page.locator(".still-voucher-document .still-voucher-reference").first()).toContainText("00000018");
+  await page.emulateMedia({ media: "screen" });
+  await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
+});
