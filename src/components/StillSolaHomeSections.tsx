@@ -57,7 +57,7 @@ export function StillSolaIntroSections() {
         </div>
       </section>
 
-      <section className="search-band" id="stay-search">
+      <section className="search-band" id="stay-search-secondary">
         <div className="wrap search-band-inner">
           <div className="search-band-heading">
             <div className="eyebrow">YOUR NEXT CHAPTER</div>

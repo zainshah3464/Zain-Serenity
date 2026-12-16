@@ -55,7 +55,7 @@ export default function CookiePreferencesPage() {
               <strong>Optional analytics</strong>
               <p>Allow first-party usage measurement and aggregate visitor insights.</p>
             </span>
-            <input type="checkbox" checked={analytics} onChange={(event) => { setAnalytics(event.target.checked); setSaved(false); }} />
+            <input type="checkbox" aria-label="Allow optional analytics" checked={analytics} onChange={(event) => { setAnalytics(event.target.checked); setSaved(false); }} />
           </label>
           <div className="still-cookie-actions">
             <button type="button" className="btn btn--volt" onClick={save}>SAVE PREFERENCES <Check size={15} /></button>

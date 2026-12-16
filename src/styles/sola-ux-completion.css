@@ -1,0 +1,481 @@
+/* STILL / SOLA — shared 39-screen UX completion layer. Load last in globals.css. */
+:root{--st-ux-gutter:clamp(16px,3.2vw,76px);--st-ux-control:46px;--st-ux-table-y:9px;--st-ux-table-x:11px}
+html{color-scheme:light}html[data-theme=dark]{color-scheme:dark}body{min-width:320px}
+img,video,canvas,iframe{max-width:100%}
+:where(button,input,select,textarea,a,[role=button],[role=switch]){-webkit-tap-highlight-color:transparent}
+:where(button,[role=button],[role=switch]){touch-action:manipulation}
+:where(button,input,select,textarea,a,[role=button],[role=switch]):focus-visible{outline:2px solid var(--coral,#E47A5F)!important;outline-offset:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--coral,#E47A5F) 17%,transparent)}
+.wrap,.sola-homepage .wrap,.still-rooms-page .rooms-page-inner,.still-room-detail>.max-w-7xl,.contact-page-inner,.still-gallery-inner,.still-my-bookings-page .still-bookings-inner,.still-cookie-page .still-legal-inner{width:calc(100% - (var(--st-ux-gutter)*2))!important;max-width:none!important;margin-inline:auto}
+.still-public-main,.still-public-main>*,.still-about-content,.still-room-detail,.still-rooms-page,.contact-page,.still-gallery-page,.still-my-bookings-page,.still-interior-main{min-width:0;max-width:100%}
+.still-public-main{width:100%}.still-public-main :where(p,li,small,label,strong,span){overflow-wrap:anywhere}.still-public-main :where(h1,h2,h3,h4){text-wrap:balance}
+:where(.btn--volt,.still-booking-submit,.still-about-primary-link,.still-newsletter-submit,.still-rooms-date-search button[type=submit],.still-search-panel button[type=submit]){background:var(--volt,#D9FB62)!important;background-image:none!important;color:var(--forest,#17211B)!important;border:1px solid var(--volt,#D9FB62)!important;font-weight:700;box-shadow:none}
+:where(.btn--volt,.still-booking-submit,.still-about-primary-link,.still-newsletter-submit,.still-rooms-date-search button[type=submit],.still-search-panel button[type=submit]):hover{background:var(--forest,#17211B)!important;color:var(--paper,#F1EFE6)!important;border-color:var(--forest,#17211B)!important}
+:where(.still-public-main button,.still-admin-main button,.admin-reference-page button){min-height:40px}:where(.still-public-main input,.still-public-main select,.still-public-main textarea,.still-admin-main input,.still-admin-main select,.still-admin-main textarea){min-width:0;max-width:100%}
+:where(input[type=checkbox],input[type=radio]){width:18px;height:18px;flex:0 0 auto;accent-color:var(--forest,#17211B)}
+/* Touch-friendly date ranges and shared calendar UI. */
+:where(input[type=date],input[type=datetime-local],input[type=month],input[type=time]){min-height:var(--st-ux-control);width:100%;min-width:0;padding:9px 11px!important;border:1px solid var(--border,#D9DED3)!important;border-radius:12px!important;background:var(--panel,#FBFAF5)!important;color:var(--text,#17211B)!important;color-scheme:light;font-size:13px!important;line-height:1.35;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:none!important}
+html[data-theme=dark] :where(input[type=date],input[type=datetime-local],input[type=month],input[type=time]){color-scheme:dark}
+:where(input[type=date],input[type=datetime-local])::-webkit-calendar-picker-indicator{width:20px;height:20px;padding:2px;cursor:pointer;opacity:.78}
+.still-rooms-date-search{padding:clamp(18px,2.4vw,30px)!important;background:var(--panel,#FBFAF5)!important;color:var(--text,#17211B)!important;border-color:var(--border,#D9DED3)!important}
+.still-rooms-date-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(130px,.75fr) minmax(170px,auto);gap:12px;align-items:end}
+.still-rooms-date-fields>label,.still-bookings-date-filter,.still-bookings-filter{display:grid;gap:7px;min-width:0}
+.still-rooms-date-fields>label>span,.still-bookings-date-filter>span{color:var(--sub,#58635A)!important;font:800 9px/1.3 var(--mono,ui-monospace,monospace)!important;letter-spacing:.12em}
+.still-rooms-date-fields :where(input,select){min-height:48px!important;background:var(--bg,#F1EFE6)!important;color:var(--text,#17211B)!important;border:1px solid var(--border,#D9DED3)!important;border-radius:12px!important;padding:10px 12px!important}
+.still-rooms-date-fields button{min-height:48px;white-space:normal}
+.still-bookings-toolbar{display:grid;grid-template-columns:minmax(170px,1.15fr) repeat(2,minmax(145px,.8fr)) auto;align-items:end;gap:10px}
+.still-bookings-filter select,.still-bookings-date-filter input{min-height:46px;width:100%}
+.still-search-panel{gap:12px!important}.still-search-panel :where(.react-datepicker-wrapper,.react-datepicker__input-container){display:block;width:100%}
+.still-search-panel input{min-height:48px!important;font-size:14px!important}.still-search-panel button[type=submit]{min-height:48px;padding-inline:18px}
+.still-rooms-filter-row{display:flex;flex-wrap:wrap;gap:8px}.still-rooms-filter-row button{min-height:40px;padding:8px 15px}
+.still-booking-page .still-datepicker-input,.still-booking-page .still-booking-date-input{width:100%;min-height:50px;padding:12px 14px!important;border-radius:12px!important;border:1px solid var(--border)!important;background:var(--bg)!important;color:var(--text)!important}
+.react-datepicker-wrapper,.react-datepicker__input-container{display:block;width:100%}.react-datepicker-popper,.still-date-popper{z-index:100!important}
+.react-datepicker,.react-datepicker.still-datepicker{overflow:hidden;border:1px solid var(--border,#D9DED3)!important;border-radius:16px!important;background:var(--panel,#FBFAF5)!important;color:var(--text,#17211B)!important;box-shadow:0 18px 48px rgba(0,0,0,.18)!important;font-family:var(--sans,system-ui,sans-serif)!important}
+.react-datepicker__header{border-bottom:1px solid var(--border,#D9DED3)!important;background:var(--panel-2,#E8E7DC)!important}
+.react-datepicker__current-month,.react-datepicker__day-name,.react-datepicker__day,.react-datepicker__month-dropdown,.react-datepicker__year-dropdown,.react-datepicker__month-option,.react-datepicker__year-option{color:var(--text,#17211B)!important}
+.react-datepicker__day{width:2.25rem!important;line-height:2.25rem!important;margin:2px!important;border-radius:9px!important}
+.react-datepicker__day:hover{background:var(--paper-muted,#E8E7DC)!important}
+.react-datepicker__day--selected,.react-datepicker__day--keyboard-selected,.react-datepicker__day--in-range,.react-datepicker__day--range-start,.react-datepicker__day--range-end{background:var(--forest,#17211B)!important;color:var(--paper,#F1EFE6)!important}
+.react-datepicker__day--disabled{color:var(--moss,#A8B2A4)!important;opacity:.5}
+.react-datepicker__month-select,.react-datepicker__year-select{min-height:30px!important;border:1px solid var(--border)!important;border-radius:8px!important;background:var(--bg)!important;color:var(--text)!important}
+html[data-theme=dark] .react-datepicker,html[data-theme=dark] .react-datepicker__month-container{background:var(--panel,#17221B)!important}
+html[data-theme=dark] .react-datepicker__header{background:var(--panel-2,#223129)!important}
+/* Homepage room cards: theme-safe dynamic room metadata, prices, badges and actions. */
+.sola-homepage .room-card,.sola-homepage .room-card .room-info,.sola-homepage .room-card .room-foot,.still-featured-rooms .still-room-card{background:var(--panel,#FBFAF5)!important;color:var(--text,#17211B)!important;border-color:var(--border,#D9DED3)!important}
+.sola-homepage .room-card :where(h2,h3,h4,strong,.room-price strong,.room-title){color:var(--text,#17211B)!important}
+.sola-homepage .room-card :where(p,small,.room-price small,.room-info-copy,.room-meta){color:var(--sub,#58635A)!important}
+.sola-homepage .room-card :where(.room-foot,.room-price){border-color:var(--border,#D9DED3)!important}
+.sola-homepage .room-card .room-details-link{background:var(--forest,#17211B)!important;color:var(--paper,#F1EFE6)!important;border-color:var(--forest,#17211B)!important}
+.sola-homepage .room-card :where(.room-badge--new,.room-badge--featured){background:var(--volt,#D9FB62)!important;color:var(--forest,#17211B)!important}
+html[data-theme=dark] .sola-homepage .room-card,html[data-theme=dark] .sola-homepage .room-card .room-info,html[data-theme=dark] .sola-homepage .room-card .room-foot,html[data-theme=dark] .still-featured-rooms .still-room-card{background:#17221B!important;color:#F1EFE6!important;border-color:#344338!important}
+html[data-theme=dark] .sola-homepage .room-card :where(h2,h3,h4,strong,.room-price strong,.room-title){color:#F1EFE6!important}
+html[data-theme=dark] .sola-homepage .room-card :where(p,small,.room-price small,.room-info-copy,.room-meta){color:#B6C0B3!important}
+html[data-theme=dark] .sola-homepage .room-card :where(.room-foot,.room-price){border-color:#344338!important}
+/* Homepage CTA: explicit light/dark pair for THE NEXT STAY IS YOURS. */
+.sola-homepage .cta-band,.cta-section .cta-band{display:flex;width:calc(100% - (var(--st-ux-gutter)*2));max-width:none!important;margin-inline:auto;align-items:center;justify-content:space-between;gap:clamp(24px,4vw,64px);padding:clamp(28px,4vw,66px) clamp(24px,4.2vw,78px);border:1px solid var(--border,#D9DED3)!important;border-radius:clamp(18px,2vw,28px)!important;background:var(--panel-2,#E8E7DC)!important;color:var(--text,#17211B)!important}
+.sola-homepage .cta-band :where(.eyebrow,.display,h2,em){color:var(--text,#17211B)!important}
+.sola-homepage .cta-band .display{margin:12px 0 0;font-size:clamp(38px,5vw,76px);line-height:.98}
+.sola-homepage .cta-band .display em{color:var(--coral,#E47A5F)!important;font-style:italic}
+.sola-homepage .cta-band .btn{min-height:48px;padding:13px 20px;background:var(--forest,#17211B)!important;color:var(--paper,#F1EFE6)!important;border:1px solid var(--forest,#17211B)!important}
+html[data-theme=dark] .sola-homepage .cta-band,html[data-theme=dark] .cta-section .cta-band{background:#223129!important;border-color:#344338!important;color:#F1EFE6!important}
+html[data-theme=dark] .sola-homepage .cta-band :where(.eyebrow,.display,h2){color:#F1EFE6!important}
+html[data-theme=dark] .sola-homepage .cta-band .display em{color:#F19A80!important}
+html[data-theme=dark] .sola-homepage .cta-band .btn{background:#D9FB62!important;color:#17211B!important;border-color:#D9FB62!important}
+/* Footer: balanced grids, contrast-safe controls and a visible Zain Shah / Ceylivo Studio credit. */
+.still-footer.footer{width:100%;max-width:100%;overflow:hidden;background:#0E1510!important;color:#F1EFE6!important}
+.still-footer .footer-grid{width:calc(100% - (var(--st-ux-gutter)*2))!important;max-width:2200px!important;margin-inline:auto;display:grid!important;grid-template-columns:minmax(240px,1.4fr) repeat(3,minmax(160px,1fr))!important;gap:clamp(22px,3vw,52px)!important;padding-block:clamp(38px,5vw,68px)!important}
+.still-footer .footer-grid>*{min-width:0}.still-footer :where(h5){color:#D9FB62!important;font-size:10px;letter-spacing:.14em}
+.still-footer :where(p,li,a,small,label){color:#CBD2C8}.still-footer :where(.text-gray-600,.text-gray-500,.text-gray-400){color:#B6C0B3!important}
+.still-footer .footer-links a{display:inline-flex;align-items:center;min-height:30px}
+.still-footer .still-footer-contact-list{display:grid;gap:12px}.still-footer .still-footer-contact-link{align-items:flex-start;min-width:0;line-height:1.6}
+.still-footer .newsletter{align-items:stretch}.still-footer .newsletter input{min-height:46px;min-width:0;background:rgba(241,239,230,.08)!important;border:1px solid rgba(241,239,230,.26)!important;color:#F1EFE6!important}
+.still-footer .newsletter input::placeholder{color:#A8B2A4!important}.still-footer .newsletter button{min-width:46px;min-height:46px}
+.still-footer .footer-bottom{border-color:rgba(241,239,230,.16)!important;padding:20px var(--st-ux-gutter)!important;background:#0A100C}
+.still-footer .footer-bottom>div{width:100%;max-width:2200px!important;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.still-footer .footer-bottom p{margin:0;line-height:1.6}.still-footer .footer-credit{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;color:#B6C0B3!important;text-align:center}
+.still-footer .footer-credit .footer-author{color:#F1EFE6!important;font-weight:700}.still-footer .footer-credit .footer-studio{color:#D9FB62!important;font-weight:700}
+.still-footer .footer-credit .footer-credit-separator{color:#829083}
+/* Room detail, About / Our Story and Contact composition. */
+.still-room-detail>.max-w-7xl{padding-top:clamp(26px,4vw,60px)!important}
+.still-room-detail .still-room-detail-heading h1{font-size:clamp(42px,5.5vw,82px)!important}
+.still-room-detail .still-room-detail-layout,.still-room-detail .room-detail-grid{grid-template-columns:minmax(0,1.35fr) minmax(330px,.75fr)!important;gap:clamp(18px,2vw,36px)!important}
+.still-room-detail .room-gallery-main>.relative{min-height:340px;max-height:760px;aspect-ratio:1.42;border-radius:24px!important}
+.still-room-detail .detail-panel{top:calc(var(--header,86px) + 22px);border:1px solid var(--border)!important;background:var(--panel)!important;color:var(--text)!important;box-shadow:var(--shadow-sm)!important}
+.still-room-detail .detail-panel :where(h1,h2,h3,strong){color:var(--text)!important}.still-room-detail .detail-panel :where(p,small,li){color:var(--sub)!important}
+.still-room-detail .still-booked-calendar{background:var(--panel)!important;color:var(--text)!important}.still-room-detail .still-booked-calendar button{min-width:40px;min-height:40px}
+.still-room-detail .still-room-detail-review-card,.still-room-detail .still-room-description-modal{background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--border)}
+.still-about-content{width:100%}
+.still-about-content .still-about-hero{width:100%;min-height:min(760px,calc(100svh - var(--header,86px)));display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,4vw,80px);align-items:stretch;padding:clamp(32px,5vw,84px) var(--st-ux-gutter)}
+.still-about-content .still-about-hero-copy{width:100%;max-width:980px;margin-inline:auto;align-self:center}
+.still-about-content .still-about-hero h1{font-size:clamp(44px,5.4vw,88px)!important}.still-about-content .still-about-lead{max-width:700px;font-size:clamp(14px,1vw,17px)}
+.still-about-content .still-about-hero-image{min-width:0;min-height:480px;height:100%;border-radius:24px;overflow:hidden}
+.still-about-content .still-about-hero-scene,.still-about-content .still-about-hero-scene img{width:100%;height:100%}
+.still-about-content .still-about-hero-scene img{object-fit:cover}
+.contact-page-inner{grid-template-columns:minmax(0,1.05fr) minmax(350px,.95fr)!important;gap:clamp(28px,4vw,80px)!important;align-items:start}
+.contact-page .still-contact-page-heading{grid-column:1/-1;max-width:1200px}.contact-page .still-contact-page-heading h1{font-size:clamp(44px,5.6vw,86px)!important}
+.contact-page .contact-editorial,.contact-page .contact-form-panel{min-width:0;border:1px solid var(--border);border-radius:22px;background:var(--panel);color:var(--text)}
+.contact-page .contact-editorial{padding:clamp(22px,3vw,38px)}.contact-page .contact-form-panel{padding:clamp(22px,3vw,42px)}
+.contact-page :where(h2,strong,label){color:var(--text)}.contact-page :where(p,small){color:var(--sub)}
+/* Legal copy and consent controls. */
+.still-legal-page{width:calc(100% - (var(--st-ux-gutter)*2))!important;max-width:1680px!important;margin:0 auto!important}
+.still-legal-page .still-legal-heading{max-width:1100px;margin-bottom:clamp(24px,4vw,48px)}
+.still-legal-page .still-legal-heading h1{font-size:clamp(46px,5.2vw,84px)!important}
+.still-legal-page .still-legal-heading>p:last-child{max-width:850px;font-size:clamp(13px,.9vw,16px);line-height:1.85}
+.still-legal-page .legal-sections{margin-top:28px}
+.still-legal-page .legal-sections section{grid-template-columns:minmax(200px,.42fr) minmax(0,1fr);gap:clamp(18px,3vw,52px);padding:clamp(22px,2.4vw,34px) 0}
+.still-legal-page .legal-sections h2{font-size:clamp(20px,1.7vw,27px)}
+.still-legal-page .legal-sections p{max-width:1100px;font-size:clamp(12px,.84vw,15px);line-height:1.9}
+.still-legal-page .legal-note{margin-top:24px;padding:18px 20px;border:1px solid var(--border);border-left:3px solid var(--coral);border-radius:0 14px 14px 0;background:var(--panel);color:var(--text);line-height:1.75}
+.still-cookie-page .still-cookie-card{max-width:1100px}.still-cookie-option{gap:14px}.still-cookie-option-copy{min-width:0}
+.still-cookie-option-copy strong{display:block;color:var(--text)}.still-cookie-option-copy p{margin:4px 0 0;color:var(--sub);line-height:1.65}
+.still-cookie-option--toggle input{width:22px;height:22px;cursor:pointer}
+/* Admin shell: navigation rail, command canvas, compact tables and readable metrics. */
+.admin-theme{width:100%;max-width:100%;min-width:0;height:100dvh;background:var(--bg,#F1EFE6)!important;color:var(--text,#17211B)}
+.admin-theme .admin-workspace{min-width:0;width:0;flex:1 1 auto;background:var(--bg)}
+.admin-theme .still-sidebar{flex:0 0 264px;width:264px}.admin-theme .still-sidebar .admin-nav-link{min-height:42px;padding:9px 11px;font-size:11px}
+.admin-theme .still-topbar{min-height:66px;padding-inline:clamp(14px,1.8vw,30px)!important;background:var(--panel)!important;color:var(--text)!important;border-bottom:1px solid var(--border)!important;flex:0 0 auto}
+.admin-theme .still-topbar-brand{flex:0 1 auto;min-width:0}.admin-theme .still-topbar-logo{width:clamp(112px,10vw,168px);max-width:100%}
+.admin-theme .still-topbar .still-logo-light{display:block!important}.admin-theme .still-topbar .still-logo-dark{display:none!important}
+html[data-theme=dark] .admin-theme .still-topbar .still-logo-light{display:none!important}
+html[data-theme=dark] .admin-theme .still-topbar .still-logo-dark{display:block!important}
+.admin-theme .still-admin-main{padding:clamp(16px,2.2vw,42px)!important;background:var(--bg)!important}
+.admin-reference-page{width:100%;min-width:0;max-width:none}
+.admin-reference-page .admin-route,.admin-reference-page .admin-dashboard-page,.admin-reference-page .admin-content,.admin-reference-page .admin-content-flow{width:100%!important;max-width:none!important;margin-inline:0!important}
+.admin-reference-page .admin-route{padding:0!important}
+.admin-reference-page .admin-route .admin-header h1,.admin-reference-page .admin-dashboard-page h1{font-size:clamp(34px,3.6vw,62px)!important;line-height:1.02!important}
+.admin-reference-page .admin-route :where(.admin-panel,.panel,.metric,.task-board,.task-list,.inbox-layout){border-color:var(--border)!important;background:var(--panel)!important;color:var(--text)!important}
+.admin-reference-page .admin-route :where(.admin-toolbar,.filter-toolbar){display:flex;flex-wrap:wrap;align-items:end;gap:9px;padding:12px;border-radius:16px;border:1px solid var(--border);background:var(--panel)}
+.admin-reference-page .admin-route .admin-toolbar>*{min-width:0}
+.admin-reference-page .admin-route :where(input,select,textarea){min-height:40px;border-color:var(--border)!important;border-radius:10px!important;background:var(--bg)!important;color:var(--text)!important;font-size:12px!important;box-shadow:none!important}
+.admin-reference-page .admin-route button{min-height:38px;border-radius:10px}
+.admin-reference-page .admin-route :where(.admin-toolbar button,.admin-actions button){min-height:40px;padding-inline:12px}
+.admin-reference-page .metric-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important;gap:10px!important}
+.admin-reference-page .metric-grid>*{min-width:0}.admin-reference-page .metric-grid .metric,.admin-reference-page .metric-grid .still-dashboard-metric{min-width:0;min-height:96px;padding:13px!important;display:flex;align-items:center;gap:9px}
+.admin-reference-page .still-dashboard-metric-label{display:block;max-width:100%;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere;font-size:clamp(8px,.58vw,10px)!important;line-height:1.35!important;letter-spacing:.07em!important}
+.admin-reference-page .still-dashboard-metric-value{display:block;max-width:100%;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;overflow-wrap:normal;font-size:clamp(15px,1.2vw,23px)!important;line-height:1.12!important}
+.admin-reference-page .still-dashboard-metric-icon{width:34px!important;height:34px!important;flex:0 0 34px;border-radius:11px!important}
+.admin-reference-page .admin-route :where(.table-wrap,.table-scroll,.overflow-x-auto){max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-radius:14px}
+.admin-reference-page .admin-route table,.admin-reference-page .admin-dashboard-page table{width:100%;min-width:520px!important;table-layout:auto}
+.admin-reference-page .admin-route table th,.admin-reference-page .admin-dashboard-page table th{padding:var(--st-ux-table-y) var(--st-ux-table-x)!important;font-size:8px!important;line-height:1.35;letter-spacing:.09em}
+.admin-reference-page .admin-route table td,.admin-reference-page .admin-dashboard-page table td{padding:var(--st-ux-table-y) var(--st-ux-table-x)!important;font-size:var(--st-ux-table-text)!important;line-height:1.45;overflow-wrap:anywhere;vertical-align:middle}
+.admin-reference-page .admin-route table :where(button,select,a[role=button]){min-height:32px;font-size:10px}
+.admin-reference-page .admin-route .task-list{display:block!important;width:100%;overflow:hidden}
+.admin-reference-page .admin-route .task-list>.divide-y{display:flex;flex-direction:column}
+.admin-reference-page .admin-route .task-list article{display:grid!important;grid-template-columns:minmax(150px,.8fr) minmax(0,1.5fr) minmax(210px,1fr)!important;gap:12px!important;align-items:center;min-width:0;padding:13px 16px!important;border-bottom:1px solid var(--border)}
+.admin-reference-page .admin-route .task-list article>*{min-width:0}
+.admin-reference-page .admin-route .task-list article h3,.admin-reference-page .admin-route .task-list article p{overflow-wrap:anywhere;word-break:normal}
+.admin-reference-page .admin-route .task-list article select{width:100%;min-width:0}
+.admin-reference-page .admin-route .admin-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+.admin-reference-page .admin-dashboard-page .metric-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important}
+.admin-reference-page .admin-dashboard-page :where(.chart-wrap,.recharts-responsive-container){min-width:0;max-width:100%}
+.admin-reference-page .admin-route :where(.bg-yellow-50,.bg-amber-50,.bg-yellow-100,.bg-amber-100){background:color-mix(in srgb,var(--volt,#D9FB62) 18%,var(--panel))!important;color:var(--text)!important;border-color:color-mix(in srgb,var(--volt,#D9FB62) 32%,var(--border))!important}
+.admin-reference-page .admin-route :where(.text-yellow-700,.text-yellow-800,.text-amber-700,.text-amber-800){color:var(--text)!important}
+.admin-reference-page .admin-route :where(.bg-cyan-50,.bg-cyan-100,.bg-sky-50,.bg-sky-100,.bg-emerald-50,.bg-emerald-100,.bg-rose-50,.bg-rose-100){background:var(--panel-2)!important;color:var(--text)!important;border-color:var(--border)!important}
+.admin-reference-page .admin-route :where(.text-cyan-600,.text-cyan-700,.text-sky-700,.text-emerald-700){color:var(--coral)!important}
+.admin-reference-page .admin-route :where(.bg-gradient-to-r,.bg-gradient-to-br){background-image:none!important}
+.admin-reference-page .admin-route :where(.bg-gradient-to-r){background:var(--volt)!important;color:var(--forest)!important;border-color:var(--volt)!important}
+.admin-reference-page .admin-route :where(.bg-gradient-to-br){background:var(--panel-2)!important;color:var(--text)!important;border-color:var(--border)!important}
+@media(max-width:1100px){
+ .still-rooms-date-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}.still-rooms-date-fields button{grid-column:1/-1}
+ .still-room-detail .still-room-detail-layout,.still-room-detail .room-detail-grid{grid-template-columns:minmax(0,1fr)!important}.still-room-detail .detail-panel{position:static}
+ .still-about-content .still-about-hero{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
+ .admin-reference-page .admin-route .task-list article{grid-template-columns:minmax(130px,.8fr) minmax(0,1.4fr) minmax(180px,1fr)!important}
+}
+@media(max-width:767px){
+ :root{--st-ux-gutter:16px;--st-ux-table-y:7px;--st-ux-table-x:8px;--st-ux-table-text:10px}
+ .still-rooms-date-search{padding:17px!important}.still-rooms-date-fields{grid-template-columns:minmax(0,1fr)!important;gap:10px}.still-rooms-date-fields button{grid-column:auto;width:100%}
+ .still-bookings-toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.still-bookings-toolbar>:last-child{grid-column:1/-1}
+ .still-search-panel{grid-template-columns:minmax(0,1fr)!important}.still-search-panel>*{min-width:0}.still-search-panel input{min-height:48px!important}.still-search-panel button[type=submit]{width:100%}
+ .react-datepicker{max-width:calc(100vw - 28px)}.react-datepicker__day{width:2rem!important;line-height:2rem!important;margin:1px!important}
+ .still-room-detail .room-gallery-main>.relative{min-height:260px;aspect-ratio:1.16}
+ .still-about-content .still-about-hero{grid-template-columns:minmax(0,1fr);padding:34px var(--st-ux-gutter);gap:24px}.still-about-content .still-about-hero-image{min-height:clamp(280px,72vw,520px)}
+ .contact-page-inner{grid-template-columns:minmax(0,1fr)!important}.contact-page .still-contact-page-heading{grid-column:auto}
+ .contact-page .contact-form-panel,.contact-page .contact-editorial{padding:20px!important}
+ .still-legal-page .legal-sections section{grid-template-columns:minmax(0,1fr)!important;gap:8px}.still-cookie-page .still-legal-inner{width:calc(100% - 32px)!important}
+ .still-footer .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:26px 18px!important}
+ .still-footer .footer-grid>:first-child,.still-footer .footer-grid>:last-child{grid-column:1/-1}
+ .still-footer .footer-bottom>div{flex-direction:column;text-align:center}.still-footer .footer-credit{flex-wrap:wrap}
+ .admin-theme .still-sidebar{width:min(290px,86vw);flex-basis:min(290px,86vw)}
+ .admin-theme .still-topbar{min-height:60px;gap:8px;padding-inline:10px!important}
+ .admin-theme .still-topbar .still-topbar-logo{width:112px;max-width:29vw}.admin-theme .still-topbar .still-topbar-date{display:none}
+ .admin-theme .still-admin-main{padding:14px!important}
+ .admin-reference-page .admin-route .task-list article{grid-template-columns:minmax(0,1fr)!important;gap:7px!important;padding:12px!important}
+ .admin-reference-page .admin-route table{min-width:500px!important}
+ .admin-reference-page .admin-route table th,.admin-reference-page .admin-route table td{padding:7px 8px!important;font-size:10px!important}
+ .admin-reference-page .admin-route .admin-toolbar{gap:8px;padding:10px}.admin-reference-page .admin-route .admin-toolbar>*{flex:1 1 calc(50% - 8px)}
+ .admin-reference-page .admin-route .admin-header{align-items:flex-start}
+ .admin-reference-page .admin-route .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .admin-reference-page .admin-route .metric-grid .metric{min-height:82px;padding:10px!important}
+ .admin-reference-page .still-dashboard-metric-label{font-size:8px!important}.admin-reference-page .still-dashboard-metric-value{font-size:16px!important}
+ .admin-reference-page .still-dashboard-metric-icon{width:29px!important;height:29px!important;flex-basis:29px}
+}
+@media(max-width:420px){
+ :root{--st-ux-gutter:12px}.still-public-main{font-size:14px}.still-public-main .page-top{gap:12px}
+ .still-rooms-date-search{padding:14px!important}.still-bookings-toolbar{grid-template-columns:minmax(0,1fr)!important}.still-bookings-toolbar>:last-child{grid-column:auto}
+ .still-room-detail .room-gallery-main>.relative{min-height:230px}
+ .still-footer .footer-grid{grid-template-columns:minmax(0,1fr)!important}.still-footer .footer-grid>:first-child,.still-footer .footer-grid>:last-child{grid-column:auto}
+ .admin-reference-page .admin-route table{min-width:460px!important}
+ .admin-reference-page .admin-route table th,.admin-reference-page .admin-route table td{padding:6px 7px!important;font-size:9px!important}
+ .admin-reference-page .admin-route .metric-grid .metric{min-height:78px;padding:9px!important}
+ .admin-reference-page .still-dashboard-metric-value{font-size:15px!important}.still-footer .footer-bottom{padding:18px 12px!important}
+}
+@media(min-width:1800px){
+ :root{--st-ux-gutter:clamp(64px,3vw,132px)}
+ .still-room-detail .still-room-detail-layout,.still-room-detail .room-detail-grid{grid-template-columns:minmax(0,1.45fr) minmax(420px,.72fr)!important}
+ .admin-reference-page .admin-route .metric-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important}
+ .admin-reference-page .admin-route .admin-card-grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+}
+@media(prefers-reduced-motion:reduce){:where(*,*::before,*::after){scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Remaining editorial sections use the same full viewport canvas on large displays. */
+.still-about-story {
+  width:calc(100% - (var(--st-ux-gutter)*2)) !important;
+  max-width:none !important;
+  margin-inline:auto !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(28px,4.5vw,100px);
+}
+.still-about-story-image { min-height:clamp(360px,42vw,760px); }
+.still-about-chapters,
+.still-about-values,
+.still-about-timeline {
+  width:100%;
+  padding-inline:var(--st-ux-gutter);
+}
+.still-about-chapters-grid,
+.still-about-values-grid,
+.still-about-timeline-list,
+.still-about-timeline-empty {
+  width:100%;
+  max-width:none;
+}
+.still-about-highlights { width:100%; }
+.still-about-highlights-heading,
+.still-about-highlights-track {
+  width:calc(100% - (var(--st-ux-gutter)*2)) !important;
+  max-width:none !important;
+  margin-inline:auto !important;
+}
+.still-about-highlights-track {
+  grid-auto-columns:minmax(260px, min(24vw, 420px));
+}
+.still-about-cta,
+.still-about-disclaimer {
+  width:calc(100% - (var(--st-ux-gutter)*2)) !important;
+  max-width:none !important;
+  margin-inline:auto !important;
+}
+.still-about-cta { margin-bottom:clamp(24px,4vw,56px) !important; }
+.still-about-disclaimer { padding-bottom:clamp(24px,3vw,42px); }
+.still-about-content .still-about-section-heading { max-width:1200px; }
+.still-about-content .still-about-chapter-card,
+.still-about-content .still-about-value-card,
+.still-about-content .still-about-highlight-card { min-width:0; }
+.still-about-content .still-about-story-copy { max-width:900px; }
+.still-about-content .still-about-story-copy>p { max-width:76ch; }
+@media(max-width:980px) {
+  .still-about-story { width:calc(100% - 48px) !important; }
+}
+@media(max-width:767px) {
+  .still-about-story { grid-template-columns:minmax(0,1fr); gap:18px; width:calc(100% - (var(--st-ux-gutter)*2)) !important; }
+  .still-about-story-image { min-height:clamp(260px,72vw,430px); }
+  .still-about-chapters,.still-about-values,.still-about-timeline { padding-inline:var(--st-ux-gutter); }
+  .still-about-highlights-track { grid-auto-columns:minmax(240px,82vw); }
+  .still-about-cta { flex-direction:column; align-items:flex-start; }
+  .still-about-cta-actions { width:100%; }
+  .still-about-cta-actions>* { max-width:100%; }
+}
+@media(min-width:1800px) {
+  .still-about-content .still-about-section-heading { max-width:1600px; }
+  .still-about-chapters-grid { grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); }
+  .still-about-values-grid { grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+  .still-about-story-copy h2 { font-size:clamp(34px,3.8vw,68px); }
+  .still-about-story-copy>p { font-size:clamp(14px,.95vw,18px); }
+}
+/* Long-form legal surfaces span the site canvas; text measure remains comfortable. */
+.still-legal-page { max-width:none !important; }
+.still-legal-page .legal-sections { width:100%; }
+.still-legal-page .legal-sections section { grid-template-columns:minmax(220px,.34fr) minmax(0,1fr); }
+.still-legal-page .legal-sections p { max-width:100ch; }
+/* Let the footer grid use ultra-wide displays while keeping each column readable. */
+.still-footer .footer-grid,
+.still-footer .footer-bottom>div { max-width:none !important; }
+.still-footer .footer-grid { grid-template-columns:minmax(260px,1.4fr) repeat(3,minmax(180px,1fr)) !important; }
+.still-dashboard-range-field { display:grid; gap:5px; min-width:0; }
+.still-dashboard-range-field>span { color:var(--sub); font:800 8px/1.2 var(--mono); letter-spacing:.12em; }
+.still-dashboard-range-field input { min-width:155px; min-height:42px; }
+.still-dashboard-range-apply { min-height:42px; }
+@media(max-width:767px) {
+ .still-dashboard-chart-toolbar { align-items:stretch !important; }
+ .still-dashboard-range-switcher { display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)); overflow-x:auto; }
+ .still-dashboard-range-switcher button { min-width:0; padding-inline:6px !important; white-space:nowrap; }
+ .still-dashboard-chart-toolbar>div:last-child { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; }
+ .still-dashboard-range-field input { width:100%; min-width:0; }
+ .still-dashboard-range-apply { grid-column:1/-1; width:100%; }
+}
+
+
+/* Homepage collection controls share the same surface and accent in both themes. */
+.still-featured-rooms :where(button[class~="bg-white/90"],button[class~="bg-white/80"]) {
+  background:var(--panel) !important;
+  color:var(--text) !important;
+  border:1px solid var(--border) !important;
+  box-shadow:var(--shadow-sm) !important;
+}
+.still-featured-rooms :where(button[class~="bg-white/90"],button[class~="bg-white/80"]):hover {
+  background:var(--panel-2) !important;
+  color:var(--text) !important;
+  border-color:var(--coral) !important;
+}
+.still-featured-rooms .room-cards .still-room-card { min-width:0; }
+.still-featured-rooms .room-cards .still-room-card .room-details-link {
+  min-height:44px;
+  padding-inline:16px;
+  background:var(--forest) !important;
+  color:var(--paper) !important;
+  border-color:var(--forest) !important;
+}
+html[data-theme=dark] .still-featured-rooms .room-cards .still-room-card .room-details-link {
+  background:var(--volt) !important;
+  color:var(--forest) !important;
+  border-color:var(--volt) !important;
+}
+.still-featured-rooms .room-cards .still-room-card :where(.room-card-description,.room-specs,.meta) {
+  color:var(--sub) !important;
+}
+.still-featured-rooms .room-cards .still-room-card .room-foot {
+  border-color:var(--border) !important;
+}
+/* Tables with four or fewer columns can fit phone widths without needless horizontal scrolling. */
+.admin-reference-page .admin-route table:not(:has(thead th:nth-child(n+5))),
+.admin-reference-page .admin-dashboard-page table:not(:has(thead th:nth-child(n+5))) {
+  min-width:100% !important;
+  table-layout:fixed;
+}
+.admin-reference-page .admin-route table:not(:has(thead th:nth-child(n+5))) th,
+.admin-reference-page .admin-route table:not(:has(thead th:nth-child(n+5))) td,
+.admin-reference-page .admin-dashboard-page table:not(:has(thead th:nth-child(n+5))) th,
+.admin-reference-page .admin-dashboard-page table:not(:has(thead th:nth-child(n+5))) td {
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+.admin-reference-page .admin-route table:has(thead th:nth-child(n+5)),
+.admin-reference-page .admin-dashboard-page table:has(thead th:nth-child(n+5)) {
+  min-width:520px;
+}
+@media(max-width:767px) {
+  .admin-reference-page .admin-route table:has(thead th:nth-child(n+5)),
+  .admin-reference-page .admin-dashboard-page table:has(thead th:nth-child(n+5)) {
+    min-width:460px !important;
+  }
+}
+
+
+/* Admin filter surfaces and neutral information hierarchy adapt to both themes. */
+.admin-reference-page .admin-route :where([class~="bg-white"],[class~="bg-white/80"],[class~="bg-white/90"]) {
+  background-color:var(--panel,#FBFAF5) !important;
+  color:var(--text,#17211B) !important;
+  border-color:var(--border,#D9DED3) !important;
+}
+.admin-reference-page .admin-route :where(.bg-slate-50,.bg-slate-100,.bg-cyan-50,.bg-cyan-100,.bg-teal-50,.bg-teal-100) {
+  background-color:var(--panel-2,#E8E7DC) !important;
+  color:var(--text,#17211B) !important;
+  border-color:var(--border,#D9DED3) !important;
+}
+.admin-reference-page .admin-route :where(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600) {
+  color:var(--text,#17211B) !important;
+}
+.admin-reference-page .admin-route :where(.text-slate-500,.text-slate-400) {
+  color:var(--sub,#58635A) !important;
+}
+.admin-reference-page .admin-route :where(.border-slate-200,.border-slate-100,.border-cyan-100,.border-cyan-200) {
+  border-color:var(--border,#D9DED3) !important;
+}
+.admin-reference-page .admin-route :where(.shadow-md,.shadow-lg,.shadow-xl,.shadow-2xl) { box-shadow:var(--shadow-sm,0 10px 30px rgba(23,33,27,.07)) !important; }
+.admin-reference-page .admin-route [class~="sm:hidden"] > div,
+.admin-reference-page .admin-route [class~="hidden"][class~="sm:block"] > div {
+  color:var(--text);
+}
+.admin-reference-page .admin-route .admin-toolbar :where(input,select) {
+  min-height:44px;
+  padding:9px 11px;
+}
+.admin-reference-page .admin-route :where(input[type=date],input[type=datetime-local]) {
+  min-width:0;
+  width:100%;
+  font-variant-numeric:tabular-nums;
+}
+.admin-reference-page .admin-route :where(select) {
+  background-image:none;
+}
+.admin-reference-page .admin-route :where(.admin-toolbar .relative,.admin-toolbar .flex) { min-width:0; }
+.admin-reference-page .admin-route :where(.admin-toolbar button,.admin-toolbar select) { flex-shrink:0; }
+.admin-reference-page .admin-route :where(.admin-header button) { min-height:42px; }
+.still-dashboard-range-field input { color-scheme:light; }
+html[data-theme=dark] .still-dashboard-range-field input { color-scheme:dark; }
+@media(min-width:1200px) {
+  .sola-homepage .rooms-showcase .room-cards,
+  .still-featured-rooms .room-cards {
+    display:grid !important;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)) !important;
+    gap:clamp(16px,1.5vw,28px) !important;
+  }
+  .still-rooms-page .still-rooms-grid,
+  .still-rooms-page .rooms-grid {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)) !important;
+    gap:clamp(16px,1.5vw,28px) !important;
+  }
+}
+
+
+/* Explicit visible labels for booking range controls. */
+.admin-date-range-field { display:grid; gap:5px; min-width:0; }
+.admin-date-range-field>span:first-child {
+  color:var(--sub,#58635A);
+  font:800 8px/1.2 var(--mono,ui-monospace,monospace);
+  letter-spacing:.12em;
+}
+.admin-date-range-field>input,
+.admin-date-range-control {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  min-height:44px;
+  width:100%;
+  padding:6px 9px;
+  border:1px solid var(--border,#D9DED3);
+  border-radius:11px;
+  background:var(--panel,#FBFAF5);
+  color:var(--text,#17211B);
+}
+.admin-date-range-control svg { flex:0 0 auto; color:var(--coral,#E47A5F); }
+.admin-date-range-control input {
+  min-width:0;
+  width:100%;
+  min-height:32px;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--text,#17211B)!important;
+  box-shadow:none!important;
+  font-size:11px!important;
+}
+.admin-date-range-field>input { font-size:11px!important; }
+.admin-reference-page .admin-route :where(.bg-gradient-to-r) :where(.text-white,.text-slate-50) { color:var(--forest,#17211B)!important; }
+.admin-reference-page .admin-route :where(.bg-gradient-to-br) :where(.text-white,.text-slate-50) { color:var(--text,#17211B)!important; }
+.still-about-journey { width:100%; padding-inline:var(--st-ux-gutter); }
+.still-about-journey-grid {
+  width:100%;
+  max-width:none;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));
+  gap:clamp(14px,1.5vw,26px);
+}
+@media(max-width:767px) {
+  .admin-date-range-field { gap:4px; }
+  .admin-date-range-control { min-height:44px; padding-inline:7px; gap:6px; }
+  .admin-date-range-control input { font-size:10px!important; }
+}
+
+/* Give the mobile hero copy and its stacked booking card separate vertical space. */
+@media(max-width:480px) {
+  .sola-homepage .hero {
+    min-height:1040px!important;
+    height:auto!important;
+    max-height:none!important;
+  }
+  .sola-homepage .hero-search {
+    bottom:56px!important;
+  }
+}
+
+/* Closed mobile admin navigation must leave no visible drawer edge behind. */
+aside[aria-label="Mobile property navigation"][aria-hidden="true"] {
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+aside[aria-label="Mobile property navigation"][aria-hidden="false"] {
+  visibility:visible!important;
+  pointer-events:auto!important;
+}

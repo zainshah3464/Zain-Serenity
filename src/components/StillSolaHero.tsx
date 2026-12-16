@@ -166,7 +166,7 @@ export default function StillSolaHero() {
         </div>
       </div>
 
-      <aside className="hero-search" aria-label="Find your stay">
+      <aside className="hero-search" id="stay-search" aria-label="Find your stay">
         <p className="eyebrow">FIND YOUR STAY</p>
         <h3>Make room<br />for a little wonder.</h3>
         <SearchBar />

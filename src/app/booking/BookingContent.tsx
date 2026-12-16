@@ -367,14 +367,22 @@ export default function BookingContent() {
               </label>
               <DatePicker
                 selected={checkIn}
-                onChange={(date: Date | null) => setCheckIn(date)}
+                onChange={(date: Date | null) => {
+                  setCheckIn(date);
+                  if (date && checkOut && date >= checkOut) setCheckOut(null);
+                }}
                 selectsStart
                 startDate={checkIn}
                 endDate={checkOut}
                 minDate={today}
                 placeholderText="Select check-in"
                 className="still-datepicker-input"
-                dateFormat="dd MMM yyyy"
+                id="booking-check-in"
+                dateFormat="EEE, dd MMM yyyy"
+                showMonthDropdown
+                showYearDropdown
+                dropdownMode="select"
+                showPopperArrow={false}
                 calendarClassName="still-datepicker"
                 required
               />
@@ -389,10 +397,15 @@ export default function BookingContent() {
                 selectsEnd
                 startDate={checkIn}
                 endDate={checkOut}
-                minDate={checkIn || today}
+                minDate={checkIn ? new Date(checkIn.getFullYear(), checkIn.getMonth(), checkIn.getDate() + 1) : today}
                 placeholderText="Select check-out"
                 className="still-booking-date-input"
-                dateFormat="dd MMM yyyy"
+                id="booking-check-out"
+                dateFormat="EEE, dd MMM yyyy"
+                showMonthDropdown
+                showYearDropdown
+                dropdownMode="select"
+                showPopperArrow={false}
                 calendarClassName="still-datepicker"
                 required
               />

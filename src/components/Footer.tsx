@@ -253,9 +253,11 @@ export default function Footer() {
           <p className="text-center md:text-left">
             &copy; {new Date().getFullYear()} {property.propertyName}. All rights reserved.
           </p>
-          <div className="flex items-center gap-3 text-gray-500">
-            <span>Built by</span>
-            <a href="https://github.com/ceylivo" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-600 hover:text-teal-700 transition">Ceylivo Studio</a>
+          <div className="footer-credit">
+            <span>Designed &amp; built by</span>
+            <span className="footer-author">Zain Shah</span>
+            <span className="footer-credit-separator" aria-hidden="true">/</span>
+            <a href="https://github.com/ceylivo" target="_blank" rel="noopener noreferrer" className="footer-studio">Ceylivo Studio</a>
             <div className="flex items-center gap-2 ml-2">
               {[
                 { icon: GitHubIcon, href: "https://github.com/ceylivo", label: "GitHub" },

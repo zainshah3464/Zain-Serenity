@@ -5,6 +5,7 @@
 @import "../styles/sola-final-polish.css";
 @import "../styles/sola-route-parity.css";
 @import "../styles/sola-true-page-parity.css";
+@import "../styles/sola-ux-completion.css";
 
 /* Shared horizontal carousel helper. */
 .no-scrollbar::-webkit-scrollbar { display:none; }

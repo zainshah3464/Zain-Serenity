@@ -131,3 +131,31 @@ test("SOLA token palette and responsive/reduced-motion rules are present", async
   assert.match(css, /@media\s*\(max-width:\s*767px\)/);
   assert.match(css, /@media\s*\(max-width:\s*420px\)/);
 });
+
+test("root loading boundary selects a route-specific skeleton for all 39 screens", async () => {
+  const loader = await readFile(new URL("../src/components/RouteLoadingSkeleton.tsx", import.meta.url), "utf8");
+  const rootLoading = await readFile(new URL("../src/app/loading.tsx", import.meta.url), "utf8");
+  const adminLoginLoading = await readFile(new URL("../src/app/admin/(public)/login/loading.tsx", import.meta.url), "utf8");
+  const adminPrivateLoading = await readFile(new URL("../src/app/admin/(private)/loading.tsx", import.meta.url), "utf8");
+  assert.match(rootLoading, /RouteLoadingSkeleton/);
+  for (const screen of ["home", "rooms", "room-detail", "booking", "gallery", "about", "contact", "login", "register", "forgot-password", "reset-password", "my-bookings", "guest-booking-detail", "voucher", "privacy", "terms", "cookie-preferences"]) {
+    assert.ok(loader.includes('"'+screen+'"'), "Missing guest skeleton mapping for "+screen);
+  }
+  assert.match(adminLoginLoading, /still-admin-auth-skeleton/);
+  assert.match(adminPrivateLoading, /AdminPageSkeleton/);
+});
+
+test("responsive overflow is not hidden by global horizontal clipping", async () => {
+  const uxCss = await readFile(new URL("../src/styles/sola-ux-completion.css", import.meta.url), "utf8");
+  const adminLayout = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(uxCss, /body\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
+  assert.doesNotMatch(uxCss, /\.still-public-main\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
+  assert.doesNotMatch(adminLayout, /overflow-x-(?:clip|hidden)/);
+});
+
+test("hero and secondary availability search layouts remain separately scoped", async () => {
+  const uxCss = await readFile(new URL("../src/styles/sola-ux-completion.css", import.meta.url), "utf8");
+  const routeCss = await readFile(new URL("../src/styles/sola-route-parity.css", import.meta.url), "utf8");
+  assert.doesNotMatch(uxCss, /^\.still-search-panel\s*\{\s*display\s*:\s*grid!important;\s*grid-template-columns:/m);
+  assert.match(routeCss, /\.sola-homepage \.hero-search \.still-search-panel\s*\{[^}]*grid-template-columns:1fr/s);
+});

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How this hospitality website demo handles account, reservation and enquiry information.",
+  description: "Privacy information for the Zain's Serenity single-property hospitality website demonstration.",
 };
 
 export default function PrivacyPage() {
@@ -11,14 +11,20 @@ export default function PrivacyPage() {
       <header className="still-legal-heading">
         <p className="eyebrow">LEGAL / GUEST INFORMATION</p>
         <h1>Privacy<br /><em>policy.</em></h1>
-        <p className="legal-intro">Template policy — customize the actual operator, service providers and data-retention practices before launch.</p>
+        <p className="legal-intro">This page is a privacy-policy template for a software demonstration. Before a live launch, the property operator must replace illustrative details with its verified legal identity, contact information, applicable jurisdiction and actual processing practices.</p>
       </header>
+      <div className="legal-note" role="note">
+        <strong>Demonstration notice.</strong> Zain’s Serenity is a single-property showcase. Sample property details and content are illustrative. This page does not claim that a real hotel operator has adopted these practices.
+      </div>
       <div className="legal-sections">
-        <section><h2>Information collected</h2><p>Depending on the features enabled by the property, the website may process account details, reservation details, contact enquiries, newsletter email addresses and basic security logs.</p></section>
-        <section><h2>How information is used</h2><p>Information is used to operate guest accounts, respond to enquiries, manage reservations, provide requested communications, protect the service and improve the guest experience.</p></section>
-        <section><h2>Service providers and retention</h2><p>A deployment may use MongoDB hosting, Vercel hosting, Cloudinary media storage, SMTP email and optional Google Analytics. The property operator must document its actual providers, retention periods and transfer arrangements.</p></section>
-        <section><h2>Your choices</h2><p>Guests should be able to contact the property to request access, correction or deletion where applicable. Newsletter recipients can request to unsubscribe using the property contact address.</p></section>
-        <section><h2>Contact</h2><p>Replace this section with the real property operator&apos;s legal name and privacy contact before production use.</p></section>
+        <section><h2>Who operates this website</h2><p>Before launch, identify the person or organization responsible for the property, website and guest information. Add its legal name, business address, privacy contact and the effective date of this notice. Ceylivo Studio is credited as the software studio; that credit does not by itself identify the property operator or data controller.</p></section>
+        <section><h2>Information that may be collected</h2><p>Depending on the features enabled, the application can process account name and email, authentication and verification records, reservation dates and guest counts, room and price snapshots, special requests, booking conversations, contact enquiries, newsletter email addresses, manually recorded payment information and technical security logs. Do not enter real personal information into a public demonstration environment.</p></section>
+        <section><h2>How information is used</h2><p>Information may be used to create and secure guest accounts, respond to enquiries, receive and manage reservation requests, communicate about a reservation, record property operations, send requested transactional messages, prevent abuse and maintain the application. The live operator must document the actual purposes and lawful basis for each processing activity.</p></section>
+        <section><h2>Essential cookies and analytics</h2><p>Essential application storage supports sign-in, security and core functionality. Optional analytics measurement is separate and is controlled through Cookie Preferences. The deployed operator must verify the actual analytics configuration, cookie names and lifetimes, consent defaults and applicable requirements for its visitors.</p><p>Visitors can revisit Cookie Preferences to update their optional analytics choice. A deployment should not load optional measurement before the required consent is recorded.</p></section>
+        <section><h2>Hosting and service providers</h2><p>A deployment of this codebase may use Vercel hosting, MongoDB database hosting, Cloudinary media storage, an SMTP email provider and optional Google Analytics. The operator must list only the providers actually configured, describe their roles, review their terms and document any relevant international transfers or subprocessors.</p></section>
+        <section><h2>Retention and security</h2><p>The live operator should retain personal information only for periods genuinely required for property operations, legal obligations and security. Define deletion and retention schedules for accounts, reservations, messages, enquiries, logs and newsletter subscriptions. The application includes access controls and security measures, but no website can promise absolute security; deployment configuration, backups, access reviews and incident handling remain the operator’s responsibility.</p></section>
+        <section><h2>Your choices and requests</h2><p>Depending on applicable law, a person may be able to request access to, correction of or deletion of personal information, object to certain processing, withdraw consent or unsubscribe from optional communications. Add a monitored privacy contact and a clear request process before launch. Some records may need to be retained where a legal obligation applies.</p></section>
+        <section><h2>Contact and policy updates</h2><p>Replace this paragraph with the verified privacy contact for the property operator. Publish the effective date and explain how visitors will be informed of material changes. Obtain jurisdiction-specific legal review before using this template for real guests.</p></section>
       </div>
       <a className="still-legal-cookie-link" href="/cookie-preferences">MANAGE COOKIE PREFERENCES ↗</a>
     </article>
