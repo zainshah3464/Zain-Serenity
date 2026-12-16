@@ -28,6 +28,7 @@ interface RoomData {
   capacity?: number;
   bedType?: string;
   roomType?: string;
+  view?: string;
   size?: string;
   discount?: number;
   isFeatured?: boolean;
@@ -474,13 +475,19 @@ export default function RoomDetailContent({
               {room.size && (
                 <div className="still-room-detail-spec">
                   <Ruler size={16} className="still-room-detail-spec-icon" />
-                  <span>{room.size} sq. ft.</span>
+                  <span>{room.size}{/sq\.?\s*ft|m²|m2/i.test(room.size) ? "" : " sq. ft."}</span>
                 </div>
               )}
               {room.roomType && (
                 <div className="still-room-detail-spec">
                   <Info size={16} className="still-room-detail-spec-icon" />
                   <span>{room.roomType}</span>
+                </div>
+              )}
+              {room.view && (
+                <div className="still-room-detail-spec">
+                  <Mountain size={16} className="still-room-detail-spec-icon" />
+                  <span>{room.view}</span>
                 </div>
               )}
             </div>

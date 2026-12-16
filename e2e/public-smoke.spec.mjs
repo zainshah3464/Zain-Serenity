@@ -280,6 +280,74 @@ test("room catalogue service failures show a retry state instead of a false empt
   await expect(page.getByRole("heading", { name: "Room catalogue unavailable." })).toHaveCount(0);
 });
 
+test("homepage guest selector, secondary stay search and featured rooms stay readable in both themes", async ({ page }) => {
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const width of [320, 375, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const heroSearch = page.getByRole("complementary", { name: "Find your stay" });
+      const guestSelect = heroSearch.getByLabel("Number of guests");
+      await expect(guestSelect).toBeVisible();
+      const guestStyle = await guestSelect.evaluate((node) => ({
+        color: getComputedStyle(node).color,
+        background: getComputedStyle(node).backgroundColor,
+        optionColor: getComputedStyle(node.querySelector("option")).color,
+        optionBackground: getComputedStyle(node.querySelector("option")).backgroundColor,
+        height: node.getBoundingClientRect().height,
+        width: node.getBoundingClientRect().width,
+      }));
+      expect(guestStyle.color).toBe(theme === "dark" ? "rgb(241, 239, 230)" : "rgb(241, 239, 230)");
+      expect(guestStyle.height).toBeGreaterThanOrEqual(38);
+      expect(guestStyle.width).toBeGreaterThan(0);
+      if (width <= 375) {
+        const card = await page.locator("#stay-search").boundingBox();
+        const submit = await page.locator("#stay-search button[type=submit]").boundingBox();
+        expect(card).not.toBeNull();
+        expect(submit).not.toBeNull();
+        expect(submit?.width || 0).toBeGreaterThan(80);
+        expect((card?.height || 0)).toBeLessThan(390);
+      }
+      const featured = page.locator(".still-featured-rooms .room-card").first();
+      if (await featured.count()) {
+        const cardStyle = await featured.evaluate((node) => ({
+          background: getComputedStyle(node).backgroundColor,
+          color: getComputedStyle(node).color,
+        }));
+        expect(cardStyle.background).toBe(theme === "dark" ? "rgb(23, 34, 27)" : "rgb(251, 250, 245)");
+      }
+      const secondary = page.locator("#stay-search-secondary .still-search-panel");
+      await expect(secondary).toBeVisible();
+      await expect.poll(async () => secondary.evaluate((node) => node.getBoundingClientRect().width)).toBeGreaterThan(250);
+      await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test("about CTA, gallery introduction, contact layout and mobile footer keep clear contrast and spacing", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  await page.goto("/about");
+  const aboutCta = page.locator(".still-about-primary-link");
+  await expect(aboutCta).toBeVisible();
+  await expect.poll(() => aboutCta.evaluate((node) => getComputedStyle(node).color)).toBe("rgb(23, 33, 27)");
+  await page.goto("/gallery");
+  const intro = page.locator(".still-gallery-intro");
+  await expect(intro).toBeVisible();
+  const introRect = await intro.boundingBox();
+  const titleRect = await page.locator(".still-gallery-title").boundingBox();
+  expect(introRect).not.toBeNull();
+  expect(titleRect).not.toBeNull();
+  expect(introRect?.y || 0).toBeGreaterThan((titleRect?.y || 0) + (titleRect?.height || 0));
+  await page.goto("/contact");
+  await expect(page.locator(".contact-form-panel")).toBeVisible();
+  await expect(page.locator(".contact-editorial")).toBeVisible();
+  const footer = page.locator("footer.still-footer");
+  await expect(footer).toBeAttached();
+  const footerWidth = await footer.evaluate((node) => node.scrollWidth - node.clientWidth);
+  expect(footerWidth).toBeLessThanOrEqual(1);
+  await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(375);
+});
+
 test("gallery renders seeded local imagery, category filters and an accessible lightbox", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/gallery");

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, useEffect, useCallback, Suspense, Component } from "react";
+import { useRef, useState, useEffect, useCallback, useMemo, Suspense, Component } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
   useGLTF,
@@ -16,28 +16,38 @@ import * as THREE from "three";
 function BedModel({ onReady }: { onReady: () => void }) {
   const { scene } = useGLTF("/models/bedroom.glb");
   const ref = useRef<THREE.Group>(null!);
-  useEffect(() => { onReady(); }, [onReady]);
+  // Fit the cloned GLB to a known viewing volume instead of relying on an
+  // export-specific origin and fixed scale that can place a room off-camera.
+  const model = useMemo(() => scene.clone(true), [scene]);
+
+  useEffect(() => {
+    model.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    bounds.getSize(size);
+    bounds.getCenter(center);
+    const largestDimension = Math.max(size.x, size.y, size.z, 0.001);
+    const scale = 2.8 / largestDimension;
+    model.scale.setScalar(scale);
+    model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+    model.updateMatrixWorld(true);
+    onReady();
+  }, [model, onReady]);
 
   useFrame(({ clock }) => {
-    if (ref.current) {
-      ref.current.rotation.y = Math.sin(clock.getElapsedTime() * 0.15) * 0.03;
-      ref.current.position.y = Math.sin(clock.getElapsedTime() * 0.6) * 0.04;
-    }
+    if (!ref.current) return;
+    ref.current.rotation.y = Math.sin(clock.getElapsedTime() * 0.15) * 0.035;
+    ref.current.position.y = Math.sin(clock.getElapsedTime() * 0.6) * 0.035;
   });
 
   return (
-    <primitive
-      ref={ref}
-      object={scene}
-      scale={0.34}            // ⬅️ slight zoom (was 0.3)
-      position={[0, -0.5, 0]}
-    />
+    <group ref={ref}>
+      <primitive object={model} />
+    </group>
   );
 }
 
-/* ─────────────────────────────────────
-   Loading fallback with progress bar
-   ───────────────────────────────────── */
 function LoadingFallback({ onStalled }: { onStalled: () => void }) {
   const { progress } = useProgress();
   const [stalled, setStalled] = useState(false);
@@ -130,7 +140,7 @@ export default function Room3DViewer() {
     <div className="still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group" data-preview-state={previewState}>
       <ModelErrorBoundary onError={handleError}>
         <Canvas
-          camera={{ position: [2.6, 1.3, 4.5], fov: 40 }}   // ⬅️ slight zoom in
+          camera={{ position: [3.6, 2.5, 4.8], fov: 38 }}   // ⬅️ slight zoom in
           dpr={[1, 2]}
           shadows
           style={{ background: "transparent" }}
@@ -155,12 +165,12 @@ export default function Room3DViewer() {
             <OrbitControls
               enableZoom={true}
               enablePan={false}
-              minDistance={2.5}
-              maxDistance={7}
+              minDistance={2.2}
+              maxDistance={8}
               autoRotate
               autoRotateSpeed={0.6}
               minPolarAngle={0}
-              maxPolarAngle={Math.PI / 2.3}
+              maxPolarAngle={Math.PI / 2.05}
               dampingFactor={0.05}
             />
           </Suspense>
