@@ -110,7 +110,7 @@ test("health endpoint reports database readiness without caching", async ({ requ
 });
 
 test("public pages remain horizontally contained at mobile widths", async ({ page }, testInfo) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const routes = [
     { path: "/", screen: "home" },
@@ -142,7 +142,7 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
         ).toBeLessThanOrEqual(width);
-        if (width === 375 || width === 1440) {
+        {
           await revealPageForScreenshot(page);
           if (item.screen === "room-detail") {
             await expect(page.locator(".still-room-3d-viewer").first()).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
@@ -323,10 +323,12 @@ test("a slow room model exits the 3D loading state and shows a useful fallback",
   await expect(viewer.getByText(/room photography and live availability above remain available/i)).toBeVisible();
 });
 
-test("homepage availability search uses the full reference grid on desktop and stays contained on mobile", async ({ page }) => {
+test("homepage hero search keeps its stacked fields readable and stays contained on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
-  const fields = page.locator("#stay-search .still-search-panel > div");
+  await expect(page.locator("#stay-search")).toHaveCount(1);
+  await expect(page.locator("#stay-search-secondary")).toHaveCount(1);
+  const fields = page.locator("#stay-search .still-search-panel > .still-search-checkin, #stay-search .still-search-panel > .still-search-checkout, #stay-search .still-search-panel > .still-search-guests");
   await expect(fields).toHaveCount(3);
   const desktopRects = await fields.evaluateAll((nodes) => nodes.map((node) => {
     const rect = node.getBoundingClientRect();
@@ -335,18 +337,26 @@ test("homepage availability search uses the full reference grid on desktop and s
   const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]").boundingBox();
   expect(submit).not.toBeNull();
   const fieldTops = desktopRects.map((rect) => rect.top);
-  expect(Math.max(...fieldTops) - Math.min(...fieldTops)).toBeLessThan(12);
-  const rowTop = Math.min(...desktopRects.map((rect) => rect.top));
-  const rowBottom = Math.max(...desktopRects.map((rect) => rect.top + rect.height));
-  expect(submit?.y || 0).toBeLessThan(rowBottom);
-  expect((submit?.y || 0) + (submit?.height || 0)).toBeGreaterThan(rowTop);
-  expect(desktopRects.every((rect) => rect.width > 110)).toBeTruthy();
+  expect(fieldTops[0]).toBeLessThan(fieldTops[1]);
+  expect(fieldTops[1]).toBeLessThan(fieldTops[2]);
+  const widths = desktopRects.map((rect) => rect.width);
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
+  expect(desktopRects.every((rect) => rect.width > 180)).toBeTruthy();
+  expect(submit?.y || 0).toBeGreaterThan(desktopRects[2].top + desktopRects[2].height - 2);
+  expect(submit?.width || 0).toBeGreaterThan(180);
 
-  await page.setViewportSize({ width: 375, height: 900 });
-  await expect.poll(
-    () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
-  ).toBeLessThanOrEqual(375);
-  await expect(page.locator("#stay-search .still-search-panel > button[type=submit]")).toBeVisible();
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    const mobileCta = await page.locator(".hero-cta").boundingBox();
+    const mobileSearchCard = await page.locator("#stay-search").boundingBox();
+    expect(mobileCta).not.toBeNull();
+    expect(mobileSearchCard).not.toBeNull();
+    expect(mobileSearchCard?.y || 0).toBeGreaterThan((mobileCta?.y || 0) + (mobileCta?.height || 0) + 12);
+    await expect.poll(
+      () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
+    ).toBeLessThanOrEqual(width);
+    await expect(page.locator("#stay-search .still-search-panel > button[type=submit]")).toBeVisible();
+  }
 });
 
 test("homepage featured collection renders three active room cards with local photographs", async ({ page }) => {
@@ -362,4 +372,20 @@ test("homepage featured collection renders three active room cards with local ph
     images.length === 3 && images.every((image) => image.complete && image.naturalWidth > 0)
   );
   expect(loadedImages).toBeTruthy();
+});
+
+
+test("unknown public routes such as /asd render the designed 404 at every responsive breakpoint", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const response = await page.goto("/asd");
+      expect(response?.status()).toBe(404);
+      await expect(page.getByRole("heading", { name: "This page took a different turn." })).toBeVisible();
+      await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
+      await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+    }
+  }
 });

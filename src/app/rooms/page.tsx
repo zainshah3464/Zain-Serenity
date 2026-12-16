@@ -51,6 +51,13 @@ function ShimmerCard() {
   );
 }
 
+function getNextDateKey(dateKey: string) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  if (!year || !month || !day) return dateKey;
+  const next = new Date(year, month - 1, day + 1);
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
+}
+
 export default function RoomsPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -59,6 +66,12 @@ export default function RoomsPage() {
   const checkOut = searchParams.get("checkOut") || "";
   const guests = searchParams.get("guests") || "";
   const currentPage = parseInt(searchParams.get("page") || "1", 10);
+  const currentDatesKey = `${checkIn}::${checkOut}`;
+  const [dateDraft, setDateDraft] = useState({ key: currentDatesKey, checkIn, checkOut });
+  const draftCheckIn = dateDraft.key === currentDatesKey ? dateDraft.checkIn : checkIn;
+  const draftCheckOut = dateDraft.key === currentDatesKey ? dateDraft.checkOut : checkOut;
+  const nowForDateInput = new Date();
+  const todayDateKey = `${nowForDateInput.getFullYear()}-${String(nowForDateInput.getMonth() + 1).padStart(2, "0")}-${String(nowForDateInput.getDate()).padStart(2, "0")}`;
 
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(true);
@@ -135,6 +148,7 @@ export default function RoomsPage() {
 
   const clearDates = () => {
     setSearchError("");
+    setDateDraft({ key: currentDatesKey, checkIn: "", checkOut: "" });
     router.replace("/rooms");
   };
 
@@ -221,11 +235,15 @@ export default function RoomsPage() {
           <div className="still-rooms-date-fields">
             <label>
               <span>CHECK-IN</span>
-              <input type="date" name="checkIn" defaultValue={checkIn} required />
+              <input type="date" name="checkIn" value={draftCheckIn} min={todayDateKey} onChange={(event) => {
+                const nextDate = event.target.value;
+                setDateDraft({ key: currentDatesKey, checkIn: nextDate, checkOut: draftCheckOut && nextDate >= draftCheckOut ? "" : draftCheckOut });
+                setSearchError("");
+              }} required aria-label="Check-in date" />
             </label>
             <label>
               <span>CHECK-OUT</span>
-              <input type="date" name="checkOut" defaultValue={checkOut} required />
+              <input type="date" name="checkOut" value={draftCheckOut} min={draftCheckIn ? getNextDateKey(draftCheckIn) : todayDateKey} onChange={(event) => { setDateDraft({ key: currentDatesKey, checkIn: draftCheckIn, checkOut: event.target.value }); setSearchError(""); }} required aria-label="Check-out date" />
             </label>
             <label>
               <span>GUESTS</span>

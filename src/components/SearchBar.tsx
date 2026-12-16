@@ -6,13 +6,25 @@ import "react-datepicker/dist/react-datepicker.css";
 import { Search, Calendar, X, Users } from "lucide-react";
 import { trackSelectDate, trackSearchAvailability } from "@/lib/ga4"; // ← GA4 tracking imports
 
+function toLocalDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { submitLabel?: string }) {
   const router = useRouter();
   const guestsId = useId();
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
+  const checkInId = useId();
+  const checkOutId = useId();
   const [guests, setGuests] = useState("2");
   const [dateError, setDateError] = useState("");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const checkoutMinDate = checkIn ? new Date(checkIn.getFullYear(), checkIn.getMonth(), checkIn.getDate() + 1) : today;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,13 +35,13 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
     setDateError("");
     // GA4: search_availability event
     trackSearchAvailability({
-      check_in_date: checkIn?.toISOString().split('T')[0],
-      check_out_date: checkOut?.toISOString().split('T')[0],
+      check_in_date: checkIn ? toLocalDateKey(checkIn) : undefined,
+      check_out_date: checkOut ? toLocalDateKey(checkOut) : undefined,
       guests: Number(guests),
     });
     const params = new URLSearchParams();
-    if (checkIn) params.append("checkIn", checkIn.toISOString().split("T")[0]);
-    if (checkOut) params.append("checkOut", checkOut.toISOString().split("T")[0]);
+    if (checkIn) params.append("checkIn", toLocalDateKey(checkIn));
+    if (checkOut) params.append("checkOut", toLocalDateKey(checkOut));
     params.set("guests", guests);
     router.push(`/rooms?${params.toString()}`);
   };
@@ -48,12 +60,15 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
                  bg-transparent border border-white/40 rounded-2xl p-2.5 sm:p-4"
     >
       {/* Check-in */}
-      <div className="flex-1 relative min-w-0">
-        <label className="absolute -top-2.5 left-3 sm:left-4 text-white/90 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider z-10">
+      <div className="still-search-field still-search-checkin flex-1 relative min-w-0">
+        <label htmlFor={checkInId} className="absolute -top-2.5 left-3 sm:left-4 text-white/90 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider z-10">
           Check‑in
         </label>
         <Calendar className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-white/70 w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" />
         <DatePicker
+          id={checkInId}
+          aria-label="Check-in date"
+          portalId={`${checkInId}-portal`}
           selected={checkIn}
           onChange={(date: Date | null) => {
             setCheckIn(date);
@@ -61,10 +76,10 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
             // GA4: select_date event for check-in
             if (date) {
               trackSelectDate({
-                check_in_date: date.toISOString().split('T')[0],
+                check_in_date: toLocalDateKey(date),
               });
             }
-            if (date && checkOut && date > checkOut) {
+            if (date && checkOut && date >= checkOut) {
               setCheckOut(null);
             }
           }}
@@ -76,9 +91,14 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
                      pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base
                      border-b border-white/30 focus:outline-none focus:border-b-teal-400
                      cursor-pointer transition-all duration-300"
-          dateFormat="dd MMM yyyy"
-          minDate={new Date()}
-          maxDate={checkOut ? checkOut : undefined}
+          dateFormat="EEE, dd MMM yyyy"
+          showMonthDropdown
+          showYearDropdown
+          dropdownMode="select"
+          showPopperArrow={false}
+          calendarClassName="still-datepicker"
+          minDate={today}
+          maxDate={checkOut ? new Date(checkOut.getFullYear(), checkOut.getMonth(), checkOut.getDate() - 1) : undefined}
           popperPlacement="bottom-start"
         />
         {checkIn && (
@@ -93,12 +113,15 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
       </div>
 
       {/* Check-out */}
-      <div className="flex-1 relative min-w-0">
-        <label className="absolute -top-2.5 left-3 sm:left-4 text-white/90 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider z-10">
+      <div className="still-search-field still-search-checkout flex-1 relative min-w-0">
+        <label htmlFor={checkOutId} className="absolute -top-2.5 left-3 sm:left-4 text-white/90 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider z-10">
           Check‑out
         </label>
         <Calendar className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-white/70 w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" />
         <DatePicker
+          id={checkOutId}
+          aria-label="Check-out date"
+          portalId={`${checkOutId}-portal`}
           selected={checkOut}
           onChange={(date: Date | null) => {
             setCheckOut(date);
@@ -106,7 +129,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
             // GA4: select_date event for check-out
             if (date) {
               trackSelectDate({
-                check_out_date: date.toISOString().split('T')[0],
+                check_out_date: toLocalDateKey(date),
               });
             }
             if (date && checkIn && date < checkIn) {
@@ -116,13 +139,18 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
           selectsEnd
           startDate={checkIn}
           endDate={checkOut}
-          minDate={checkIn || new Date()}
+          minDate={checkoutMinDate}
           placeholderText="Add date"
           className="w-full bg-transparent text-white placeholder-white/40
                      pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base
                      border-b border-white/30 focus:outline-none focus:border-b-teal-400
                      cursor-pointer transition-all duration-300"
-          dateFormat="dd MMM yyyy"
+          dateFormat="EEE, dd MMM yyyy"
+          showMonthDropdown
+          showYearDropdown
+          dropdownMode="select"
+          showPopperArrow={false}
+          calendarClassName="still-datepicker"
           popperPlacement="bottom-start"
         />
         {checkOut && (
@@ -137,7 +165,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
       </div>
 
       {/* Guest capacity filter */}
-      <div className="still-search-guests relative min-w-0">
+      <div className="still-search-field still-search-guests relative min-w-0">
         <label htmlFor={guestsId} className="sr-only">Guests</label>
         <Users className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-white/70 w-4 h-4 pointer-events-none" aria-hidden="true" />
         <select

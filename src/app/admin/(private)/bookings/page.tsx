@@ -274,26 +274,24 @@ export default function AdminBookings() {
             </div>
 
             {/* Start Date */}
-            <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-2xl px-3 py-3 min-h-[44px] active:bg-cyan-50 transition">
-              <Calendar size={16} className="text-cyan-600 shrink-0" />
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="bg-transparent text-sm text-slate-700 outline-none cursor-pointer w-full min-w-0"
-              />
-            </div>
+            <label className="admin-date-range-field">
+              <span>FROM DATE</span>
+              <span className="admin-date-range-control">
+                <Calendar size={15} aria-hidden="true" />
+                <input type="date" aria-label="From booking date" value={startDate} max={endDate || undefined}
+                  onChange={(e) => { const nextStart = e.target.value; setStartDate(nextStart); if (endDate && nextStart > endDate) setEndDate(""); }} />
+              </span>
+            </label>
 
             {/* End Date */}
-            <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-2xl px-3 py-3 min-h-[44px] active:bg-cyan-50 transition">
-              <Calendar size={16} className="text-cyan-600 shrink-0" />
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="bg-transparent text-sm text-slate-700 outline-none cursor-pointer w-full min-w-0"
-              />
-            </div>
+            <label className="admin-date-range-field">
+              <span>TO DATE</span>
+              <span className="admin-date-range-control">
+                <Calendar size={15} aria-hidden="true" />
+                <input type="date" aria-label="To booking date" value={endDate} min={startDate || undefined}
+                  onChange={(e) => setEndDate(e.target.value)} />
+              </span>
+            </label>
           </div>
 
           {(startDate || endDate) && (
@@ -382,18 +380,16 @@ export default function AdminBookings() {
             <div className="flex items-center gap-2">
               <Calendar size={16} className="text-cyan-600" />
               <div className="flex gap-2">
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2.5 rounded-2xl focus:ring-2 focus:ring-cyan-200 outline-none cursor-pointer"
-                />
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="bg-white border border-slate-200 text-slate-700 text-sm px-3 py-2.5 rounded-2xl focus:ring-2 focus:ring-cyan-200 outline-none cursor-pointer"
-                />
+                <label className="admin-date-range-field">
+                  <span>FROM</span>
+                  <input type="date" aria-label="From booking date" value={startDate} max={endDate || undefined}
+                    onChange={(e) => { const nextStart = e.target.value; setStartDate(nextStart); if (endDate && nextStart > endDate) setEndDate(""); }} />
+                </label>
+                <label className="admin-date-range-field">
+                  <span>TO</span>
+                  <input type="date" aria-label="To booking date" value={endDate} min={startDate || undefined}
+                    onChange={(e) => setEndDate(e.target.value)} />
+                </label>
               </div>
               {(startDate || endDate) && (
                 <button

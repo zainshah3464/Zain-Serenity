@@ -223,11 +223,11 @@ test("admin room and housekeeping changes respect an active booking lock", async
 });
 
 test("admin login and all private admin routes remain contained on mobile", async ({ page }, testInfo) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 1440]) {
+    for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/admin/login");
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -278,26 +278,47 @@ test("admin login and all private admin routes remain contained on mobile", asyn
   ];
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 1440]) {
+    for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of routes) {
-        await page.goto(route.path);
-          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        const routeResponse = await page.goto(route.path);
+        expect(routeResponse?.status(), route.path + " should respond successfully at " + width + "px in " + theme + " mode").toBe(200);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await expect(page.locator(".still-admin-main")).toBeVisible();
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
         await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
+        if (route.screen === "admin-dashboard" && width <= 768) {
+          const mobileSidebar = page.locator('aside[aria-label="Mobile property navigation"]');
+          await expect(mobileSidebar).toHaveAttribute("aria-hidden", "true");
+          await expect(mobileSidebar).toHaveCSS("visibility", "hidden");
+          await page.getByRole("button", { name: "Open sidebar" }).click();
+          await expect(mobileSidebar).toHaveAttribute("aria-hidden", "false");
+          await expect(mobileSidebar).toHaveCSS("visibility", "visible");
+          await page.getByRole("button", { name: "Close navigation menu" }).click();
+          await expect(mobileSidebar).toHaveAttribute("aria-hidden", "true");
+          await expect(mobileSidebar).toHaveCSS("visibility", "hidden");
+        }
         if (route.screen === "admin-dashboard") {
           const heading = page.getByRole("heading", { name: /Good morning\./i });
           await expect(heading).toBeVisible();
           await expect(heading).toContainText("Here's the picture.");
           const values = page.locator(".still-dashboard-metric-value");
           await expect(values.first()).toBeVisible();
+          if (width === 320) {
+            await expect.poll(async () => page.locator(".still-dashboard-metric-label").evaluateAll((nodes) => nodes.every((node) => {
+            const style = getComputedStyle(node);
+            return style.wordBreak === "normal" && style.overflowWrap === "normal" && style.hyphens === "none";
+          }))).toBeTruthy();
+          const metricLabels = await page.locator(".still-dashboard-metric-label").allTextContents();
+          expect(metricLabels.some((label) => label.includes("Check‑ins") || label.includes("Check‑outs"))).toBeTruthy();
+          }
           await expect.poll(async () => values.evaluateAll((nodes) => nodes.every((node) => {
             const style = getComputedStyle(node);
             return style.whiteSpace === "nowrap" && node.getBoundingClientRect().height <= 30 && node.scrollHeight <= node.clientHeight + 1;
           }))).toBeTruthy();
         }
         await expect(page.locator(".still-admin-main > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
+        await expect.poll(() => page.locator(".still-admin-main").evaluate((main) => main.scrollWidth - main.clientWidth)).toBeLessThanOrEqual(1);
         await expect.poll(
           () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
           { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
@@ -322,7 +343,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
 });
 
 test("guest booking history, reservation detail and printable voucher are responsive for the authenticated booking owner", async ({ page }, testInfo) => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
   const bookingId = "650000000000000000000018";
@@ -350,11 +371,12 @@ test("guest booking history, reservation detail and printable voucher are respon
 
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 1440]) {
+    for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of routes) {
-        await page.goto(route.path);
-          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        const routeResponse = await page.goto(route.path);
+        expect(routeResponse?.status(), route.path + " should respond successfully at " + width + "px in " + theme + " mode").toBe(200);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
         await expect(page.locator(route.selector).last()).toBeVisible();
         await expect(page.locator('[aria-busy="true"], .still-my-bookings-loading')).toHaveCount(0, { timeout: 15000 });

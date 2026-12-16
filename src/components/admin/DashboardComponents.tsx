@@ -367,24 +367,39 @@ export const RevenueChart = ({ data, onRangeChange, currentRange, currency = "US
           ))}
         </div>
         <div className="flex flex-wrap gap-2 sm:ml-auto items-center">
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="still-dashboard-date-input px-3 py-1.5 text-xs border rounded-xl"
-          />
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="still-dashboard-date-input px-3 py-1.5 text-xs border rounded-xl"
-          />
+          <label className="still-dashboard-range-field">
+            <span>FROM</span>
+            <input
+              type="date"
+              aria-label="Custom range start date"
+              value={startDate}
+              max={endDate || undefined}
+              onChange={(e) => {
+                const nextStart = e.target.value;
+                setStartDate(nextStart);
+                if (endDate && nextStart > endDate) setEndDate("");
+              }}
+              className="still-dashboard-date-input px-3 py-1.5 text-xs border rounded-xl"
+            />
+          </label>
+          <label className="still-dashboard-range-field">
+            <span>TO</span>
+            <input
+              type="date"
+              aria-label="Custom range end date"
+              value={endDate}
+              min={startDate || undefined}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="still-dashboard-date-input px-3 py-1.5 text-xs border rounded-xl"
+            />
+          </label>
           <button
+            type="button"
             onClick={applyCustomRange}
-            disabled={!startDate || !endDate}
+            disabled={!startDate || !endDate || startDate > endDate}
             className="still-dashboard-range-apply px-4 py-1.5 text-xs font-bold rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Apply
+            Apply dates
           </button>
         </div>
       </div>

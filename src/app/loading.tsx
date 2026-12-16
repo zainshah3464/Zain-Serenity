@@ -1,5 +1,5 @@
-import PublicPageSkeleton from "@/components/PublicPageSkeleton";
+import RouteLoadingSkeleton from "@/components/RouteLoadingSkeleton";
 
 export default function Loading() {
-  return <PublicPageSkeleton variant="home" />;
+  return <RouteLoadingSkeleton />;
 }

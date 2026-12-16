@@ -211,7 +211,7 @@ export default function AdminDashboard() {
               }
             />
             <SummaryCard
-              title="Today Check-ins"
+              title="Today Check‑ins"
               value={data.todayCheckins}
               icon={CalendarCheck}
               color="text-cyan-600"
@@ -235,7 +235,7 @@ export default function AdminDashboard() {
               }
             />
             <SummaryCard
-              title="Today Check-outs"
+              title="Today Check‑outs"
               value={data.todayCheckouts}
               icon={DoorOpen}
               color="text-cyan-600"

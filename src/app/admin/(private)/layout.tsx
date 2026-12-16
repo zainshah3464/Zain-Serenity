@@ -52,7 +52,7 @@ export default function PrivateAdminLayout({
             user={session.user}
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           />
-          <main className="still-admin-main flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-clip">
+          <main className="still-admin-main flex-1 min-w-0 min-h-0 overflow-y-auto">
             <DashboardEntryAnimation>
             {process.env.NEXT_PUBLIC_DEMO_READ_ONLY === "true" && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">Read-only demonstration mode is active. Administrative changes are disabled.</div>}
             <div className="admin-reference-page">
