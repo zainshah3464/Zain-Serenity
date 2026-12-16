@@ -305,7 +305,12 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           const values = page.locator(".still-dashboard-metric-value");
           await expect(values.first()).toBeVisible();
           if (width === 320) {
-            await expect.poll(async () => page.locator(".still-dashboard-metric-label").evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).wordBreak === "keep-all"))).toBeTruthy();
+            await expect.poll(async () => page.locator(".still-dashboard-metric-label").evaluateAll((nodes) => nodes.every((node) => {
+            const style = getComputedStyle(node);
+            return style.wordBreak === "normal" && style.overflowWrap === "normal" && style.hyphens === "none";
+          }))).toBeTruthy();
+          const metricLabels = await page.locator(".still-dashboard-metric-label").allTextContents();
+          expect(metricLabels.some((label) => label.includes("Check‑ins") || label.includes("Check‑outs"))).toBeTruthy();
           }
           await expect.poll(async () => values.evaluateAll((nodes) => nodes.every((node) => {
             const style = getComputedStyle(node);
