@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const [bookingStatuses, revenue, payments, traffic, enquiries] = await Promise.all([
     Booking.aggregate([{ $match: { createdAt: { $gte: start } } }, { $group: { _id: "$status", count: { $sum: 1 } } }, { $sort: { count: -1 } }]),
     Booking.aggregate([{ $match: { createdAt: { $gte: start }, status: { $in: ["confirmed", "checked_in", "checked_out"] } } }, { $group: { _id: "$currency", bookings: { $sum: 1 }, total: { $sum: "$totalPrice" } } }, { $sort: { _id: 1 } }]),
-    PaymentLedger.aggregate([{ $group: { _id: "$status", count: { $sum: 1 }, paid: { $sum: "$amountPaid" }, refunded: { $sum: "$refundedAmount" } } }]),
+    PaymentLedger.aggregate([{ $match: { updatedAt: { $gte: start } } }, { $group: { _id: "$status", count: { $sum: 1 }, paid: { $sum: "$amountPaid" }, refunded: { $sum: "$refundedAmount" } } }]),
     AnalyticsEvent.aggregate([{ $match: { createdAt: { $gte: start } } }, { $group: { _id: null, pageViews: { $sum: { $cond: [{ $eq: ["$eventName", "page_view"] }, 1, 0] } }, sessions: { $addToSet: "$sessionId" }, visitors: { $addToSet: "$visitorId" } } }, { $project: { _id: 0, pageViews: 1, sessions: { $size: "$sessions" }, visitors: { $size: "$visitors" } } }]),
     Enquiry.countDocuments({ createdAt: { $gte: start } }),
   ]);
