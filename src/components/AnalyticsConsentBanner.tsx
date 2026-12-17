@@ -23,7 +23,7 @@ export default function AnalyticsConsentBanner() {
     setVisible(false);
   }
 
-  if (!visible || pathname.startsWith("/admin") || pathname.startsWith("/api")) return null;
+  if (!visible || pathname.startsWith("/admin") || pathname.startsWith("/api") || pathname.startsWith("/cookie-preferences")) return null;
 
   return (
     <aside className="still-consent-banner" aria-label="Privacy and analytics preferences" data-testid="analytics-consent-banner">
