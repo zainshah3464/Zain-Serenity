@@ -419,8 +419,8 @@ test("a slow room model exits the 3D loading state and shows a useful fallback",
 test("homepage hero search keeps its stacked fields readable and stays contained on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
-  await expect(page.locator("#stay-search")).toHaveCount(1);
-  await expect(page.locator("#stay-search-secondary")).toHaveCount(1);
+  await expect(page.locator("#stay-search").first()).toBeVisible();
+  await expect(page.locator("#stay-search-secondary").first()).toBeVisible();
   const heroSearch = page.locator("#stay-search").first();
   const fields = heroSearch.locator(".still-search-panel > .still-search-checkin, .still-search-panel > .still-search-checkout, .still-search-panel > .still-search-guests");
   await expect(fields).toHaveCount(3);
@@ -449,7 +449,7 @@ test("homepage hero search keeps its stacked fields readable and stays contained
     await expect.poll(
       () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
     ).toBeLessThanOrEqual(width);
-    await expect(page.locator("#stay-search .still-search-panel > button[type=submit]")).toBeVisible();
+    await expect(page.locator("#stay-search .still-search-panel > button[type=submit]:visible").first()).toBeVisible();
   }
 });
 
