@@ -478,3 +478,33 @@ test("guest voucher keeps its booking facts readable and hides navigation contro
   await page.emulateMedia({ media: "screen" });
   await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
 });
+
+
+test("consented guest visits populate admin analytics and report exports", async ({ page }) => {
+  await page.goto("/cookie-preferences");
+  const analyticsConsent = page.getByRole("checkbox", { name: /optional analytics/i });
+  await analyticsConsent.check();
+  const consentEvent = page.waitForResponse((response) => response.url().includes("/api/analytics/events") && response.request().method() === "POST");
+  await page.getByRole("button", { name: /save preferences/i }).click();
+  expect((await consentEvent).ok()).toBeTruthy();
+  await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=accepted");
+
+  const roomPageEvent = page.waitForResponse((response) => response.url().includes("/api/analytics/events") && response.request().method() === "POST");
+  await page.goto("/rooms");
+  expect((await roomPageEvent).ok()).toBeTruthy();
+
+  await signInAsAdmin(page);
+  const analyticsResponse = await page.request.get("/api/admin/analytics?range=7d");
+  expect(analyticsResponse.ok()).toBeTruthy();
+  const analytics = await analyticsResponse.json();
+  expect(analytics.summary.pageViews).toBeGreaterThanOrEqual(2);
+  expect(analytics.summary.sessions).toBeGreaterThanOrEqual(1);
+  expect(analytics.summary.visitors).toBeGreaterThanOrEqual(1);
+
+  const csvResponse = await page.request.get("/api/admin/reports?format=csv");
+  expect(csvResponse.ok()).toBeTruthy();
+  const csv = await csvResponse.text();
+  expect(csv).toContain('"traffic","page_views"');
+  expect(csv).toContain('"traffic","unique_visitors"');
+  expect(csv).toContain('"enquiries","new_enquiries"');
+});
