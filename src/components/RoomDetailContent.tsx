@@ -301,7 +301,7 @@ export default function RoomDetailContent({
                     src={galleryImages[selectedImage]}
                     alt={room.name}
                     fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-contain object-center transition-opacity duration-300"
                     priority
                     quality={90}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 50vw"
