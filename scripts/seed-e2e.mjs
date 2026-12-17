@@ -12,7 +12,9 @@ const fourthAdminEmail = process.env.E2E_ADMIN_EMAIL_4;
 const fourthAdminPassword = process.env.E2E_ADMIN_PASSWORD_4;
 const fifthAdminEmail = process.env.E2E_ADMIN_EMAIL_5;
 const fifthAdminPassword = process.env.E2E_ADMIN_PASSWORD_5;
-if (!uri || !email || !password || !secondAdminEmail || !secondAdminPassword || !thirdAdminEmail || !thirdAdminPassword || !fourthAdminEmail || !fourthAdminPassword || !fifthAdminEmail || !fifthAdminPassword) throw new Error("Missing isolated E2E database or admin credentials.");
+const guestEmail = process.env.E2E_GUEST_EMAIL;
+const guestPassword = process.env.E2E_GUEST_PASSWORD;
+if (!uri || !email || !password || !secondAdminEmail || !secondAdminPassword || !thirdAdminEmail || !thirdAdminPassword || !fourthAdminEmail || !fourthAdminPassword || !fifthAdminEmail || !fifthAdminPassword || !guestEmail || !guestPassword) throw new Error("Missing isolated E2E database or admin credentials.");
 
 await mongoose.connect(uri);
 try {
@@ -35,6 +37,9 @@ try {
   const archiveBookingId = new mongoose.Types.ObjectId("650000000000000000000016");
   const lockedRoomId = new mongoose.Types.ObjectId("650000000000000000000017");
   const historyGuestId = new mongoose.Types.ObjectId("650000000000000000000009");
+  const guestId = new mongoose.Types.ObjectId("650000000000000000000011");
+  const guestBookingId = new mongoose.Types.ObjectId("650000000000000000000004");
+  const guestMessageId = new mongoose.Types.ObjectId("650000000000000000000032");
   const historyBookingId = new mongoose.Types.ObjectId("650000000000000000000010");
   const propertySettings = await db.collection("propertysettings").findOne({ key: "default" });
   const propertyTimezone = propertySettings?.timezone || "Indian/Mauritius";
@@ -50,16 +55,20 @@ try {
   const thirdPasswordHash = await bcrypt.hash(thirdAdminPassword, 10);
   const fourthPasswordHash = await bcrypt.hash(fourthAdminPassword, 10);
   const fifthPasswordHash = await bcrypt.hash(fifthAdminPassword, 10);
+  const guestPasswordHash = await bcrypt.hash(guestPassword, 10);
   await db.collection("users").updateOne({ _id: historyGuestId }, { $set: { name: "E2E Guest With History", email: "e2e-history-guest@example.test", role: "customer", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("users").updateOne({ _id: secondAdminId }, { $set: { name: "E2E Admin Two", email: secondAdminEmail, passwordHash: secondPasswordHash, role: "admin", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("users").updateOne({ _id: thirdAdminId }, { $set: { name: "E2E Admin Three", email: thirdAdminEmail, passwordHash: thirdPasswordHash, role: "admin", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("users").updateOne({ _id: fourthAdminId }, { $set: { name: "E2E Admin Four", email: fourthAdminEmail, passwordHash: fourthPasswordHash, role: "admin", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
+  await db.collection("users").updateOne({ _id: guestId }, { $set: { name: "E2E Guest", email: guestEmail, passwordHash: guestPasswordHash, role: "customer", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("users").updateOne({ _id: fifthAdminId }, { $set: { name: "E2E Admin Five", email: fifthAdminEmail, passwordHash: fifthPasswordHash, role: "admin", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("users").updateOne({ _id: adminId }, { $set: { name: "E2E Admin", email, passwordHash, role: "admin", isVerified: true, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("rooms").updateOne({ _id: roomId }, { $set: { name: "E2E Test Room", description: "Isolated browser-test room.", price: 120, image: "/images/gallery/gallery-1.jpg", images: [], capacity: 3, amenities: ["WiFi"], status: "active", isFeatured: false, isNewRoom: true, view: "", rating: 0, roomType: "suite", bedType: "queen", size: "300 sq ft", discount: 0, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("rooms").updateOne({ _id: archiveRoomId }, { $set: { name: "E2E Archive Room", description: "Room used to verify safe archival with reservation history.", price: 160, image: "/images/gallery/gallery-2.jpg", images: [], capacity: 2, amenities: ["WiFi"], status: "active", isFeatured: false, isNewRoom: false, view: "", rating: 0, roomType: "standard", bedType: "queen", size: "260 sq ft", discount: 0, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("rooms").updateOne({ _id: lockedRoomId }, { $set: { name: "E2E Locked Room", description: "Room used to verify booking lock protections.", price: 170, image: "/images/gallery/gallery-3.jpg", images: [], capacity: 2, amenities: ["WiFi"], status: "active", isFeatured: false, isNewRoom: false, view: "", rating: 0, roomType: "standard", bedType: "queen", size: "270 sq ft", discount: 0, bookingLockToken: "e2e-active-lock", bookingLockUntil: new Date(Date.now() + 60 * 60_000), updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("bookings").updateOne({ _id: archiveBookingId }, { $set: { userId: adminId.toString(), roomId: archiveRoomId.toString(), checkIn: new Date(Date.now() + 60 * 86_400_000), checkOut: new Date(Date.now() + 61 * 86_400_000), guests: 1, children: 0, totalPrice: 160, subtotal: 160, taxAmount: 0, taxRate: 0, currency: "USD", addOns: [], specialRequests: "", status: "confirmed", updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
+  await db.collection("bookings").updateOne({ _id: guestBookingId }, { $set: { userId: guestId.toString(), roomId: roomId.toString(), checkIn: new Date(Date.now() + 35 * 86_400_000), checkOut: new Date(Date.now() + 37 * 86_400_000), guests: 2, children: 0, totalPrice: 240, subtotal: 218.18, taxAmount: 21.82, taxRate: 10, currency: "USD", addOns: [], specialRequests: "E2E guest booking journey", status: "confirmed", updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
+  await db.collection("bookingmessages").updateOne({ _id: guestMessageId }, { $set: { bookingId: guestBookingId.toString(), roomId: roomId.toString(), guestId: guestId.toString(), senderId: adminId.toString(), senderRole: "admin", message: "E2E unread message status verification", updatedAt: now }, $unset: { readAt: "" }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("bookings").updateOne({ _id: bookingId }, { $set: { userId: adminId.toString(), roomId: roomId.toString(), checkIn: new Date(Date.now() + 30 * 86_400_000), checkOut: new Date(Date.now() + 31 * 86_400_000), guests: 2, children: 0, totalPrice: 240, subtotal: 240, taxAmount: 0, taxRate: 0, currency: "USD", addOns: [], specialRequests: "", status: "confirmed", cancellationRequest: { status: "pending", reason: "E2E cancellation workflow verification", requestedAt: now }, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("rooms").updateOne({ _id: readinessRoomId }, { $set: { name: "E2E Readiness Room", description: "Room for check-in readiness workflow tests.", price: 140, image: "/images/gallery/gallery-4.jpg", images: [], capacity: 2, amenities: ["WiFi"], status: "active", isFeatured: false, isNewRoom: false, view: "", rating: 0, roomType: "standard", bedType: "queen", size: "250 sq ft", discount: 0, updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
   await db.collection("bookings").updateOne({ _id: readinessBookingId }, { $set: { userId: adminId.toString(), roomId: readinessRoomId.toString(), checkIn: readinessCheckIn, checkOut: readinessCheckOut, guests: 1, children: 0, totalPrice: 140, subtotal: 140, taxAmount: 0, taxRate: 0, currency: "USD", addOns: [], specialRequests: "", status: "confirmed", updatedAt: now }, $setOnInsert: { createdAt: now } }, { upsert: true });
