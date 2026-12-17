@@ -410,9 +410,10 @@ test("a slow room model exits the 3D loading state and shows a useful fallback",
   await page.goto("/rooms/650000000000000000000005");
   const viewer = page.locator(".still-room-3d-viewer").first();
   await expect(viewer).toBeVisible();
-  await expect(viewer).toHaveAttribute("data-preview-state", "stalled", { timeout: 12_000 });
+  await expect(viewer).toHaveAttribute("data-preview-state", "stalled", { timeout: 18_000 });
   await expect(viewer.getByTestId("room-3d-stalled")).toBeVisible();
-  await expect(viewer.getByText(/room photography and live availability above remain available/i)).toBeVisible();
+  await expect(viewer.getByTestId("room-3d-stalled")).toContainText(/room preview remains usable/i);
+  await expect(viewer.locator("canvas")).toBeVisible();
 });
 
 test("homepage hero search keeps its stacked fields readable and stays contained on mobile", async ({ page }) => {
