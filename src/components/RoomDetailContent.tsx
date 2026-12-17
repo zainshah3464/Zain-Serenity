@@ -564,7 +564,7 @@ export default function RoomDetailContent({
             </article>}
             {propertyDetails?.address && <article className="still-room-detail-stay-info-card">
               <MapPin size={19} aria-hidden="true" />
-              <div><h3>Property location</h3><p>{propertyDetails.address}</p>{propertyDetails.contactPhone && <a href={"tel:" + propertyDetails.contactPhone.replace(/[^+\\d]/g, "")}><Phone size={13} aria-hidden="true" /> {propertyDetails.contactPhone}</a>}</div>
+              <div><h3>Property location</h3><p>{propertyDetails.address}</p>{propertyDetails.contactPhone && <a href={"tel:" + propertyDetails.contactPhone.replace(/[^+\d]/g, "")}><Phone size={13} aria-hidden="true" /> {propertyDetails.contactPhone}</a>}</div>
             </article>}
           </div>
         </section>
