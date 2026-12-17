@@ -10,4 +10,5 @@ await mkdir(destination, { recursive: true });
 for (const file of decoderFiles) {
   await copyFile(join(source, file), join(destination, file));
 }
+await copyFile(join(root, "third_party", "draco", "LICENSE"), join(destination, "LICENSE"));
 console.log("Prepared local Draco decoders in public/draco.");
