@@ -140,8 +140,8 @@ export default function Room3DViewer() {
     <div className="still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-gradient-to-br from-teal-50/30 to-white group" data-preview-state={previewState}>
       <ModelErrorBoundary onError={handleError}>
         <Canvas
-          camera={{ position: [3.6, 2.5, 4.8], fov: 38 }}   // ⬅️ slight zoom in
-          dpr={[1, 2]}
+          camera={{ position: [4.8, 3.4, 6.2], fov: 48 }}
+          dpr={[1, 1.5]}
           shadows
           style={{ background: "transparent" }}
         >
@@ -165,8 +165,9 @@ export default function Room3DViewer() {
             <OrbitControls
               enableZoom={true}
               enablePan={false}
-              minDistance={2.2}
-              maxDistance={8}
+              minDistance={2.8}
+              maxDistance={9}
+              target={[0, 0, 0]}
               autoRotate
               autoRotateSpeed={0.6}
               minPolarAngle={0}
