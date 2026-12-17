@@ -457,3 +457,51 @@ test("unknown public routes such as /asd render the designed 404 at every respon
     }
   }
 });
+
+
+test("guest booking list, reservation inbox and voucher stay readable at every breakpoint", async ({ page }, testInfo) => {
+  test.setTimeout(600_000);
+  await page.goto("/login");
+  await page.locator('input[type="email"]').fill(process.env.E2E_GUEST_EMAIL);
+  await page.locator('input[type="password"]').fill(process.env.E2E_GUEST_PASSWORD);
+  await page.getByRole("button", { name: /^sign in$/i }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  const bookingPath = "/my-bookings/650000000000000000000004";
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/my-bookings");
+      await expect(page.locator('[data-sola-route="my-bookings"]')).toBeVisible();
+      const bookingCard = page.locator(".still-booking-list-card").filter({ hasText: "E2E guest booking journey" });
+      await expect(bookingCard).toBeVisible();
+      await bookingCard.getByRole("link", { name: "Booking details" }).click();
+      await expect(page.locator('[data-sola-route="guest-booking-detail"]')).toBeVisible();
+      await expect(page.getByText("E2E guest booking journey")).toBeVisible();
+      await expect(page.getByText("E2E unread message status verification")).toBeVisible();
+      const receipt = page.locator(".still-booking-message-read");
+      await expect(receipt).toContainText("Unread");
+      await page.getByRole("button", { name: "Refresh messages" }).click();
+      await expect(receipt).toContainText("Read");
+      await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: testInfo.outputPath("guest-booking-detail-" + theme + "-" + width + ".png"),
+        fullPage: true,
+        animations: "disabled",
+        caret: "hide",
+      });
+
+      await page.goto(bookingPath + "/voucher");
+      await expect(page.locator('[data-sola-route="voucher"]')).toBeVisible();
+      await expect(page.getByText("Booking reference")).toBeVisible();
+      await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: testInfo.outputPath("guest-voucher-" + theme + "-" + width + ".png"),
+        fullPage: true,
+        animations: "disabled",
+        caret: "hide",
+      });
+    }
+  }
+});
