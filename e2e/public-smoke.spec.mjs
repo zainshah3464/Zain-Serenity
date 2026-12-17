@@ -410,13 +410,14 @@ test("homepage hero search keeps its stacked fields readable and stays contained
   await page.goto("/");
   await expect(page.locator("#stay-search")).toHaveCount(1);
   await expect(page.locator("#stay-search-secondary")).toHaveCount(1);
-  const fields = page.locator("#stay-search .still-search-panel > .still-search-checkin, #stay-search .still-search-panel > .still-search-checkout, #stay-search .still-search-panel > .still-search-guests");
+  const heroSearch = page.locator("#stay-search").first();
+  const fields = heroSearch.locator(".still-search-panel > .still-search-checkin, .still-search-panel > .still-search-checkout, .still-search-panel > .still-search-guests");
   await expect(fields).toHaveCount(3);
   const desktopRects = await fields.evaluateAll((nodes) => nodes.map((node) => {
     const rect = node.getBoundingClientRect();
     return { top: rect.top, height: rect.height, width: rect.width };
   }));
-  const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]:visible").first().boundingBox();
+  const submit = await heroSearch.locator(".still-search-panel > button[type=submit]:visible").first().boundingBox();
   expect(submit).not.toBeNull();
   const fieldTops = desktopRects.map((rect) => rect.top);
   expect(fieldTops[0]).toBeLessThan(fieldTops[1]);
