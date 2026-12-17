@@ -545,3 +545,9 @@ html[data-theme="dark"] .still-booking-message-read.is-unread {color:#F19A80}
 .still-room-detail-stay-info-card p strong {color:var(--text)}
 .still-room-detail-stay-info-card a {display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--text);font-size:11px;font-weight:700}
 @media(max-width:640px){.still-room-detail-stay-info-grid{grid-template-columns:minmax(0,1fr)}}
+
+.site-header .brand-symbol {position:relative;flex:0 0 auto}
+.site-header .brand-symbol .brand-mark-light,.site-header .brand-symbol .brand-mark-dark {display:block;width:100%;height:100%;object-fit:contain}
+.site-header .brand-symbol .brand-mark-dark {display:none}
+html[data-theme="dark"] .site-header .brand-symbol .brand-mark-light {display:none}
+html[data-theme="dark"] .site-header .brand-symbol .brand-mark-dark {display:block}
