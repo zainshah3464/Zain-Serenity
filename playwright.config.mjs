@@ -10,7 +10,7 @@ export default defineConfig({
     baseURL: "http://localhost:3000",
     browserName: "chromium",
     headless: true,
-    launchOptions: { args: ["--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader"] },
+    launchOptions: { args: ["--enable-webgl", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader"] },
   },
   webServer: { command: "npm start", url: "http://localhost:3000", reuseExistingServer: !process.env.CI, timeout: 120_000 },
 });
