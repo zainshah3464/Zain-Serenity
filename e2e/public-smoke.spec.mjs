@@ -319,7 +319,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
       const secondary = page.locator("#stay-search-secondary .still-search-panel");
       await expect(secondary).toBeVisible();
       await expect.poll(async () => secondary.evaluate((node) => node.getBoundingClientRect().width)).toBeGreaterThan(250);
-      const secondaryCheckIn = secondary.locator('input[name="checkIn"]');
+      const secondaryCheckIn = secondary.getByLabel("Check-in date");
       await expect(secondaryCheckIn).toBeVisible();
       const dateStyle = await secondaryCheckIn.evaluate((node) => ({ background: getComputedStyle(node).backgroundColor, color: getComputedStyle(node).color }));
       expect(dateStyle).toEqual({ background: "rgb(251, 250, 245)", color: "rgb(23, 33, 27)" });
