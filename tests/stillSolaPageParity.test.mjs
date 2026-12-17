@@ -149,7 +149,11 @@ test("responsive overflow is not hidden by global horizontal clipping", async ()
   const uxCss = await readFile(new URL("../src/styles/sola-ux-completion.css", import.meta.url), "utf8");
   const adminLayout = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
   const roomDetail = await readFile(new URL("../src/components/RoomDetailContent.tsx", import.meta.url), "utf8");
+  const routeCss = await readFile(new URL("../src/styles/sola-route-parity.css", import.meta.url), "utf8");
+  const polishCss = await readFile(new URL("../src/styles/sola-polish-round-two.css", import.meta.url), "utf8");
   assert.doesNotMatch(roomDetail, /className="page-shell still-room-detail[^"]*overflow-x-(?:hidden|clip)/);
+  assert.doesNotMatch(routeCss, /\.still-room-detail\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
+  assert.doesNotMatch(polishCss, /\.still-room-detail\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
   assert.doesNotMatch(uxCss, /body\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
   assert.doesNotMatch(uxCss, /\.still-public-main\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
   assert.doesNotMatch(adminLayout, /overflow-x-(?:clip|hidden)/);
