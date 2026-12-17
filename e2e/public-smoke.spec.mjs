@@ -341,6 +341,11 @@ test("about CTA, gallery introduction, contact layout and mobile footer keep cle
   await page.goto("/contact");
   await expect(page.locator(".contact-form-panel")).toBeVisible();
   await expect(page.locator(".contact-editorial")).toBeVisible();
+  const contactHeader = await page.locator(".site-header").boundingBox();
+  const contactHeading = await page.locator(".still-contact-page-heading").boundingBox();
+  expect(contactHeader).not.toBeNull();
+  expect(contactHeading).not.toBeNull();
+  expect(contactHeading?.y || 0).toBeGreaterThanOrEqual((contactHeader?.height || 0) + 20);
   const footer = page.locator("footer.still-footer");
   await expect(footer).toBeAttached();
   const footerWidth = await footer.evaluate((node) => node.scrollWidth - node.clientWidth);
