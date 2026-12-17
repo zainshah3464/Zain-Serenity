@@ -255,8 +255,6 @@ export default function Footer() {
           </p>
           <div className="footer-credit">
             <span>Designed &amp; built by</span>
-            <span className="footer-author">Zain Shah</span>
-            <span className="footer-credit-separator" aria-hidden="true">/</span>
             <a href="https://github.com/ceylivo" target="_blank" rel="noopener noreferrer" className="footer-studio">Ceylivo Studio</a>
             <div className="flex items-center gap-2 ml-2">
               {[

@@ -151,12 +151,15 @@ test("check-in requires a ready room and checkout automatically creates a turnov
 
 test("guest can save and revoke optional analytics consent without a reload", async ({ page }) => {
   await page.goto("/cookie-preferences");
+  await expect(page.locator('[data-consent-ready="true"]')).toBeVisible();
   const analytics = page.getByRole("checkbox", { name: /optional analytics/i });
   await analytics.check();
+  await expect(analytics).toBeChecked();
   await page.getByRole("button", { name: /save preferences/i }).click();
   await expect(page.getByRole("status")).toContainText("Your preference has been saved");
   await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=accepted");
   await analytics.uncheck();
+  await expect(analytics).not.toBeChecked();
   await page.getByRole("button", { name: /save preferences/i }).click();
   await expect(page.getByRole("status")).toContainText("Your preference has been saved");
   await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=rejected");
@@ -423,7 +426,7 @@ test("admin primary lists show retry states instead of false empty results on AP
     { path: "**/api/admin/gallery", page: "/admin/gallery", title: /gallery unavailable/i },
     { path: "**/api/admin/dashboard*", page: "/admin", title: /dashboard unavailable/i },
     { path: "**/api/admin/reports", page: "/admin/reports", title: /reports unavailable/i },
-    { path: "**/api/admin/visitors", page: "/admin/visitors", title: /visitor sessions unavailable/i },
+    { path: "**/api/admin/visitors*", page: "/admin/visitors", title: /visitor sessions unavailable/i },
     { path: "**/api/admin/emails?*", page: "/admin/emails", title: /email activity unavailable/i },
     { path: "**/api/admin/payments", page: "/admin/payments", title: /payment ledger unavailable/i },
     { path: "**/api/admin/analytics?*", page: "/admin/analytics", title: /analytics unavailable/i },
@@ -477,4 +480,36 @@ test("guest voucher keeps its booking facts readable and hides navigation contro
   await expect(page.locator(".still-voucher-document .still-voucher-reference").first()).toContainText("00000018");
   await page.emulateMedia({ media: "screen" });
   await expect(page.getByRole("button", { name: /print or save reservation voucher/i })).toBeVisible();
+});
+
+
+test("consented guest visits populate admin analytics and report exports", async ({ page }) => {
+  await page.goto("/cookie-preferences");
+  await expect(page.locator('[data-consent-ready="true"]')).toBeVisible();
+  const analyticsConsent = page.getByRole("checkbox", { name: /optional analytics/i });
+  await analyticsConsent.check();
+  await expect(analyticsConsent).toBeChecked();
+  const consentEvent = page.waitForResponse((response) => response.url().includes("/api/analytics/events") && response.request().method() === "POST");
+  await page.getByRole("button", { name: /save preferences/i }).click();
+  expect((await consentEvent).ok()).toBeTruthy();
+  await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=accepted");
+
+  const roomPageEvent = page.waitForResponse((response) => response.url().includes("/api/analytics/events") && response.request().method() === "POST");
+  await page.goto("/rooms");
+  expect((await roomPageEvent).ok()).toBeTruthy();
+
+  await signInAsAdmin(page);
+  const analyticsResponse = await page.request.get("/api/admin/analytics?range=7d");
+  expect(analyticsResponse.ok()).toBeTruthy();
+  const analytics = await analyticsResponse.json();
+  expect(analytics.summary.pageViews).toBeGreaterThanOrEqual(2);
+  expect(analytics.summary.sessions).toBeGreaterThanOrEqual(1);
+  expect(analytics.summary.visitors).toBeGreaterThanOrEqual(1);
+
+  const csvResponse = await page.request.get("/api/admin/reports?format=csv");
+  expect(csvResponse.ok()).toBeTruthy();
+  const csv = await csvResponse.text();
+  expect(csv).toContain('"traffic","page_views"');
+  expect(csv).toContain('"traffic","unique_visitors"');
+  expect(csv).toContain('"enquiries","new_enquiries"');
 });

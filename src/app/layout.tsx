@@ -4,6 +4,7 @@ import Providers from "@/components/Providers";
 import PublicLayoutWrapper from "@/components/PublicLayoutWrapper";
 import { HeroLoadingProvider } from "@/components/HeroLoadingContext";
 import Analytics from "@/components/Analytics";
+import AnalyticsConsentBanner from "@/components/AnalyticsConsentBanner";
 import Script from "next/script";
 
 // ─── Professional Metadata ───────────────────────────────
@@ -60,6 +61,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col antialiased">
         <Script id="still-theme-bootstrap" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: "(function(){try{var saved=window.localStorage.getItem('still-theme');var selected=saved==='dark'||saved==='light'?saved:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=selected;}catch(_){document.documentElement.dataset.theme='light';}})();" }} />
         <Analytics measurementId={process.env.NEXT_PUBLIC_GA_ID || ""} />
+        <AnalyticsConsentBanner />
 
         <HeroLoadingProvider>
           <Providers>

@@ -6,10 +6,12 @@ import { Check, ShieldCheck, SlidersHorizontal } from "lucide-react";
 export default function CookiePreferencesPage() {
   const [saved, setSaved] = useState(false);
   const [analytics, setAnalytics] = useState(false);
+  const [consentReady, setConsentReady] = useState(false);
 
   useEffect(() => {
     const task = window.setTimeout(() => {
       setAnalytics(document.cookie.split("; ").some((item) => item === "analytics_consent=accepted"));
+      setConsentReady(true);
     }, 0);
     return () => window.clearTimeout(task);
   }, []);
@@ -25,7 +27,7 @@ export default function CookiePreferencesPage() {
   }
 
   return (
-    <div className="page-shell still-legal-page still-cookie-page" data-sola-screen="cookie-preferences">
+    <div className="page-shell still-legal-page still-cookie-page" data-sola-screen="cookie-preferences" data-consent-ready={consentReady ? "true" : "false"}>
       <div className="still-legal-inner">
         <header className="still-legal-heading">
           <p className="eyebrow">PRIVACY CONTROLS / YOUR CHOICE</p>

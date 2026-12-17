@@ -35,12 +35,14 @@ export default function LoginContent() {
       email,
       password,
       redirect: false,
+      callbackUrl: "/",
     });
     setLoading(false);
     if (result?.error) {
       setError(result.error);
       setTimeout(() => setError(""), 5000);
     } else if (result?.ok) {
+      router.replace(result.url || "/");
       // Store login method for UserIDTracker
       localStorage.setItem('loginMethod', 'credentials');
       // No direct tracking here; Providers.tsx will fire login event with user_id

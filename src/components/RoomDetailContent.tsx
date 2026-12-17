@@ -12,7 +12,7 @@ import { getPropertyDateKey } from "@/lib/propertyTime";
 import {
   Star, Check, ChevronRight, ChevronLeft,
   Users, BedDouble, Ruler, Wifi, Tv, Wind, Mountain, Coffee,
-  Shield, Maximize2, CalendarDays, Sparkles, Info, X, Box,
+  Shield, Maximize2, CalendarDays, Sparkles, Info, X, Box, Clock3, MapPin, Phone,
   type LucideIcon,
 } from "lucide-react";
 
@@ -169,6 +169,7 @@ export default function RoomDetailContent({
   propertyTimezone = "UTC",
   propertyCurrency = "USD",
   staySearch,
+  propertyDetails,
 }: {
   room: RoomData;
   reviews: ReviewData[];
@@ -176,6 +177,7 @@ export default function RoomDetailContent({
   propertyTimezone?: string;
   propertyCurrency?: string;
   staySearch?: { checkIn?: string; checkOut?: string; guests?: string };
+  propertyDetails?: { checkInTime?: string; checkOutTime?: string; arrivalInstructions?: string; cancellationPolicy?: string; address?: string; contactPhone?: string };
 }) {
   const discountPercent = Math.min(100, Math.max(0, Number(room.discount || 0)));
   const discountedPrice = room.price * (1 - discountPercent / 100);
@@ -263,7 +265,7 @@ export default function RoomDetailContent({
   }, [lightboxOpen, galleryImages.length]);
 
   return (
-    <div className="page-shell still-room-detail min-h-screen pb-10 md:pb-16 overflow-x-clip" data-sola-screen="room-detail">
+    <div className="page-shell still-room-detail min-h-screen pb-10 md:pb-16" data-sola-screen="room-detail">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 space-y-12 md:space-y-16 w-full">
         <header className="still-room-detail-heading page-top">
           <div>
@@ -299,7 +301,7 @@ export default function RoomDetailContent({
                     src={galleryImages[selectedImage]}
                     alt={room.name}
                     fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-contain object-center transition-opacity duration-300"
                     priority
                     quality={90}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 50vw"
@@ -539,6 +541,33 @@ export default function RoomDetailContent({
             </div>
           </div>
         </motion.div>
+
+        {/* ───── ARRIVAL + PROPERTY INFORMATION ───── */}
+        <section className="still-room-detail-stay-info" aria-labelledby="stay-info-heading">
+          <div className="still-room-detail-stay-info-heading">
+            <p className="eyebrow">PLAN YOUR ARRIVAL</p>
+            <h2 id="stay-info-heading">The details of your stay.</h2>
+            <p>Know what to expect before you send your reservation request.</p>
+          </div>
+          <div className="still-room-detail-stay-info-grid">
+            <article className="still-room-detail-stay-info-card">
+              <Clock3 size={19} aria-hidden="true" />
+              <div><h3>Arrival & departure</h3><p>Check-in from <strong>{propertyDetails?.checkInTime || "15:00"}</strong></p><p>Check-out by <strong>{propertyDetails?.checkOutTime || "11:00"}</strong></p></div>
+            </article>
+            {propertyDetails?.cancellationPolicy && <article className="still-room-detail-stay-info-card">
+              <Shield size={19} aria-hidden="true" />
+              <div><h3>Cancellation</h3><p>{propertyDetails.cancellationPolicy}</p></div>
+            </article>}
+            {propertyDetails?.arrivalInstructions && <article className="still-room-detail-stay-info-card">
+              <Info size={19} aria-hidden="true" />
+              <div><h3>Before you arrive</h3><p>{propertyDetails.arrivalInstructions}</p></div>
+            </article>}
+            {propertyDetails?.address && <article className="still-room-detail-stay-info-card">
+              <MapPin size={19} aria-hidden="true" />
+              <div><h3>Property location</h3><p>{propertyDetails.address}</p>{propertyDetails.contactPhone && <a href={"tel:" + propertyDetails.contactPhone.replace(/[^+\d]/g, "")}><Phone size={13} aria-hidden="true" /> {propertyDetails.contactPhone}</a>}</div>
+            </article>}
+          </div>
+        </section>
 
         {/* ───── REVIEWS ───── */}
         <motion.div
