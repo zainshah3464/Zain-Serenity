@@ -126,18 +126,7 @@ class ViewerCanvasBoundary extends Component<
   static getDerivedStateFromError() { return { hasError: true }; }
   componentDidCatch() { this.props.onError(); }
   render() {
-    if (this.state.hasError) {
-      return (
-        <div className="still-room-3d-fallback absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_50%_35%,#f7f1e6_0%,#d8cbbb_100%)] px-6 text-center text-[#26342b]" role="img" aria-label="Room preview illustration">
-          <div className="flex h-36 w-56 items-end justify-center rounded-t-[5rem] border-8 border-[#b9a68d] bg-[#e9e0d2] shadow-xl">
-            <div className="mb-2 h-14 w-36 rounded-t-2xl bg-[#66745f] shadow-[0_8px_0_#8a745c]" />
-          </div>
-          <p className="text-sm font-semibold tracking-wide">A calm room, ready to welcome you</p>
-          <p className="max-w-sm text-xs text-[#526052]">The interactive preview is unavailable in this browser. Your room details and photography are still available.</p>
-        </div>
-      );
-    }
-    return this.props.children;
+    return this.state.hasError ? null : this.props.children;
   }
 }
 
@@ -155,6 +144,15 @@ export default function Room3DViewer() {
 
   return (
     <div className="still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group" data-preview-state={previewState}>
+      {previewState !== "ready" && (
+        <div className="still-room-3d-fallback pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_50%_35%,#f7f1e6_0%,#d8cbbb_100%)] px-6 text-center text-[#26342b]" role="img" aria-label="Room preview illustration">
+          <div className="flex h-36 w-56 items-end justify-center rounded-t-[5rem] border-8 border-[#b9a68d] bg-[#e9e0d2] shadow-xl">
+            <div className="mb-2 h-14 w-36 rounded-t-2xl bg-[#66745f] shadow-[0_8px_0_#8a745c]" />
+          </div>
+          <p className="text-sm font-semibold tracking-wide">A calm room, ready to welcome you</p>
+          <p className="max-w-sm text-xs text-[#526052]">The interactive preview is unavailable in this browser. Your room details and photography are still available.</p>
+        </div>
+      )}
       <ViewerCanvasBoundary onError={handleError}>
       <Canvas camera={{ position: [4.8, 3.4, 6.2], fov: 42 }} dpr={[1, 1.5]} shadows gl={{ antialias: true, alpha: true }} style={{ background: "transparent" }}>
         <ambientLight intensity={0.8} />
