@@ -152,11 +152,13 @@ test("check-in requires a ready room and checkout automatically creates a turnov
 test("guest can save and revoke optional analytics consent without a reload", async ({ page }) => {
   await page.goto("/cookie-preferences");
   const analytics = page.getByRole("checkbox", { name: /optional analytics/i });
-  await analytics.check();
+  await page.getByText("Optional analytics", { exact: true }).click();
+  await expect(analytics).toBeChecked();
   await page.getByRole("button", { name: /save preferences/i }).click();
   await expect(page.getByRole("status")).toContainText("Your preference has been saved");
   await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=accepted");
-  await analytics.uncheck();
+  await page.getByText("Optional analytics", { exact: true }).click();
+  await expect(analytics).not.toBeChecked();
   await page.getByRole("button", { name: /save preferences/i }).click();
   await expect(page.getByRole("status")).toContainText("Your preference has been saved");
   await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=rejected");
