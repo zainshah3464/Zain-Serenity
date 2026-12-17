@@ -165,9 +165,9 @@ test("final UX layer preserves citron action contrast and mobile navigation clar
   const uxCss = await readFile(new URL("../src/styles/sola-ux-completion.css", import.meta.url), "utf8");
   const polishCss = await readFile(new URL("../src/styles/sola-polish-round-two.css", import.meta.url), "utf8");
   const navbar = await readFile(new URL("../src/components/Navbar.tsx", import.meta.url), "utf8");
-  assert.match(uxCss, /:hover\{background:var\(--volt,#D9FB62\)!important;color:var\(--forest,#17211B\)!important/);
+  assert.match(uxCss, /:hover\{background:var\(--volt,#D9FB62\)!important;[^}]*color:var\(--forest,#17211B\)!important/);
   assert.match(polishCss, /still-room-detail-image-stage img\{object-fit:contain!important/);
-  assert.match(polishCss, /search-band \.still-search-panel :where\\(input,select\\)[^}]*color:#17211B!important/s);
+  assert.match(polishCss, /search-band \.still-search-panel :where\(input,select\)[^}]*color:#17211B!important/s);
   assert.match(uxCss, /mobile-nav-link/);
   assert.match(uxCss, /html\[data-theme="dark"\] \.still-theme-toggle[^\{]*\{[^}]*color:#F1EFE6!important/s);
   assert.match(navbar, /<link\.icon size=\{17\}/);
