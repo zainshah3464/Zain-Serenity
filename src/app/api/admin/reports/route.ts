@@ -26,6 +26,10 @@ export async function GET(request: Request) {
     bookingStatuses.forEach((item) => rows.push(["bookings", String(item._id), String(item.count), "", ""]));
     revenue.forEach((item) => rows.push(["revenue", "confirmed_revenue", String(item.bookings), String(item.total), String(item._id || "")]));
     payments.forEach((item) => rows.push(["payments", String(item._id), String(item.count), String(item.paid), ""]));
+    rows.push(["traffic", "page_views", String(data.traffic.pageViews), "", ""]);
+    rows.push(["traffic", "sessions", String(data.traffic.sessions), "", ""]);
+    rows.push(["traffic", "unique_visitors", String(data.traffic.visitors), "", ""]);
+    rows.push(["enquiries", "new_enquiries", String(data.newEnquiries), "", ""]);
     const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="zain-serenity-report.csv"', "Cache-Control": "no-store" } });
   }
