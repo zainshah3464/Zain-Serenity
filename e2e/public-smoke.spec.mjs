@@ -550,3 +550,16 @@ test("room concept viewer loads its local 3D model", async ({ page }) => {
   await expect(viewer).toHaveAttribute("data-preview-state", "ready", { timeout: 30_000 });
   await expect(viewer.locator("canvas")).toBeVisible();
 });
+
+
+test("active desktop navigation remains legible against both header surfaces", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    await page.goto("/rooms");
+    const activeLink = page.locator('.site-nav a[aria-current="page"]');
+    await expect(activeLink).toBeVisible();
+    const color = await activeLink.evaluate((node) => getComputedStyle(node).color);
+    expect(color).toBe(theme === "dark" ? "rgb(217, 251, 98)" : "rgb(23, 33, 27)");
+  }
+});
