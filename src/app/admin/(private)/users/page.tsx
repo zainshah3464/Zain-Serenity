@@ -146,45 +146,65 @@ export default function AdminUsers() {
     });
   }, [users, search, roleFilter, verifiedFilter]);
 
-  // Role toggle
+  // Role changes are reflected only after the server confirms the update.
   const toggleRole = async (id: string, newRole: string) => {
-    await fetch(`/api/admin/users/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role: newRole }),
-    });
-    setUsers((prev) =>
-      prev.map((u) => (u._id === id ? { ...u, role: newRole === "admin" ? "admin" : "customer" } : u))
-    );
+    try {
+      const response = await fetch(`/api/admin/users/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: newRole }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Unable to update this account role.");
+      setError("");
+      setUsers((prev) =>
+        prev.map((u) => (u._id === id ? { ...u, role: newRole === "admin" ? "admin" : "customer" } : u))
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to update this account role.");
+    }
   };
 
-  // Verify toggle
+  // Verification changes are reflected only after the server confirms the update.
   const toggleVerify = async (id: string, verified: boolean) => {
-    await fetch(`/api/admin/users/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isVerified: !verified }),
-    });
-    setUsers((prev) =>
-      prev.map((u) =>
-        u._id === id ? { ...u, isVerified: !verified } : u
-      )
-    );
+    try {
+      const response = await fetch(`/api/admin/users/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isVerified: !verified }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Unable to update account verification.");
+      setError("");
+      setUsers((prev) =>
+        prev.map((u) => u._id === id ? { ...u, isVerified: !verified } : u)
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to update account verification.");
+    }
   };
 
-  // Delete user (after modal confirmation)
+  // Delete user only after the server confirms the destructive operation.
   const handleDelete = async () => {
     if (!deleteModal) return;
     if (confirmEmail !== deleteModal.user.email) {
-      alert("Emails do not match.");
+      setError("The confirmation email does not match this account.");
       return;
     }
     setDeleteLoading(true);
-    await fetch(`/api/admin/users/${deleteModal.user._id}`, { method: "DELETE" });
-    setUsers((prev) => prev.filter((u) => u._id !== deleteModal.user._id));
-    setDeleteModal(null);
-    setConfirmEmail("");
-    setDeleteLoading(false);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/users/${deleteModal.user._id}`, { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Unable to delete this account.");
+      setUsers((prev) => prev.filter((u) => u._id !== deleteModal.user._id));
+      setDeleteModal(null);
+      setConfirmEmail("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to delete this account.");
+    } finally {
+      setDeleteLoading(false);
+    }
   };
 
   const isFiltersActive =
