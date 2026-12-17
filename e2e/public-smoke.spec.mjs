@@ -147,9 +147,24 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
           if (item.screen === "room-detail") {
             await expect(page.locator(".still-room-3d-viewer").first()).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
           }
+          if (item.screen === "room-detail") {
+            // Chromium's full-page compositor can stall on a live WebGL canvas.
+            // Keep the route's layout in the review artifact while replacing only
+            // the GPU surface with a lightweight static preview for this screenshot.
+            await page.addStyleTag({ content: `
+              .still-room-3d-viewer canvas { visibility: hidden !important; }
+              .still-room-3d-viewer::after {
+                content: "Interactive room preview";
+                position: absolute; inset: 0; display: grid; place-items: center;
+                color: #26342b; font: 600 14px/1.5 system-ui, sans-serif;
+                background: radial-gradient(ellipse at 50% 35%, #f7f1e6 0%, #d8cbbb 100%);
+                pointer-events: none;
+              }
+            ` });
+          }
           await page.screenshot({
             path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
-            fullPage: true,
+            fullPage: item.screen !== "room-detail",
             animations: "disabled",
             caret: "hide",
           });
