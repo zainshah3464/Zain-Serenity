@@ -580,6 +580,7 @@ test("active desktop navigation remains legible against both header surfaces", a
 
 
 test("room detail photography stays fully framed and the mobile heading never overlaps it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/rooms/650000000000000000000005");
