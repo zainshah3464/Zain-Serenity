@@ -5,14 +5,14 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
-import { Menu, X, LogOut, CalendarDays, Shield } from "lucide-react";
+import { Menu, X, LogOut, CalendarDays, Shield, BedDouble, BookOpen, Images, Mail, UserRound, UserPlus } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 
 const links = [
-  { href: "/rooms", label: "STAYS" },
-  { href: "/about", label: "OUR STORY" },
-  { href: "/gallery", label: "GALLERY" },
-  { href: "/contact", label: "CONTACT" },
+  { href: "/rooms", label: "STAYS", icon: BedDouble },
+  { href: "/about", label: "OUR STORY", icon: BookOpen },
+  { href: "/gallery", label: "GALLERY", icon: Images },
+  { href: "/contact", label: "CONTACT", icon: Mail },
 ];
 
 export default function Navbar() {
@@ -107,21 +107,22 @@ export default function Navbar() {
       {menuOpen && (
         <nav className="mobile-nav-panel" aria-label="Mobile navigation">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}>
-              {link.label}
+            <Link key={link.href} href={link.href} className="mobile-nav-link" aria-current={pathname === link.href ? "page" : undefined}>
+              <link.icon size={17} aria-hidden="true" />
+              <span>{link.label}</span>
             </Link>
           ))}
-          <Link href="/rooms" className="mobile-book-link">FIND A ROOM ↗</Link>
+          <Link href="/rooms" className="mobile-book-link"><BedDouble size={17} aria-hidden="true" /> FIND A ROOM <span aria-hidden="true">↗</span></Link>
           {session?.user ? (
             <>
-              <Link href="/my-bookings">MY BOOKINGS</Link>
-              {session.user.role === "admin" && <Link href="/admin">ADMIN PANEL</Link>}
-              <button type="button" onClick={() => signOut({ callbackUrl: "/" })}>SIGN OUT</button>
+              <Link href="/my-bookings" className="mobile-nav-link"><CalendarDays size={17} aria-hidden="true" /><span>MY BOOKINGS</span></Link>
+              {session.user.role === "admin" && <Link href="/admin" className="mobile-nav-link"><Shield size={17} aria-hidden="true" /><span>ADMIN PANEL</span></Link>}
+              <button type="button" className="mobile-nav-link" onClick={() => signOut({ callbackUrl: "/" })}><LogOut size={17} aria-hidden="true" /><span>SIGN OUT</span></button>
             </>
           ) : (
             <>
-              <Link href="/login">SIGN IN</Link>
-              <Link href="/register">CREATE ACCOUNT</Link>
+              <Link href="/login" className="mobile-nav-link"><UserRound size={17} aria-hidden="true" /><span>SIGN IN</span></Link>
+              <Link href="/register" className="mobile-nav-link"><UserPlus size={17} aria-hidden="true" /><span>CREATE ACCOUNT</span></Link>
             </>
           )}
         </nav>
