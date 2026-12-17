@@ -55,7 +55,8 @@ export default function Navbar() {
       <div className="header-inner">
         <Link href="/" className="brand" aria-label="Zain's Serenity home">
           <span className="brand-symbol">
-            <Image src="/brand/favicon-dark.svg" alt="" width={48} height={48} priority unoptimized />
+            <Image src="/brand/favicon-light.svg" alt="" width={48} height={48} priority unoptimized className="brand-mark-light" />
+            <Image src="/brand/favicon-dark.svg" alt="" width={48} height={48} priority unoptimized className="brand-mark-dark" />
           </span>
           <span className="brand-word">
             <strong>Zain&apos;s Serenity</strong>
