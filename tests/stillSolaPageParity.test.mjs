@@ -169,6 +169,7 @@ test("final UX layer preserves citron action contrast and mobile navigation clar
   assert.match(polishCss, /still-room-detail-image-stage img\{object-fit:contain!important/);
   assert.ok(polishCss.includes("background:#FBFAF5!important;color:#17211B!important;"), "Secondary search fields need a light surface and dark text in both themes");
   assert.match(uxCss, /mobile-nav-link/);
+  assert.ok(uxCss.includes("admin-reference-page .admin-route :where(.btn--volt"), "Admin citron actions must preserve dark text on hover");
   assert.match(uxCss, /html\[data-theme="dark"\] \.still-theme-toggle[^\{]*\{[^}]*color:#F1EFE6!important/s);
   assert.match(navbar, /<link\.icon size=\{17\}/);
 });
