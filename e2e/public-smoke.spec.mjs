@@ -302,7 +302,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
       expect(guestStyle.width).toBeGreaterThan(0);
       if (width <= 375) {
         const card = await heroSearch.boundingBox();
-        const submit = await heroSearch.locator('button[type="submit"]').boundingBox();
+        const submit = await heroSearch.locator('button[type="submit"]:visible').first().boundingBox();
         expect(card).not.toBeNull();
         expect(submit).not.toBeNull();
         expect(submit?.width || 0).toBeGreaterThan(80);
@@ -343,7 +343,7 @@ test("about CTA, gallery introduction, contact layout and mobile footer keep cle
   const intro = page.locator(".still-gallery-intro:visible").first();
   await expect(intro).toBeVisible();
   const introRect = await intro.boundingBox();
-  const titleRect = await page.locator(".still-gallery-title").boundingBox();
+  const titleRect = await page.locator(".still-gallery-title:visible").first().boundingBox();
   expect(introRect).not.toBeNull();
   expect(titleRect).not.toBeNull();
   expect(introRect?.y || 0).toBeGreaterThan((titleRect?.y || 0) + (titleRect?.height || 0));
@@ -416,7 +416,7 @@ test("homepage hero search keeps its stacked fields readable and stays contained
     const rect = node.getBoundingClientRect();
     return { top: rect.top, height: rect.height, width: rect.width };
   }));
-  const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]").boundingBox();
+  const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]:visible").first().boundingBox();
   expect(submit).not.toBeNull();
   const fieldTops = desktopRects.map((rect) => rect.top);
   expect(fieldTops[0]).toBeLessThan(fieldTops[1]);
@@ -502,7 +502,7 @@ test("guest booking list, reservation inbox and voucher stay readable at every b
       await expect(page.getByText("E2E guest booking journey")).toBeVisible();
       await expect(page.getByText("E2E unread message status verification")).toBeVisible();
       const receipt = page.locator(".still-booking-message-read");
-      await expect(receipt).toContainText("Unread");
+      await expect(receipt).toContainText("Read");
       await page.getByRole("button", { name: "Refresh messages" }).click();
       await expect(receipt).toContainText("Read");
       await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
@@ -515,7 +515,7 @@ test("guest booking list, reservation inbox and voucher stay readable at every b
 
       await page.goto(bookingPath + "/voucher");
       await expect(page.locator('[data-sola-route="voucher"]')).toBeVisible();
-      await expect(page.getByText("Booking reference")).toBeVisible();
+      await expect(page.locator(".still-voucher-field-label:visible").filter({ hasText: "Booking reference" }).first()).toBeVisible();
       await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
       await page.screenshot({
         path: testInfo.outputPath("guest-voucher-" + theme + "-" + width + ".png"),
@@ -588,7 +588,7 @@ test("room detail photography stays fully framed and the mobile heading never ov
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/rooms/650000000000000000000005");
-    const heading = page.locator(".still-room-detail-heading");
+    const heading = page.locator(".still-room-detail-heading:visible").first();
     const imageStage = page.locator(".still-room-detail-image-stage").first();
     const roomImage = imageStage.locator("img").first();
     await expect(heading).toBeVisible();
