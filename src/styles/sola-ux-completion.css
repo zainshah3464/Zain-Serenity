@@ -560,3 +560,9 @@ html[data-theme="dark"] .site-header .brand-symbol .brand-mark-dark {display:blo
 }
 html[data-theme="dark"] .site-header .site-nav a[aria-current="page"] {color:var(--volt,#D9FB62)!important}
 html[data-theme="dark"] .site-header .site-nav a[aria-current="page"]::after {background:var(--volt,#D9FB62)}
+
+
+/* Administrative citron actions keep the same ink-on-citron contract on hover. */
+.admin-reference-page .admin-route :where(.btn--volt,button[class*="bg-yellow"],a[class*="bg-yellow"],button[class*="bg-amber"],a[class*="bg-amber"]):hover {
+  background:var(--volt,#D9FB62)!important;color:var(--forest,#17211B)!important;border-color:var(--volt,#D9FB62)!important;
+}
