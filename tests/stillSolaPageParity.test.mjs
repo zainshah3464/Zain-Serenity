@@ -151,6 +151,7 @@ test("responsive overflow is not hidden by global horizontal clipping", async ()
   const roomDetail = await readFile(new URL("../src/components/RoomDetailContent.tsx", import.meta.url), "utf8");
   const routeCss = await readFile(new URL("../src/styles/sola-route-parity.css", import.meta.url), "utf8");
   const polishCss = await readFile(new URL("../src/styles/sola-polish-round-two.css", import.meta.url), "utf8");
+  assert.doesNotMatch(polishCss, /\\\\n/, "CSS must not contain escaped newline text");
   assert.doesNotMatch(roomDetail, /className="page-shell still-room-detail[^"]*overflow-x-(?:hidden|clip)/);
   assert.doesNotMatch(routeCss, /\.still-room-detail\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
   assert.doesNotMatch(polishCss, /\.still-room-detail\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
