@@ -16,7 +16,19 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
       else setError(data.error || "Unable to load conversation.");
     } catch { setError("Unable to load conversation."); }
   }, [bookingId]);
-  useEffect(() => { const task = window.setTimeout(() => void refresh(), 0); return () => window.clearTimeout(task); }, [refresh]);
+  useEffect(() => {
+    const task = window.setTimeout(() => void refresh(), 0);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 15_000);
+    const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(task);
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [refresh]);
   async function send(event: FormEvent) {
     event.preventDefault();
     if (!draft.trim() || busy) return;
