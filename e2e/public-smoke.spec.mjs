@@ -319,6 +319,15 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
       const secondary = page.locator("#stay-search-secondary .still-search-panel");
       await expect(secondary).toBeVisible();
       await expect.poll(async () => secondary.evaluate((node) => node.getBoundingClientRect().width)).toBeGreaterThan(250);
+      const secondaryCheckIn = secondary.locator('input[name="checkIn"]');
+      await expect(secondaryCheckIn).toBeVisible();
+      const dateStyle = await secondaryCheckIn.evaluate((node) => ({ background: getComputedStyle(node).backgroundColor, color: getComputedStyle(node).color }));
+      expect(dateStyle).toEqual({ background: "rgb(251, 250, 245)", color: "rgb(23, 33, 27)" });
+      const secondaryAction = secondary.locator('button[type="submit"]');
+      const actionStyle = await secondaryAction.evaluate((node) => ({ background: getComputedStyle(node).backgroundColor, color: getComputedStyle(node).color }));
+      expect(actionStyle).toEqual({ background: "rgb(23, 33, 27)", color: "rgb(241, 239, 230)" });
+      const secondaryHeading = page.locator("#stay-search-secondary .search-band-heading strong");
+      await expect(secondaryHeading).toHaveCSS("color", "rgb(23, 33, 27)");
       await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
     }
   }
