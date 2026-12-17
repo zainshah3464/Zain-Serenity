@@ -526,3 +526,10 @@ test("mobile navigation icons and brand marks stay legible in both themes", asyn
   await expect(mobileNav.locator(".mobile-nav-link svg")).toHaveCount(6);
   await expect(mobileNav.getByRole("link", { name: /find a room/i })).toBeVisible();
 });
+
+
+test("unknown public paths show the branded not-found recovery", async ({ page }) => {
+  await page.goto("/asd");
+  await expect(page.getByRole("heading", { name: "This page took a different turn." })).toBeVisible();
+  await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
+});
