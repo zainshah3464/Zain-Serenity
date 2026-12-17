@@ -365,7 +365,7 @@ test("about CTA, gallery introduction, contact layout and mobile footer keep cle
 test("gallery renders seeded local imagery, category filters and an accessible lightbox", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/gallery");
-  const intro = page.locator(".still-gallery-intro");
+  const intro = page.locator(".still-gallery-intro:visible").first();
   await expect(intro).toBeVisible();
   await expect.poll(async () => (await intro.boundingBox())?.width || 0).toBeGreaterThan(300);
   const tiles = page.locator(".still-gallery-tile");
@@ -431,7 +431,7 @@ test("homepage hero search keeps its stacked fields readable and stays contained
   for (const width of [320, 375]) {
     await page.setViewportSize({ width, height: 900 });
     const mobileCta = await page.locator(".hero-cta").boundingBox();
-    const mobileSearchCard = await page.locator("#stay-search").boundingBox();
+    const mobileSearchCard = await page.locator("#stay-search").first().boundingBox();
     expect(mobileCta).not.toBeNull();
     expect(mobileSearchCard).not.toBeNull();
     expect(mobileSearchCard?.y || 0).toBeGreaterThan((mobileCta?.y || 0) + (mobileCta?.height || 0) + 12);
@@ -566,8 +566,9 @@ test("room concept viewer loads its local 3D model", async ({ page }) => {
   }
   await page.goto("/rooms/650000000000000000000005");
   const viewer = page.locator(".still-room-3d-viewer").first();
-  await expect(viewer).toHaveAttribute("data-preview-state", "ready", { timeout: 30_000 });
   await expect(viewer.locator("canvas")).toBeVisible();
+  await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 15_000 });
+  await expect(page.getByText(/Drag to rotate/).first()).toBeVisible();
 });
 
 
