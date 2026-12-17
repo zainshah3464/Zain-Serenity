@@ -33,7 +33,8 @@ export async function GET(request: Request) {
   const verified = searchParams.get("verified");
   if (verified === "true" || verified === "false") filter.isVerified = verified === "true";
   await dbConnect();
-  const [users, total] = await Promise.all([
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const [users, total, admins, customers, verified, unverified, newThisMonth] = await Promise.all([
     User.find(filter)
       .select("_id name email role isVerified lastLogin createdAt updatedAt")
       .sort({ createdAt: -1 })
@@ -41,8 +42,13 @@ export async function GET(request: Request) {
       .limit(limit)
       .lean(),
     User.countDocuments(filter),
+    User.countDocuments({ role: "admin" }),
+    User.countDocuments({ role: "customer" }),
+    User.countDocuments({ isVerified: true }),
+    User.countDocuments({ isVerified: false }),
+    User.countDocuments({ createdAt: { $gte: monthStart } }),
   ]);
-  return NextResponse.json({ users, pagination: { page, limit, total, pages: Math.ceil(total / limit) } }, {
+  return NextResponse.json({ users, pagination: { page, limit, total, pages: Math.ceil(total / limit) }, stats: { admins, customers, verified, unverified, newThisMonth } }, {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
