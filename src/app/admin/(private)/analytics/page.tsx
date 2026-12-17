@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import Link from "next/link";
 import { Activity, Eye, Users, MousePointerClick, RefreshCw } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -98,13 +99,13 @@ export default function AnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data.daily}>
                 <defs><linearGradient id="pageViews" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#D9FB62" stopOpacity={.28}/><stop offset="95%" stopColor="#D9FB62" stopOpacity={0}/></linearGradient></defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false}/>
-                <XAxis dataKey="date" tick={{fontSize:11}}/><YAxis allowDecimals={false} tick={{fontSize:11}}/><Tooltip/>
-                <Area type="monotone" dataKey="pageViews" stroke="#17211B" fill="url(#pageViews)"/>
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false}/>
+                <XAxis dataKey="date" tick={{fontSize:11,fill:"var(--sub)"}}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:"var(--sub)"}}/><Tooltip contentStyle={{background:"var(--panel)",border:"1px solid var(--border)",borderRadius:12,color:"var(--text)"}} labelStyle={{color:"var(--text)"}}/>
+                <Area type="monotone" dataKey="pageViews" stroke="var(--text)" fill="url(#pageViews)"/>
                 <Area type="monotone" dataKey="sessions" stroke="#E47A5F" fill="transparent"/>
               </AreaChart>
             </ResponsiveContainer>
-          ) : <p className="pt-20 text-center text-sm text-slate-500">No analytics data yet. Accept optional analytics in the public cookie preferences and browse the site.</p>}
+          ) : <p className="pt-20 text-center text-sm text-slate-500">No analytics data yet. First-party measurement records public visits only after a visitor opts in. Enable analytics consent in cookie preferences, then browse the public site to create real events. <Link href="/cookie-preferences" className="font-semibold underline underline-offset-4">Open cookie preferences</Link>.</p>}
         </div>
       </div>
       <div className="admin-grid grid gap-4 xl:grid-cols-2">
