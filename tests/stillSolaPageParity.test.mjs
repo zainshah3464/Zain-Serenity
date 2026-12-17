@@ -159,3 +159,42 @@ test("hero and secondary availability search layouts remain separately scoped", 
   assert.doesNotMatch(uxCss, /^\.still-search-panel\s*\{\s*display\s*:\s*grid!important;\s*grid-template-columns:/m);
   assert.match(routeCss, /\.sola-homepage \.hero-search \.still-search-panel\s*\{[^}]*grid-template-columns:1fr/s);
 });
+
+
+test("final UX layer preserves citron action contrast and mobile navigation clarity", async () => {
+  const uxCss = await readFile(new URL("../src/styles/sola-ux-completion.css", import.meta.url), "utf8");
+  const polishCss = await readFile(new URL("../src/styles/sola-polish-round-two.css", import.meta.url), "utf8");
+  const navbar = await readFile(new URL("../src/components/Navbar.tsx", import.meta.url), "utf8");
+  assert.match(uxCss, /:hover\{background:var\(--volt,#D9FB62\)!important;color:var\(--forest,#17211B\)!important/);
+  assert.match(polishCss, /still-room-detail-image-stage img\{object-fit:contain!important/);
+  assert.match(uxCss, /mobile-nav-link/);
+  assert.match(uxCss, /html\[data-theme="dark"\] \.still-theme-toggle[^\{]*\{[^}]*color:#F1EFE6!important/s);
+  assert.match(navbar, /<link\.icon size=\{17\}/);
+});
+
+test("booking conversations expose persisted read receipts and refresh while visible", async () => {
+  const route = await readFile(new URL("../src/app/api/bookings/[id]/messages/route.ts", import.meta.url), "utf8");
+  const component = await readFile(new URL("../src/components/BookingMessages.tsx", import.meta.url), "utf8");
+  assert.ok(route.indexOf("const messages = await BookingMessage.find") < route.indexOf("await BookingMessage.updateMany"), "Unread state is returned before marking the inbox read");
+  assert.match(route, /select\("_id senderRole message createdAt readAt"\)/);
+  assert.match(component, /item\.readAt \? "Read" : "Unread"/);
+  assert.match(component, /window\.setInterval\(\(\) =>/);
+});
+
+test("analytics renewals are counted and reports export their traffic and enquiry totals", async () => {
+  const analytics = await readFile(new URL("../src/components/Analytics.tsx", import.meta.url), "utf8");
+  const reports = await readFile(new URL("../src/app/api/admin/reports/route.ts", import.meta.url), "utf8");
+  assert.match(analytics, /getItem\(SESSION_STARTED_KEY\) !== sessionId/);
+  assert.match(reports, /\["traffic", "page_views"/);
+  assert.match(reports, /\["traffic", "unique_visitors"/);
+  assert.match(reports, /\["enquiries", "new_enquiries"/);
+});
+
+test("room detail uses real property arrival policies and contact details", async () => {
+  const route = await readFile(new URL("../src/app/rooms/[id]/page.tsx", import.meta.url), "utf8");
+  const component = await readFile(new URL("../src/components/RoomDetailContent.tsx", import.meta.url), "utf8");
+  assert.match(route, /checkInTime checkOutTime arrivalInstructions cancellationPolicy address contactPhone/);
+  assert.match(component, /The details of your stay\./);
+  assert.match(component, /propertyDetails\.cancellationPolicy/);
+  assert.match(component, /propertyDetails\.arrivalInstructions/);
+});
