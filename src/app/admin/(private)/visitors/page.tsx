@@ -57,7 +57,7 @@ export default function VisitorsPage() {
 
   return (
     <div className="admin-route admin-content-flow space-y-6" data-sola-screen="admin-visitors">
-      {error && <p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800">{error} <button type="button" onClick={() => void load()} className="ml-2 font-semibold underline">Retry</button></p>}
+      {error && <section role="alert" aria-live="assertive" className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900"><h2 className="font-semibold">Visitor sessions unavailable</h2><p className="mt-1">{error}</p><button type="button" onClick={() => void load()} className="mt-2 font-semibold underline underline-offset-4">Retry</button></section>}
       <header className="admin-header flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--accent)]">Session explorer / first-party insights</p>
