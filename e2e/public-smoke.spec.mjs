@@ -302,7 +302,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
       expect(guestStyle.width).toBeGreaterThan(0);
       if (width <= 375) {
         const card = await heroSearch.boundingBox();
-        const submit = await page.locator("#stay-search button[type=submit]").boundingBox();
+        const submit = await heroSearch.locator('button[type="submit"]').boundingBox();
         expect(card).not.toBeNull();
         expect(submit).not.toBeNull();
         expect(submit?.width || 0).toBeGreaterThan(80);
