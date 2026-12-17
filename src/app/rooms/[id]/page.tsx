@@ -96,9 +96,9 @@ export default async function RoomDetailPage({
   };
   const room = await getRoom(id);
   if (!room) notFound();
-  const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone currency").lean();
+  const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone currency checkInTime checkOutTime arrivalInstructions cancellationPolicy address contactPhone").lean();
   const propertyTimezone = propertySettings?.timezone || "Indian/Mauritius";
   const propertyCurrency = propertySettings?.currency || "USD";
   const [reviews, upcomingBookings] = await Promise.all([getReviews(id), getUpcomingBookings(id, propertyTimezone)]);
-  return <RoomDetailContent room={room} reviews={reviews} upcomingBookings={upcomingBookings} propertyTimezone={propertyTimezone} propertyCurrency={propertyCurrency} staySearch={staySearch} />;
+  return <RoomDetailContent room={room} reviews={reviews} upcomingBookings={upcomingBookings} propertyTimezone={propertyTimezone} propertyCurrency={propertyCurrency} staySearch={staySearch} propertyDetails={{ checkInTime: propertySettings?.checkInTime || "15:00", checkOutTime: propertySettings?.checkOutTime || "11:00", arrivalInstructions: propertySettings?.arrivalInstructions || "", cancellationPolicy: propertySettings?.cancellationPolicy || "", address: propertySettings?.address || "", contactPhone: propertySettings?.contactPhone || "" }} />;
 }
