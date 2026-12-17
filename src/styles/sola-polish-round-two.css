@@ -233,3 +233,29 @@ html[data-theme=dark] .still-room-detail .still-room-3d-viewer{background:radial
  .sola-homepage .search-band .still-search-panel .still-search-guests,
  .sola-homepage .search-band .still-search-panel button[type=submit]{grid-column:1/-1!important}
 }
+
+
+/* The secondary booking search stays a high-contrast citron surface in both themes. */
+.sola-homepage .search-band{background:#D9FB62!important;color:#17211B!important}
+.sola-homepage .search-band .search-band-heading :where(.eyebrow,strong){color:#17211B!important}
+.sola-homepage .search-band .still-search-panel label{color:#344338!important}
+.sola-homepage .search-band .still-search-panel :where(input,select){
+  background:#FBFAF5!important;color:#17211B!important;border-color:#A8B2A4!important;color-scheme:light!important;
+}
+.sola-homepage .search-band .still-search-panel :where(input,select)::placeholder{color:#58635A!important;opacity:1}
+.sola-homepage .search-band .still-search-panel select option{background:#FBFAF5!important;color:#17211B!important}
+.sola-homepage .search-band .still-search-panel svg{color:#58635A!important}
+.sola-homepage .search-band .still-search-panel button[type=submit]{
+  background:#17211B!important;color:#F1EFE6!important;border-color:#17211B!important;
+}
+.sola-homepage .search-band .still-search-panel button[type=submit]:hover{
+  background:#17211B!important;color:#D9FB62!important;border-color:#17211B!important;
+}
+@media(max-width:360px){
+  .sola-homepage .hero-search .still-search-panel{grid-template-columns:minmax(0,1fr)!important}
+  .sola-homepage .hero-search .still-search-panel .still-search-checkin,
+  .sola-homepage .hero-search .still-search-panel .still-search-checkout,
+  .sola-homepage .hero-search .still-search-panel .still-search-guests,
+  .sola-homepage .hero-search .still-search-panel button[type=submit]{grid-column:1!important}
+  .sola-homepage .hero-search{bottom:48px!important}
+}
