@@ -150,8 +150,8 @@ test("responsive overflow is not hidden by global horizontal clipping", async ()
   const adminLayout = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
   const roomDetail = await readFile(new URL("../src/components/RoomDetailContent.tsx", import.meta.url), "utf8");
   const roomViewer = await readFile(new URL("../src/components/Room3DViewer.tsx", import.meta.url), "utf8");
-  assert.match(roomViewer, /useGLTF\\.setDecoderPath\\("\/draco\/"\)/);
-  assert.doesNotMatch(roomViewer, /Environment\\s+preset=/, "3D room lighting must not depend on an external HDRI preset");
+  assert.match(roomViewer, /useGLTF\.setDecoderPath\("\/draco\/"\)/);
+  assert.doesNotMatch(roomViewer, /Environment\s+preset=/, "3D room lighting must not depend on an external HDRI preset");
   const routeCss = await readFile(new URL("../src/styles/sola-route-parity.css", import.meta.url), "utf8");
   const polishCss = await readFile(new URL("../src/styles/sola-polish-round-two.css", import.meta.url), "utf8");
   assert.doesNotMatch(polishCss, /\\n/, "CSS must not contain escaped newline text");
