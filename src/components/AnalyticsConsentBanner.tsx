@@ -13,7 +13,8 @@ export default function AnalyticsConsentBanner() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    setVisible(!currentConsent());
+    const task = window.setTimeout(() => setVisible(!currentConsent()), 0);
+    return () => window.clearTimeout(task);
   }, []);
 
   function choose(accepted: boolean) {
