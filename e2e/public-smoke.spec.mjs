@@ -163,6 +163,16 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
   }
 });
 
+
+test("analytics consent banner records an explicit visitor choice", async ({ page }) => {
+  await page.goto("/");
+  const banner = page.getByTestId("analytics-consent-banner");
+  await expect(banner).toBeVisible();
+  await banner.getByRole("button", { name: /accept analytics/i }).click();
+  await expect(banner).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=accepted");
+});
+
 test("theme selection persists across navigation and switches the shared palette", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
