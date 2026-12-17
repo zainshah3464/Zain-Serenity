@@ -152,7 +152,7 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
             // Keep the route's layout in the review artifact while replacing only
             // the GPU surface with a lightweight static preview for this screenshot.
             await page.addStyleTag({ content: `
-              .still-room-3d-viewer canvas { visibility: hidden !important; }
+              .still-room-3d-viewer canvas { display: none !important; }
               .still-room-3d-viewer::after {
                 content: "Interactive room preview";
                 position: absolute; inset: 0; display: grid; place-items: center;
