@@ -15,9 +15,9 @@
 .sola-homepage .search-band .still-search-panel{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:end;gap:clamp(10px,1.5vw,20px)!important;width:100%}
 .sola-homepage .search-band .still-search-field,.sola-homepage .search-band .still-search-guests{display:grid;align-content:end;min-width:0;gap:7px}
 .sola-homepage .search-band .still-search-panel :where(input,select){width:100%;min-width:0;min-height:48px!important;padding:10px 12px!important;border:1px solid var(--border,#D9DED3)!important;border-radius:11px!important;background:var(--panel,#FBFAF5)!important;color:var(--text,#17211B)!important;color-scheme:light;font-size:13px!important}
-html[data-theme=dark] .sola-homepage .search-band .still-search-panel :where(input,select){background:#17221B!important;color:#F1EFE6!important;border-color:#465449!important;color-scheme:dark}
+html[data-theme=dark] .sola-homepage .search-band .still-search-panel :where(input,select){background:#FBFAF5!important;color:#17211B!important;border-color:#A8B2A4!important;color-scheme:light!important}
 .sola-homepage .search-band .still-search-panel select option{background:#FBFAF5;color:#17211B}
-html[data-theme=dark] .sola-homepage .search-band .still-search-panel select option{background:#17221B;color:#F1EFE6}
+html[data-theme=dark] .sola-homepage .search-band .still-search-panel select option{background:#FBFAF5!important;color:#17211B!important}
 .sola-homepage .search-band .still-search-panel button[type=submit]{min-height:48px!important;width:100%;white-space:normal;padding:10px 14px!important;border-radius:11px!important}
 .sola-homepage .search-band .still-search-panel .still-search-error{grid-column:1/-1;margin:0;color:var(--coral,#E47A5F);font-size:12px}
 /* Dynamic featured-room cards must follow the selected theme rather than retaining a dark card skin in light mode. */
