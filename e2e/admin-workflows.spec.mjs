@@ -483,7 +483,8 @@ test("guest voucher keeps its booking facts readable and hides navigation contro
 test("consented guest visits populate admin analytics and report exports", async ({ page }) => {
   await page.goto("/cookie-preferences");
   const analyticsConsent = page.getByRole("checkbox", { name: /optional analytics/i });
-  await analyticsConsent.check();
+  await page.getByText("Optional analytics", { exact: true }).click();
+  await expect(analyticsConsent).toBeChecked();
   const consentEvent = page.waitForResponse((response) => response.url().includes("/api/analytics/events") && response.request().method() === "POST");
   await page.getByRole("button", { name: /save preferences/i }).click();
   expect((await consentEvent).ok()).toBeTruthy();
