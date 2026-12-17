@@ -577,3 +577,26 @@ test("active desktop navigation remains legible against both header surfaces", a
     expect(color).toBe(theme === "dark" ? "rgb(217, 251, 98)" : "rgb(23, 33, 27)");
   }
 });
+
+
+test("room detail photography stays fully framed and the mobile heading never overlaps it", async ({ page }) => {
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/rooms/650000000000000000000005");
+    const heading = page.locator(".still-room-detail-heading");
+    const imageStage = page.locator(".still-room-detail-image-stage").first();
+    const roomImage = imageStage.locator("img").first();
+    await expect(heading).toBeVisible();
+    await expect(imageStage).toBeVisible();
+    await expect(roomImage).toBeVisible();
+    await expect.poll(() => roomImage.evaluate((node) => getComputedStyle(node).objectFit)).toBe("contain");
+    if (width <= 375) {
+      const headingRect = await heading.boundingBox();
+      const imageRect = await imageStage.boundingBox();
+      expect(headingRect).not.toBeNull();
+      expect(imageRect).not.toBeNull();
+      expect(imageRect?.y || 0).toBeGreaterThanOrEqual((headingRect?.y || 0) + (headingRect?.height || 0) + 12);
+    }
+    await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+  }
+});
