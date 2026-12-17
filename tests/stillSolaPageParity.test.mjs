@@ -187,7 +187,7 @@ test("final UX layer preserves citron action contrast and mobile navigation clar
 test("booking conversations expose persisted read receipts and refresh while visible", async () => {
   const route = await readFile(new URL("../src/app/api/bookings/[id]/messages/route.ts", import.meta.url), "utf8");
   const component = await readFile(new URL("../src/components/BookingMessages.tsx", import.meta.url), "utf8");
-  assert.ok(route.indexOf("const messages = await BookingMessage.find") < route.indexOf("await BookingMessage.updateMany"), "Unread state is returned before marking the inbox read");
+  assert.ok(route.indexOf("await BookingMessage.updateMany") < route.indexOf("const messages = await BookingMessage.find"), "Read receipts must be persisted before the inbox response is fetched");
   assert.match(route, /select\("_id senderRole message createdAt readAt"\)/);
   assert.match(component, /item\.readAt \? "Read" : "Unread"/);
   assert.match(component, /window\.setInterval\(\(\) =>/);
