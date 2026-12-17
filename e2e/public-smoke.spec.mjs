@@ -522,7 +522,7 @@ test("mobile navigation icons and brand marks stay legible in both themes", asyn
   await page.getByRole("button", { name: "Open menu" }).click();
   const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
   await expect(mobileNav).toBeVisible();
-  await expect(mobileNav.locator(".mobile-nav-link")).toHaveCount(4);
-  await expect(mobileNav.locator(".mobile-nav-link svg")).toHaveCount(4);
+  await expect(mobileNav.locator(".mobile-nav-link")).toHaveCount(6);
+  await expect(mobileNav.locator(".mobile-nav-link svg")).toHaveCount(6);
   await expect(mobileNav.getByRole("link", { name: /find a room/i })).toBeVisible();
 });
