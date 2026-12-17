@@ -31,9 +31,9 @@ html[data-theme=dark] .sola-homepage .still-featured-rooms .room-card :where(p,s
 html[data-theme=dark] .sola-homepage .still-featured-rooms .room-card :where(.room-foot,.room-price){border-color:#344338!important}
 /* SOLA citron buttons always use Forest Ink text, including links that inherited utility text-white. */
 .still-public-main :where(.still-about-primary-link,.still-about-cta-button,.still-gallery-empty-link,.btn--volt,.still-room-detail-book-cta){background:#D9FB62!important;background-image:none!important;color:#17211B!important;border:1px solid #D9FB62!important;text-shadow:none!important;font-weight:750}
-.still-public-main :where(.still-about-primary-link,.still-about-cta-button,.still-gallery-empty-link,.btn--volt,.still-room-detail-book-cta):hover{background:#17211B!important;color:#F1EFE6!important;border-color:#17211B!important}
+.still-public-main :where(.still-about-primary-link,.still-about-cta-button,.still-gallery-empty-link,.btn--volt,.still-room-detail-book-cta):hover{background:#D9FB62!important;color:#17211B!important;border-color:#D9FB62!important;filter:brightness(.96)}
 .still-public-main :where(a,button)[class*="bg-yellow"],.still-public-main :where(a,button)[class*="bg-amber"]{color:#17211B!important}
-.still-public-main :where(a,button)[class*="bg-yellow"]:hover,.still-public-main :where(a,button)[class*="bg-amber"]:hover{color:#F1EFE6!important}
+.still-public-main :where(a,button)[class*="bg-yellow"]:hover,.still-public-main :where(a,button)[class*="bg-amber"]:hover{color:#17211B!important}
 /* Footer columns and legal/credit line stay inside the viewport on narrow screens. */
 .still-footer{overflow:clip!important}
 .still-footer .footer-grid{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr))!important;gap:clamp(18px,2.5vw,38px)!important}
@@ -55,7 +55,7 @@ html[data-theme=dark] .sola-homepage .still-featured-rooms .room-card :where(.ro
 .still-room-detail .still-room-detail-heading p:last-child{max-width:720px;line-height:1.8;color:var(--sub,#58635A)}
 .still-room-detail .still-room-detail-layout{align-items:start}
 .still-room-detail .still-room-detail-gallery{display:grid;gap:18px}
-.still-room-detail .still-room-detail-image-stage{min-height:clamp(280px,42vw,650px)!important;max-height:680px;aspect-ratio:1.48;height:auto!important;border-radius:22px!important;background:var(--panel-2)!important}
+.still-room-detail .still-room-detail-image-stage{min-height:clamp(280px,38vw,560px)!important;max-height:600px;aspect-ratio:1.48;height:auto!important;border-radius:22px!important;background:var(--panel-2)!important}\n.still-room-detail .still-room-detail-image-stage img{object-fit:contain!important;object-position:center!important}\n.still-room-detail .still-room-detail-image-stage>div{min-width:0;min-height:0}
 .still-room-detail .still-room-detail-thumbnail{border:2px solid transparent;opacity:.78}
 .still-room-detail .still-room-detail-thumbnail[aria-pressed=true]{border-color:var(--coral,#E47A5F);opacity:1}
 .still-room-detail .still-room-detail-description,.still-room-detail .still-room-detail-panel,.still-room-detail .still-room-detail-reviews{background:var(--panel,#FBFAF5)!important;color:var(--text,#17211B)!important;border:1px solid var(--border,#D9DED3)!important;border-radius:20px!important;padding:clamp(18px,2.2vw,30px)!important;box-shadow:0 12px 32px rgba(23,33,27,.05)}
@@ -77,7 +77,7 @@ html[data-theme=dark] .still-room-detail .still-room-3d-viewer{background:radial
 /* Gallery header copy must occupy its own line and never collide with the image count. */
 .still-gallery-page .still-gallery-page-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:clamp(16px,3vw,38px)!important}
 .still-gallery-page .still-gallery-page-top>div{min-width:0;max-width:900px}
-.still-gallery-page .still-gallery-intro{display:block!important;max-width:680px;margin-top:18px!important;font-size:clamp(13px,.95vw,16px)!important;line-height:1.85!important;white-space:normal!important;overflow-wrap:normal!important}
+.still-gallery-page .still-gallery-intro{display:block!important;position:relative!important;clear:both;max-width:680px;margin:18px 0 0!important;font-size:clamp(13px,.95vw,16px)!important;line-height:1.85!important;white-space:normal!important;overflow-wrap:normal!important}
 .still-gallery-page .still-gallery-count{align-self:end;max-width:240px;line-height:1.6;text-align:right}
 .still-gallery-page .gallery-bento{align-items:stretch}
 .still-gallery-page .still-gallery-tile{min-height:190px;border-radius:15px!important}
@@ -85,7 +85,7 @@ html[data-theme=dark] .still-room-detail .still-room-3d-viewer{background:radial
 .still-gallery-page .still-gallery-lightbox-frame{border:1px solid rgba(255,255,255,.2);border-radius:18px;background:#101711}
 .still-gallery-page .still-gallery-lightbox-frame img{max-height:84vh;object-fit:contain}
 /* Contact is a balanced two-column editorial page with clear form hierarchy. */
-.contact-page{padding-block:clamp(34px,5vw,82px)!important;background:var(--bg)!important;color:var(--text)!important}
+.contact-page{padding-block:clamp(64px,7vw,104px) clamp(34px,5vw,82px)!important;background:var(--bg)!important;color:var(--text)!important}
 .contact-page-inner{max-width:1500px!important;margin-inline:auto!important;display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;gap:clamp(18px,2.6vw,40px)!important}
 .contact-page .still-contact-page-heading{grid-column:1/-1;max-width:960px;margin-bottom:clamp(4px,1.5vw,18px)}
 .contact-page .still-contact-page-heading>p:last-child{max-width:760px;line-height:1.85}
