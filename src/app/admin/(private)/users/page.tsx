@@ -18,6 +18,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+interface UserStats { admins: number; customers: number; verified: number; unverified: number; newThisMonth: number; }
+
 interface UserType {
   _id: string;
   name: string;
@@ -65,6 +67,7 @@ export default function AdminUsers() {
   const [usersPage, setUsersPage] = useState(1);
   const [usersPages, setUsersPages] = useState(1);
   const [usersTotal, setUsersTotal] = useState(0);
+  const [serverStats, setServerStats] = useState<UserStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -97,6 +100,7 @@ export default function AdminUsers() {
       hasFetchedUsers.current = true;
       setUsersPages(data.pagination?.pages || 1);
       setUsersTotal(data.pagination?.total || 0);
+      setServerStats(data.stats && typeof data.stats === "object" ? data.stats as UserStats : null);
       setLoading(false);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Unable to load guest accounts.";
@@ -115,22 +119,18 @@ export default function AdminUsers() {
 
   useEffect(() => { const task = window.setTimeout(() => setUsersPage(1), 0); return () => window.clearTimeout(task); }, [search, roleFilter, verifiedFilter]);
 
-  // Stats computed from users
+  // Account totals come from database-wide counts, not just the visible page.
   const stats = useMemo(() => {
     const total = usersTotal;
-    const admins = users.filter((u) => u.role === "admin").length;
-    const customers = users.filter((u) => u.role === "customer").length;
-    const verified = users.filter((u) => u.isVerified).length;
-    const unverified = users.filter((u) => !u.isVerified).length;
-
+    const admins = serverStats?.admins ?? users.filter((u) => u.role === "admin").length;
+    const customers = serverStats?.customers ?? users.filter((u) => u.role === "customer").length;
+    const verified = serverStats?.verified ?? users.filter((u) => u.isVerified).length;
+    const unverified = serverStats?.unverified ?? users.filter((u) => !u.isVerified).length;
     const now = new Date();
     const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const newThisMonth = users.filter(
-      (u) => new Date(u.createdAt) >= thisMonthStart
-    ).length;
-
+    const newThisMonth = serverStats?.newThisMonth ?? users.filter((u) => new Date(u.createdAt) >= thisMonthStart).length;
     return { total, admins, customers, verified, unverified, newThisMonth };
-  }, [users, usersTotal]);
+  }, [users, usersTotal, serverStats]);
 
   // Filtered users
   const filteredUsers = useMemo(() => {
