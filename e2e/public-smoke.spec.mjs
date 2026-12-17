@@ -505,3 +505,24 @@ test("guest booking list, reservation inbox and voucher stay readable at every b
     }
   }
 });
+
+
+test("mobile navigation icons and brand marks stay legible in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  await page.goto("/rooms");
+  const lightMark = page.locator(".brand-mark-light").first();
+  const darkMark = page.locator(".brand-mark-dark").first();
+  await expect(lightMark).toBeVisible();
+  await expect(darkMark).toBeHidden();
+  await page.locator("[data-theme-toggle]").first().click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(lightMark).toBeHidden();
+  await expect(darkMark).toBeVisible();
+
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(mobileNav).toBeVisible();
+  await expect(mobileNav.locator(".mobile-nav-link")).toHaveCount(4);
+  await expect(mobileNav.locator(".mobile-nav-link svg")).toHaveCount(4);
+  await expect(mobileNav.getByRole("link", { name: /find a room/i })).toBeVisible();
+});
