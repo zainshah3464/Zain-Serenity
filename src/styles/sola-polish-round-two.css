@@ -85,7 +85,7 @@ html[data-theme=dark] .still-room-detail .still-room-3d-viewer{background:radial
 .still-gallery-page .still-gallery-lightbox-frame{border:1px solid rgba(255,255,255,.2);border-radius:18px;background:#101711}
 .still-gallery-page .still-gallery-lightbox-frame img{max-height:84vh;object-fit:contain}
 /* Contact is a balanced two-column editorial page with clear form hierarchy. */
-.contact-page{padding-block:clamp(64px,7vw,104px) clamp(34px,5vw,82px)!important;background:var(--bg)!important;color:var(--text)!important}
+.contact-page{padding-block:calc(var(--header,86px) + clamp(28px,4vw,48px)) clamp(34px,5vw,82px)!important;background:var(--bg)!important;color:var(--text)!important}
 .contact-page-inner{max-width:1500px!important;margin-inline:auto!important;display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;gap:clamp(18px,2.6vw,40px)!important}
 .contact-page .still-contact-page-heading{grid-column:1/-1;max-width:960px;margin-bottom:clamp(4px,1.5vw,18px)}
 .contact-page .still-contact-page-heading>p:last-child{max-width:760px;line-height:1.85}
