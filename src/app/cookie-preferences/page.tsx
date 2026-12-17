@@ -9,8 +9,11 @@ export default function CookiePreferencesPage() {
   const [consentReady, setConsentReady] = useState(false);
 
   useEffect(() => {
-    setAnalytics(document.cookie.split("; ").some((item) => item === "analytics_consent=accepted"));
-    setConsentReady(true);
+    const task = window.setTimeout(() => {
+      setAnalytics(document.cookie.split("; ").some((item) => item === "analytics_consent=accepted"));
+      setConsentReady(true);
+    }, 0);
+    return () => window.clearTimeout(task);
   }, []);
 
   function save() {
