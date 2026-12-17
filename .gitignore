@@ -20,6 +20,9 @@
 # production
 /build
 
+# generated local WebGL decoders (copied from the installed three package)
+/public/draco/
+
 # misc
 .DS_Store
 *.pem
