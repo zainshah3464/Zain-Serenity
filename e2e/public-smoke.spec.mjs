@@ -559,6 +559,10 @@ test("unknown public paths show the branded not-found recovery", async ({ page }
 test("room concept viewer loads its local 3D model", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const asset of ["/models/bedroom.glb", "/draco/draco_wasm_wrapper.js", "/draco/draco_decoder.wasm"]) {
+    const response = await page.request.get(asset);
+    expect(response.ok(), asset + " must be served locally").toBeTruthy();
+  }
   await page.goto("/rooms/650000000000000000000005");
   const viewer = page.locator(".still-room-3d-viewer").first();
   await expect(viewer).toHaveAttribute("data-preview-state", "ready", { timeout: 30_000 });
