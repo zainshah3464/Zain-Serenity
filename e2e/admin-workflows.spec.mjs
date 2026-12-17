@@ -151,13 +151,14 @@ test("check-in requires a ready room and checkout automatically creates a turnov
 
 test("guest can save and revoke optional analytics consent without a reload", async ({ page }) => {
   await page.goto("/cookie-preferences");
+  await expect(page.locator('[data-consent-ready="true"]')).toBeVisible();
   const analytics = page.getByRole("checkbox", { name: /optional analytics/i });
-  await page.getByText("Optional analytics", { exact: true }).click();
+  await analytics.check();
   await expect(analytics).toBeChecked();
   await page.getByRole("button", { name: /save preferences/i }).click();
   await expect(page.getByRole("status")).toContainText("Your preference has been saved");
   await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=accepted");
-  await page.getByText("Optional analytics", { exact: true }).click();
+  await analytics.uncheck();
   await expect(analytics).not.toBeChecked();
   await page.getByRole("button", { name: /save preferences/i }).click();
   await expect(page.getByRole("status")).toContainText("Your preference has been saved");
@@ -484,8 +485,9 @@ test("guest voucher keeps its booking facts readable and hides navigation contro
 
 test("consented guest visits populate admin analytics and report exports", async ({ page }) => {
   await page.goto("/cookie-preferences");
+  await expect(page.locator('[data-consent-ready="true"]')).toBeVisible();
   const analyticsConsent = page.getByRole("checkbox", { name: /optional analytics/i });
-  await page.getByText("Optional analytics", { exact: true }).click();
+  await analyticsConsent.check();
   await expect(analyticsConsent).toBeChecked();
   const consentEvent = page.waitForResponse((response) => response.url().includes("/api/analytics/events") && response.request().method() === "POST");
   await page.getByRole("button", { name: /save preferences/i }).click();
