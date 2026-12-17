@@ -551,3 +551,12 @@ html[data-theme="dark"] .still-booking-message-read.is-unread {color:#F19A80}
 .site-header .brand-symbol .brand-mark-dark {display:none}
 html[data-theme="dark"] .site-header .brand-symbol .brand-mark-light {display:none}
 html[data-theme="dark"] .site-header .brand-symbol .brand-mark-dark {display:block}
+
+
+/* Active navigation must contrast with the paper header; citron is reserved for dark surfaces. */
+.site-header .site-nav a[aria-current="page"] {color:var(--forest,#17211B)!important;opacity:1}
+.site-header .site-nav a[aria-current="page"]::after {
+  content:"";display:block;height:2px;margin-top:6px;border-radius:2px;background:var(--coral,#E47A5F);
+}
+html[data-theme="dark"] .site-header .site-nav a[aria-current="page"] {color:var(--volt,#D9FB62)!important}
+html[data-theme="dark"] .site-header .site-nav a[aria-current="page"]::after {background:var(--volt,#D9FB62)}
