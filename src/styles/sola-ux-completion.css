@@ -527,3 +527,6 @@ html[data-theme="dark"] .still-booking-message-read {color:#D9FB62}
 @media(max-width:480px) {
   .still-booking-message {max-width:96%}
 }
+
+.still-booking-message-read.is-unread {color:var(--coral,#E47A5F);font-weight:850}
+html[data-theme="dark"] .still-booking-message-read.is-unread {color:#F19A80}
