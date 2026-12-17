@@ -301,7 +301,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
       expect(guestStyle.height).toBeGreaterThanOrEqual(38);
       expect(guestStyle.width).toBeGreaterThan(0);
       if (width <= 375) {
-        const card = await page.locator("#stay-search").boundingBox();
+        const card = await heroSearch.boundingBox();
         const submit = await page.locator("#stay-search button[type=submit]").boundingBox();
         expect(card).not.toBeNull();
         expect(submit).not.toBeNull();
@@ -316,7 +316,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
         }));
         expect(cardStyle.background).toBe(theme === "dark" ? "rgb(23, 34, 27)" : "rgb(251, 250, 245)");
       }
-      const secondary = page.locator("#stay-search-secondary .still-search-panel");
+      const secondary = page.locator("#stay-search-secondary:visible .still-search-panel").first();
       await expect(secondary).toBeVisible();
       await expect.poll(async () => secondary.evaluate((node) => node.getBoundingClientRect().width)).toBeGreaterThan(250);
       const secondaryCheckIn = secondary.getByLabel("Check-in date");
@@ -326,7 +326,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
       const secondaryAction = secondary.locator('button[type="submit"]');
       const actionStyle = await secondaryAction.evaluate((node) => ({ background: getComputedStyle(node).backgroundColor, color: getComputedStyle(node).color }));
       expect(actionStyle).toEqual({ background: "rgb(23, 33, 27)", color: "rgb(241, 239, 230)" });
-      const secondaryHeading = page.locator("#stay-search-secondary .search-band-heading strong");
+      const secondaryHeading = page.locator("#stay-search-secondary:visible .search-band-heading strong:visible").first();
       await expect(secondaryHeading).toHaveCSS("color", "rgb(23, 33, 27)");
       await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
     }
@@ -340,7 +340,7 @@ test("about CTA, gallery introduction, contact layout and mobile footer keep cle
   await expect(aboutCta).toBeVisible();
   await expect.poll(() => aboutCta.evaluate((node) => getComputedStyle(node).color)).toBe("rgb(23, 33, 27)");
   await page.goto("/gallery");
-  const intro = page.locator(".still-gallery-intro");
+  const intro = page.locator(".still-gallery-intro:visible").first();
   await expect(intro).toBeVisible();
   const introRect = await intro.boundingBox();
   const titleRect = await page.locator(".still-gallery-title").boundingBox();
@@ -476,8 +476,8 @@ test("unknown public routes such as /asd render the designed 404 at every respon
 test("guest booking list, reservation inbox and voucher stay readable at every breakpoint", async ({ page }, testInfo) => {
   test.setTimeout(600_000);
   await page.goto("/login");
-  await page.locator('input[type="email"]').fill(process.env.E2E_GUEST_EMAIL);
-  await page.locator('input[type="password"]').fill(process.env.E2E_GUEST_PASSWORD);
+  await page.locator('main form input[type="email"]').fill(process.env.E2E_GUEST_EMAIL);
+  await page.locator('main form input[type="password"]').fill(process.env.E2E_GUEST_PASSWORD);
   await page.getByRole("button", { name: /^sign in$/i }).click();
   await expect(page).toHaveURL(/\/$/);
 
