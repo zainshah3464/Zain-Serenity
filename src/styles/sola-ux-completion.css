@@ -566,3 +566,19 @@ html[data-theme="dark"] .site-header .site-nav a[aria-current="page"]::after {ba
 .admin-reference-page .admin-route :where(.btn--volt,button[class*="bg-yellow"],a[class*="bg-yellow"],button[class*="bg-amber"],a[class*="bg-amber"]):hover {
   background:var(--volt,#D9FB62)!important;color:var(--forest,#17211B)!important;border-color:var(--volt,#D9FB62)!important;
 }
+
+
+/* Explicit privacy choice: consent is never assumed, and the prompt stays out of admin routes. */
+.still-consent-banner{position:fixed;z-index:120;left:16px;bottom:16px;width:min(560px,calc(100vw - 32px));display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:18px 20px;border:1px solid var(--border,#D9DED3);border-radius:18px;background:var(--panel,#FBFAF5);color:var(--text,#17211B);box-shadow:0 18px 54px rgba(0,0,0,.2);backdrop-filter:blur(18px)}
+.still-consent-copy{min-width:0;max-width:330px}.still-consent-kicker{margin:0 0 7px;color:var(--sub,#58635A);font-size:9px;font-weight:800;letter-spacing:.17em}.still-consent-copy>p:not(.still-consent-kicker){margin:0;color:var(--text,#17211B);font-size:12px;line-height:1.65}.still-consent-link{display:inline-block;margin-top:8px;color:var(--sub,#58635A);font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.still-consent-actions{display:grid;gap:7px;flex:0 0 auto}.still-consent-accept,.still-consent-reject{min-height:38px;padding:8px 13px;border-radius:10px;font-size:11px;font-weight:750;white-space:nowrap}.still-consent-accept{background:#D9FB62;color:#17211B;border:1px solid #D9FB62}.still-consent-reject{background:transparent;color:var(--text,#17211B);border:1px solid var(--border,#D9DED3)}
+html[data-theme=dark] .still-consent-banner{background:#1B2820;border-color:#3A4A3E;color:#F1EFE6}
+@media(max-width:560px){.still-consent-banner{left:10px;bottom:10px;width:calc(100vw - 20px);display:grid;gap:12px;padding:15px}.still-consent-copy{max-width:none}.still-consent-actions{grid-template-columns:1fr 1fr}.still-consent-accept,.still-consent-reject{white-space:normal;padding-inline:8px}}
+/* Data workspace surfaces share the same live theme tokens as the admin shell. */
+[data-sola-screen="admin-visitors"] .table-wrap,[data-sola-screen="admin-reports"] .admin-panel,[data-sola-screen="admin-reports"] .rounded-2xl{background:var(--panel,#FBFAF5)!important;border-color:var(--border,#D9DED3)!important;color:var(--text,#17211B)!important}
+[data-sola-screen="admin-visitors"] .bg-white,[data-sola-screen="admin-reports"] .bg-white{background:var(--panel,#FBFAF5)!important}
+[data-sola-screen="admin-visitors"] .bg-slate-50,[data-sola-screen="admin-reports"] .bg-slate-50{background:var(--panel-2,#E8E7DC)!important}
+[data-sola-screen="admin-visitors"] :where(th,td,p,h1,h2,span,b),[data-sola-screen="admin-reports"] :where(th,td,p,h1,h2,span,b){color:var(--text,#17211B)}
+[data-sola-screen="admin-visitors"] .text-slate-500,[data-sola-screen="admin-reports"] .text-slate-500{color:var(--sub,#58635A)!important}
+[data-sola-screen="admin-visitors"] .border-slate-100,[data-sola-screen="admin-reports"] .border-slate-100{border-color:var(--border,#D9DED3)!important}
+[data-sola-screen="admin-visitors"] .border-cyan-100,[data-sola-screen="admin-reports"] .border-cyan-100{border-color:var(--border,#D9DED3)!important}
