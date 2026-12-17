@@ -476,6 +476,13 @@ test("guest booking list, reservation inbox and voucher stay readable at every b
       await expect(page.locator('[data-sola-route="my-bookings"]')).toBeVisible();
       const bookingCard = page.locator(".still-booking-list-card").filter({ hasText: "E2E guest booking journey" });
       await expect(bookingCard).toBeVisible();
+      await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: testInfo.outputPath("guest-bookings-" + theme + "-" + width + ".png"),
+        fullPage: true,
+        animations: "disabled",
+        caret: "hide",
+      });
       await bookingCard.getByRole("link", { name: "Booking details" }).click();
       await expect(page.locator('[data-sola-route="guest-booking-detail"]')).toBeVisible();
       await expect(page.getByText("E2E guest booking journey")).toBeVisible();
