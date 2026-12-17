@@ -26,15 +26,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { session, booking } = await authorizedBooking(id);
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!booking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
+  await BookingMessage.updateMany(
+    { bookingId: id, senderRole: session.user.role === "admin" ? "customer" : "admin", readAt: { $exists: false } },
+    { $set: { readAt: new Date() } },
+  );
   const messages = await BookingMessage.find({ bookingId: id })
     .select("_id senderRole message createdAt readAt")
     .sort({ createdAt: 1 })
     .limit(250)
     .lean();
-  await BookingMessage.updateMany(
-    { bookingId: id, senderRole: session.user.role === "admin" ? "customer" : "admin", readAt: { $exists: false } },
-    { $set: { readAt: new Date() } },
-  );
   return NextResponse.json({ messages }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
