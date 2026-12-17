@@ -55,7 +55,9 @@ html[data-theme=dark] .sola-homepage .still-featured-rooms .room-card :where(.ro
 .still-room-detail .still-room-detail-heading p:last-child{max-width:720px;line-height:1.8;color:var(--sub,#58635A)}
 .still-room-detail .still-room-detail-layout{align-items:start}
 .still-room-detail .still-room-detail-gallery{display:grid;gap:18px}
-.still-room-detail .still-room-detail-image-stage{min-height:clamp(280px,38vw,560px)!important;max-height:600px;aspect-ratio:1.48;height:auto!important;border-radius:22px!important;background:var(--panel-2)!important}\n.still-room-detail .still-room-detail-image-stage img{object-fit:contain!important;object-position:center!important}\n.still-room-detail .still-room-detail-image-stage>div{min-width:0;min-height:0}
+.still-room-detail .still-room-detail-image-stage{min-height:clamp(280px,38vw,560px)!important;max-height:600px;aspect-ratio:1.48;height:auto!important;border-radius:22px!important;background:var(--panel-2)!important}
+.still-room-detail .still-room-detail-image-stage img{object-fit:contain!important;object-position:center!important}
+.still-room-detail .still-room-detail-image-stage>div{min-width:0;min-height:0}
 .still-room-detail .still-room-detail-thumbnail{border:2px solid transparent;opacity:.78}
 .still-room-detail .still-room-detail-thumbnail[aria-pressed=true]{border-color:var(--coral,#E47A5F);opacity:1}
 .still-room-detail .still-room-detail-description,.still-room-detail .still-room-detail-panel,.still-room-detail .still-room-detail-reviews{background:var(--panel,#FBFAF5)!important;color:var(--text,#17211B)!important;border:1px solid var(--border,#D9DED3)!important;border-radius:20px!important;padding:clamp(18px,2.2vw,30px)!important;box-shadow:0 12px 32px rgba(23,33,27,.05)}
