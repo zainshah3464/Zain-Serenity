@@ -18,6 +18,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+interface UserStats { admins: number; customers: number; verified: number; unverified: number; newThisMonth: number; }
+
 interface UserType {
   _id: string;
   name: string;
@@ -65,6 +67,7 @@ export default function AdminUsers() {
   const [usersPage, setUsersPage] = useState(1);
   const [usersPages, setUsersPages] = useState(1);
   const [usersTotal, setUsersTotal] = useState(0);
+  const [serverStats, setServerStats] = useState<UserStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -97,6 +100,7 @@ export default function AdminUsers() {
       hasFetchedUsers.current = true;
       setUsersPages(data.pagination?.pages || 1);
       setUsersTotal(data.pagination?.total || 0);
+      setServerStats(data.stats && typeof data.stats === "object" ? data.stats as UserStats : null);
       setLoading(false);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Unable to load guest accounts.";
@@ -115,22 +119,18 @@ export default function AdminUsers() {
 
   useEffect(() => { const task = window.setTimeout(() => setUsersPage(1), 0); return () => window.clearTimeout(task); }, [search, roleFilter, verifiedFilter]);
 
-  // Stats computed from users
+  // Account totals come from database-wide counts, not just the visible page.
   const stats = useMemo(() => {
     const total = usersTotal;
-    const admins = users.filter((u) => u.role === "admin").length;
-    const customers = users.filter((u) => u.role === "customer").length;
-    const verified = users.filter((u) => u.isVerified).length;
-    const unverified = users.filter((u) => !u.isVerified).length;
-
+    const admins = serverStats?.admins ?? users.filter((u) => u.role === "admin").length;
+    const customers = serverStats?.customers ?? users.filter((u) => u.role === "customer").length;
+    const verified = serverStats?.verified ?? users.filter((u) => u.isVerified).length;
+    const unverified = serverStats?.unverified ?? users.filter((u) => !u.isVerified).length;
     const now = new Date();
     const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const newThisMonth = users.filter(
-      (u) => new Date(u.createdAt) >= thisMonthStart
-    ).length;
-
+    const newThisMonth = serverStats?.newThisMonth ?? users.filter((u) => new Date(u.createdAt) >= thisMonthStart).length;
     return { total, admins, customers, verified, unverified, newThisMonth };
-  }, [users, usersTotal]);
+  }, [users, usersTotal, serverStats]);
 
   // Filtered users
   const filteredUsers = useMemo(() => {
@@ -146,45 +146,65 @@ export default function AdminUsers() {
     });
   }, [users, search, roleFilter, verifiedFilter]);
 
-  // Role toggle
+  // Role changes are reflected only after the server confirms the update.
   const toggleRole = async (id: string, newRole: string) => {
-    await fetch(`/api/admin/users/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role: newRole }),
-    });
-    setUsers((prev) =>
-      prev.map((u) => (u._id === id ? { ...u, role: newRole === "admin" ? "admin" : "customer" } : u))
-    );
+    try {
+      const response = await fetch(`/api/admin/users/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: newRole }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Unable to update this account role.");
+      setError("");
+      setUsers((prev) =>
+        prev.map((u) => (u._id === id ? { ...u, role: newRole === "admin" ? "admin" : "customer" } : u))
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to update this account role.");
+    }
   };
 
-  // Verify toggle
+  // Verification changes are reflected only after the server confirms the update.
   const toggleVerify = async (id: string, verified: boolean) => {
-    await fetch(`/api/admin/users/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isVerified: !verified }),
-    });
-    setUsers((prev) =>
-      prev.map((u) =>
-        u._id === id ? { ...u, isVerified: !verified } : u
-      )
-    );
+    try {
+      const response = await fetch(`/api/admin/users/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isVerified: !verified }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Unable to update account verification.");
+      setError("");
+      setUsers((prev) =>
+        prev.map((u) => u._id === id ? { ...u, isVerified: !verified } : u)
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to update account verification.");
+    }
   };
 
-  // Delete user (after modal confirmation)
+  // Delete user only after the server confirms the destructive operation.
   const handleDelete = async () => {
     if (!deleteModal) return;
     if (confirmEmail !== deleteModal.user.email) {
-      alert("Emails do not match.");
+      setError("The confirmation email does not match this account.");
       return;
     }
     setDeleteLoading(true);
-    await fetch(`/api/admin/users/${deleteModal.user._id}`, { method: "DELETE" });
-    setUsers((prev) => prev.filter((u) => u._id !== deleteModal.user._id));
-    setDeleteModal(null);
-    setConfirmEmail("");
-    setDeleteLoading(false);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/users/${deleteModal.user._id}`, { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Unable to delete this account.");
+      setUsers((prev) => prev.filter((u) => u._id !== deleteModal.user._id));
+      setDeleteModal(null);
+      setConfirmEmail("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to delete this account.");
+    } finally {
+      setDeleteLoading(false);
+    }
   };
 
   const isFiltersActive =

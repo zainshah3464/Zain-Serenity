@@ -16,7 +16,19 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
       else setError(data.error || "Unable to load conversation.");
     } catch { setError("Unable to load conversation."); }
   }, [bookingId]);
-  useEffect(() => { const task = window.setTimeout(() => void refresh(), 0); return () => window.clearTimeout(task); }, [refresh]);
+  useEffect(() => {
+    const task = window.setTimeout(() => void refresh(), 0);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 15_000);
+    const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(task);
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [refresh]);
   async function send(event: FormEvent) {
     event.preventDefault();
     if (!draft.trim() || busy) return;
@@ -52,7 +64,7 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
             <article key={item._id} className="still-booking-message" data-own={own ? "true" : "false"}>
               <p className="still-booking-message-sender">{item.senderRole === "admin" ? "Property team" : "Guest"}</p>
               <p className="still-booking-message-copy">{item.message}</p>
-              <time className="still-booking-message-time" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time>
+              <div className="still-booking-message-meta"><time className="still-booking-message-time" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time><span className={"still-booking-message-read" + (!own && !item.readAt ? " is-unread" : "")} aria-label={own ? (item.readAt ? "Read by the other participant" : "Sent, not yet read") : (item.readAt ? "Read" : "Unread")}>{own ? (item.readAt ? "Read" : "Sent") : (item.readAt ? "Read" : "Unread")}</span></div>
             </article>
           );
         })}

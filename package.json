@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "create-admin": "node --env-file-if-exists=.env.local scripts/create-admin.mjs",
-    "seed:demo": "node --env-file-if-exists=.env.local scripts/seed-demo.mjs"
+    "seed:demo": "node --env-file-if-exists=.env.local scripts/seed-demo.mjs",
+    "postinstall": "node scripts/copy-draco-decoders.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",

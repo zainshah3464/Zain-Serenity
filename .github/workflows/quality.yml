@@ -7,6 +7,10 @@ on:
     branches: [main, "feat/**"]
   workflow_dispatch:
 
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -38,6 +42,8 @@ jobs:
       E2E_ADMIN_PASSWORD_4: E2E-Admin-Only-Password-2026!
       E2E_ADMIN_EMAIL_5: e2e-admin-5@example.test
       E2E_ADMIN_PASSWORD_5: E2E-Admin-Only-Password-2026!
+      E2E_GUEST_EMAIL: e2e-guest@example.test
+      E2E_GUEST_PASSWORD: E2E-Guest-Only-Password-2026!
     steps:
       - name: Check out source
         uses: actions/checkout@v4

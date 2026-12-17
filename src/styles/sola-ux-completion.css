@@ -9,7 +9,7 @@ img,video,canvas,iframe{max-width:100%}
 .still-public-main,.still-public-main>*,.still-about-content,.still-room-detail,.still-rooms-page,.contact-page,.still-gallery-page,.still-my-bookings-page,.still-interior-main{min-width:0;max-width:100%}
 .still-public-main{width:100%}.still-public-main :where(p,li,small,label,strong,span){overflow-wrap:anywhere}.still-public-main :where(h1,h2,h3,h4){text-wrap:balance}
 :where(.btn--volt,.still-booking-submit,.still-about-primary-link,.still-newsletter-submit,.still-rooms-date-search button[type=submit],.still-search-panel button[type=submit]){background:var(--volt,#D9FB62)!important;background-image:none!important;color:var(--forest,#17211B)!important;border:1px solid var(--volt,#D9FB62)!important;font-weight:700;box-shadow:none}
-:where(.btn--volt,.still-booking-submit,.still-about-primary-link,.still-newsletter-submit,.still-rooms-date-search button[type=submit],.still-search-panel button[type=submit]):hover{background:var(--forest,#17211B)!important;color:var(--paper,#F1EFE6)!important;border-color:var(--forest,#17211B)!important}
+:where(.btn--volt,.still-booking-submit,.still-about-primary-link,.still-newsletter-submit,.still-rooms-date-search button[type=submit],.still-search-panel button[type=submit]):hover{background:var(--volt,#D9FB62)!important;color:var(--forest,#17211B)!important;border-color:var(--volt,#D9FB62)!important;filter:brightness(.96)}
 :where(.still-public-main button,.still-admin-main button,.admin-reference-page button){min-height:40px}:where(.still-public-main input,.still-public-main select,.still-public-main textarea,.still-admin-main input,.still-admin-main select,.still-admin-main textarea){min-width:0;max-width:100%}
 :where(input[type=checkbox],input[type=radio]){width:18px;height:18px;flex:0 0 auto;accent-color:var(--forest,#17211B)}
 /* Touch-friendly date ranges and shared calendar UI. */
@@ -479,3 +479,106 @@ aside[aria-label="Mobile property navigation"][aria-hidden="false"] {
   visibility:visible!important;
   pointer-events:auto!important;
 }
+
+
+/* Mobile navigation and theme control: preserve legibility over both header states. */
+.site-header .mobile-nav-panel .mobile-nav-link {
+  display:flex;align-items:center;gap:13px;min-height:48px;padding:11px 14px;
+  border-bottom:1px solid var(--border, #D9DED3);border-radius:10px;
+  color:var(--text,#17211B);font-size:12px;font-weight:650;letter-spacing:.06em;
+}
+.site-header .mobile-nav-panel .mobile-nav-link svg {
+  flex:0 0 18px;color:var(--coral,#E47A5F);
+}
+.site-header .mobile-nav-panel .mobile-nav-link[aria-current="page"] {
+  background:var(--panel-2,#E8E7DC);color:var(--text,#17211B);
+}
+.site-header .mobile-nav-panel .mobile-book-link {
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:48px;margin:10px 0;padding:12px 16px;border-radius:999px;
+  background:var(--volt,#D9FB62)!important;color:var(--forest,#17211B)!important;
+  font-weight:800;
+}
+html[data-theme="dark"] .site-header .mobile-nav-panel .mobile-nav-link {color:#F1EFE6;border-color:#344338}
+html[data-theme="dark"] .site-header .mobile-nav-panel .mobile-nav-link svg {color:#D9FB62}
+html[data-theme="dark"] .site-header .mobile-nav-panel .mobile-nav-link[aria-current="page"] {background:#223129;color:#F1EFE6}
+html[data-theme="dark"] .still-theme-toggle {background:#223129!important;color:#F1EFE6!important;border-color:#465449!important}
+.site-header .header-actions .still-theme-toggle {min-height:38px;white-space:nowrap}
+@media(max-width:767px) {
+  .site-header .header-actions {gap:7px}
+  .site-header .header-actions .still-theme-toggle {min-height:38px;padding:8px 10px;font-size:9px}
+  .site-header .mobile-nav-panel {padding:12px 16px 18px}
+}
+@media(max-width:380px) {
+  .site-header .header-actions .still-theme-toggle {width:38px;min-width:38px;padding:8px;gap:0}
+  .site-header .header-actions .still-theme-toggle>span:last-child {display:none}
+}
+
+/* Booking conversation: visible chronology and an explicit read receipt on sent messages. */
+.still-booking-messages {min-width:0;color:var(--text,#17211B)}
+.still-booking-messages-feed {display:grid;gap:12px;min-width:0}
+.still-booking-message {min-width:0;max-width:min(88%,680px);overflow-wrap:anywhere}
+.still-booking-message-meta {display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:7px}
+.still-booking-message-time {color:var(--sub,#58635A);font-size:10px;line-height:1.4}
+.still-booking-message-read {color:var(--sub,#58635A);font-size:9px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.still-booking-message[data-own="true"] .still-booking-message-read {color:var(--coral,#E47A5F)}
+html[data-theme="dark"] .still-booking-message-time {color:#B6C0B3}
+html[data-theme="dark"] .still-booking-message-read {color:#D9FB62}
+@media(max-width:480px) {
+  .still-booking-message {max-width:96%}
+}
+
+.still-booking-message-read.is-unread {color:var(--coral,#E47A5F);font-weight:850}
+html[data-theme="dark"] .still-booking-message-read.is-unread {color:#F19A80}
+
+
+/* Room detail guest journey: property-provided arrival facts in a clear, scannable section. */
+.still-room-detail-stay-info {display:grid;gap:22px;min-width:0;padding:clamp(20px,3vw,38px);border:1px solid var(--border);border-radius:22px;background:var(--panel);color:var(--text)}
+.still-room-detail-stay-info-heading {max-width:720px}
+.still-room-detail-stay-info-heading h2 {margin:10px 0;color:var(--text);font:400 clamp(28px,3.4vw,44px)/1.04 var(--display);letter-spacing:-.04em}
+.still-room-detail-stay-info-heading>p:last-child {margin:0;color:var(--sub);font-size:13px;line-height:1.75}
+.still-room-detail-stay-info-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.still-room-detail-stay-info-card {display:flex;align-items:flex-start;gap:13px;min-width:0;padding:17px;border:1px solid var(--border);border-radius:15px;background:var(--panel-2)}
+.still-room-detail-stay-info-card>svg {flex:0 0 19px;margin-top:2px;color:var(--coral)}
+.still-room-detail-stay-info-card h3 {margin:0 0 7px;color:var(--text);font-size:13px;font-weight:750}
+.still-room-detail-stay-info-card p {margin:3px 0;color:var(--sub);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.still-room-detail-stay-info-card p strong {color:var(--text)}
+.still-room-detail-stay-info-card a {display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--text);font-size:11px;font-weight:700}
+@media(max-width:640px){.still-room-detail-stay-info-grid{grid-template-columns:minmax(0,1fr)}}
+
+.site-header .brand-symbol {position:relative;flex:0 0 auto}
+.site-header .brand-symbol .brand-mark-light,.site-header .brand-symbol .brand-mark-dark {display:block;width:100%;height:100%;object-fit:contain}
+.site-header .brand-symbol .brand-mark-dark {display:none}
+html[data-theme="dark"] .site-header .brand-symbol .brand-mark-light {display:none}
+html[data-theme="dark"] .site-header .brand-symbol .brand-mark-dark {display:block}
+
+
+/* Active navigation must contrast with the paper header; citron is reserved for dark surfaces. */
+.site-header .site-nav a[aria-current="page"] {position:relative;color:var(--forest,#17211B)!important;opacity:1}
+.site-header .site-nav a[aria-current="page"]::after {
+  content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;background:var(--coral,#E47A5F);
+}
+html[data-theme="dark"] .site-header .site-nav a[aria-current="page"] {color:var(--volt,#D9FB62)!important}
+html[data-theme="dark"] .site-header .site-nav a[aria-current="page"]::after {background:var(--volt,#D9FB62)}
+
+
+/* Administrative citron actions keep the same ink-on-citron contract on hover. */
+.admin-reference-page .admin-route :where(.btn--volt,button[class*="bg-yellow"],a[class*="bg-yellow"],button[class*="bg-amber"],a[class*="bg-amber"]):hover {
+  background:var(--volt,#D9FB62)!important;color:var(--forest,#17211B)!important;border-color:var(--volt,#D9FB62)!important;
+}
+
+
+/* Explicit privacy choice: consent is never assumed, and the prompt stays out of admin routes. */
+.still-consent-banner{position:fixed;z-index:120;left:16px;bottom:16px;width:min(560px,calc(100vw - 32px));display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:18px 20px;border:1px solid var(--border,#D9DED3);border-radius:18px;background:var(--panel,#FBFAF5);color:var(--text,#17211B);box-shadow:0 18px 54px rgba(0,0,0,.2);backdrop-filter:blur(18px)}
+.still-consent-copy{min-width:0;max-width:330px}.still-consent-kicker{margin:0 0 7px;color:var(--sub,#58635A);font-size:9px;font-weight:800;letter-spacing:.17em}.still-consent-copy>p:not(.still-consent-kicker){margin:0;color:var(--text,#17211B);font-size:12px;line-height:1.65}.still-consent-link{display:inline-block;margin-top:8px;color:var(--sub,#58635A);font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.still-consent-actions{display:grid;gap:7px;flex:0 0 auto}.still-consent-accept,.still-consent-reject{min-height:38px;padding:8px 13px;border-radius:10px;font-size:11px;font-weight:750;white-space:nowrap}.still-consent-accept{background:#D9FB62;color:#17211B;border:1px solid #D9FB62}.still-consent-reject{background:transparent;color:var(--text,#17211B);border:1px solid var(--border,#D9DED3)}
+html[data-theme=dark] .still-consent-banner{background:#1B2820;border-color:#3A4A3E;color:#F1EFE6}
+@media(max-width:560px){.still-consent-banner{left:10px;bottom:10px;width:calc(100vw - 20px);display:grid;gap:12px;padding:15px}.still-consent-copy{max-width:none}.still-consent-actions{grid-template-columns:1fr 1fr}.still-consent-accept,.still-consent-reject{white-space:normal;padding-inline:8px}}
+/* Data workspace surfaces share the same live theme tokens as the admin shell. */
+[data-sola-screen="admin-visitors"] .table-wrap,[data-sola-screen="admin-reports"] .admin-panel,[data-sola-screen="admin-reports"] .rounded-2xl{background:var(--panel,#FBFAF5)!important;border-color:var(--border,#D9DED3)!important;color:var(--text,#17211B)!important}
+[data-sola-screen="admin-visitors"] .bg-white,[data-sola-screen="admin-reports"] .bg-white{background:var(--panel,#FBFAF5)!important}
+[data-sola-screen="admin-visitors"] .bg-slate-50,[data-sola-screen="admin-reports"] .bg-slate-50{background:var(--panel-2,#E8E7DC)!important}
+[data-sola-screen="admin-visitors"] :where(th,td,p,h1,h2,span,b),[data-sola-screen="admin-reports"] :where(th,td,p,h1,h2,span,b){color:var(--text,#17211B)}
+[data-sola-screen="admin-visitors"] .text-slate-500,[data-sola-screen="admin-reports"] .text-slate-500{color:var(--sub,#58635A)!important}
+[data-sola-screen="admin-visitors"] .border-slate-100,[data-sola-screen="admin-reports"] .border-slate-100{border-color:var(--border,#D9DED3)!important}
+[data-sola-screen="admin-visitors"] .border-cyan-100,[data-sola-screen="admin-reports"] .border-cyan-100{border-color:var(--border,#D9DED3)!important}

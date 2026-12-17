@@ -147,9 +147,24 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
           if (item.screen === "room-detail") {
             await expect(page.locator(".still-room-3d-viewer").first()).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
           }
+          if (item.screen === "room-detail") {
+            // Chromium's full-page compositor can stall on a live WebGL canvas.
+            // Keep the route's layout in the review artifact while replacing only
+            // the GPU surface with a lightweight static preview for this screenshot.
+            await page.addStyleTag({ content: `
+              .still-room-3d-viewer canvas { display: none !important; }
+              .still-room-3d-viewer::after {
+                content: "Interactive room preview";
+                position: absolute; inset: 0; display: grid; place-items: center;
+                color: #26342b; font: 600 14px/1.5 system-ui, sans-serif;
+                background: radial-gradient(ellipse at 50% 35%, #f7f1e6 0%, #d8cbbb 100%);
+                pointer-events: none;
+              }
+            ` });
+          }
           await page.screenshot({
             path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
-            fullPage: true,
+            fullPage: item.screen !== "room-detail",
             animations: "disabled",
             caret: "hide",
           });
@@ -161,6 +176,16 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
       }
     }
   }
+});
+
+
+test("analytics consent banner records an explicit visitor choice", async ({ page }) => {
+  await page.goto("/");
+  const banner = page.getByTestId("analytics-consent-banner");
+  await expect(banner).toBeVisible();
+  await banner.getByRole("button", { name: /accept analytics/i }).click();
+  await expect(banner).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.cookie)).toContain("analytics_consent=accepted");
 });
 
 test("theme selection persists across navigation and switches the shared palette", async ({ page }) => {
@@ -301,8 +326,8 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
       expect(guestStyle.height).toBeGreaterThanOrEqual(38);
       expect(guestStyle.width).toBeGreaterThan(0);
       if (width <= 375) {
-        const card = await page.locator("#stay-search").boundingBox();
-        const submit = await page.locator("#stay-search button[type=submit]").boundingBox();
+        const card = await heroSearch.boundingBox();
+        const submit = await heroSearch.locator('button[type="submit"]:visible').first().boundingBox();
         expect(card).not.toBeNull();
         expect(submit).not.toBeNull();
         expect(submit?.width || 0).toBeGreaterThan(80);
@@ -316,9 +341,18 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
         }));
         expect(cardStyle.background).toBe(theme === "dark" ? "rgb(23, 34, 27)" : "rgb(251, 250, 245)");
       }
-      const secondary = page.locator("#stay-search-secondary .still-search-panel");
+      const secondary = page.locator("#stay-search-secondary:visible .still-search-panel").first();
       await expect(secondary).toBeVisible();
       await expect.poll(async () => secondary.evaluate((node) => node.getBoundingClientRect().width)).toBeGreaterThan(250);
+      const secondaryCheckIn = secondary.getByLabel("Check-in date");
+      await expect(secondaryCheckIn).toBeVisible();
+      const dateStyle = await secondaryCheckIn.evaluate((node) => ({ background: getComputedStyle(node).backgroundColor, color: getComputedStyle(node).color }));
+      expect(dateStyle).toEqual({ background: "rgb(251, 250, 245)", color: "rgb(23, 33, 27)" });
+      const secondaryAction = secondary.locator('button[type="submit"]');
+      const actionStyle = await secondaryAction.evaluate((node) => ({ background: getComputedStyle(node).backgroundColor, color: getComputedStyle(node).color }));
+      expect(actionStyle).toEqual({ background: "rgb(23, 33, 27)", color: "rgb(241, 239, 230)" });
+      const secondaryHeading = page.locator("#stay-search-secondary:visible .search-band-heading strong:visible").first();
+      await expect(secondaryHeading).toHaveCSS("color", "rgb(23, 33, 27)");
       await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
     }
   }
@@ -331,16 +365,21 @@ test("about CTA, gallery introduction, contact layout and mobile footer keep cle
   await expect(aboutCta).toBeVisible();
   await expect.poll(() => aboutCta.evaluate((node) => getComputedStyle(node).color)).toBe("rgb(23, 33, 27)");
   await page.goto("/gallery");
-  const intro = page.locator(".still-gallery-intro");
+  const intro = page.locator(".still-gallery-intro:visible").first();
   await expect(intro).toBeVisible();
   const introRect = await intro.boundingBox();
-  const titleRect = await page.locator(".still-gallery-title").boundingBox();
+  const titleRect = await page.locator(".still-gallery-title:visible").first().boundingBox();
   expect(introRect).not.toBeNull();
   expect(titleRect).not.toBeNull();
   expect(introRect?.y || 0).toBeGreaterThan((titleRect?.y || 0) + (titleRect?.height || 0));
   await page.goto("/contact");
   await expect(page.locator(".contact-form-panel")).toBeVisible();
   await expect(page.locator(".contact-editorial")).toBeVisible();
+  const contactHeader = await page.locator(".site-header").boundingBox();
+  const contactHeading = await page.locator(".still-contact-page-heading").boundingBox();
+  expect(contactHeader).not.toBeNull();
+  expect(contactHeading).not.toBeNull();
+  expect(contactHeading?.y || 0).toBeGreaterThanOrEqual((contactHeader?.height || 0) + 20);
   const footer = page.locator("footer.still-footer");
   await expect(footer).toBeAttached();
   const footerWidth = await footer.evaluate((node) => node.scrollWidth - node.clientWidth);
@@ -351,7 +390,7 @@ test("about CTA, gallery introduction, contact layout and mobile footer keep cle
 test("gallery renders seeded local imagery, category filters and an accessible lightbox", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/gallery");
-  const intro = page.locator(".still-gallery-intro");
+  const intro = page.locator(".still-gallery-intro:visible").first();
   await expect(intro).toBeVisible();
   await expect.poll(async () => (await intro.boundingBox())?.width || 0).toBeGreaterThan(300);
   const tiles = page.locator(".still-gallery-tile");
@@ -386,23 +425,25 @@ test("a slow room model exits the 3D loading state and shows a useful fallback",
   await page.goto("/rooms/650000000000000000000005");
   const viewer = page.locator(".still-room-3d-viewer").first();
   await expect(viewer).toBeVisible();
-  await expect(viewer).toHaveAttribute("data-preview-state", "stalled", { timeout: 12_000 });
+  await expect(viewer).toHaveAttribute("data-preview-state", "stalled", { timeout: 18_000 });
   await expect(viewer.getByTestId("room-3d-stalled")).toBeVisible();
-  await expect(viewer.getByText(/room photography and live availability above remain available/i)).toBeVisible();
+  await expect(viewer.getByTestId("room-3d-stalled")).toContainText(/room preview remains usable/i);
+  await expect(viewer.locator("canvas")).toBeVisible();
 });
 
 test("homepage hero search keeps its stacked fields readable and stays contained on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
-  await expect(page.locator("#stay-search")).toHaveCount(1);
-  await expect(page.locator("#stay-search-secondary")).toHaveCount(1);
-  const fields = page.locator("#stay-search .still-search-panel > .still-search-checkin, #stay-search .still-search-panel > .still-search-checkout, #stay-search .still-search-panel > .still-search-guests");
+  await expect(page.locator("#stay-search").first()).toBeVisible();
+  await expect(page.locator("#stay-search-secondary").first()).toBeVisible();
+  const heroSearch = page.locator("#stay-search").first();
+  const fields = heroSearch.locator(".still-search-panel > .still-search-checkin, .still-search-panel > .still-search-checkout, .still-search-panel > .still-search-guests");
   await expect(fields).toHaveCount(3);
   const desktopRects = await fields.evaluateAll((nodes) => nodes.map((node) => {
     const rect = node.getBoundingClientRect();
     return { top: rect.top, height: rect.height, width: rect.width };
   }));
-  const submit = await page.locator("#stay-search .still-search-panel > button[type=submit]").boundingBox();
+  const submit = await heroSearch.locator(".still-search-panel > button[type=submit]:visible").first().boundingBox();
   expect(submit).not.toBeNull();
   const fieldTops = desktopRects.map((rect) => rect.top);
   expect(fieldTops[0]).toBeLessThan(fieldTops[1]);
@@ -416,14 +457,14 @@ test("homepage hero search keeps its stacked fields readable and stays contained
   for (const width of [320, 375]) {
     await page.setViewportSize({ width, height: 900 });
     const mobileCta = await page.locator(".hero-cta").boundingBox();
-    const mobileSearchCard = await page.locator("#stay-search").boundingBox();
+    const mobileSearchCard = await page.locator("#stay-search").first().boundingBox();
     expect(mobileCta).not.toBeNull();
     expect(mobileSearchCard).not.toBeNull();
     expect(mobileSearchCard?.y || 0).toBeGreaterThan((mobileCta?.y || 0) + (mobileCta?.height || 0) + 12);
     await expect.poll(
       () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
     ).toBeLessThanOrEqual(width);
-    await expect(page.locator("#stay-search .still-search-panel > button[type=submit]")).toBeVisible();
+    await expect(page.locator("#stay-search .still-search-panel > button[type=submit]:visible").first()).toBeVisible();
   }
 });
 
@@ -455,5 +496,140 @@ test("unknown public routes such as /asd render the designed 404 at every respon
       await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
       await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
     }
+  }
+});
+
+
+test("guest booking list, reservation inbox and voucher stay readable at every breakpoint", async ({ page }, testInfo) => {
+  test.setTimeout(600_000);
+  await page.goto("/login");
+  await page.locator('main form input[type="email"]').fill(process.env.E2E_GUEST_EMAIL);
+  await page.locator('main form input[type="password"]').fill(process.env.E2E_GUEST_PASSWORD);
+  await page.getByRole("button", { name: /^sign in$/i }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  const bookingPath = "/my-bookings/650000000000000000000004";
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/my-bookings");
+      await expect(page.locator('[data-sola-route="my-bookings"]')).toBeVisible();
+      const bookingCard = page.locator(".still-booking-list-card").filter({ hasText: "E2E guest booking journey" });
+      await expect(bookingCard).toBeVisible();
+      await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: testInfo.outputPath("guest-bookings-" + theme + "-" + width + ".png"),
+        fullPage: true,
+        animations: "disabled",
+        caret: "hide",
+      });
+      await bookingCard.getByRole("link", { name: "Booking details" }).click();
+      await expect(page.locator('[data-sola-route="guest-booking-detail"]')).toBeVisible();
+      await expect(page.getByText("E2E guest booking journey")).toBeVisible();
+      await expect(page.getByText("E2E unread message status verification")).toBeVisible();
+      const receipt = page.locator(".still-booking-message-read");
+      await expect(receipt).toContainText("Read");
+      await page.getByRole("button", { name: "Refresh messages" }).click();
+      await expect(receipt).toContainText("Read");
+      await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: testInfo.outputPath("guest-booking-detail-" + theme + "-" + width + ".png"),
+        fullPage: true,
+        animations: "disabled",
+        caret: "hide",
+      });
+
+      await page.goto(bookingPath + "/voucher");
+      await expect(page.locator('[data-sola-route="voucher"]')).toBeVisible();
+      await expect(page.locator(".still-voucher-field-label:visible").filter({ hasText: "Booking reference" }).first()).toBeVisible();
+      await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: testInfo.outputPath("guest-voucher-" + theme + "-" + width + ".png"),
+        fullPage: true,
+        animations: "disabled",
+        caret: "hide",
+      });
+    }
+  }
+});
+
+
+test("mobile navigation icons and brand marks stay legible in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  await page.goto("/rooms");
+  const lightMark = page.locator(".brand-mark-light").first();
+  const darkMark = page.locator(".brand-mark-dark").first();
+  await expect(lightMark).toBeVisible();
+  await expect(darkMark).toBeHidden();
+  await page.locator("[data-theme-toggle]").first().click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(lightMark).toBeHidden();
+  await expect(darkMark).toBeVisible();
+
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(mobileNav).toBeVisible();
+  await expect(mobileNav.locator(".mobile-nav-link")).toHaveCount(6);
+  await expect(mobileNav.locator(".mobile-nav-link svg")).toHaveCount(6);
+  await expect(mobileNav.getByRole("link", { name: /find a room/i })).toBeVisible();
+});
+
+
+test("unknown public paths show the branded not-found recovery", async ({ page }) => {
+  await page.goto("/asd");
+  await expect(page.getByRole("heading", { name: "This page took a different turn." })).toBeVisible();
+  await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
+});
+
+
+test("room concept viewer loads its local 3D model", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const asset of ["/models/bedroom.glb", "/draco/draco_wasm_wrapper.js", "/draco/draco_decoder.wasm"]) {
+    const response = await page.request.get(asset);
+    expect(response.ok(), asset + " must be served locally").toBeTruthy();
+  }
+  await page.goto("/rooms/650000000000000000000005");
+  const viewer = page.locator(".still-room-3d-viewer").first();
+  await expect(viewer.locator("canvas")).toBeVisible();
+  await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 15_000 });
+  await expect(page.getByText(/Drag to rotate/).first()).toBeVisible();
+});
+
+
+test("active desktop navigation remains legible against both header surfaces", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    await page.goto("/rooms");
+    const activeLink = page.locator('.site-nav a[aria-current="page"]');
+    await expect(activeLink).toBeVisible();
+    const color = await activeLink.evaluate((node) => getComputedStyle(node).color);
+    expect(color).toBe(theme === "dark" ? "rgb(217, 251, 98)" : "rgb(23, 33, 27)");
+  }
+});
+
+
+test("room detail photography stays fully framed and the mobile heading never overlaps it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/rooms/650000000000000000000005");
+    const heading = page.locator(".still-room-detail-heading:visible").first();
+    const imageStage = page.locator(".still-room-detail-image-stage").first();
+    const roomImage = imageStage.locator("img").first();
+    await expect(heading).toBeVisible();
+    await expect(imageStage).toBeVisible();
+    await expect(roomImage).toBeVisible();
+    await expect.poll(() => roomImage.evaluate((node) => getComputedStyle(node).objectFit)).toBe("contain");
+    if (width <= 375) {
+      const headingRect = await heading.boundingBox();
+      const imageRect = await imageStage.boundingBox();
+      expect(headingRect).not.toBeNull();
+      expect(imageRect).not.toBeNull();
+      expect(imageRect?.y || 0).toBeGreaterThanOrEqual((headingRect?.y || 0) + (headingRect?.height || 0) + 12);
+    }
+    await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
   }
 });

@@ -148,6 +148,16 @@ test("root loading boundary selects a route-specific skeleton for all 39 screens
 test("responsive overflow is not hidden by global horizontal clipping", async () => {
   const uxCss = await readFile(new URL("../src/styles/sola-ux-completion.css", import.meta.url), "utf8");
   const adminLayout = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
+  const roomDetail = await readFile(new URL("../src/components/RoomDetailContent.tsx", import.meta.url), "utf8");
+  const roomViewer = await readFile(new URL("../src/components/Room3DViewer.tsx", import.meta.url), "utf8");
+  assert.match(roomViewer, /useGLTF\.setDecoderPath\("\/draco\/"\)/);
+  assert.doesNotMatch(roomViewer, /Environment\s+preset=/, "3D room lighting must not depend on an external HDRI preset");
+  const routeCss = await readFile(new URL("../src/styles/sola-route-parity.css", import.meta.url), "utf8");
+  const polishCss = await readFile(new URL("../src/styles/sola-polish-round-two.css", import.meta.url), "utf8");
+  assert.doesNotMatch(polishCss, /\\n/, "CSS must not contain escaped newline text");
+  assert.doesNotMatch(roomDetail, /className="page-shell still-room-detail[^"]*overflow-x-(?:hidden|clip)/);
+  assert.doesNotMatch(routeCss, /\.still-room-detail\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
+  assert.doesNotMatch(polishCss, /\.still-room-detail\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
   assert.doesNotMatch(uxCss, /body\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
   assert.doesNotMatch(uxCss, /\.still-public-main\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/s);
   assert.doesNotMatch(adminLayout, /overflow-x-(?:clip|hidden)/);
@@ -158,4 +168,45 @@ test("hero and secondary availability search layouts remain separately scoped", 
   const routeCss = await readFile(new URL("../src/styles/sola-route-parity.css", import.meta.url), "utf8");
   assert.doesNotMatch(uxCss, /^\.still-search-panel\s*\{\s*display\s*:\s*grid!important;\s*grid-template-columns:/m);
   assert.match(routeCss, /\.sola-homepage \.hero-search \.still-search-panel\s*\{[^}]*grid-template-columns:1fr/s);
+});
+
+
+test("final UX layer preserves citron action contrast and mobile navigation clarity", async () => {
+  const uxCss = await readFile(new URL("../src/styles/sola-ux-completion.css", import.meta.url), "utf8");
+  const polishCss = await readFile(new URL("../src/styles/sola-polish-round-two.css", import.meta.url), "utf8");
+  const navbar = await readFile(new URL("../src/components/Navbar.tsx", import.meta.url), "utf8");
+  assert.match(uxCss, /:hover\{background:var\(--volt,#D9FB62\)!important;[^}]*color:var\(--forest,#17211B\)!important/);
+  assert.match(polishCss, /still-room-detail-image-stage img\{object-fit:contain!important/);
+  assert.ok(polishCss.includes("background:#FBFAF5!important;color:#17211B!important;"), "Secondary search fields need a light surface and dark text in both themes");
+  assert.match(uxCss, /mobile-nav-link/);
+  assert.ok(uxCss.includes("admin-reference-page .admin-route :where(.btn--volt"), "Admin citron actions must preserve dark text on hover");
+  assert.match(uxCss, /html\[data-theme="dark"\] \.still-theme-toggle[^\{]*\{[^}]*color:#F1EFE6!important/s);
+  assert.match(navbar, /<link\.icon size=\{17\}/);
+});
+
+test("booking conversations expose persisted read receipts and refresh while visible", async () => {
+  const route = await readFile(new URL("../src/app/api/bookings/[id]/messages/route.ts", import.meta.url), "utf8");
+  const component = await readFile(new URL("../src/components/BookingMessages.tsx", import.meta.url), "utf8");
+  assert.ok(route.indexOf("await BookingMessage.updateMany") < route.indexOf("const messages = await BookingMessage.find"), "Read receipts must be persisted before the inbox response is fetched");
+  assert.match(route, /select\("_id senderRole message createdAt readAt"\)/);
+  assert.match(component, /item\.readAt \? "Read" : "Unread"/);
+  assert.match(component, /window\.setInterval\(\(\) =>/);
+});
+
+test("analytics renewals are counted and reports export their traffic and enquiry totals", async () => {
+  const analytics = await readFile(new URL("../src/components/Analytics.tsx", import.meta.url), "utf8");
+  const reports = await readFile(new URL("../src/app/api/admin/reports/route.ts", import.meta.url), "utf8");
+  assert.match(analytics, /getItem\(SESSION_STARTED_KEY\) !== sessionId/);
+  assert.match(reports, /\["traffic", "page_views"/);
+  assert.match(reports, /\["traffic", "unique_visitors"/);
+  assert.match(reports, /\["enquiries", "new_enquiries"/);
+});
+
+test("room detail uses real property arrival policies and contact details", async () => {
+  const route = await readFile(new URL("../src/app/rooms/[id]/page.tsx", import.meta.url), "utf8");
+  const component = await readFile(new URL("../src/components/RoomDetailContent.tsx", import.meta.url), "utf8");
+  assert.match(route, /checkInTime checkOutTime arrivalInstructions cancellationPolicy address contactPhone/);
+  assert.match(component, /The details of your stay\./);
+  assert.match(component, /propertyDetails\.cancellationPolicy/);
+  assert.match(component, /propertyDetails\.arrivalInstructions/);
 });

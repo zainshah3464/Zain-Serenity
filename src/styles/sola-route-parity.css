@@ -153,7 +153,7 @@ body{min-width:320px;overflow-x:clip}
 .still-room-card .room-unavailable{color:var(--coral);font:8px var(--mono);text-transform:uppercase}
 
 /* Room detail gallery, real specs, availability calendar, 3D concept, reviews */
-.still-room-detail{width:100%;min-width:0;overflow-x:clip}
+.still-room-detail{width:100%;min-width:0}
 .still-room-detail>.max-w-7xl{width:min(var(--max,1440px),calc(100% - 64px));max-width:var(--max,1440px);margin-inline:auto}
 .still-room-detail .room-detail-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.72fr);gap:26px;align-items:start}
 .still-room-detail .room-gallery-main{min-width:0}

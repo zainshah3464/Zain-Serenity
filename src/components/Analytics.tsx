@@ -94,8 +94,8 @@ export default function Analytics({ measurementId }: { measurementId: string }) 
         ids = { visitorId, sessionId };
         sessionStorage.setItem(SESSION_KEY, sessionId);
         sessionStorage.setItem(LAST_SEEN_KEY, String(Date.now()));
-        if (!sessionStorage.getItem(SESSION_STARTED_KEY)) {
-          sessionStorage.setItem(SESSION_STARTED_KEY, "1");
+        if (sessionStorage.getItem(SESSION_STARTED_KEY) !== sessionId) {
+          sessionStorage.setItem(SESSION_STARTED_KEY, sessionId);
           send("session_start");
         }
         send("page_view");
