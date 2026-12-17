@@ -64,7 +64,7 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
             <article key={item._id} className="still-booking-message" data-own={own ? "true" : "false"}>
               <p className="still-booking-message-sender">{item.senderRole === "admin" ? "Property team" : "Guest"}</p>
               <p className="still-booking-message-copy">{item.message}</p>
-              <div className="still-booking-message-meta"><time className="still-booking-message-time" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time>{own && <span className="still-booking-message-read" aria-label={item.readAt ? "Read by the other participant" : "Sent, not yet read"}>{item.readAt ? "Read" : "Sent"}</span>}</div>
+              <div className="still-booking-message-meta"><time className="still-booking-message-time" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time><span className={"still-booking-message-read" + (!own && !item.readAt ? " is-unread" : "")} aria-label={own ? (item.readAt ? "Read by the other participant" : "Sent, not yet read") : (item.readAt ? "Read" : "Unread")}>{own ? (item.readAt ? "Read" : "Sent") : (item.readAt ? "Read" : "Unread")}</span></div>
             </article>
           );
         })}
