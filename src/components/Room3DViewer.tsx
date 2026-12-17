@@ -10,6 +10,11 @@ import {
 } from "@react-three/drei";
 import * as THREE from "three";
 
+// Serve Draco decoder assets from this app so compressed room models never
+// depend on Google's external decoder CDN.
+useGLTF.setDecoderPath("/draco/");
+useGLTF.setDecoderConfig({ type: "wasm" });
+
 /* ─────────────────────────────────────
    Bed Model (slight zoom applied)
    ───────────────────────────────────── */
