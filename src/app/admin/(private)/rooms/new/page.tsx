@@ -160,7 +160,7 @@ export default function NewRoom() {
   );
 
   return (
-    <div className="admin-route relative min-h-screen px-4 pb-12 pt-6" data-sola-screen="admin-room-new">
+    <div className="admin-route sola-page-room-create mx-auto w-full !max-w-[1180px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-room-new">
       <div className="admin-content max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="admin-header flex items-center gap-4 pt-2">
@@ -168,15 +168,15 @@ export default function NewRoom() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => router.back()}
-            className="text-slate-500 hover:text-cyan-700 p-2 rounded-full bg-white/50 backdrop-blur-sm border border-slate-200 transition"
+            className="text-[var(--st-muted-ink)] hover:text-[var(--st-clay-coral)] p-2 rounded-full bg-[var(--st-soft-surface)]/50 backdrop-blur-sm border border-[var(--st-line)] transition"
           >
             <ArrowLeft size={20} />
           </motion.button>
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-cyan-600">
+            <h1 className="text-3xl font-normal tracking-tight text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">
               Add New Room
             </h1>
-            <p className="text-slate-500 text-sm mt-0.5">Fill in the details to create a new room listing</p>
+            <p className="text-[var(--st-muted-ink)] text-sm mt-0.5">Fill in the details to create a new room listing</p>
           </div>
         </div>
 
@@ -190,14 +190,14 @@ export default function NewRoom() {
               onClick={() => setStep(s)}
               className={`w-10 h-10 rounded-full font-bold text-sm flex items-center justify-center transition-all ${
                 step >= s
-                  ? "bg-cyan-600 text-white shadow-md shadow-slate-300/50"
-                  : "bg-slate-100 text-slate-400"
+                  ? "bg-[var(--st-forest-ink)] text-white shadow-md shadow-slate-300/50"
+                  : "bg-slate-100 text-[var(--st-moss-mineral)]"
               }`}
             >
               {s}
             </motion.button>
           ))}
-          <span className="text-sm text-slate-500 ml-2">
+          <span className="text-sm text-[var(--st-muted-ink)] ml-2">
             {step === 1 ? "Basic Info" : step === 2 ? "Images & Amenities" : "Settings"}
           </span>
         </div>
@@ -224,35 +224,35 @@ export default function NewRoom() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="admin-panel bg-white/80 backdrop-blur-xl border border-slate-200 rounded-3xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
+              className="sola-panel bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)] rounded-2xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
             >
-              <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                <FileText size={22} className="text-cyan-600" /> Basic Information
+              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] flex items-center gap-2">
+                <FileText size={22} className="text-[var(--st-clay-coral)]" /> Basic Information
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-1.5">
-                  <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
-                    <BedDouble size={16} className="text-cyan-500" /> Room Name <span className="text-red-400">*</span>
+                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
+                    <BedDouble size={16} className="text-[var(--st-clay-coral)]" /> Room Name <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     placeholder="e.g., Deluxe Mountain Suite"
-                    className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
+                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
-                    <DollarSign size={16} className="text-cyan-500" /> Price per Night ({currency}) <span className="text-red-400">*</span>
+                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
+                    <DollarSign size={16} className="text-[var(--st-clay-coral)]" /> Price per Night ({currency}) <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="number"
                     required
                     placeholder="199"
-                    className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
+                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
                     value={form.price}
                     onChange={(e) => setForm({ ...form, price: e.target.value })}
                   />
@@ -260,14 +260,14 @@ export default function NewRoom() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
-                  <FileText size={16} className="text-cyan-500" /> Description <span className="text-red-400">*</span>
+                <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
+                  <FileText size={16} className="text-[var(--st-clay-coral)]" /> Description <span className="text-red-400">*</span>
                 </label>
                 <textarea
                   required
                   rows={4}
                   placeholder="Describe the room, view, and unique features..."
-                  className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 resize-none transition-all"
+                  className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 resize-none transition-all"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                 />
@@ -275,8 +275,8 @@ export default function NewRoom() {
 
               {/* View field */}
               <div className="space-y-1.5">
-                <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
-                  <Eye size={16} className="text-cyan-500" /> View
+                <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
+                  <Eye size={16} className="text-[var(--st-clay-coral)]" /> View
                 </label>
                 <select
                   value={form.view}
@@ -288,7 +288,7 @@ export default function NewRoom() {
                       setForm({ ...form, view: val });
                     }
                   }}
-                  className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
+                  className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
                 >
                   <option value="">None</option>
                   {VIEW_OPTIONS.map((opt) => (
@@ -304,7 +304,7 @@ export default function NewRoom() {
                       placeholder="Enter custom view"
                       value={form.customView}
                       onChange={(e) => setForm({ ...form, customView: e.target.value })}
-                      className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
+                      className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
                     />
                   </div>
                 )}
@@ -312,13 +312,13 @@ export default function NewRoom() {
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
-                    <Users size={16} className="text-cyan-500" /> Capacity
+                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
+                    <Users size={16} className="text-[var(--st-clay-coral)]" /> Capacity
                   </label>
                   <select
                     value={form.capacity}
                     onChange={(e) => setForm({ ...form, capacity: e.target.value })}
-                    className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
+                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
                   >
                     {[1, 2, 3, 4, 5, 6].map((n) => (
                       <option key={n} value={n}>
@@ -328,13 +328,13 @@ export default function NewRoom() {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
+                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
                     Room Type
                   </label>
                   <select
                     value={form.roomType}
                     onChange={(e) => setForm({ ...form, roomType: e.target.value })}
-                    className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
+                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
                   >
                     <option value="standard">Standard</option>
                     <option value="deluxe">Deluxe</option>
@@ -342,13 +342,13 @@ export default function NewRoom() {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
+                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
                     Bed Type
                   </label>
                   <select
                     value={form.bedType}
                     onChange={(e) => setForm({ ...form, bedType: e.target.value })}
-                    className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
+                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
                   >
                     <option value="single">Single</option>
                     <option value="double">Double</option>
@@ -357,13 +357,13 @@ export default function NewRoom() {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
+                  <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
                     Room Size (sq. ft.)
                   </label>
                   <input
                     type="text"
                     placeholder="350"
-                    className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
+                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
                     value={form.size}
                     onChange={(e) => setForm({ ...form, size: e.target.value })}
                   />
@@ -371,7 +371,7 @@ export default function NewRoom() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5">
+                <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
                   Discount (% off)
                 </label>
                 <input
@@ -379,7 +379,7 @@ export default function NewRoom() {
                   placeholder="10"
                   min="0"
                   max="100"
-                  className="w-full md:w-48 bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
+                  className="w-full md:w-48 bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition-all"
                   value={form.discount}
                   onChange={(e) => setForm({ ...form, discount: e.target.value })}
                 />
@@ -391,7 +391,7 @@ export default function NewRoom() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setStep(2)}
-                  className="bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition"
+                  className="bg-[var(--st-forest-ink)] hover:bg-[var(--st-forest-ink)] text-white px-6 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition"
                 >
                   Next Step →
                 </motion.button>
@@ -406,17 +406,17 @@ export default function NewRoom() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="bg-white/80 backdrop-blur-xl border border-slate-200 rounded-3xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
+              className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)] rounded-2xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
             >
-              <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                <ImageIcon size={22} className="text-cyan-600" /> Images & Amenities
+              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] flex items-center gap-2">
+                <ImageIcon size={22} className="text-[var(--st-clay-coral)]" /> Images & Amenities
               </h2>
 
               {/* Image Upload */}
               <div>
-                <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5 mb-2">
+                <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5 mb-2">
                   Room Images <span className="text-red-400">*</span>
-                  <span className="text-slate-400 font-normal">(first image is main)</span>
+                  <span className="text-[var(--st-moss-mineral)] font-normal">(first image is main)</span>
                 </label>
                 <div
                   onDragOver={handleDragOver}
@@ -424,8 +424,8 @@ export default function NewRoom() {
                   onDrop={handleDrop}
                   className={`relative flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-2xl cursor-pointer transition-all ${
                     dragOver
-                      ? "border-slate-500 bg-slate-50"
-                      : "border-slate-300 bg-white/50 hover:border-slate-400"
+                      ? "border-slate-500 bg-[var(--st-warm-paper)]"
+                      : "border-slate-300 bg-[var(--st-soft-surface)]/50 hover:border-slate-400"
                   }`}
                 >
                   <input
@@ -437,14 +437,14 @@ export default function NewRoom() {
                     onChange={(e) => handleFileChange(e.target.files)}
                   />
                   <Upload
-                    className={`mb-1 ${dragOver ? "text-slate-700" : "text-slate-400"}`}
+                    className={`mb-1 ${dragOver ? "text-[var(--st-forest-ink)]" : "text-[var(--st-moss-mineral)]"}`}
                     size={24}
                   />
-                  <p className="text-sm text-slate-500">
-                    <span className="text-cyan-600 font-medium">Click to upload</span> or drag
+                  <p className="text-sm text-[var(--st-muted-ink)]">
+                    <span className="text-[var(--st-clay-coral)] font-medium">Click to upload</span> or drag
                     and drop
                   </p>
-                  <p className="text-xs text-slate-400 mt-1">PNG, JPG, WEBP (max 5MB each)</p>
+                  <p className="text-xs text-[var(--st-moss-mineral)] mt-1">PNG, JPG, WEBP (max 5MB each)</p>
                 </div>
               </div>
 
@@ -478,7 +478,7 @@ export default function NewRoom() {
                           </motion.button>
                         </div>
                         {idx === 0 && (
-                          <span className="absolute bottom-1 left-1 bg-cyan-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
+                          <span className="absolute bottom-1 left-1 bg-[var(--st-forest-ink)] text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
                             Main
                           </span>
                         )}
@@ -490,15 +490,15 @@ export default function NewRoom() {
 
               {/* Amenities */}
               <div>
-                <label className="text-slate-600 text-sm font-medium flex items-center gap-1.5 mb-2">
-                  <List size={16} className="text-cyan-500" /> Amenities
+                <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5 mb-2">
+                  <List size={16} className="text-[var(--st-clay-coral)]" /> Amenities
                 </label>
                 <input
                   type="text"
                   placeholder="Search amenities..."
                   value={searchAmenity}
                   onChange={(e) => setSearchAmenity(e.target.value)}
-                  className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-sm text-slate-700 placeholder-slate-400 mb-3 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
+                  className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-sm text-[var(--st-forest-ink)] placeholder-slate-400 mb-3 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
                 />
                 <div className="amenity-list flex flex-wrap gap-2">
                   {filteredAmenities.map((amenity) => (
@@ -510,8 +510,8 @@ export default function NewRoom() {
                       onClick={() => toggleAmenity(amenity)}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium transition border ${
                         form.amenities.includes(amenity)
-                          ? "bg-cyan-600 text-white border-transparent shadow-md shadow-slate-300/50"
-                          : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                          ? "bg-[var(--st-forest-ink)] text-white border-transparent shadow-md shadow-slate-300/50"
+                          : "bg-[var(--st-soft-surface)] text-[var(--st-muted-ink)] border-[var(--st-line)] hover:border-slate-300"
                       }`}
                     >
                       {form.amenities.includes(amenity) ? "✓ " : "+ "}
@@ -519,7 +519,7 @@ export default function NewRoom() {
                     </motion.button>
                   ))}
                   {filteredAmenities.length === 0 && (
-                    <p className="text-sm text-slate-400 py-2">
+                    <p className="text-sm text-[var(--st-moss-mineral)] py-2">
                       No matching amenities. You can still type custom ones below.
                     </p>
                   )}
@@ -529,7 +529,7 @@ export default function NewRoom() {
                   <input
                     type="text"
                     placeholder="Add custom amenity..."
-                    className="flex-1 bg-white/80 border border-slate-200 rounded-2xl px-4 py-2 text-sm text-slate-700 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
+                    className="flex-1 bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-2 text-sm text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         e.preventDefault();
@@ -561,7 +561,7 @@ export default function NewRoom() {
                         }
                       }
                     }}
-                    className="bg-cyan-100 text-cyan-700 px-3 py-2 rounded-2xl hover:bg-cyan-200 transition text-sm font-medium"
+                    className="bg-[var(--st-paper-muted)] text-[var(--st-clay-coral)] px-3 py-2 rounded-2xl hover:bg-[var(--st-paper-muted)] transition text-sm font-medium"
                   >
                     <Plus size={16} />
                   </button>
@@ -574,7 +574,7 @@ export default function NewRoom() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setStep(1)}
-                  className="border border-slate-200 text-slate-600 px-6 py-3 rounded-2xl font-medium hover:bg-slate-50 transition"
+                  className="border border-[var(--st-line)] text-[var(--st-muted-ink)] px-6 py-3 rounded-2xl font-medium hover:bg-[var(--st-warm-paper)] transition"
                 >
                   ← Back
                 </motion.button>
@@ -583,7 +583,7 @@ export default function NewRoom() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setStep(3)}
-                  className="bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition"
+                  className="bg-[var(--st-forest-ink)] hover:bg-[var(--st-forest-ink)] text-white px-6 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition"
                 >
                   Next Step →
                 </motion.button>
@@ -598,20 +598,20 @@ export default function NewRoom() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="bg-white/80 backdrop-blur-xl border border-slate-200 rounded-3xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
+              className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)] rounded-2xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
             >
-              <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                <Info size={22} className="text-cyan-600" /> Room Settings & Publish
+              <h2 className="text-xl font-bold text-[var(--st-forest-ink)] flex items-center gap-2">
+                <Info size={22} className="text-[var(--st-clay-coral)]" /> Room Settings & Publish
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Status */}
                 <div className="space-y-1.5">
-                  <label className="text-slate-600 text-sm font-medium">Status</label>
+                  <label className="text-[var(--st-muted-ink)] text-sm font-medium">Status</label>
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full bg-white/80 border border-slate-200 rounded-2xl px-4 py-3 text-slate-700 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
+                    className="w-full bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] rounded-2xl px-4 py-3 text-[var(--st-forest-ink)] focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 transition"
                   >
                     <option value="active">Active – visible to guests</option>
                     <option value="inactive">Inactive – hidden</option>
@@ -623,7 +623,7 @@ export default function NewRoom() {
 
                 {/* Quick toggles */}
                 <div className="space-y-3">
-                  <label className="text-slate-600 text-sm font-medium block">
+                  <label className="text-[var(--st-muted-ink)] text-sm font-medium block">
                     Quick Flags
                   </label>
                   <div className="flex flex-wrap gap-4">
@@ -632,7 +632,7 @@ export default function NewRoom() {
                       className={`flex items-center gap-2 px-4 py-2 rounded-2xl border cursor-pointer transition ${
                         form.isFeatured
                           ? "bg-yellow-50 border-yellow-300 text-yellow-700"
-                          : "bg-white border-slate-200 text-slate-500 hover:border-yellow-200"
+                          : "bg-[var(--st-soft-surface)] border-[var(--st-line)] text-[var(--st-muted-ink)] hover:border-yellow-200"
                       }`}
                     >
                       <input
@@ -648,7 +648,7 @@ export default function NewRoom() {
                         className={
                           form.isFeatured
                             ? "text-yellow-500 fill-yellow-500"
-                            : "text-slate-400"
+                            : "text-[var(--st-moss-mineral)]"
                         }
                       />
                       Featured
@@ -657,8 +657,8 @@ export default function NewRoom() {
                       whileHover={{ scale: 1.02 }}
                       className={`flex items-center gap-2 px-4 py-2 rounded-2xl border cursor-pointer transition ${
                         form.isNewRoom
-                          ? "bg-cyan-50 border-cyan-300 text-cyan-700"
-                          : "bg-white border-slate-200 text-slate-500 hover:border-cyan-200"
+                          ? "bg-[var(--st-paper-muted)] border-[var(--st-line)] text-[var(--st-clay-coral)]"
+                          : "bg-[var(--st-soft-surface)] border-[var(--st-line)] text-[var(--st-muted-ink)] hover:border-[var(--st-line)]"
                       }`}
                     >
                       <input
@@ -671,7 +671,7 @@ export default function NewRoom() {
                       />
                       <Sparkles
                         size={16}
-                        className={form.isNewRoom ? "text-cyan-500" : "text-slate-400"}
+                        className={form.isNewRoom ? "text-[var(--st-clay-coral)]" : "text-[var(--st-moss-mineral)]"}
                       />
                       Mark as New
                     </motion.label>
@@ -680,9 +680,9 @@ export default function NewRoom() {
               </div>
 
               {/* Summary */}
-              <div className="bg-slate-50 rounded-2xl p-5 space-y-2 border border-slate-200">
-                <h3 className="font-semibold text-slate-800 text-sm">Room Summary</h3>
-                <ul className="text-sm text-slate-600 space-y-1">
+              <div className="bg-[var(--st-warm-paper)] rounded-2xl p-5 space-y-2 border border-[var(--st-line)]">
+                <h3 className="font-semibold text-[var(--st-forest-ink)] text-sm">Room Summary</h3>
+                <ul className="text-sm text-[var(--st-muted-ink)] space-y-1">
                   <li>
                     <span className="font-medium">Name:</span> {form.name || "—"}
                   </li>
@@ -715,7 +715,7 @@ export default function NewRoom() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setStep(2)}
-                  className="border border-slate-200 text-slate-600 px-6 py-3 rounded-2xl font-medium hover:bg-slate-50 transition"
+                  className="border border-[var(--st-line)] text-[var(--st-muted-ink)] px-6 py-3 rounded-2xl font-medium hover:bg-[var(--st-warm-paper)] transition"
                 >
                   ← Back
                 </motion.button>
@@ -724,7 +724,7 @@ export default function NewRoom() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   disabled={uploading}
-                  className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white px-8 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition disabled:opacity-50"
+                  className="flex items-center gap-2 bg-[var(--st-forest-ink)] hover:bg-[var(--st-forest-ink)] text-white px-8 py-3 rounded-2xl font-semibold shadow-md shadow-slate-300/50 hover:shadow-lg transition disabled:opacity-50"
                 >
                   {uploading ? (
                     <Loader2 size={18} className="animate-spin" />

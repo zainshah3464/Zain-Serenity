@@ -48,13 +48,13 @@ const StatCard = ({
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.4, ease: "easeOut" }}
     whileHover={{ y: -2, boxShadow: "0 12px 24px rgba(0,0,0,0.08)" }}
-    className="bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl p-4 sm:p-5 shadow-md shadow-slate-200/50 flex items-start justify-between active:scale-[0.98] transition-transform"
+    className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl p-4 sm:p-5 shadow-md shadow-black/5 flex items-start justify-between active:scale-[0.98] transition-transform"
   >
     <div className="min-w-0 flex-1">
-      <p className="text-xs sm:text-sm font-medium text-slate-500 uppercase tracking-wide">
+      <p className="text-xs sm:text-sm font-medium text-[var(--st-muted-ink)] uppercase tracking-wide">
         {title}
       </p>
-      <p className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">{value}</p>
+      <p className="text-xl sm:text-2xl font-bold text-[var(--st-forest-ink)] mt-1">{value}</p>
     </div>
     <div className={`p-2.5 sm:p-3 rounded-2xl ${bg} ml-3 flex-shrink-0 shadow-inner`}>
       <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${color}`} />
@@ -214,7 +214,7 @@ export default function AdminUsers() {
   if (error && users.length === 0) return (
     <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">GUEST EXPERIENCE / ACCOUNTS</p>
-      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Guest accounts unavailable</h1>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">Guest accounts unavailable</h1>
       <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
       <button type="button" onClick={() => void fetchUsers()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
     </section>
@@ -224,11 +224,11 @@ export default function AdminUsers() {
 
 
   return (
-    <div className="admin-route relative min-h-screen pb-10 pt-6 px-3 sm:px-6 lg:px-8" data-sola-screen="admin-users">
+    <div className="admin-route sola-page-users mx-auto w-full !max-w-[1480px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-users">
       {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchUsers()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Subtle decorative blobs (very light) */}
-      <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-100/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
-      <div className="absolute top-40 right-0 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
+      <div className="absolute top-0 left-0 w-72 h-72 bg-[var(--st-paper-muted)]/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
+      <div className="absolute top-40 right-0 w-96 h-96 bg-[var(--st-paper-muted)]/30 rounded-full blur-3xl translate-x-1/3 pointer-events-none" />
       <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-blue-100/20 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto space-y-6 sm:space-y-8">
@@ -238,10 +238,10 @@ export default function AdminUsers() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
           >
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cyan-600">
+            <h1 className="text-2xl sm:text-3xl font-normal tracking-tight text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">
               Users
             </h1>
-            <p className="text-sm text-slate-500 mt-1 font-medium">Manage your community</p>
+            <p className="text-sm text-[var(--st-muted-ink)] mt-1 font-medium">Manage your community</p>
           </motion.div>
           <div className="flex items-center gap-3">
             <motion.button
@@ -249,7 +249,7 @@ export default function AdminUsers() {
               whileTap={{ scale: 0.95 }}
               onClick={fetchUsers}
               disabled={refreshing}
-              className="p-2.5 bg-white/80 backdrop-blur border border-slate-200 rounded-2xl text-cyan-700 shadow-sm hover:shadow-md transition disabled:opacity-60 active:bg-cyan-50"
+              className="p-2.5 bg-[var(--st-soft-surface)]/90 backdrop-blur border border-[var(--st-line)] rounded-2xl text-[var(--st-clay-coral)] shadow-sm hover:shadow-md transition disabled:opacity-60 active:bg-[var(--st-paper-muted)]"
               title="Refresh"
             >
               <RefreshCw size={18} className={`${refreshing ? "animate-spin" : ""}`} />
@@ -260,10 +260,10 @@ export default function AdminUsers() {
 
         {/* Stats Cards */}
         <div className="metric-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
-          <StatCard title="Total Users" value={stats.total} icon={Users} color="text-slate-600" bg="bg-slate-50" />
-          <StatCard title="New This Month" value={stats.newThisMonth} icon={UserPlus} color="text-cyan-600" bg="bg-cyan-50" />
+          <StatCard title="Total Users" value={stats.total} icon={Users} color="text-[var(--st-muted-ink)]" bg="bg-[var(--st-warm-paper)]" />
+          <StatCard title="New This Month" value={stats.newThisMonth} icon={UserPlus} color="text-[var(--st-clay-coral)]" bg="bg-[var(--st-paper-muted)]" />
           <StatCard title="Admins" value={stats.admins} icon={Shield} color="text-purple-600" bg="bg-purple-50" />
-          <StatCard title="Customers" value={stats.customers} icon={Users} color="text-cyan-600" bg="bg-cyan-50" />
+          <StatCard title="Customers" value={stats.customers} icon={Users} color="text-[var(--st-clay-coral)]" bg="bg-[var(--st-paper-muted)]" />
           <StatCard title="Verified" value={stats.verified} icon={BadgeCheck} color="text-emerald-600" bg="bg-emerald-50" />
           <StatCard title="Unverified" value={stats.unverified} icon={AlertTriangle} color="text-rose-600" bg="bg-rose-50" />
         </div>
@@ -273,26 +273,26 @@ export default function AdminUsers() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl p-3 shadow-md shadow-slate-200/50 space-y-3"
+            className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl p-3 shadow-md shadow-black/5 space-y-3"
           >
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-moss-mineral)] w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search name or email..."
-                className="w-full pl-9 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-base text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-200 transition"
+                className="w-full pl-9 pr-4 py-3 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl text-base text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-[var(--st-forest-ink)] focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 transition"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-3 min-h-[44px] active:bg-cyan-50 transition">
-                <Filter size={16} className="text-cyan-600 shrink-0" />
+              <div className="flex items-center gap-2 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl px-3 py-3 min-h-[44px] active:bg-[var(--st-paper-muted)] transition">
+                <Filter size={16} className="text-[var(--st-clay-coral)] shrink-0" />
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="bg-transparent text-sm text-slate-700 outline-none cursor-pointer w-full min-w-0"
+                  className="bg-transparent text-sm text-[var(--st-forest-ink)] outline-none cursor-pointer w-full min-w-0"
                 >
                   <option value="all">All Roles</option>
                   <option value="admin">Admin</option>
@@ -300,12 +300,12 @@ export default function AdminUsers() {
                 </select>
               </div>
 
-              <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-3 min-h-[44px] active:bg-cyan-50 transition">
-                <Filter size={16} className="text-cyan-600 shrink-0" />
+              <div className="flex items-center gap-2 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl px-3 py-3 min-h-[44px] active:bg-[var(--st-paper-muted)] transition">
+                <Filter size={16} className="text-[var(--st-clay-coral)] shrink-0" />
                 <select
                   value={verifiedFilter}
                   onChange={(e) => setVerifiedFilter(e.target.value)}
-                  className="bg-transparent text-sm text-slate-700 outline-none cursor-pointer w-full min-w-0"
+                  className="bg-transparent text-sm text-[var(--st-forest-ink)] outline-none cursor-pointer w-full min-w-0"
                 >
                   <option value="all">All Verification</option>
                   <option value="verified">Verified</option>
@@ -322,7 +322,7 @@ export default function AdminUsers() {
                     setRoleFilter("all");
                     setVerifiedFilter("all");
                   }}
-                  className="text-xs font-medium text-cyan-700 hover:underline active:text-cyan-800"
+                  className="text-xs font-medium text-[var(--st-clay-coral)] hover:underline active:text-[var(--st-forest-ink)]"
                 >
                   Clear all filters
                 </button>
@@ -336,25 +336,25 @@ export default function AdminUsers() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col sm:flex-row flex-wrap gap-3 bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl p-4 shadow-md shadow-slate-200/50"
+            className="flex flex-col sm:flex-row flex-wrap gap-3 bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl p-4 shadow-md shadow-black/5"
           >
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-moss-mineral)] w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search name or email..."
-                className="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-200 transition"
+                className="w-full pl-9 pr-4 py-2.5 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl text-sm text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-[var(--st-forest-ink)] focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 transition"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
 
             <div className="flex items-center gap-2 text-sm">
-              <Filter size={16} className="text-cyan-600" />
+              <Filter size={16} className="text-[var(--st-clay-coral)]" />
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="bg-white border border-slate-200 text-slate-700 px-3 py-2.5 rounded-2xl focus:ring-2 focus:ring-cyan-200 outline-none cursor-pointer"
+                className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] text-[var(--st-forest-ink)] px-3 py-2.5 rounded-2xl focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 outline-none cursor-pointer"
               >
                 <option value="all">All Roles</option>
                 <option value="admin">Admin</option>
@@ -363,11 +363,11 @@ export default function AdminUsers() {
             </div>
 
             <div className="flex items-center gap-2 text-sm">
-              <Filter size={16} className="text-cyan-600" />
+              <Filter size={16} className="text-[var(--st-clay-coral)]" />
               <select
                 value={verifiedFilter}
                 onChange={(e) => setVerifiedFilter(e.target.value)}
-                className="bg-white border border-slate-200 text-slate-700 px-3 py-2.5 rounded-2xl focus:ring-2 focus:ring-cyan-200 outline-none cursor-pointer"
+                className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] text-[var(--st-forest-ink)] px-3 py-2.5 rounded-2xl focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 outline-none cursor-pointer"
               >
                 <option value="all">All Verification</option>
                 <option value="verified">Verified</option>
@@ -383,7 +383,7 @@ export default function AdminUsers() {
                     setRoleFilter("all");
                     setVerifiedFilter("all");
                   }}
-                  className="text-xs text-cyan-700 hover:underline whitespace-nowrap font-medium"
+                  className="text-xs text-[var(--st-clay-coral)] hover:underline whitespace-nowrap font-medium"
                 >
                   Clear all filters
                 </button>
@@ -393,9 +393,9 @@ export default function AdminUsers() {
         </div>
 
         {/* Users Table */}
-        <div className="overflow-x-auto rounded-3xl border border-slate-200/60 bg-white/80 backdrop-blur-xl shadow-md shadow-slate-200/50">
+        <div className="overflow-x-auto rounded-2xl border border-[var(--st-line)]/60 bg-[var(--st-soft-surface)]/90 backdrop-blur-xl shadow-md shadow-black/5">
           <table className="min-w-full text-sm">
-            <thead className="bg-gradient-to-r from-cyan-50 to-cyan-50 text-slate-600 uppercase text-xs tracking-wider">
+            <thead className="bg-gradient-to-r from-[var(--st-paper-muted)] to-[var(--st-paper-muted)] text-[var(--st-muted-ink)] uppercase text-xs tracking-wider">
               <tr>
                 <th className="py-4 px-5 text-left font-semibold">Name</th>
                 <th className="py-4 px-5 text-left font-semibold">Email</th>
@@ -415,19 +415,19 @@ export default function AdminUsers() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ delay: index * 0.02, duration: 0.25 }}
-                    className="hover:bg-cyan-50/30 active:bg-cyan-50/50 transition-colors group"
+                    className="hover:bg-[var(--st-paper-muted)]/30 active:bg-[var(--st-paper-muted)]/50 transition-colors group"
                   >
-                    <td className="py-4 px-5 font-medium text-slate-800 whitespace-nowrap text-sm">
+                    <td className="py-4 px-5 font-medium text-[var(--st-forest-ink)] whitespace-nowrap text-sm">
                       {user.name}
                     </td>
-                    <td className="py-4 px-5 text-slate-600 whitespace-nowrap text-sm">
+                    <td className="py-4 px-5 text-[var(--st-muted-ink)] whitespace-nowrap text-sm">
                       {user.email}
                     </td>
                     <td className="py-4 px-5">
                       <select
                         value={user.role}
                         onChange={(e) => toggleRole(user._id, e.target.value)}
-                        className="bg-white border border-slate-200 text-slate-700 text-xs rounded-xl px-2 py-1.5 focus:ring-2 focus:ring-cyan-200 outline-none cursor-pointer active:bg-cyan-50"
+                        className="bg-[var(--st-soft-surface)] border border-[var(--st-line)] text-[var(--st-forest-ink)] text-xs rounded-xl px-2 py-1.5 focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 outline-none cursor-pointer active:bg-[var(--st-paper-muted)]"
                       >
                         <option value="customer">Customer</option>
                         <option value="admin">Admin</option>
@@ -448,7 +448,7 @@ export default function AdminUsers() {
                         {user.isVerified ? "Yes" : "No"}
                       </motion.button>
                     </td>
-                    <td className="py-4 px-5 text-slate-500 text-xs whitespace-nowrap">
+                    <td className="py-4 px-5 text-[var(--st-muted-ink)] text-xs whitespace-nowrap">
                       {new Date(user.createdAt).toLocaleDateString()}
                     </td>
                     <td className="py-4 px-5 text-center">
@@ -456,7 +456,7 @@ export default function AdminUsers() {
                         whileHover={{ scale: 1.2 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={() => setDeleteModal({ user })}
-                        className="text-slate-400 hover:text-red-500 transition p-1 rounded-lg hover:bg-rose-50 active:bg-rose-100"
+                        className="text-[var(--st-moss-mineral)] hover:text-red-500 transition p-1 rounded-lg hover:bg-rose-50 active:bg-rose-100"
                       >
                         <Trash2 size={18} />
                       </motion.button>
@@ -467,7 +467,7 @@ export default function AdminUsers() {
             </tbody>
           </table>
           {filteredUsers.length === 0 && (
-            <div className="text-center py-16 text-slate-500">
+            <div className="text-center py-16 text-[var(--st-muted-ink)]">
               No users match your filters.
               <button
                 onClick={() => {
@@ -475,7 +475,7 @@ export default function AdminUsers() {
                   setRoleFilter("all");
                   setVerifiedFilter("all");
                 }}
-                className="text-cyan-700 underline ml-2 hover:text-cyan-800"
+                className="text-[var(--st-clay-coral)] underline ml-2 hover:text-[var(--st-forest-ink)]"
               >
                 Clear filters
               </button>
@@ -483,7 +483,7 @@ export default function AdminUsers() {
           )}
         </div>
 
-        {usersPages > 1 && <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row"><p className="text-xs text-slate-500">Page {usersPage} of {usersPages} · {usersTotal} users</p><div className="flex gap-2"><button type="button" disabled={usersPage <= 1} onClick={() => setUsersPage(page => Math.max(1, page - 1))} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40">Previous</button><button type="button" disabled={usersPage >= usersPages} onClick={() => setUsersPage(page => Math.min(usersPages, page + 1))} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40">Next</button></div></div>}
+        {usersPages > 1 && <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--st-line)] px-5 py-4 sm:flex-row"><p className="text-xs text-[var(--st-muted-ink)]">Page {usersPage} of {usersPages} · {usersTotal} users</p><div className="flex gap-2"><button type="button" disabled={usersPage <= 1} onClick={() => setUsersPage(page => Math.max(1, page - 1))} className="rounded-lg border border-[var(--st-line)] px-3 py-2 text-xs font-semibold text-[var(--st-forest-ink)] disabled:opacity-40">Previous</button><button type="button" disabled={usersPage >= usersPages} onClick={() => setUsersPage(page => Math.min(usersPages, page + 1))} className="rounded-lg border border-[var(--st-line)] px-3 py-2 text-xs font-semibold text-[var(--st-forest-ink)] disabled:opacity-40">Next</button></div></div>}
 
         {/* Delete Confirmation Modal */}
         <AnimatePresence>
@@ -501,14 +501,14 @@ export default function AdminUsers() {
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.95, opacity: 0, y: 20 }}
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 z-10 border border-slate-200/60"
+                className="relative bg-[var(--st-soft-surface)] rounded-2xl shadow-2xl w-full max-w-md p-6 z-10 border border-[var(--st-line)]/60"
               >
-                <h3 className="text-xl font-bold text-slate-800 mb-2">
+                <h3 className="text-xl font-bold text-[var(--st-forest-ink)] mb-2">
                   Confirm Deletion
                 </h3>
-                <p className="text-sm text-slate-600 mb-4">
+                <p className="text-sm text-[var(--st-muted-ink)] mb-4">
                   This action is permanent. Please type{" "}
-                  <span className="font-semibold text-slate-800 break-all">
+                  <span className="font-semibold text-[var(--st-forest-ink)] break-all">
                     {deleteModal.user.email}
                   </span>{" "}
                   to confirm.
@@ -518,7 +518,7 @@ export default function AdminUsers() {
                   value={confirmEmail}
                   onChange={(e) => setConfirmEmail(e.target.value)}
                   placeholder="Type user email..."
-                  className="w-full px-4 py-2.5 border border-slate-200 rounded-2xl text-sm focus:ring-2 focus:ring-cyan-200 outline-none transition mb-4"
+                  className="w-full px-4 py-2.5 border border-[var(--st-line)] rounded-2xl text-sm focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 outline-none transition mb-4"
                   autoFocus
                 />
                 <div className="flex justify-end gap-3">
@@ -526,7 +526,7 @@ export default function AdminUsers() {
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => setDeleteModal(null)}
-                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition active:bg-slate-300"
+                    className="px-4 py-2 rounded-xl bg-[var(--st-paper-muted)] text-[var(--st-forest-ink)] text-sm font-medium hover:bg-[var(--st-paper-muted)] transition active:bg-slate-300"
                   >
                     Cancel
                   </motion.button>
