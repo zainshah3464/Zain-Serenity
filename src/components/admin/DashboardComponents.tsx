@@ -141,13 +141,13 @@ export const SummaryCard = ({ title, value, icon: Icon, sub, onClick, compact = 
       event.preventDefault();
       onClick();
     }}
-    className={`sola-dashboard-kpi relative group flex ${compact ? "min-h-[76px] items-center p-3" : "min-h-[128px] items-start p-4 sm:p-5"} justify-between gap-3 overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
+    className={`metric still-dashboard-metric sola-dashboard-kpi relative group flex ${compact ? "min-h-[76px] items-center p-3" : "min-h-[128px] items-start p-4 sm:p-5"} justify-between gap-3 overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
       onClick ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]" : "cursor-default"
     }`}
   >
     <div className="min-w-0 flex-1">
-      <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[var(--st-muted-ink)]">{title}</p>
-      <p className={`font-serif font-normal leading-none tracking-[-0.04em] text-[var(--st-forest-ink)] ${compact ? "mt-1 text-xl" : "mt-3 text-2xl sm:text-3xl"}`}>{value}</p>
+      <p className="still-dashboard-metric-label text-[11px] font-semibold tracking-[0.16em] uppercase text-[var(--st-muted-ink)]">{title}</p>
+      <p className={`still-dashboard-metric-value font-serif font-normal leading-none tracking-[-0.04em] text-[var(--st-forest-ink)] ${compact ? "mt-1 text-xl" : "mt-3 text-2xl sm:text-3xl"}`}>{value}</p>
       {sub && <p className="mt-2 text-xs font-medium text-[var(--st-muted-ink)]">{sub}</p>}
     </div>
     <div className={`grid shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)] ${compact ? "h-8 w-8" : "h-10 w-10 sm:h-11 sm:w-11"}`}><Icon className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" /></div>
