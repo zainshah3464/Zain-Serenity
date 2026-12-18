@@ -68,7 +68,7 @@ export default function AdminLoginPage() {
         className="still-admin-auth-card w-full max-w-md"
       >
         <div className="text-center mb-6">
-          <p className="still-auth-eyebrow">STILL / PROPERTY OPERATIONS</p><h1 className="still-auth-title">Welcome back.</h1>
+          <p className="still-auth-eyebrow">STILL / PROPERTY OPERATIONS</p><h1 className="still-auth-title font-serif tracking-[-0.04em]">Welcome back.</h1>
           <p className="still-auth-description">Sign in to manage reservations, rooms and guest operations.</p>
         </div>
 
@@ -78,13 +78,13 @@ export default function AdminLoginPage() {
               htmlFor="admin-email"
               className={`absolute left-10 transition-all duration-200 pointer-events-none ${
                 focusedField === "email" || email
-                  ? "-top-3 text-xs text-cyan-600 bg-white/80 px-1 rounded"
+                  ? "-top-3 text-xs text-[var(--st-clay-coral)] bg-[var(--st-soft-surface)]/90 px-1 rounded"
                   : "top-1/2 -translate-y-1/2 text-gray-400"
               }`}
             >
               Admin Email
             </label>
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-600 w-5 h-5" />
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-clay-coral)] w-5 h-5" />
             <input
               id="admin-email"
               type="email"
@@ -103,13 +103,13 @@ export default function AdminLoginPage() {
               htmlFor="admin-password"
               className={`absolute left-10 transition-all duration-200 pointer-events-none ${
                 focusedField === "password" || password
-                  ? "-top-3 text-xs text-cyan-600 bg-white/80 px-1 rounded"
+                  ? "-top-3 text-xs text-[var(--st-clay-coral)] bg-[var(--st-soft-surface)]/90 px-1 rounded"
                   : "top-1/2 -translate-y-1/2 text-gray-400"
               }`}
             >
               Password
             </label>
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-600 w-5 h-5" />
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-clay-coral)] w-5 h-5" />
             <input
               id="admin-password"
               type={showPassword ? "text" : "password"}
@@ -124,7 +124,7 @@ export default function AdminLoginPage() {
             <motion.button
               whileTap={{ scale: 0.9 }}
               type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-cyan-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[var(--st-clay-coral)]"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >

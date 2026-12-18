@@ -53,7 +53,7 @@ export default function DetailModal({
               </h2>
               <button
                 onClick={onClose}
-                className="flex-shrink-0 p-2 rounded-full hover:bg-white/10 transition-colors active:scale-90"
+                className="flex-shrink-0 p-2 rounded-full hover:bg-[var(--st-soft-surface)]/10 transition-colors active:scale-90"
                 aria-label="Close modal"
               >
                 <X size={20} />

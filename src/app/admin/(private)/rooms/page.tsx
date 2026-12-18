@@ -46,8 +46,8 @@ interface RoomStats {
 
 // ---------- Status config (Ocean themed - bright) ----------
 const statusConfig = {
-  active: { label: "Active", icon: Eye, bg: "bg-cyan-100", text: "text-cyan-700" },
-  inactive: { label: "Inactive", icon: EyeOff, bg: "bg-slate-100", text: "text-slate-600" },
+  active: { label: "Active", icon: Eye, bg: "bg-[var(--st-paper-muted)]", text: "text-[var(--st-clay-coral)]" },
+  inactive: { label: "Inactive", icon: EyeOff, bg: "bg-[var(--st-paper-muted)]", text: "text-[var(--st-muted-ink)]" },
   maintenance: { label: "Maintenance", icon: Wrench, bg: "bg-amber-100", text: "text-amber-700" },
 };
 
@@ -58,13 +58,13 @@ const StatCard = ({ title, value, icon: Icon, color, bg }: { title: string; valu
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.4, ease: "easeOut" }}
     whileHover={{ y: -3, boxShadow: "0 12px 24px rgba(0,0,0,0.1)" }}
-    className="bg-white/70 backdrop-blur-xl border border-slate-200/60 rounded-3xl p-4 sm:p-5 shadow-lg shadow-slate-200/50 flex items-start justify-between"
+    className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl p-4 sm:p-5 shadow-lg shadow-black/5 flex items-start justify-between"
   >
     <div className="min-w-0 flex-1">
-      <p className="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-widest">
+      <p className="text-[11px] sm:text-xs font-semibold text-[var(--st-muted-ink)] uppercase tracking-widest">
         {title}
       </p>
-      <p className="text-lg sm:text-2xl font-bold text-slate-800 mt-1">{value}</p>
+      <p className="text-lg sm:text-2xl font-bold text-[var(--st-forest-ink)] mt-1">{value}</p>
     </div>
     <div className={`p-2 sm:p-2.5 rounded-2xl ${bg} ml-3 flex-shrink-0 shadow-inner`}>
       <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${color}`} />
@@ -147,7 +147,7 @@ export default function AdminRooms() {
   if (error && rooms.length === 0 && !stats) return (
     <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">PROPERTY / ROOMS</p>
-      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Room inventory unavailable</h1>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">Room inventory unavailable</h1>
       <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
       <button type="button" onClick={() => void fetchData()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
     </section>
@@ -156,7 +156,7 @@ export default function AdminRooms() {
 
 
   return (
-    <div className="admin-route relative min-h-screen pb-10 pt-6 px-3 sm:px-6 lg:px-8" data-sola-screen="admin-rooms">
+    <div className="admin-route sola-page-rooms mx-auto w-full !max-w-[1560px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-rooms">
       {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchData()} className="ml-2 font-semibold underline">Retry</button></p>}
       <div className="admin-content relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
         {/* ---------- Header ---------- */}
@@ -167,16 +167,16 @@ export default function AdminRooms() {
           className="admin-header flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-cyan-600">
+            <h1 className="text-3xl sm:text-4xl font-normal tracking-tight text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">
               Room Management
             </h1>
-            <p className="text-sm text-slate-500 mt-1 font-medium">Manage your guesthouse rooms</p>
+            <p className="text-sm text-[var(--st-muted-ink)] mt-1 font-medium">Manage your guesthouse rooms</p>
           </div>
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => router.push("/admin/rooms/new")}
-            className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white px-5 py-3 rounded-2xl font-semibold shadow-lg shadow-slate-300/50 hover:shadow-xl transition self-start sm:self-auto"
+            className="flex items-center gap-2 bg-[var(--st-forest-ink)] hover:bg-[var(--st-forest-ink)] text-white px-5 py-3 rounded-2xl font-semibold shadow-lg shadow-slate-300/50 hover:shadow-xl transition self-start sm:self-auto"
           >
             <PlusCircle size={18} /> Add New Room
           </motion.button>
@@ -191,20 +191,20 @@ export default function AdminRooms() {
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="metric-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
           >
-            <StatCard title="Total Rooms" value={stats.total} icon={Building} color="text-slate-600" bg="bg-slate-50" />
-            <StatCard title="Active" value={stats.active} icon={BadgeCheck} color="text-cyan-600" bg="bg-cyan-50" />
-            <StatCard title="Inactive" value={stats.inactive} icon={EyeOff} color="text-slate-500" bg="bg-slate-100" />
+            <StatCard title="Total Rooms" value={stats.total} icon={Building} color="text-[var(--st-muted-ink)]" bg="bg-[var(--st-warm-paper)]" />
+            <StatCard title="Active" value={stats.active} icon={BadgeCheck} color="text-[var(--st-clay-coral)]" bg="bg-[var(--st-paper-muted)]" />
+            <StatCard title="Inactive" value={stats.inactive} icon={EyeOff} color="text-[var(--st-muted-ink)]" bg="bg-[var(--st-paper-muted)]" />
             <StatCard title="Maintenance" value={stats.maintenance} icon={Wrench} color="text-amber-600" bg="bg-amber-50" />
             <StatCard title="Featured" value={stats.featured} icon={Star} color="text-yellow-600" bg="bg-yellow-50" />
-            <StatCard title="New Rooms" value={stats.newRooms} icon={Sparkles} color="text-cyan-600" bg="bg-cyan-50" />
+            <StatCard title="New Rooms" value={stats.newRooms} icon={Sparkles} color="text-[var(--st-clay-coral)]" bg="bg-[var(--st-paper-muted)]" />
             <StatCard title="Booked Now" value={stats.booked} icon={BedDouble} color="text-purple-600" bg="bg-purple-50" />
             <StatCard title="Available" value={stats.availableRooms} icon={TrendingUp} color="text-emerald-600" bg="bg-emerald-50" />
           </motion.div>
         )}
 
         <div className="admin-toolbar flex flex-col gap-3 sm:flex-row">
-          <input aria-label="Search rooms" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search room name…" className="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm" />
-          <select aria-label="Filter room status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="min-w-[180px] rounded-xl border border-slate-200 px-3 py-3 text-sm">
+          <input aria-label="Search rooms" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search room name…" className="min-w-0 flex-1 rounded-xl border border-[var(--st-line)] px-4 py-3 text-sm" />
+          <select aria-label="Filter room status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="min-w-[180px] rounded-xl border border-[var(--st-line)] px-3 py-3 text-sm">
             <option value="all">All room statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="maintenance">Maintenance</option>
           </select>
         </div>
@@ -215,10 +215,10 @@ export default function AdminRooms() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-center py-20 bg-white/70 backdrop-blur-xl border border-slate-200/60 rounded-3xl shadow-lg shadow-slate-200/50"
+            className="text-center py-20 bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl shadow-lg shadow-black/5"
           >
-            <BedDouble className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-500 font-medium">No rooms yet. Create your first room!</p>
+            <BedDouble className="w-12 h-12 text-[var(--st-moss-mineral)] mx-auto mb-4" />
+            <p className="text-[var(--st-muted-ink)] font-medium">No rooms yet. Create your first room!</p>
           </motion.div>
         ) : filteredRooms.length === 0 ? (
           <div className="admin-empty-state"><p>No rooms match these filters.</p><button type="button" onClick={() => { setSearch(""); setStatusFilter("all"); }} className="rounded-full border px-4 py-2 text-xs font-semibold">Clear filters</button></div>
@@ -242,7 +242,7 @@ export default function AdminRooms() {
                     visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
                   }}
                   whileHover={{ y: -5 }}
-                  className="admin-room-card admin-panel bg-white/70 backdrop-blur-xl border border-slate-200/60 rounded-3xl overflow-hidden shadow-lg shadow-slate-200/50 hover:shadow-2xl hover:shadow-slate-300/50 transition-all group"
+                  className="admin-room-card sola-panel bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl overflow-hidden shadow-lg shadow-black/5 hover:shadow-2xl hover:shadow-slate-300/50 transition-all group"
                 >
                   <div className="relative h-48 overflow-hidden">
                     <Image
@@ -256,12 +256,12 @@ export default function AdminRooms() {
                     {/* Fade overlay removed for clear image */}
                     <div className="absolute top-3 left-3 flex gap-1.5">
                       {room.isFeatured && (
-                        <span className="flex items-center gap-1 bg-cyan-500/90 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
+                        <span className="flex items-center gap-1 bg-[var(--st-forest-ink)]/90 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
                           <Star size={10} className="sm:w-3 sm:h-3" /> Featured
                         </span>
                       )}
                       {room.isNewRoom && (
-                        <span className="flex items-center gap-1 bg-cyan-500/90 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
+                        <span className="flex items-center gap-1 bg-[var(--st-forest-ink)]/90 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full backdrop-blur-sm shadow">
                           <Sparkles size={10} className="sm:w-3 sm:h-3" /> New
                         </span>
                       )}
@@ -277,12 +277,12 @@ export default function AdminRooms() {
                   </div>
 
                   <div className="p-4 sm:p-5">
-                    <h3 className="font-bold text-lg text-slate-800 truncate">
+                    <h3 className="font-bold text-lg text-[var(--st-forest-ink)] truncate">
                       {room.name}
                     </h3>
-                    <p className="text-cyan-600 font-bold text-xl mt-1">
+                    <p className="text-[var(--st-clay-coral)] font-bold text-xl mt-1">
                       {formatPrice(room.price)}
-                      <span className="text-sm text-slate-400 font-normal">/night</span>
+                      <span className="text-sm text-[var(--st-moss-mineral)] font-normal">/night</span>
                     </p>
 
                     <div className="flex flex-wrap gap-2 mt-4">
@@ -291,7 +291,7 @@ export default function AdminRooms() {
                         onChange={(e) =>
                           toggleStatus(room._id, "status", e.target.value as Room["status"])
                         }
-                        className="bg-white/80 backdrop-blur border border-slate-200 text-slate-700 text-xs rounded-xl px-2 py-1.5 focus:ring-2 focus:ring-cyan-300 transition"
+                        className="bg-[var(--st-soft-surface)]/90 backdrop-blur border border-[var(--st-line)] text-[var(--st-forest-ink)] text-xs rounded-xl px-2 py-1.5 focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 transition"
                       >
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
@@ -306,8 +306,8 @@ export default function AdminRooms() {
                         }
                         className={`text-xs px-3 py-1.5 rounded-xl font-medium transition ${
                           room.isFeatured
-                            ? "bg-cyan-600 text-white shadow-md"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                            ? "bg-[var(--st-forest-ink)] text-white shadow-md"
+                            : "bg-[var(--st-paper-muted)] text-[var(--st-muted-ink)] hover:bg-[var(--st-paper-muted)]"
                         }`}
                       >
                         {room.isFeatured ? "★ Featured" : "Feature"}
@@ -321,20 +321,20 @@ export default function AdminRooms() {
                         }
                         className={`text-xs px-3 py-1.5 rounded-xl font-medium transition ${
                           room.isNewRoom
-                            ? "bg-cyan-500 text-white shadow-md"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                            ? "bg-[var(--st-forest-ink)] text-white shadow-md"
+                            : "bg-[var(--st-paper-muted)] text-[var(--st-muted-ink)] hover:bg-[var(--st-paper-muted)]"
                         }`}
                       >
                         {room.isNewRoom ? "✨ New" : "Mark New"}
                       </motion.button>
                     </div>
 
-                    <div className="flex justify-between items-center mt-5 pt-4 border-t border-slate-200/50">
+                    <div className="flex justify-between items-center mt-5 pt-4 border-t border-[var(--st-line)]/50">
                       <button
                         onClick={() =>
                           router.push(`/admin/rooms/${room._id}/edit`)
                         }
-                        className="flex items-center gap-1.5 text-sm text-cyan-600 hover:text-cyan-700 font-medium transition"
+                        className="flex items-center gap-1.5 text-sm text-[var(--st-clay-coral)] hover:text-[var(--st-clay-coral)] font-medium transition"
                       >
                         <Pencil size={16} /> Edit
                       </button>
