@@ -21,6 +21,8 @@ interface Booking {
   _id: string;
   roomName?: string;
   userEmail?: string;
+  guestName?: string;
+  user?: { name?: string; email?: string } | null;
   checkIn: string;
   checkOut: string;
   totalPrice: number;
@@ -98,14 +100,14 @@ export default function AdminBookings() {
       });
       if (!res.ok) {
         const errData = await res.json();
-        alert(errData.error || "Update failed");
+        setError(errData.error || "Unable to update reservation status. Please refresh and try again.");
         return;
       }
       setBookings((prev) =>
         prev.map((b) => (b._id === id ? { ...b, status: newStatus } : b))
       );
     } catch {
-      alert("An error occurred");
+      setError("A network error prevented the reservation update. Please retry.");
     }
   };
 
@@ -122,7 +124,11 @@ export default function AdminBookings() {
       result = result.filter(
         (b) =>
           b.roomName?.toLowerCase().includes(s) ||
-          b.userEmail?.toLowerCase().includes(s)
+          b.userEmail?.toLowerCase().includes(s) ||
+          b.guestName?.toLowerCase().includes(s) ||
+          b.user?.name?.toLowerCase().includes(s) ||
+          b.user?.email?.toLowerCase().includes(s) ||
+          b._id.toLowerCase().includes(s)
       );
     }
 
@@ -134,25 +140,15 @@ export default function AdminBookings() {
       result = result.filter((b) => b.roomName === roomFilter);
     }
 
-    if (startDate) {
-      const start = new Date(startDate);
-      start.setHours(0, 0, 0, 0);
-
-      if (endDate) {
-        const end = new Date(endDate);
-        end.setHours(23, 59, 59, 999);
-        result = result.filter((b) => {
-          const checkIn = new Date(b.checkIn);
-          const checkOut = new Date(b.checkOut);
-          return checkIn < end && checkOut > start;
-        });
-      } else {
-        result = result.filter((b) => {
-          const checkIn = new Date(b.checkIn);
-          const checkOut = new Date(b.checkOut);
-          return checkIn <= start && checkOut > start;
-        });
-      }
+    if (startDate || endDate) {
+      const start = startDate ? new Date(startDate + "T00:00:00").getTime() : Number.NEGATIVE_INFINITY;
+      const end = endDate ? new Date(endDate + "T23:59:59.999").getTime() : Number.POSITIVE_INFINITY;
+      // Match stays that overlap the selected window. Either boundary can stand alone.
+      result = result.filter((booking) => {
+        const checkIn = new Date(booking.checkIn).getTime();
+        const checkOut = new Date(booking.checkOut).getTime();
+        return checkIn <= end && checkOut > start;
+      });
     }
 
     return result;

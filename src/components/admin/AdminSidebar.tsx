@@ -1,12 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  LayoutDashboard, DoorOpen, CalendarCheck, ImageIcon, Users, PlusCircle,
+  LayoutDashboard, DoorOpen, CalendarCheck, ImageIcon, Users,
   LogOut, X, Home, ClipboardCheck, Settings, CalendarX, Star, Inbox,
   History, Compass, BarChart3, FileText, UserRound, Mail, CreditCard,
   MessageCircle,
@@ -24,7 +24,6 @@ const navGroups = [
   ]},
   { label: "PROPERTY", items: [
     { href: "/admin/rooms", label: "Rooms", icon: DoorOpen },
-    { href: "/admin/rooms/new", label: "Add room", icon: PlusCircle },
     { href: "/admin/housekeeping", label: "Housekeeping", icon: ClipboardCheck },
     { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
     { href: "/admin/settings", label: "Property settings", icon: Settings },
@@ -116,7 +115,17 @@ export default function AdminSidebar({
   const [internalOpen, setInternalOpen] = useState(false);
   const pathname = usePathname();
   const isOpen = parentIsOpen !== undefined ? parentIsOpen : internalOpen;
-  const closeSidebar = parentOnClose || (() => setInternalOpen(false));
+  const closeSidebar = useCallback(() => {
+    if (parentOnClose) parentOnClose();
+    else setInternalOpen(false);
+  }, [parentOnClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEscape = (event: KeyboardEvent) => { if (event.key === "Escape") closeSidebar(); };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isOpen, closeSidebar]);
 
   return (
     <>
@@ -137,6 +146,8 @@ export default function AdminSidebar({
         animate={{ x: isOpen ? 0 : "-100%" }}
         transition={{ type: "tween", duration: 0.25 }}
         className="fixed left-0 top-0 z-50 h-dvh w-[260px] max-w-[calc(100vw-24px)] lg:hidden"
+        role="dialog"
+        aria-modal={isOpen}
         aria-label="Mobile property navigation"
         aria-hidden={!isOpen}
         inert={!isOpen}

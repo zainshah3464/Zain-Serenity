@@ -104,8 +104,14 @@ test("admin can approve a guest cancellation request and close it from the queue
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_4, process.env.E2E_ADMIN_PASSWORD_4);
   await page.goto("/admin/cancellations");
   await expect(page.getByText("E2E cancellation workflow verification")).toBeVisible();
+  // The UI deliberately confirms a destructive reservation change. Accept the
+  // confirmation in this workflow test so it exercises the real approval path.
+  page.once("dialog", async (dialog) => {
+    expect(dialog.type()).toBe("confirm");
+    await dialog.accept();
+  });
   await page.getByRole("button", { name: /approve cancellation/i }).click();
-  await expect(page.getByRole("status")).toContainText("Cancellation approved");
+  await expect(page.getByRole("status")).toContainText("Cancellation approved; reservation is now cancelled.");
   const response = await page.request.get("/api/admin/cancellations");
   expect(await response.json()).toEqual([]);
 });

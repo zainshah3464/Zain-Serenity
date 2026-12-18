@@ -18,6 +18,9 @@ export default function CancellationRequestsPage() {
   }, []);
   useEffect(() => { const task = window.setTimeout(() => void refresh(), 0); return () => window.clearTimeout(task); }, [refresh]);
   async function decide(id: string, decision: "approve" | "reject") {
+    const selected = items.find((item) => item._id === id);
+    const action = decision === "approve" ? "approve this request and cancel the reservation" : "decline this cancellation request";
+    if (!window.confirm("Are you sure you want to " + action + " for " + (selected?.guest?.name || selected?.roomName || "this booking") + "? This does not issue a payment refund.")) return;
     setBusy(id); setError(""); setNotice("");
     try { const response = await fetch("/api/admin/cancellations", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, decision }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Unable to review request."); setItems((current) => current.filter((item) => item._id !== id)); setNotice(decision === "approve" ? "Cancellation approved; reservation is now cancelled." : "Cancellation request declined."); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to review request."); }

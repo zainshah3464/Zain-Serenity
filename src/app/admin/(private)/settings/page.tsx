@@ -5,22 +5,25 @@ import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 type AddOn = { id: string; name: string; description: string; price: number; pricingType: "per_booking" | "per_night" | "per_guest_per_night"; active: boolean };
 type Settings = { propertyName: string; tagline: string; description: string; heroTitle: string; heroDescription: string; address: string; contactPhone: string; contactEmail: string; facebookUrl: string; instagramUrl: string; xUrl: string; taxRate: number; currency: string; timezone: string; checkInTime: string; checkOutTime: string; arrivalInstructions: string; cancellationPolicy: string; aboutTitle: string; aboutIntroduction: string; aboutMilestones: { year: string; event: string }[]; addOns: AddOn[] };
-const initial: Settings = { propertyName: "Zain’s Serenity", tagline: "Rooms, reservations and guest information, in one place.", description: "Explore room options, plan your dates and contact the property team from one place.", heroTitle: "A place to pause", heroDescription: "Explore the room collection, plan your dates and find the property details that help you plan your stay.", address: "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: "+230 5 204 9191", contactEmail: "reservations@zainsserenity.com", facebookUrl: "", instagramUrl: "", xUrl: "", taxRate: 10, currency: "USD", timezone: "Indian/Mauritius", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "Free cancellation up to 48 hours before check-in.", aboutTitle: "A story shaped by the sea", aboutIntroduction: "Explore room options, plan your dates, review property information and connect with the team through one clear guest journey.", aboutMilestones: [], addOns: [] };
+const initial: Settings = { propertyName: "", tagline: "", description: "", heroTitle: "", heroDescription: "", address: "", contactPhone: "", contactEmail: "", facebookUrl: "", instagramUrl: "", xUrl: "", taxRate: 0, currency: "USD", timezone: "UTC", checkInTime: "15:00", checkOutTime: "11:00", arrivalInstructions: "", cancellationPolicy: "", aboutTitle: "", aboutIntroduction: "", aboutMilestones: [], addOns: [] };
 const field = "mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100";
 export default function PropertySettingsPage() {
   const [settings, setSettings] = useState<Settings>(initial);
   const [loading, setLoading] = useState(true), [saving, setSaving] = useState(false);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [error, setError] = useState(""), [success, setSuccess] = useState("");
   useEffect(() => {
     fetch("/api/property-settings", { cache: "no-store" }).then(async (r) => { if (!r.ok) throw new Error("Unable to load property settings."); return r.json(); })
-      .then((data) => setSettings({ ...initial, ...data, addOns: Array.isArray(data.addOns) ? data.addOns : [] }))
+      .then((data) => { setSettings({ ...initial, ...data, addOns: Array.isArray(data.addOns) ? data.addOns : [] }); setSettingsLoaded(true); })
       .catch((e) => setError(e.message || "Unable to load property settings.")).finally(() => setLoading(false));
   }, []);
   function update<K extends keyof Settings>(key: K, value: Settings[K]) { setSettings((current) => ({ ...current, [key]: value })); }
   function updateAddOn(index: number, patch: Partial<AddOn>) { update("addOns", settings.addOns.map((item, i) => i === index ? { ...item, ...patch } : item)); }
   function addAddOn() { update("addOns", [...settings.addOns, { id: crypto.randomUUID(), name: "", description: "", price: 0, pricingType: "per_booking", active: true }]); }
   async function save(event: React.FormEvent) {
-    event.preventDefault(); setSaving(true); setError(""); setSuccess("");
+    event.preventDefault();
+    if (!settingsLoaded) { setError("Settings have not loaded successfully. Refresh before saving to avoid overwriting property configuration."); return; }
+    setSaving(true); setError(""); setSuccess("");
     try {
       const response = await fetch("/api/admin/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settings) });
       const data = await response.json(); if (!response.ok) throw new Error(data.error || "Unable to save settings.");

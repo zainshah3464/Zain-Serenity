@@ -42,10 +42,16 @@ export default function AdminTopbar({
   const [notifOpen, setNotifOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationCount, setNotificationCount] = useState(0);
 
   useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    const closeMenusOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") { setProfileOpen(false); setNotifOpen(false); } };
+    document.addEventListener("keydown", closeMenusOnEscape);
+    return () => document.removeEventListener("keydown", closeMenusOnEscape);
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
 
@@ -83,7 +89,7 @@ export default function AdminTopbar({
         }
 
         setNotifications(items);
-        setUnreadCount(items.length);
+        setNotificationCount(items.length);
       } catch (error) {
         console.error("Notification fetch error:", error);
       }
@@ -148,13 +154,11 @@ export default function AdminTopbar({
             className="still-topbar-notifications-button relative p-1.5 sm:p-2 rounded-full"
           >
             <Bell size={18} className="sm:w-5 sm:h-5" />
-            {unreadCount > 0 && (
+            {notificationCount > 0 && (
               <>
                 <span className="still-topbar-notification-count absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] rounded-full flex items-center justify-center px-1">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
-                <span className="still-topbar-notification-ping absolute top-0 right-0 w-2.5 h-2.5 rounded-full border-2 animate-ping" />
-              </>
+                  {notificationCount > 9 ? "9+" : notificationCount}
+                </span>              </>
             )}
           </motion.button>
 
@@ -169,24 +173,22 @@ export default function AdminTopbar({
               >
                 <div className="still-topbar-popover-header px-4 py-3 flex items-center justify-between">
                   <p className="still-topbar-popover-title text-sm font-semibold">Notifications</p>
-                  {unreadCount > 0 && (
-                    <span className="still-topbar-popover-count text-xs font-medium">{unreadCount} new</span>
+                  {notificationCount > 0 && (
+                    <span className="still-topbar-popover-count text-xs font-medium">{notificationCount} outstanding</span>
                   )}
                 </div>
                 <div className="max-h-64 overflow-y-auto">
                   {notifications.length === 0 ? (
                     <div className="still-topbar-notification-empty py-8 text-center text-sm">
                       <Bell size={24} className="still-topbar-empty-icon mx-auto mb-2" />
-                      All caught up! No new notifications.
+                      No outstanding items right now.
                     </div>
                   ) : (
                     notifications.map((notif) => (
                       <Link
                         key={notif._id}
                         href={
-                          notif.type === "booking_pending"
-                            ? `/admin/bookings`
-                            : `/admin`
+                          `/admin/bookings`
                         }
                         onClick={() => setNotifOpen(false)}
                         className="still-admin-notification-item flex items-start gap-3 px-4 py-3 transition last:border-none"

@@ -7,6 +7,7 @@
 @import "../styles/sola-true-page-parity.css";
 @import "../styles/sola-ux-completion.css";
 @import "../styles/sola-polish-round-two.css";
+@import "../styles/still-sola-admin-final.css";
 
 /* Shared horizontal carousel helper. */
 .no-scrollbar::-webkit-scrollbar { display:none; }
@@ -14,3 +15,4 @@
 
 /* A consistent, quiet reveal curve for the existing Framer Motion components. */
 :root { --still-ease:cubic-bezier(.2,.72,.2,1); }
+

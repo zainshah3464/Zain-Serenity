@@ -42,7 +42,7 @@ export default function PrivateAdminLayout({
         content="Admin dashboard for Zain's Serenity – manage bookings, users, gallery and more."
       />
 
-      <div className="admin-theme flex h-dvh" data-sola-route={screenId ?? undefined}>
+      <div className="admin-theme flex h-dvh min-h-0" data-sola-route={screenId ?? undefined}>
         <AdminSidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
@@ -55,8 +55,8 @@ export default function PrivateAdminLayout({
           <main className="still-admin-main flex-1 min-w-0 min-h-0 overflow-y-auto">
             <DashboardEntryAnimation>
             {process.env.NEXT_PUBLIC_DEMO_READ_ONLY === "true" && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">Read-only demonstration mode is active. Administrative changes are disabled.</div>}
-            <div className="admin-reference-page">
-              <div className="admin-route admin-route-scope">
+            <div className="admin-reference-page" data-admin-workspace="true">
+              <div className="admin-route admin-route-scope" data-admin-route={pathname}>
                 {children}
               </div>
             </div>

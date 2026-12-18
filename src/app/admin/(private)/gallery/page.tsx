@@ -131,10 +131,11 @@ export default function AdminGallery() {
         if (fileInput) fileInput.value = "";
         fetchImages();
       } else {
-        alert("Upload failed");
+        const result = await res.json().catch(() => ({}));
+        setLoadError(result.error || "Upload failed. Check the file and try again.");
       }
     } catch {
-      alert("Network error");
+      setLoadError("Network error while uploading. Please retry.");
     } finally {
       setUploading(false);
     }
@@ -154,7 +155,7 @@ export default function AdminGallery() {
       body: JSON.stringify({ category: newCategory }),
     });
     if (res.ok) fetchImages();
-    else alert("Update failed");
+    else setLoadError("Unable to update the media category. Please retry.");
   };
 
   const startEditingCaption = (img: GalleryImage) => {
@@ -174,10 +175,10 @@ export default function AdminGallery() {
         setEditingId(null);
         fetchImages();
       } else {
-        alert("Update failed");
+        setLoadError("Unable to save the image caption. Please retry.");
       }
     } catch {
-      alert("Network error");
+      setLoadError("Network error while saving the caption. Please retry.");
     }
   };
 
