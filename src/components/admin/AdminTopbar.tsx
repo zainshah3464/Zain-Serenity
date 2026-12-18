@@ -115,7 +115,7 @@ export default function AdminTopbar({
       <div className="still-topbar-rule" aria-hidden="true" />
 
       {/* Left section */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         {onToggleSidebar && (
           <button
             onClick={onToggleSidebar}
@@ -126,13 +126,13 @@ export default function AdminTopbar({
           </button>
         )}
 
-        <div className="still-topbar-brand flex flex-col justify-center">
+        <div className="still-topbar-brand flex min-w-0 flex-col justify-center">
           <Image src="/brand/still-horizontal-light.svg" alt="Zain's Serenity" width={180} height={54} unoptimized className="still-topbar-logo still-logo-light" />
           <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" width={180} height={54} unoptimized className="still-topbar-logo still-logo-dark" />
           <span className="still-topbar-label">PROPERTY OPERATIONS</span>
         </div>
 
-        <div className="still-topbar-date flex items-center gap-1 pl-2 sm:pl-3 ml-1">
+        <div className="still-topbar-date hidden sm:flex items-center gap-1 pl-2 sm:pl-3 ml-1">
           <Clock size={13} className="still-topbar-date-icon sm:w-4 sm:h-4" />
           <span className="still-topbar-date-copy text-[10px] sm:text-xs font-medium tabular-nums">
             {dateString} · {timeString}

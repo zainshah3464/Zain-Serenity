@@ -41,7 +41,7 @@ export default function AdminPageSkeleton() {
   const cardCount = page.kind === "gallery" ? 8 : page.kind === "guide" ? 5 : 3;
 
   return (
-    <section className="admin-page-skeleton" role="status" aria-busy="true" aria-label={"Loading " + page.title}>
+    <section className="admin-page-skeleton still-sola-loading" role="status" aria-busy="true" aria-label={"Loading " + page.title}>
       <header className="admin-skeleton-heading">
         <div className="min-w-0">
           <SkeletonBlock className="admin-skeleton-kicker" />

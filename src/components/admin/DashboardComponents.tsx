@@ -127,7 +127,7 @@ export const RatingStars = ({ rating }: { rating: number }) => (
 );
 
 // ---------- SummaryCard (STILL / SOLA) ----------
-export const SummaryCard = ({ title, value, icon: Icon, sub, onClick }: { title: string; value: React.ReactNode; icon: LucideIcon; color: string; bg: string; sub?: string; onClick?: () => void }) => (
+export const SummaryCard = ({ title, value, icon: Icon, sub, onClick, compact = false }: { title: string; value: React.ReactNode; icon: LucideIcon; color: string; bg: string; sub?: string; onClick?: () => void; compact?: boolean }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -141,16 +141,16 @@ export const SummaryCard = ({ title, value, icon: Icon, sub, onClick }: { title:
       event.preventDefault();
       onClick();
     }}
-    className={`metric still-dashboard-metric relative group flex items-center rounded-3xl p-4 sm:p-5 transition-all duration-200 ${
-      onClick ? "cursor-pointer" : "cursor-default"
+    className={`sola-dashboard-kpi relative group flex ${compact ? "min-h-[76px] items-center p-3" : "min-h-[128px] items-start p-4 sm:p-5"} justify-between gap-3 overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
+      onClick ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]" : "cursor-default"
     }`}
   >
     <div className="min-w-0 flex-1">
-      <p className="still-dashboard-metric-label text-xs sm:text-sm font-semibold tracking-wide uppercase">{title}</p>
-      <p className="still-dashboard-metric-value text-xl sm:text-2xl font-bold mt-1">{value}</p>
-      {sub && <p className="still-dashboard-metric-sub text-xs mt-1 font-medium">{sub}</p>}
+      <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[var(--st-muted-ink)]">{title}</p>
+      <p className={`font-serif font-normal leading-none tracking-[-0.04em] text-[var(--st-forest-ink)] ${compact ? "mt-1 text-xl" : "mt-3 text-2xl sm:text-3xl"}`}>{value}</p>
+      {sub && <p className="mt-2 text-xs font-medium text-[var(--st-muted-ink)]">{sub}</p>}
     </div>
-    <div className="still-dashboard-metric-icon ml-3 flex-shrink-0"><Icon className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" /></div>
+    <div className={`grid shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)] ${compact ? "h-8 w-8" : "h-10 w-10 sm:h-11 sm:w-11"}`}><Icon className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" /></div>
     {onClick && (
       <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
         <span className="still-dashboard-view-hint text-xs px-2 py-0.5 rounded-full">

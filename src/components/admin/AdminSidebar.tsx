@@ -50,7 +50,7 @@ function SidebarContent({ pathname, closeSidebar }: { pathname: string; closeSid
   return (
     <div className="still-sidebar flex h-full flex-col">
       <div className="still-sidebar-rule" aria-hidden="true" />
-      <div className="still-sidebar-header flex items-center justify-between p-5">
+      <div className="still-sidebar-header flex items-center justify-between px-5 py-6">
         <Link href="/admin" className="group flex min-w-0 items-center gap-2" onClick={closeSidebar} aria-label="Zain's Serenity admin home">
           <Image src="/brand/still-horizontal-reverse.svg" alt="Zain's Serenity" width={210} height={64} unoptimized className="still-sidebar-logo" />
         </Link>
@@ -58,7 +58,7 @@ function SidebarContent({ pathname, closeSidebar }: { pathname: string; closeSid
           <X size={22} />
         </button>
       </div>
-      <nav className="admin-nav flex-1 overflow-y-auto px-3 py-4" aria-label="Property operations">
+      <nav className="admin-nav flex-1 overflow-y-auto px-3 py-5" aria-label="Property operations">
         {navGroups.map((group) => (
           <section className="admin-nav-section" key={group.label} aria-label={group.label}>
             <p className="admin-nav-group">{group.label}</p>
@@ -79,9 +79,9 @@ function SidebarContent({ pathname, closeSidebar }: { pathname: string; closeSid
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     onClick={closeSidebar}
-                    className={"admin-nav-link group relative flex min-h-10 min-w-0 items-center gap-3 rounded-lg px-3 py-2 transition-colors " + (active ? "is-active" : "")}
+                    className={"admin-nav-link group relative flex min-h-11 min-w-0 items-center gap-3 rounded-xl px-3 py-2.5 transition-colors " + (active ? "is-active" : "")}
                   >
-                    <span className="admin-nav-icon grid h-7 w-7 shrink-0 place-items-center rounded-lg" aria-hidden="true">
+                    <span className="admin-nav-icon grid h-8 w-8 shrink-0 place-items-center rounded-xl" aria-hidden="true">
                       <Icon size={17} strokeWidth={1.8} />
                     </span>
                     <span className="min-w-0 flex-1 text-xs">{item.label}</span>

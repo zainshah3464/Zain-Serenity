@@ -172,7 +172,7 @@ export default function AdminBookings() {
   if (error && bookings.length === 0) return (
     <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">GUEST OPERATIONS / BOOKINGS</p>
-      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)]">Reservations unavailable</h1>
+      <h1 className="mt-3 text-3xl text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">Reservations unavailable</h1>
       <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">{error}</p>
       <button type="button" onClick={() => void fetchBookings()} className="mt-5 rounded-full bg-[var(--st-deep-forest)] px-5 py-3 text-sm font-semibold text-white">Try again</button>
     </section>
@@ -182,7 +182,7 @@ export default function AdminBookings() {
 
 
   return (
-    <div className="admin-route admin-content-flow space-y-6 sm:space-y-8 pb-10" data-sola-screen="admin-bookings">
+    <div className="admin-route sola-page-bookings mx-auto w-full !max-w-[1560px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-bookings">
       {error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchBookings()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Header */}
       <div className="admin-header flex items-center justify-between gap-3">
@@ -190,10 +190,10 @@ export default function AdminBookings() {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
         >
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cyan-600">
+          <h1 className="text-2xl sm:text-3xl font-normal tracking-tight text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">
             Bookings
           </h1>
-          <p className="text-sm text-slate-500 mt-1 font-medium">Manage guest reservations</p>
+          <p className="text-sm text-[var(--st-muted-ink)] mt-1 font-medium">Manage guest reservations</p>
         </motion.div>
 
         <div className="admin-actions flex items-center gap-2 sm:gap-3">
@@ -204,7 +204,7 @@ export default function AdminBookings() {
             whileTap={{ scale: 0.95 }}
             onClick={fetchBookings}
             disabled={refreshing}
-            className="p-2.5 bg-white/80 backdrop-blur border border-slate-200 rounded-2xl text-cyan-700 shadow-sm hover:shadow-md transition disabled:opacity-60"
+            className="p-2.5 bg-[var(--st-soft-surface)]/90 backdrop-blur border border-[var(--st-line)] rounded-2xl text-[var(--st-clay-coral)] shadow-sm hover:shadow-md transition disabled:opacity-60"
             title="Refresh bookings"
           >
             <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} />
@@ -217,15 +217,15 @@ export default function AdminBookings() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl p-3 shadow-lg shadow-slate-200/50 space-y-3"
+          className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl p-3 shadow-lg shadow-slate-200/50 space-y-3"
         >
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-moss-mineral)] w-4 h-4" />
             <input
               type="text"
               placeholder="Search room or guest..."
-              className="w-full pl-9 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-base text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-200 transition"
+              className="w-full pl-9 pr-4 py-3 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl text-base text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-[var(--st-line)] focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 transition"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -234,12 +234,12 @@ export default function AdminBookings() {
           {/* 2x2 Grid */}
           <div className="grid grid-cols-2 gap-2">
             {/* Status */}
-            <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-3 min-h-[44px] active:bg-cyan-50 transition">
-              <Filter size={16} className="text-cyan-600 shrink-0" />
+            <div className="flex items-center gap-2 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl px-3 py-3 min-h-[44px] active:bg-[var(--st-paper-muted)] transition">
+              <Filter size={16} className="text-[var(--st-clay-coral)] shrink-0" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-transparent text-sm text-slate-700 outline-none cursor-pointer w-full min-w-0"
+                className="bg-transparent text-sm text-[var(--st-forest-ink)] outline-none cursor-pointer w-full min-w-0"
               >
                 <option value="all">All Status</option>
                 <option value="pending">Pending</option>
@@ -253,12 +253,12 @@ export default function AdminBookings() {
             </div>
 
             {/* Room */}
-            <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-3 min-h-[44px] active:bg-cyan-50 transition">
-              <Filter size={16} className="text-cyan-600 shrink-0" />
+            <div className="flex items-center gap-2 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl px-3 py-3 min-h-[44px] active:bg-[var(--st-paper-muted)] transition">
+              <Filter size={16} className="text-[var(--st-clay-coral)] shrink-0" />
               <select
                 value={roomFilter}
                 onChange={(e) => setRoomFilter(e.target.value)}
-                className="bg-transparent text-sm text-slate-700 outline-none cursor-pointer w-full min-w-0"
+                className="bg-transparent text-sm text-[var(--st-forest-ink)] outline-none cursor-pointer w-full min-w-0"
               >
                 <option value="all">All Rooms</option>
                 {roomNames.map((name) => (
@@ -294,7 +294,7 @@ export default function AdminBookings() {
             <div className="flex justify-end">
               <button
                 onClick={() => { setStartDate(""); setEndDate(""); }}
-                className="text-xs font-medium text-cyan-700 hover:underline active:text-cyan-800"
+                className="text-xs font-medium text-[var(--st-clay-coral)] hover:underline active:text-[var(--st-forest-ink)]"
               >
                 Clear dates
               </button>
@@ -311,7 +311,7 @@ export default function AdminBookings() {
                   setStartDate("");
                   setEndDate("");
                 }}
-                className="text-xs font-medium text-cyan-700 hover:underline active:text-cyan-800"
+                className="text-xs font-medium text-[var(--st-clay-coral)] hover:underline active:text-[var(--st-forest-ink)]"
               >
                 Clear all filters
               </button>
@@ -325,28 +325,28 @@ export default function AdminBookings() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl p-4 shadow-lg shadow-slate-200/50"
+          className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl p-4 shadow-lg shadow-slate-200/50"
         >
           <div className="admin-toolbar flex flex-wrap items-center gap-3">
             {/* Search */}
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-moss-mineral)] w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search room or guest..."
-                className="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-200 transition"
+                className="w-full pl-9 pr-4 py-2.5 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl text-sm text-[var(--st-forest-ink)] placeholder-slate-400 focus:outline-none focus:border-[var(--st-line)] focus:ring-2 focus:ring-[var(--st-volt-citron)]/30 transition"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
 
             {/* Status filter */}
-            <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2.5">
-              <Filter size={16} className="text-cyan-600" />
+            <div className="flex items-center gap-2 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl px-3 py-2.5">
+              <Filter size={16} className="text-[var(--st-clay-coral)]" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-transparent text-sm text-slate-700 outline-none cursor-pointer"
+                className="bg-transparent text-sm text-[var(--st-forest-ink)] outline-none cursor-pointer"
               >
                 <option value="all">All Status</option>
                 <option value="pending">Pending</option>
@@ -356,12 +356,12 @@ export default function AdminBookings() {
             </div>
 
             {/* Room filter */}
-            <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2.5">
-              <Filter size={16} className="text-cyan-600" />
+            <div className="flex items-center gap-2 bg-[var(--st-soft-surface)] border border-[var(--st-line)] rounded-2xl px-3 py-2.5">
+              <Filter size={16} className="text-[var(--st-clay-coral)]" />
               <select
                 value={roomFilter}
                 onChange={(e) => setRoomFilter(e.target.value)}
-                className="bg-transparent text-sm text-slate-700 outline-none cursor-pointer"
+                className="bg-transparent text-sm text-[var(--st-forest-ink)] outline-none cursor-pointer"
               >
                 <option value="all">All Rooms</option>
                 {roomNames.map((name) => (
@@ -374,7 +374,7 @@ export default function AdminBookings() {
 
             {/* Date filters */}
             <div className="flex items-center gap-2">
-              <Calendar size={16} className="text-cyan-600" />
+              <Calendar size={16} className="text-[var(--st-clay-coral)]" />
               <div className="flex gap-2">
                 <label className="admin-date-range-field">
                   <span>FROM</span>
@@ -390,7 +390,7 @@ export default function AdminBookings() {
               {(startDate || endDate) && (
                 <button
                   onClick={() => { setStartDate(""); setEndDate(""); }}
-                  className="text-xs text-cyan-700 hover:underline whitespace-nowrap"
+                  className="text-xs text-[var(--st-clay-coral)] hover:underline whitespace-nowrap"
                 >
                   Clear
                 </button>
@@ -406,7 +406,7 @@ export default function AdminBookings() {
                   setStartDate("");
                   setEndDate("");
                 }}
-                className="text-xs text-cyan-700 hover:underline whitespace-nowrap ml-auto"
+                className="text-xs text-[var(--st-clay-coral)] hover:underline whitespace-nowrap ml-auto"
               >
                 Clear all filters
               </button>
@@ -420,10 +420,10 @@ export default function AdminBookings() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="text-center py-16 bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl shadow-lg shadow-slate-200/50"
+          className="text-center py-16 bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl shadow-lg shadow-slate-200/50"
         >
           <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">No bookings match your filters.</p>
+          <p className="text-[var(--st-muted-ink)]">No bookings match your filters.</p>
           {isFiltersActive && (
             <button
               onClick={() => {
@@ -433,7 +433,7 @@ export default function AdminBookings() {
                 setStartDate("");
                 setEndDate("");
               }}
-              className="mt-3 text-cyan-700 text-sm underline"
+              className="mt-3 text-[var(--st-clay-coral)] text-sm underline"
             >
               Clear all filters
             </button>
@@ -451,15 +451,15 @@ export default function AdminBookings() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ delay: index * 0.01, duration: 0.2 }}
-                  className="bg-white/80 backdrop-blur-xl border border-slate-200/60 rounded-3xl shadow-md shadow-slate-200/40 overflow-hidden hover:shadow-lg hover:shadow-slate-200/50 transition-shadow"
+                  className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)]/60 rounded-2xl shadow-md shadow-slate-200/40 overflow-hidden hover:shadow-lg hover:shadow-slate-200/50 transition-shadow"
                 >
                   <div
-                    className="flex flex-wrap items-center justify-between p-4 sm:p-5 cursor-pointer hover:bg-cyan-50/40 active:bg-cyan-50/70 transition"
+                    className="flex flex-wrap items-center justify-between p-4 sm:p-5 cursor-pointer hover:bg-[var(--st-paper-muted)]/40 active:bg-[var(--st-paper-muted)]/70 transition"
                     onClick={() => toggleExpand(b._id)}
                   >
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-slate-800 truncate text-sm sm:text-base">
+                        <h3 className="font-semibold text-[var(--st-forest-ink)] truncate text-sm sm:text-base">
                           {b.roomName || "—"}
                         </h3>
                         <span
@@ -474,23 +474,23 @@ export default function AdminBookings() {
                           {b.status.replaceAll("_", " ")}
                         </span>
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">
+                      <p className="text-xs sm:text-sm text-[var(--st-muted-ink)] mt-0.5 truncate">
                         {b.userEmail || "—"}
                       </p>
-                      <p className="text-xs sm:text-sm text-slate-500">
+                      <p className="text-xs sm:text-sm text-[var(--st-muted-ink)]">
                         {formatStayDate(b.checkIn)} →{" "}
                         {formatStayDate(b.checkOut)}
                       </p>
                     </div>
                     <div className="flex items-center gap-4 mt-2 sm:mt-0">
-                      <span className="text-cyan-700 font-bold text-lg sm:text-xl">
+                      <span className="text-[var(--st-clay-coral)] font-bold text-lg sm:text-xl">
                         {formatCurrency(b.totalPrice, b.currency || "USD")}
                       </span>
                       <motion.div
                         animate={{ rotate: expandedId === b._id ? 180 : 0 }}
                         transition={{ duration: 0.2 }}
                       >
-                        <ChevronDown size={20} className="text-slate-400" />
+                        <ChevronDown size={20} className="text-[var(--st-moss-mineral)]" />
                       </motion.div>
                     </div>
                   </div>
@@ -502,34 +502,34 @@ export default function AdminBookings() {
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-                        className="border-t border-slate-200/50 bg-slate-50/50 px-4 sm:px-5 py-3 sm:py-4 space-y-3 overflow-hidden"
+                        className="border-t border-[var(--st-line)]/50 bg-[var(--st-warm-paper)]/50 px-4 sm:px-5 py-3 sm:py-4 space-y-3 overflow-hidden"
                       >
                         <div className="flex flex-wrap gap-2">
-                          <a href={`/admin/bookings/${b._id}`} className="rounded-xl border border-cyan-200 px-3 py-2 text-xs font-semibold text-cyan-800 hover:bg-cyan-50">Booking details</a>
-                          <a href={`/api/bookings/${b._id}/invoice`} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Invoice PDF</a>
+                          <a href={`/admin/bookings/${b._id}`} className="rounded-xl border border-[var(--st-line)] px-3 py-2 text-xs font-semibold text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]">Booking details</a>
+                          <a href={`/api/bookings/${b._id}/invoice`} className="rounded-xl border border-[var(--st-line)] px-3 py-2 text-xs font-semibold text-[var(--st-forest-ink)] hover:bg-[var(--st-warm-paper)]">Invoice PDF</a>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm">
-                          <div className="flex items-center gap-2 text-slate-600">
-                            <Users size={14} className="text-cyan-600 shrink-0" />
+                          <div className="flex items-center gap-2 text-[var(--st-muted-ink)]">
+                            <Users size={14} className="text-[var(--st-clay-coral)] shrink-0" />
                             <span>
                               <strong>Guests:</strong> {b.guests}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 text-slate-600">
-                            <Baby size={14} className="text-cyan-600 shrink-0" />
+                          <div className="flex items-center gap-2 text-[var(--st-muted-ink)]">
+                            <Baby size={14} className="text-[var(--st-clay-coral)] shrink-0" />
                             <span>
                               <strong>Children:</strong> {b.children || 0}
                             </span>
                           </div>
-                          <div className="flex items-start gap-2 text-slate-600 sm:col-span-2">
-                            <MessageSquare size={14} className="text-cyan-600 mt-0.5 shrink-0" />
+                          <div className="flex items-start gap-2 text-[var(--st-muted-ink)] sm:col-span-2">
+                            <MessageSquare size={14} className="text-[var(--st-clay-coral)] mt-0.5 shrink-0" />
                             <span>
                               <strong>Special Requests:</strong>{" "}
                               {b.specialRequests || "None"}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 text-slate-600 sm:col-span-2">
-                            <Calendar size={14} className="text-cyan-600 shrink-0" />
+                          <div className="flex items-center gap-2 text-[var(--st-muted-ink)] sm:col-span-2">
+                            <Calendar size={14} className="text-[var(--st-clay-coral)] shrink-0" />
                             <span>
                               <strong>Booked on:</strong>{" "}
                               {new Date(b.createdAt).toLocaleDateString()}
@@ -562,10 +562,10 @@ export default function AdminBookings() {
                               Cancel
                             </motion.button>}
                             {b.status === "confirmed" && <>
-                              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "checked_in"); }} className="rounded-xl bg-cyan-700 px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-cyan-800">Check in</motion.button>
+                              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "checked_in"); }} className="rounded-xl bg-[var(--st-forest-ink)] px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-[var(--st-forest-ink)]">Check in</motion.button>
                               <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "no_show"); }} className="rounded-xl bg-slate-600 px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-slate-700">Mark no-show</motion.button>
                             </>}
-                            {b.status === "checked_in" && <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "checked_out"); }} className="rounded-xl bg-cyan-700 px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-cyan-800">Check out</motion.button>}
+                            {b.status === "checked_in" && <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={(e) => { e.stopPropagation(); updateStatus(b._id, "checked_out"); }} className="rounded-xl bg-[var(--st-forest-ink)] px-4 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-[var(--st-forest-ink)]">Check out</motion.button>}
                           </div>
                         )}
                       </motion.div>
@@ -584,7 +584,7 @@ export default function AdminBookings() {
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="p-2 rounded-xl bg-white/80 border border-slate-200 text-slate-600 disabled:opacity-40 hover:bg-cyan-50 active:bg-cyan-100 transition"
+                className="p-2 rounded-xl bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] text-[var(--st-muted-ink)] disabled:opacity-40 hover:bg-[var(--st-paper-muted)] active:bg-[var(--st-paper-muted)] transition"
               >
                 <ChevronLeft size={18} />
               </motion.button>
@@ -597,8 +597,8 @@ export default function AdminBookings() {
                   onClick={() => setCurrentPage(i + 1)}
                   className={`w-9 h-9 rounded-xl text-sm font-medium transition active:scale-95 ${
                     currentPage === i + 1
-                      ? "bg-cyan-600 text-white shadow-md shadow-slate-300/50"
-                      : "bg-white/80 border border-slate-200 text-slate-600 hover:bg-cyan-50"
+                      ? "bg-[var(--st-forest-ink)] text-white shadow-md shadow-slate-300/50"
+                      : "bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] text-[var(--st-muted-ink)] hover:bg-[var(--st-paper-muted)]"
                   }`}
                 >
                   {i + 1}
@@ -610,7 +610,7 @@ export default function AdminBookings() {
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="p-2 rounded-xl bg-white/80 border border-slate-200 text-slate-600 disabled:opacity-40 hover:bg-cyan-50 active:bg-cyan-100 transition"
+                className="p-2 rounded-xl bg-[var(--st-soft-surface)]/90 border border-[var(--st-line)] text-[var(--st-muted-ink)] disabled:opacity-40 hover:bg-[var(--st-paper-muted)] active:bg-[var(--st-paper-muted)] transition"
               >
                 <ChevronRight size={18} />
               </motion.button>
