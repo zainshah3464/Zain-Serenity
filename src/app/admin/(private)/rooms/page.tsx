@@ -79,6 +79,8 @@ export default function AdminRooms() {
   const [stats, setStats] = useState<RoomStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const formatPrice = (amount: number) => formatCurrency(amount, stats?.currency || "USD");
 
   const fetchData = async () => {
@@ -107,28 +109,38 @@ export default function AdminRooms() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Archive this room? It will be removed from guest availability while its records are preserved.")) return;
-    const response = await fetch(`/api/admin/rooms/${id}`, { method: "DELETE" });
-    const data = await response.json();
-    if (!response.ok) {
-      alert(data.error || "Unable to archive this room right now.");
-      return;
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/rooms/${id}`, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || "Unable to archive this room right now.");
+        return;
+      }
+      await fetchData();
+    } catch {
+      setError("A network error prevented this room from being archived. Please retry.");
     }
-    await fetchData();
   };
 
   const toggleStatus = async (id: string, field: "status" | "isFeatured" | "isNewRoom", value: Room["status"] | boolean) => {
-    const res = await fetch(`/api/admin/rooms/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ [field]: value }),
-    });
-    if (res.ok) {
-      setRooms((prev) =>
-        prev.map((r) => (r._id === id ? { ...r, [field]: value } : r))
-      );
-      fetchData();
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/rooms/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [field]: value }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.error || "Unable to update room settings.");
+      setRooms((prev) => prev.map((room) => (room._id === id ? { ...room, [field]: value } : room)));
+      await fetchData();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to update room settings.");
     }
   };
+
+  const filteredRooms = rooms.filter((room) => (statusFilter === "all" || room.status === statusFilter) && room.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   // ---------- Room Management Loader (Bright, white, personalized) ----------
   if (loading) return <AdminPageSkeleton />;
@@ -190,6 +202,13 @@ export default function AdminRooms() {
           </motion.div>
         )}
 
+        <div className="admin-toolbar flex flex-col gap-3 sm:flex-row">
+          <input aria-label="Search rooms" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search room name…" className="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm" />
+          <select aria-label="Filter room status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="min-w-[180px] rounded-xl border border-slate-200 px-3 py-3 text-sm">
+            <option value="all">All room statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="maintenance">Maintenance</option>
+          </select>
+        </div>
+
         {/* ---------- Room Cards ---------- */}
         {rooms.length === 0 ? (
           <motion.div
@@ -201,6 +220,8 @@ export default function AdminRooms() {
             <BedDouble className="w-12 h-12 text-slate-300 mx-auto mb-4" />
             <p className="text-slate-500 font-medium">No rooms yet. Create your first room!</p>
           </motion.div>
+        ) : filteredRooms.length === 0 ? (
+          <div className="admin-empty-state"><p>No rooms match these filters.</p><button type="button" onClick={() => { setSearch(""); setStatusFilter("all"); }} className="rounded-full border px-4 py-2 text-xs font-semibold">Clear filters</button></div>
         ) : (
           <motion.div
             initial="hidden"
@@ -211,7 +232,7 @@ export default function AdminRooms() {
             }}
             className="admin-card-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
           >
-            {rooms.map((room) => {
+            {filteredRooms.map((room) => {
               const StatusIcon = statusConfig[room.status].icon;
               return (
                 <motion.div

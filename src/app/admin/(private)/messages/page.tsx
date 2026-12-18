@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import BookingMessages from "@/components/BookingMessages";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
-import { MessageCircle, Search, RefreshCw } from "lucide-react";
+import { MessageCircle, Search, RefreshCw, ArrowLeft } from "lucide-react";
 
 type Booking = {
   _id: string;
   roomName: string;
   userEmail: string;
+  guestName?: string;
+  user?: { name?: string; email?: string } | null;
   status: string;
   checkIn: string;
   checkOut: string;
@@ -17,6 +19,7 @@ type Booking = {
 export default function MessagesPage() {
   const [items, setItems] = useState<Booking[]>([]);
   const [selected, setSelected] = useState("");
+  const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -41,7 +44,7 @@ export default function MessagesPage() {
   useEffect(() => { const task = window.setTimeout(() => void load(), 0); return () => window.clearTimeout(task); }, []);
 
   const filtered = items.filter((item) =>
-    (item.roomName + " " + item.userEmail + " " + item._id).toLowerCase().includes(q.toLowerCase())
+    (item.roomName + " " + item.userEmail + " " + (item.guestName || item.user?.name || "") + " " + (item.user?.email || "") + " " + item._id).toLowerCase().includes(q.toLowerCase())
   );
   const current = items.find((item) => item._id === selected);
 
@@ -58,7 +61,7 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="admin-route admin-content-flow space-y-6" data-sola-screen="admin-messages">
+    <div className="admin-route admin-content-flow space-y-6" data-sola-screen="admin-messages" data-mobile-thread={mobileThreadOpen ? "true" : "false"}>
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error} <button type="button" onClick={() => void load()} className="ml-2 font-semibold underline">Retry</button></p>}
       <header className="admin-header">
         <div><p className="text-xs font-semibold uppercase tracking-[.2em] text-cyan-700">Guest communications</p>
@@ -74,16 +77,17 @@ export default function MessagesPage() {
           </div>
           <div className="max-h-[70vh] overflow-y-auto">
             {filtered.map((item) => (
-              <button key={item._id} onClick={() => setSelected(item._id)} className={"block w-full border-b border-slate-100 p-4 text-left hover:bg-cyan-50 "+(selected===item._id?"bg-cyan-50":"")}>
-                <p className="font-semibold text-slate-900">{item.roomName}</p>
-                <p className="mt-1 truncate text-xs text-slate-500">{item.userEmail}</p>
+              <button key={item._id} onClick={() => { setSelected(item._id); setMobileThreadOpen(true); }} className={"block w-full border-b border-slate-100 p-4 text-left hover:bg-cyan-50 "+(selected===item._id?"bg-cyan-50":"")}>
+                <p className="font-semibold text-slate-900">{item.guestName || item.user?.name || item.userEmail}</p>
+                <p className="mt-1 truncate text-xs text-slate-500">{item.roomName} · {item.userEmail}</p>
                 <p className="mt-1 text-[11px] text-slate-400">{item._id.slice(-8)} · {item.status}</p>
               </button>
             ))}
             {!filtered.length && <p className="p-6 text-sm text-slate-500">{items.length ? "No matching reservations." : "No bookings yet. New guest conversations appear when a reservation exists."}</p>}
           </div>
         </section>
-        <div>
+        <div className="inbox-thread min-w-0">
+          <button type="button" onClick={() => setMobileThreadOpen(false)} className="inbox-mobile-back mb-3 inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold"><ArrowLeft size={15}/> All conversations</button>
           {current ? <BookingMessages bookingId={current._id} admin/> : <div className="rounded-2xl border border-dashed p-12 text-center text-sm text-slate-500">Select a booking to open its conversation.</div>}
         </div>
       </div>

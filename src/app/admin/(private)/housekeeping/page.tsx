@@ -161,14 +161,23 @@ export default function HousekeepingPage() {
           <button type="button" onClick={() => void refresh()} disabled={loading} aria-label="Refresh tasks" className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={16} className={loading ? "animate-spin" : ""} /></button>
         </div>
         {loading ? <p className="px-5 py-10 text-center text-sm text-slate-500">Loading tasks...</p> : tasks.length === 0 ? <p className="px-5 py-12 text-center text-sm text-slate-500">No housekeeping tasks yet. Add the first room task above.</p> : (
-          <div className="divide-y divide-slate-100">
-            {tasks.map((task) => (
-              <article key={task._id} className="grid gap-3 px-5 py-4 md:grid-cols-[1fr_1.5fr_190px] md:items-center">
-                <div><h3 className="font-semibold text-slate-900">{task.roomName}</h3><p className="mt-1 text-xs text-slate-500">Updated {new Date(task.updatedAt).toLocaleString()}</p></div>
-                <div><p className="text-sm text-slate-700">{task.notes || "No additional notes"}</p>{task.assignedToName && <p className="mt-1 text-xs text-slate-600">Assigned to {task.assignedToName}{task.assignedToEmail ? " · " + task.assignedToEmail : ""}</p>}{task.dueAt && <p className={`mt-1 text-xs ${task.status !== "inspected" && clockNow !== null && new Date(task.dueAt).getTime() < clockNow ? "font-semibold text-rose-700" : "text-slate-500"}`}>{task.status !== "inspected" && clockNow !== null && new Date(task.dueAt).getTime() < clockNow ? "Overdue · " : "Due "}{new Date(task.dueAt).toLocaleString()}</p>}</div>
-                <div className="flex items-center gap-2"><span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusStyles[task.status]}`}>{statusLabels[task.status]}</span><select aria-label={`Update status for ${task.roomName}`} value={task.status} onChange={(event) => void updateStatus(task._id, event.target.value as Task["status"])} className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700"><option value="needs_cleaning">Needs cleaning</option><option value="in_progress">In progress</option><option value="inspected">Inspected</option><option value="maintenance">Maintenance</option></select></div>
-              </article>
-            ))}
+          <div className="housekeeping-board grid gap-4 xl:grid-cols-4">
+            {(["needs_cleaning", "in_progress", "inspected", "maintenance"] as Task["status"][]).map((status) => {
+              const group = tasks.filter((task) => task.status === status);
+              return <section key={status} className="housekeeping-column min-w-0 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                <header className="mb-3 flex items-center justify-between gap-2"><h3 className="text-xs font-semibold uppercase tracking-wider">{statusLabels[status]}</h3><span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold tabular-nums">{group.length}</span></header>
+                <div className="space-y-3">
+                  {group.length ? group.map((task) => <article key={task._id} className="housekeeping-task rounded-xl border border-slate-200 bg-white p-3">
+                    <div className="flex items-start justify-between gap-2"><h4 className="min-w-0 font-semibold text-slate-900">{task.roomName}</h4><span className={"shrink-0 rounded-full border px-2 py-1 text-[10px] font-semibold " + statusStyles[task.status]}>{statusLabels[task.status]}</span></div>
+                    <p className="mt-2 text-sm text-slate-700">{task.notes || "No additional notes"}</p>
+                    {task.assignedToName && <p className="mt-2 text-xs text-slate-600">Assigned to {task.assignedToName}{task.assignedToEmail ? " · " + task.assignedToEmail : ""}</p>}
+                    {task.dueAt && <p className={"mt-2 text-xs " + (task.status !== "inspected" && clockNow !== null && new Date(task.dueAt).getTime() < clockNow ? "font-semibold text-rose-700" : "text-slate-500")}>{task.status !== "inspected" && clockNow !== null && new Date(task.dueAt).getTime() < clockNow ? "Overdue · " : "Due "}{new Date(task.dueAt).toLocaleString()}</p>}
+                    <label className="mt-3 block text-[10px] uppercase tracking-wider">Update task status<select aria-label={"Update status for " + task.roomName} value={task.status} onChange={(event) => void updateStatus(task._id, event.target.value as Task["status"])} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700"><option value="needs_cleaning">Needs cleaning</option><option value="in_progress">In progress</option><option value="inspected">Inspected</option><option value="maintenance">Maintenance</option></select></label>
+                    <p className="mt-2 text-[10px] text-slate-400">Updated {new Date(task.updatedAt).toLocaleString()}</p>
+                  </article>) : <p className="rounded-lg border border-dashed border-slate-200 px-3 py-5 text-center text-xs text-slate-500">No tasks in this stage.</p>}
+                </div>
+              </section>;
+            })}
           </div>
         )}
       </section>

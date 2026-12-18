@@ -258,52 +258,8 @@ export default function AdminDashboard() {
                 )
               }
             />
-            <SummaryCard
-              title="New Users"
-              value={data.todayNewUsers}
-              icon={UserPlus}
-              color="text-cyan-600"
-              bg="bg-cyan-50"
-              onClick={() =>
-                openModal(
-                  "New Users Today",
-                  [
-                    { key: "name", label: "Name" },
-                    { key: "email", label: "Email" },
-                    { key: "joined", label: "Joined" },
-                  ],
-                  data.todayNewUsersList.map((u) => ({
-                    name: u.name,
-                    email: u.email,
-                    joined: new Date(u.createdAt).toLocaleString(),
-                  }))
-                )
-              }
-            />
-            <SummaryCard
-              title="Today Reviews"
-              value={data.todayReviews}
-              icon={Star}
-              color="text-cyan-600"
-              bg="bg-cyan-50"
-              onClick={() =>
-                openModal(
-                  "Today's Reviews",
-                  [
-                    { key: "user", label: "User" },
-                    { key: "rating", label: "Rating" },
-                    { key: "comment", label: "Comment" },
-                    { key: "time", label: "Time" },
-                  ],
-                  data.todayReviewsList.map((r) => ({
-                    user: r.user?.name || "Guest",
-                    rating: <RatingStars rating={r.rating} />,
-                    comment: (r.comment ?? "").slice(0, 50) + ((r.comment?.length ?? 0) > 50 ? "..." : ""),
-                    time: new Date(r.createdAt).toLocaleString(),
-                  }))
-                )
-              }
-            />
+            
+            
             <SummaryCard
               title="Pending Bookings"
               value={data.pendingBookings}
@@ -333,7 +289,54 @@ export default function AdminDashboard() {
           </motion.div>
 
           {/* Row 2: Overall Stats */}
-          <motion.div variants={itemVariants} className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
+          <motion.div variants={itemVariants} className="admin-secondary-metrics grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
+<SummaryCard
+              title="New Users"
+              value={data.todayNewUsers}
+              icon={UserPlus}
+              color="text-cyan-600"
+              bg="bg-cyan-50"
+              onClick={() =>
+                openModal(
+                  "New Users Today",
+                  [
+                    { key: "name", label: "Name" },
+                    { key: "email", label: "Email" },
+                    { key: "joined", label: "Joined" },
+                  ],
+                  data.todayNewUsersList.map((u) => ({
+                    name: u.name,
+                    email: u.email,
+                    joined: new Date(u.createdAt).toLocaleString(),
+                  }))
+                )
+              }
+            />
+<SummaryCard
+              title="Today Reviews"
+              value={data.todayReviews}
+              icon={Star}
+              color="text-cyan-600"
+              bg="bg-cyan-50"
+              onClick={() =>
+                openModal(
+                  "Today's Reviews",
+                  [
+                    { key: "user", label: "User" },
+                    { key: "rating", label: "Rating" },
+                    { key: "comment", label: "Comment" },
+                    { key: "time", label: "Time" },
+                  ],
+                  data.todayReviewsList.map((r) => ({
+                    user: r.user?.name || "Guest",
+                    rating: <RatingStars rating={r.rating} />,
+                    comment: (r.comment ?? "").slice(0, 50) + ((r.comment?.length ?? 0) > 50 ? "..." : ""),
+                    time: new Date(r.createdAt).toLocaleString(),
+                  }))
+                )
+              }
+            />
+
             <SummaryCard
               title="Total Bookings"
               value={data.totalBookings}

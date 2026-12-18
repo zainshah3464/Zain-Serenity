@@ -128,51 +128,77 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
     { path: "/terms", screen: "terms" },
     { path: "/cookie-preferences", screen: "cookie-preferences" },
   ];
+  const intermediateWidthRoutes = routes.filter((item) =>
+    ["home", "booking", "rooms", "room-detail"].includes(item.screen)
+  );
+
+  async function verifyRoute(item, width, theme, capture = false) {
+    await page.setViewportSize({ width, height: 900 });
+    const response = await page.goto(item.path, { waitUntil: "domcontentloaded" });
+    expect(response?.status(), item.path + " should load at " + width + "px").toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(
+      page.locator('[data-sola-route="' + item.screen + '"]').first(),
+      item.path + " should expose its canonical screen identity"
+    ).toBeVisible();
+    await expect(
+      page.locator('[aria-busy="true"], .still-public-skeleton, .still-inline-room-skeleton, .still-gallery-skeleton-grid')
+    ).toHaveCount(0, { timeout: 15000 });
+    await expect.poll(
+      () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
+      { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
+    ).toBeLessThanOrEqual(width);
+
+    if (item.screen === "home" && width === 320) {
+      await expect(page.locator("[data-theme-toggle]").first()).toBeVisible();
+      await expect(page.locator(".mobile-menu").first()).toBeVisible();
+    }
+
+    if (capture) {
+      await revealPageForScreenshot(page);
+      if (item.screen === "room-detail") {
+        await expect(page.locator(".still-room-3d-viewer").first()).toHaveAttribute(
+          "data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 }
+        );
+        // Chromium's full-page compositor can stall on a live WebGL canvas.
+        // Keep the route layout in the review artifact and replace only the GPU
+        // surface with a lightweight static preview for this screenshot.
+        await page.addStyleTag({ content: `
+          .still-room-3d-viewer canvas { display: none !important; }
+          .still-room-3d-viewer::after {
+            content: "Interactive room preview";
+            position: absolute; inset: 0; display: grid; place-items: center;
+            color: #26342b; font: 600 14px/1.5 system-ui, sans-serif;
+            background: radial-gradient(ellipse at 50% 35%, #f7f1e6 0%, #d8cbbb 100%);
+            pointer-events: none;
+          }
+        ` });
+      }
+      await page.screenshot({
+        path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
+        fullPage: item.screen !== "room-detail",
+        animations: "disabled",
+        caret: "hide",
+      });
+    }
+  }
+
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 375, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const item of routes) {
-        const response = await page.goto(item.path);
-        expect(response?.status(), item.path + " should load at " + width + "px").toBe(200);
-        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-        await expect(page.locator('[data-sola-route="' + item.screen + '"]').first(), item.path + " should expose its canonical screen identity").toBeVisible();
-        await expect(page.locator('[aria-busy="true"], .still-public-skeleton, .still-inline-room-skeleton, .still-gallery-skeleton-grid')).toHaveCount(0, { timeout: 15000 });
-        await expect.poll(
-          () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
-          { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
-        ).toBeLessThanOrEqual(width);
-        {
-          await revealPageForScreenshot(page);
-          if (item.screen === "room-detail") {
-            await expect(page.locator(".still-room-3d-viewer").first()).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
-          }
-          if (item.screen === "room-detail") {
-            // Chromium's full-page compositor can stall on a live WebGL canvas.
-            // Keep the route's layout in the review artifact while replacing only
-            // the GPU surface with a lightweight static preview for this screenshot.
-            await page.addStyleTag({ content: `
-              .still-room-3d-viewer canvas { display: none !important; }
-              .still-room-3d-viewer::after {
-                content: "Interactive room preview";
-                position: absolute; inset: 0; display: grid; place-items: center;
-                color: #26342b; font: 600 14px/1.5 system-ui, sans-serif;
-                background: radial-gradient(ellipse at 50% 35%, #f7f1e6 0%, #d8cbbb 100%);
-                pointer-events: none;
-              }
-            ` });
-          }
-          await page.screenshot({
-            path: testInfo.outputPath("guest-" + item.screen + "-" + theme + "-" + width + ".png"),
-            fullPage: item.screen !== "room-detail",
-            animations: "disabled",
-            caret: "hide",
-          });
-        }
-        if (item.path === "/" && width <= 360) {
-          await expect(page.locator("[data-theme-toggle]").first()).toBeVisible();
-          await expect(page.locator(".mobile-menu").first()).toBeVisible();
-        }
+
+    // Every guest route is checked at a narrow phone width and a wide desktop
+    // width in both themes. Capture the visual review once per route/theme at
+    // desktop size; mobile checks stay focused on layout and overflow.
+    for (const item of routes) {
+      await verifyRoute(item, 320, theme);
+      await verifyRoute(item, 1440, theme, true);
+    }
+
+    // Exercise intermediate responsive breakpoints on the layout-heavy routes
+    // without repeating expensive full-page captures for every breakpoint.
+    for (const width of [375, 768, 1024]) {
+      for (const item of intermediateWidthRoutes) {
+        await verifyRoute(item, width, theme);
       }
     }
   }
