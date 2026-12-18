@@ -328,10 +328,34 @@ test("admin login and all private admin routes remain contained on mobile", asyn
         }
         await expect(page.locator(".still-admin-main > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
         await expect.poll(() => page.locator(".still-admin-main").evaluate((main) => main.scrollWidth - main.clientWidth)).toBeLessThanOrEqual(1);
-        await expect.poll(
-          () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
-          { message: route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
-        ).toBeLessThanOrEqual(width);
+        const documentWidth = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
+        if (documentWidth > width) {
+          const overflowNodes = await page.evaluate(() => {
+            const viewportWidth = document.documentElement.clientWidth;
+            return Array.from(document.querySelectorAll("body *"))
+              .map((element) => {
+                const rect = element.getBoundingClientRect();
+                const style = getComputedStyle(element);
+                return {
+                  tag: element.tagName.toLowerCase(),
+                  className: String(element.className || "").slice(0, 180),
+                  left: Math.round(rect.left),
+                  right: Math.round(rect.right),
+                  width: Math.round(rect.width),
+                  scrollWidth: element.scrollWidth,
+                  clientWidth: element.clientWidth,
+                  overflowX: style.overflowX,
+                  position: style.position,
+                };
+              })
+              .filter((item) => item.width > 0 && (item.right > viewportWidth + 1 || item.left < -1))
+              .sort((a, b) => b.right - a.right)
+              .slice(0, 16);
+          });
+          console.log("[admin-mobile-overflow]", route.path, theme, width, JSON.stringify({ documentWidth, overflowNodes }));
+          await page.screenshot({ path: testInfo.outputPath("overflow-" + route.screen + "-" + theme + "-" + width + ".png"), fullPage: true });
+        }
+        expect(documentWidth, route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode").toBeLessThanOrEqual(width);
         await revealPageForScreenshot(page);
         if (route.screen === "admin-gallery") {
           const thumbnails = page.locator(".admin-card-grid img[alt*='E2E visual fixture']");

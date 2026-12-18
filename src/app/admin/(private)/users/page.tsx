@@ -1,4 +1,5 @@
 "use client";
+import styles from "./page.module.css";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
@@ -224,7 +225,7 @@ export default function AdminUsers() {
 
 
   return (
-    <div className="admin-route sola-page-users mx-auto w-full !max-w-[1480px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-users">
+    <div className={`${styles.page} admin-route sola-page-users mx-auto w-full !max-w-[1480px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-users">
       {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchUsers()} className="ml-2 font-semibold underline">Retry</button></p>}
       {/* Subtle decorative blobs (very light) */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-[var(--st-paper-muted)]/30 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none" />

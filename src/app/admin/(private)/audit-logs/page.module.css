@@ -1,0 +1,2 @@
+.page.page{min-width:0;width:100%}
+.page.page{font-variant-numeric:tabular-nums}.page.page :global(.table-wrap){border-radius:4px!important;background:var(--ops-paper);border:1px solid var(--ops-line)}.page.page :global(.divide-y){border-color:var(--ops-line)}.page.page :global(.font-mono),.page.page :global(code){font-family:ui-monospace,SFMono-Regular,monospace;font-size:.78rem}.page.page :global(.admin-header){border-left:4px solid var(--ops-coral);padding-left:18px}.page.page :global(button),.page.page :global(select),.page.page :global(input){min-height:42px}

@@ -1,4 +1,5 @@
 "use client";
+import styles from "./page.module.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -156,7 +157,7 @@ export default function AdminRooms() {
 
 
   return (
-    <div className="admin-route sola-page-rooms mx-auto w-full !max-w-[1560px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-rooms">
+    <div className={`${styles.page} admin-route sola-page-rooms mx-auto w-full !max-w-[1560px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-rooms">
       {error && <p className="relative z-10 mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchData()} className="ml-2 font-semibold underline">Retry</button></p>}
       <div className="admin-content relative max-w-7xl mx-auto space-y-8 sm:space-y-10">
         {/* ---------- Header ---------- */}

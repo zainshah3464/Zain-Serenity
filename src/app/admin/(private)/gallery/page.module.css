@@ -1,0 +1,2 @@
+.page.page{min-width:0;width:100%}
+.page.page :global(.admin-content){max-width:none}.page.page :global(.admin-header){align-items:center;border-bottom:1px solid var(--ops-line);padding-bottom:18px}.page.page :global(.admin-card-grid){grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}.page.page :global(img){object-fit:cover}.page.page :global(button){border-radius:4px}.page.page :global(.admin-content>section:first-of-type){border:1px dashed var(--ops-muted);background:var(--ops-paper);padding:clamp(18px,3vw,30px)}

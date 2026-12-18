@@ -1,4 +1,5 @@
 "use client";
+import styles from "./page.module.css";
 import { useCallback, useEffect, useState } from "react";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import Link from "next/link";
@@ -66,7 +67,7 @@ export default function AnalyticsPage() {
   const conversion = summary?.bookingStarts ? (100 * summary.bookingsCreated / summary.bookingStarts).toFixed(1) : "0.0";
 
   return (
-    <div className="admin-route sola-page-analytics mx-auto w-full !max-w-[1480px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-analytics">
+    <div className={`${styles.page} admin-route sola-page-analytics mx-auto w-full !max-w-[1480px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-analytics">
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error} <button type="button" onClick={() => void load()} className="ml-2 font-semibold underline">Retry</button></p>}
       <div className="admin-header flex flex-wrap items-center justify-between gap-3">
         <div>

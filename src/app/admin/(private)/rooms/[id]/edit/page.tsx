@@ -1,4 +1,5 @@
 "use client";
+import styles from "./page.module.css";
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { useRouter, useParams } from "next/navigation";
@@ -227,7 +228,7 @@ export default function EditRoom() {
     );
 
   return (
-    <div className="admin-route sola-page-room-edit mx-auto w-full !max-w-[1180px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-room-edit">
+    <div className={`${styles.page} admin-route sola-page-room-edit mx-auto w-full !max-w-[1180px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-room-edit">
       {/* Header */}
       <div className="admin-header flex items-center gap-4 pt-4">
         <motion.button

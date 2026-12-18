@@ -1,4 +1,5 @@
 "use client";
+import styles from "./page.module.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
@@ -55,7 +56,7 @@ export default function AuditPage() {
 
   if (loading) return <AdminPageSkeleton />;
   return (
-    <div className="admin-route sola-page-audit mx-auto w-full !max-w-[1320px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-audit-logs">
+    <div className={`${styles.page} admin-route sola-page-audit mx-auto w-full !max-w-[1320px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-audit-logs">
       <header className="admin-header">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--st-clay-coral)]">Security & accountability</p>
         <h1 className="mt-2 text-3xl font-normal text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]">Activity history</h1>
