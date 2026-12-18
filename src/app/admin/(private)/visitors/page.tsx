@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./page.module.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -56,7 +57,7 @@ export default function VisitorsPage() {
   if (loading && !items.length) return <AdminPageSkeleton />;
 
   return (
-    <div className="admin-route sola-page-visitors mx-auto w-full !max-w-[1480px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-visitors">
+    <div className={`${styles.page} admin-route sola-page-visitors mx-auto w-full !max-w-[1480px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-visitors">
       {error && <section role="alert" aria-live="assertive" className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900"><h2 className="font-semibold">Visitor sessions unavailable</h2><p className="mt-1">{error}</p><button type="button" onClick={() => void load()} className="mt-2 font-semibold underline underline-offset-4">Retry</button></section>}
       <header className="admin-header flex flex-wrap items-center justify-between gap-3">
         <div>

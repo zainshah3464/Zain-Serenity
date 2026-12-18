@@ -1,4 +1,5 @@
 "use client";
+import styles from "./page.module.css";
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { formatCurrency } from "@/lib/formatCurrency";
@@ -160,7 +161,7 @@ export default function NewRoom() {
   );
 
   return (
-    <div className="admin-route sola-page-room-create mx-auto w-full !max-w-[1180px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-room-new">
+    <div className={`${styles.page} admin-route sola-page-room-create mx-auto w-full !max-w-[1180px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-room-new">
       <div className="admin-content max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="admin-header flex items-center gap-4 pt-2">

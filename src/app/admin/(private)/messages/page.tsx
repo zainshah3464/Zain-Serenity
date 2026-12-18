@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./page.module.css";
 import { useEffect, useState } from "react";
 import BookingMessages from "@/components/BookingMessages";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
@@ -61,7 +62,7 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="admin-route sola-page-messages mx-auto w-full !max-w-[1560px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-messages" data-mobile-thread={mobileThreadOpen ? "true" : "false"}>
+    <div className={`${styles.page} admin-route sola-page-messages mx-auto w-full !max-w-[1560px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-messages" data-mobile-thread={mobileThreadOpen ? "true" : "false"}>
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error} <button type="button" onClick={() => void load()} className="ml-2 font-semibold underline">Retry</button></p>}
       <header className="admin-header">
         <div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--st-clay-coral)]">Guest communications</p>

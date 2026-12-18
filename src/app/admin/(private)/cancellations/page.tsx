@@ -1,4 +1,5 @@
 "use client";
+import styles from "./page.module.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarX, Check, RefreshCw, X } from "lucide-react";
@@ -26,7 +27,7 @@ export default function CancellationRequestsPage() {
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to review request."); }
     finally { setBusy(""); }
   }
-  if(loading)return <AdminPageSkeleton />; return <div className="admin-route sola-page-cancellations mx-auto w-full !max-w-[1320px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-cancellations">
+  if(loading)return <AdminPageSkeleton />; return <div className={`${styles.page} admin-route sola-page-cancellations mx-auto w-full !max-w-[1320px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-cancellations">
     <header className="admin-header flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--st-forest-ink)]">Guest service</p><h1 className="mt-2 flex items-center gap-3 text-3xl font-normal text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]"><CalendarX className="text-[var(--st-clay-coral)]"/> Cancellation Requests</h1><p className="mt-2 text-sm text-[var(--st-muted-ink)]">Review guest requests before changing reservation status.</p></div><button onClick={() => void refresh()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)] disabled:opacity-50"><RefreshCw size={16} className={loading ? "animate-spin" : ""}/> Refresh</button></header>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
     {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}

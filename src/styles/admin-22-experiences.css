@@ -1,0 +1,52 @@
+/* Shared admin shell foundations only. Screen compositions live beside each page in page.module.css. */
+.admin-theme{
+ --ops-bg:#f4f2ec;--ops-paper:#fffefa;--ops-ink:#202923;--ops-muted:#68736b;--ops-line:#e4e5dc;
+ --ops-green:#294b3c;--ops-forest:#294b3c;--ops-lime:#d5e7a2;--ops-coral:#d77d65;--ops-blue:#dce9ec;
+ background:var(--ops-bg);color:var(--ops-ink);min-width:0;
+}
+html[data-theme="dark"] .admin-theme{
+ --ops-bg:#121a16;--ops-paper:#1b2720;--ops-ink:#edf1e9;--ops-muted:#a9b6aa;--ops-line:#344238;
+ --ops-green:#b6d0a8;--ops-forest:#22372b;--ops-lime:#455a38;--ops-coral:#ed9a7e;--ops-blue:#293e43;
+}
+.admin-theme .admin-workspace{background:var(--ops-bg);min-width:0}
+.admin-theme .still-admin-main{padding:clamp(14px,2.1vw,34px)!important;background:var(--ops-bg);overflow-x:hidden}
+.admin-theme .admin-reference-page,.admin-theme .admin-route-scope{min-width:0;width:100%}
+.admin-theme .admin-route{min-width:0;margin-inline:auto}
+.admin-theme .still-topbar{background:var(--ops-paper);border-bottom:1px solid var(--ops-line);color:var(--ops-ink)}
+.admin-theme .still-sidebar{background:var(--ops-forest);color:#f4f4e9}
+.admin-theme .still-sidebar nav .admin-nav-link{border-radius:10px}
+.admin-theme .still-sidebar nav .admin-nav-link[aria-current="page"]{background:rgba(255,255,255,.14);color:#fff}
+.admin-theme .still-sidebar nav .admin-nav-icon{color:inherit}
+.admin-theme .admin-page-skeleton{background:var(--ops-paper);border-color:var(--ops-line)}
+.admin-theme .admin-route :focus-visible{outline:3px solid var(--ops-coral);outline-offset:3px}
+.admin-theme .admin-route img{max-width:100%}
+.admin-theme .admin-route button,.admin-theme .admin-route a{touch-action:manipulation}
+.admin-theme .admin-route :where(input,select,textarea){max-width:100%;min-width:0}
+.admin-theme .admin-route :where(.overflow-x-auto){max-width:100%;overscroll-behavior-inline:contain}
+.admin-theme .admin-route :where(table){width:100%;border-collapse:separate;border-spacing:0}
+.admin-theme .admin-route :where(th,td){vertical-align:middle}
+.admin-theme .admin-route :where([role="dialog"],[aria-modal="true"]){max-width:min(100%,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.admin-theme .admin-route :where(.admin-header){align-items:flex-end;gap:16px;flex-wrap:wrap}
+.admin-theme .admin-route :where(.admin-header h1){color:var(--ops-ink);letter-spacing:-.055em}
+.admin-theme .admin-route :where(.admin-header p){color:var(--ops-muted)}
+.admin-theme .admin-route :where(.admin-toolbar){min-width:0;flex-wrap:wrap}
+.admin-theme .admin-route :where(.metric-grid){min-width:0}
+.admin-theme .admin-route :where(.metric-grid>*){min-width:0}
+.admin-theme .admin-route :where(.admin-empty-state){min-height:220px;display:grid;place-content:center;text-align:center;padding:24px}
+.admin-theme .admin-route :where(button:disabled){cursor:not-allowed;opacity:.58}
+@media(min-width:768px) and (max-width:1100px){
+ .admin-theme .still-sidebar{width:224px;min-width:224px;flex-basis:224px}
+ .admin-theme .admin-route :where(.metric-grid){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:767px){
+ .admin-theme .still-admin-main{padding:12px!important}
+ .admin-theme .admin-route{width:100%;max-width:100%;padding-inline:0!important}
+ .admin-theme .admin-route :where(.admin-header h1){font-size:clamp(1.8rem,8vw,2.5rem);line-height:1.04}
+ .admin-theme .admin-route :where(.admin-toolbar){align-items:stretch}
+ .admin-theme .admin-route :where(.admin-toolbar)>*{min-width:0;max-width:100%}
+ .admin-theme .admin-route :where(table){min-width:680px}
+ .admin-theme .admin-route :where(.overflow-x-auto){width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .admin-theme .admin-route *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

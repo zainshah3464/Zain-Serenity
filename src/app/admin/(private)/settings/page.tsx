@@ -1,4 +1,5 @@
 "use client";
+import styles from "./page.module.css";
 import { useEffect, useState } from "react";
 import { Plus, Save, Trash2, Settings2 } from "lucide-react";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
@@ -32,7 +33,7 @@ export default function PropertySettingsPage() {
     finally { setSaving(false); }
   }
   if (loading) return <AdminPageSkeleton />;
-  return <div className="admin-route sola-page-settings mx-auto w-full !max-w-[1280px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-settings">
+  return <div className={`${styles.page} admin-route sola-page-settings mx-auto w-full !max-w-[1280px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-settings">
     <header className="admin-header"><p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--st-forest-ink)]">Property configuration</p><h1 className="mt-2 flex items-center gap-3 text-3xl font-normal text-[var(--st-forest-ink)] font-serif tracking-[-0.04em]"><Settings2 className="text-[var(--st-clay-coral)]"/> Property Settings</h1><p className="mt-2 text-sm text-[var(--st-muted-ink)]">Control checkout pricing, optional services and guest arrival information for this property.</p></header>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
     {success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>}
