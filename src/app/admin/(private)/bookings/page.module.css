@@ -7,6 +7,6 @@
   .page.page :global(.space-y-3 > div > div:first-child){display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;padding:13px!important}
   .page.page :global(.space-y-3 > div > div:first-child > div:first-child){width:100%;min-width:0}
   .page.page :global(.space-y-3 > div > div:first-child > div:first-child > div:first-child){flex-wrap:wrap;min-width:0}
-  .page.page :global(.space-y-3 > div > div:first-child h3){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+  .page.page :global(.space-y-3 > div > div:first-child h3){flex:1 1 100%;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
   .page.page :global(.space-y-3 > div > div:first-child > div:last-child){width:100%;justify-content:space-between;margin-top:0}
 }
