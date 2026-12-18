@@ -1,4 +1,5 @@
 "use client";
+import styles from "./page.module.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 import { useCallback, useEffect, useState } from "react";
@@ -120,7 +121,7 @@ export default function HousekeepingPage() {
 
   if (loading) return <AdminPageSkeleton />;
   return (
-    <div className="admin-route sola-page-housekeeping mx-auto w-full !max-w-[1560px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-housekeeping">
+    <div className={`${styles.page} admin-route sola-page-housekeeping mx-auto w-full !max-w-[1560px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-housekeeping">
       <header className="admin-header flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--st-clay-coral)]">Property operations</p>

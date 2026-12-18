@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./AdminDashboard.module.css";
 import React, { useCallback, useEffect, useState } from "react";
 import { motion, Variants } from "framer-motion";
 import {
@@ -165,7 +166,7 @@ export default function AdminDashboard() {
 
   return (
     <DashboardEntryAnimation>
-      <div className="still-admin-dashboard admin-dashboard-page admin-route sola-page-dashboard mx-auto w-full !max-w-[1640px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10" data-sola-screen="admin-dashboard">
+      <div className={`${styles.page} still-admin-dashboard admin-dashboard-page admin-route sola-page-dashboard mx-auto w-full !max-w-[1640px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-dashboard">
         {error && <p className="mx-auto mb-4 max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error} <button type="button" onClick={() => void fetchDashboard(chartRange, customStart, customEnd, true)} className="ml-2 font-semibold underline">Retry</button></p>}
         <div className="admin-content relative mx-auto w-full space-y-8 sm:space-y-10">
           {/* Header with refresh button */}

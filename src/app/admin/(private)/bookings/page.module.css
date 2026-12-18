@@ -1,0 +1,4 @@
+.page.page{min-width:0;width:100%}
+.page.page :global(.admin-header){background:var(--ops-forest);color:#f8f5e9;padding:clamp(20px,3vw,34px);border-radius:4px}.page.page :global(.admin-header h1),.page.page :global(.admin-header p){color:#f8f5e9!important}.page.page :global(.admin-toolbar){background:var(--ops-paper);border:1px solid var(--ops-line);padding:14px;border-radius:4px}.page.page :global(table){font-size:.875rem}.page.page :global(thead th){background:#e9eee7;color:#34483b;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase}@media(max-width:767px){.page.page :global(.admin-header){display:block}.page.page :global(.admin-actions){margin-top:16px;flex-wrap:wrap}}
+
+:global(html[data-theme="dark"]) .page.page :global(thead th){background:#293b30;color:#dce8d8}

@@ -1,4 +1,5 @@
 "use client";
+import styles from "./page.module.css";
 import { signIn, useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -44,7 +45,7 @@ export default function AdminLoginPage() {
 
   if (status === "loading") {
     return (
-      <div className="still-admin-auth min-h-screen flex items-center justify-center p-5" data-sola-route="admin-login">
+      <div className={`${styles.page} still-admin-auth min-h-screen flex items-center justify-center p-5`} data-sola-route="admin-login">
         <div className="still-admin-auth-card w-full max-w-md" role="status" aria-busy="true" aria-label="Preparing secure admin sign in">
           <span className="still-auth-skeleton still-auth-skeleton-kicker" />
           <span className="still-auth-skeleton still-auth-skeleton-title" />
@@ -59,7 +60,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="still-admin-auth min-h-screen flex items-center justify-center py-12 px-4" data-sola-screen="admin-login" data-sola-route="admin-login">
+    <div className={`${styles.page} still-admin-auth min-h-screen flex items-center justify-center py-12 px-4`} data-sola-screen="admin-login" data-sola-route="admin-login">
       <div className="still-admin-auth-theme"><ThemeToggle /></div>
       <motion.div
         initial={{ opacity: 0, y: 30 }}

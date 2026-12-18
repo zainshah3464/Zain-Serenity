@@ -1,0 +1,2 @@
+.page.page{min-width:0;width:100%}
+.page.page :global(.admin-toolbar){background:var(--ops-paper);border:1px solid var(--ops-line);border-radius:5px;padding:14px}.page.page :global(table){font-size:.875rem}.page.page :global(thead th){background:var(--ops-forest);color:#fff!important;text-transform:uppercase;font-size:.68rem;letter-spacing:.09em}.page.page :global([role=dialog]){border-radius:5px}.page.page :global(.admin-header){border-bottom:1px solid var(--ops-line);padding-bottom:18px}

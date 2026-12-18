@@ -1,0 +1,2 @@
+.page.page{min-width:0;width:100%}
+.page.page{max-width:1180px!important}.page.page :global(.sola-panel){border-left:4px solid var(--ops-coral)!important;border-radius:4px!important;background:var(--ops-paper)!important;box-shadow:none!important}.page.page :global(.admin-header){border-bottom:1px solid var(--ops-line);padding-bottom:18px}.page.page :global([role=alert]){border-radius:4px}.page.page :global(button){min-height:42px}
