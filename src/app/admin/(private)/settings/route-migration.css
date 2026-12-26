@@ -1,0 +1,6 @@
+/* admin-settings: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-settings] form{max-width:1120px}
+.admin-theme .admin-route[data-sola-screen=admin-settings] form>section{scroll-margin-top:90px}
+.admin-theme [data-admin-route="/admin/settings"] form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.admin-theme [data-admin-route="/admin/settings"] form>section{padding:clamp(18px,2vw,28px)!important}
+@media(max-width:767px){.admin-theme [data-admin-route="/admin/settings"] form{grid-template-columns:minmax(0,1fr)}}

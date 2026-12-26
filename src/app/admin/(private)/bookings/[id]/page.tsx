@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./page.module.css";
+import "./route-migration.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import { useEffect, useState } from "react";
@@ -16,7 +17,6 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Baby,
   MessageSquare,
   Receipt,
 } from "lucide-react";

@@ -1,6 +1,9 @@
 "use client";
+
+import "./BookingMessages.global.css";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { MessageCircle, Send, RefreshCw } from "lucide-react";
+import styles from "./BookingMessages.module.css";
 
 type Message = { _id: string; senderRole: "admin" | "customer"; message: string; createdAt: string; readAt?: string };
 export default function BookingMessages({ bookingId, admin = false }: { bookingId: string; admin?: boolean }) {
@@ -44,7 +47,7 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
     finally { setBusy(false); }
   }
   return (
-    <section className={"still-booking-messages " + (admin ? "still-booking-messages--admin" : "still-booking-messages--guest")} aria-label="Booking conversation">
+    <section className={styles.component + " still-booking-messages " + (admin ? "still-booking-messages--admin" : "still-booking-messages--guest")} aria-label="Booking conversation">
       <header className="still-booking-messages-header">
         <div className="min-w-0">
           <p className="still-booking-messages-kicker">GUEST / PROPERTY TEAM</p>

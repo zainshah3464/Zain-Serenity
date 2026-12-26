@@ -1,4 +1,6 @@
 "use client";
+
+import "./Footer.global.css";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Phone, Mail, Send } from "lucide-react";
@@ -6,6 +8,7 @@ import { useEffect, useState } from "react";
 import { motion, useInView, Variants } from "framer-motion"; // ✅ Variants import karo
 import { useRef } from "react";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
+import styles from "./Footer.module.css";
 
 // ---------- Custom SVG Icons (unchanged) ----------
 function FacebookIcon({ size = 18, className = "" }: { size?: number; className?: string }) {
@@ -89,7 +92,7 @@ export default function Footer() {
   return (
     <motion.footer
       ref={footerRef}
-      className="still-footer footer relative mt-auto overflow-hidden"
+      className={`${styles.footer} still-footer footer relative mt-auto overflow-hidden`}
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
     >

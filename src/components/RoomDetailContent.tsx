@@ -1,4 +1,6 @@
 "use client";
+
+import "./RoomDetailContent.global.css";
 import { useState, useMemo, Suspense, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +10,7 @@ import Room3DViewer from "@/components/Room3DViewer";
 import { trackViewItem } from "@/lib/ga4";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
+import styles from "./RoomDetailContent.module.css";
 import { getPropertyDateKey } from "@/lib/propertyTime";
 import {
   Star, Check, ChevronRight, ChevronLeft,
@@ -265,7 +268,7 @@ export default function RoomDetailContent({
   }, [lightboxOpen, galleryImages.length]);
 
   return (
-    <div className="page-shell still-room-detail min-h-screen pb-10 md:pb-16" data-sola-screen="room-detail">
+    <div className={`${styles.page} page-shell still-room-detail min-h-screen pb-10 md:pb-16`} data-sola-screen="room-detail">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 space-y-12 md:space-y-16 w-full">
         <header className="still-room-detail-heading page-top">
           <div>

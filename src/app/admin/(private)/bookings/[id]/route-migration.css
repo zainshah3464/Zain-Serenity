@@ -1,0 +1,2 @@
+/* admin-booking-detail: migrated page-specific rules from legacy global layers. */
+@media(max-width:767px){.admin-theme [data-admin-route="/admin/bookings/[id]"] .admin-grid{grid-template-columns:minmax(0,1fr)}}

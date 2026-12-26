@@ -57,12 +57,12 @@ test("housekeeping assignment can put a room into maintenance and release it aft
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
   await page.goto("/admin/housekeeping");
   await expect(page.getByRole("heading", { name: /^housekeeping$/i })).toBeVisible();
-  await page.getByLabel("Room").selectOption({ label: "E2E Test Room" });
+  await page.getByLabel("Room", { exact: true }).selectOption({ label: "E2E Test Room" });
   await page.getByLabel("Task notes").fill("E2E turnover clean");
   await page.getByLabel("Assigned to").fill("E2E Staff Member");
   await page.getByLabel("Staff email").fill("staff@example.test");
   await page.getByRole("button", { name: /add task/i }).click();
-  await expect(page.getByRole("status")).toContainText("Task created.");
+  await expect(page.locator('[role="status"]').filter({ hasText: /^Task created\./ })).toBeVisible();
   const taskCard = page.locator("article").filter({ hasText: "E2E turnover clean" }).last();
   const statusSelect = taskCard.getByLabel("Update status for E2E Test Room");
   const maintenanceUpdate = page.waitForResponse((response) => response.url().includes("/api/admin/housekeeping") && response.request().method() === "PATCH");
@@ -90,12 +90,12 @@ test("admin can approve and reject guest reviews before public display", async (
   const review = page.locator("article").filter({ hasText: "E2E moderation verification" });
   await expect(review).toBeVisible();
   await review.getByRole("button", { name: /approve & publish/i }).click();
-  await expect(page.getByRole("status")).toContainText("Review approved and published.");
+  await expect(page.locator('[role="status"]').filter({ hasText: "Review approved and published." })).toBeVisible();
   await page.getByLabel("Review status").selectOption("approved");
   const publishedReview = page.locator("article").filter({ hasText: "E2E moderation verification" });
   await expect(publishedReview).toBeVisible();
   await publishedReview.getByRole("button", { name: /^reject$/i }).click();
-  await expect(page.getByRole("status")).toContainText("Review rejected and hidden.");
+  await expect(page.locator('[role="status"]').filter({ hasText: "Review rejected and hidden." })).toBeVisible();
   await page.goto("/rooms/650000000000000000000005");
   await expect(page.getByText("E2E moderation verification")).toHaveCount(0);
 });
@@ -111,7 +111,7 @@ test("admin can approve a guest cancellation request and close it from the queue
     await dialog.accept();
   });
   await page.getByRole("button", { name: /approve cancellation/i }).click();
-  await expect(page.getByRole("status")).toContainText("Cancellation approved; reservation is now cancelled.");
+  await expect(page.locator('[role="status"]').filter({ hasText: "Cancellation approved; reservation is now cancelled." })).toBeVisible();
   const response = await page.request.get("/api/admin/cancellations");
   expect(await response.json()).toEqual([]);
 });
@@ -300,7 +300,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           const mobileSidebar = page.locator('aside[aria-label="Mobile property navigation"]');
           await expect(mobileSidebar).toHaveAttribute("aria-hidden", "true");
           await expect(mobileSidebar).toHaveCSS("visibility", "hidden");
-          await page.getByRole("button", { name: "Open sidebar" }).click();
+          await page.getByRole("button", { name: "Open navigation menu" }).click();
           await expect(mobileSidebar).toHaveAttribute("aria-hidden", "false");
           await expect(mobileSidebar).toHaveCSS("visibility", "visible");
           await page.getByRole("button", { name: "Close navigation menu" }).click();
@@ -319,7 +319,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
             return style.wordBreak === "normal" && style.overflowWrap === "normal" && style.hyphens === "none";
           }))).toBeTruthy();
           const metricLabels = await page.locator(".still-dashboard-metric-label").allTextContents();
-          expect(metricLabels.some((label) => label.includes("Check‑ins") || label.includes("Check‑outs"))).toBeTruthy();
+          expect(metricLabels.some((label) => /check[\s\u2011-]ins|check[\s\u2011-]outs/i.test(label))).toBeTruthy();
           }
           await expect.poll(async () => values.evaluateAll((nodes) => nodes.every((node) => {
             const style = getComputedStyle(node);
@@ -327,7 +327,10 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           }))).toBeTruthy();
         }
         await expect(page.locator(".still-admin-main > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
-        await expect.poll(() => page.locator(".still-admin-main").evaluate((main) => main.scrollWidth - main.clientWidth)).toBeLessThanOrEqual(1);
+        await expect.poll(
+          () => page.locator(".still-admin-main").evaluate((main) => main.scrollWidth - main.clientWidth),
+          { message: route.path + " main content must not overflow at " + width + "px in " + theme + " mode" }
+        ).toBeLessThanOrEqual(1);
         const documentWidth = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
         if (documentWidth > width) {
           const overflowNodes = await page.evaluate(() => {
@@ -434,7 +437,7 @@ test("admin workspace exposes and persists the shared appearance control", async
   await page.evaluate(() => window.localStorage.removeItem("still-theme"));
   await page.reload();
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_4, process.env.E2E_ADMIN_PASSWORD_4);
-  const themeToggle = page.locator(".still-topbar [data-theme-toggle]");
+  const themeToggle = page.locator(".still-theme-toggle");
   await expect(themeToggle).toBeVisible();
   const current = await page.locator("html").getAttribute("data-theme");
   await themeToggle.click();
@@ -443,7 +446,7 @@ test("admin workspace exposes and persists the shared appearance control", async
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem("still-theme"))).toBe(expected);
   await page.goto("/admin/settings");
   await expect(page.locator("html")).toHaveAttribute("data-theme", expected);
-  await expect(page.locator(".still-topbar [data-theme-toggle]")).toBeVisible();
+  await expect(page.locator(".still-theme-toggle")).toBeVisible();
 });
 
 

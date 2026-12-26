@@ -1,0 +1,4 @@
+/* admin-demo: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-demo] .admin-card-grid>section{position:relative;overflow:hidden}
+.admin-theme .admin-route[data-sola-screen=admin-demo] .admin-card-grid>section:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--st-volt-citron)}
+.admin-theme [data-admin-route="/admin/demo"] .admin-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}

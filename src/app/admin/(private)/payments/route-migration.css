@@ -1,0 +1,3 @@
+/* admin-payments: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-payments] article{min-width:0}
+.admin-theme [data-admin-route="/admin/payments"] .admin-toolbar{display:flex;flex-wrap:wrap;gap:12px}

@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./page.module.css";
+import "./route-migration.css";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
@@ -582,11 +583,11 @@ export default function AdminUsers() {
           </div>
         ) : (
           <section
-            className="overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)]"
+            className={`${styles.tablePanel} overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)]`}
             aria-labelledby="users-table-heading"
           >
-            <div className="overflow-x-auto">
-              <table className="min-w-[820px] w-full text-sm">
+            <div className={styles.tableScroll}>
+              <table className={`${styles.usersTable} min-w-[820px] w-full text-sm`}>
                 <caption className="sr-only">
                   User accounts with name, email, role, verification, joined
                   date and actions.

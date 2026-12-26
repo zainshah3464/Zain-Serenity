@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./page.module.css";
-import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import "./route-migration.css";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 
 import { useEffect, useRef, useState } from "react";
@@ -24,7 +24,6 @@ import {
   Plus,
   Info,
   BedDouble,
-  Trash2,
   Eye,
   X,
 } from "lucide-react";

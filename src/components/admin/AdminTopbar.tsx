@@ -143,9 +143,14 @@ export default function AdminTopbar({
   }, []);
 
   useEffect(() => {
-    void fetchNotifications();
-    const interval = setInterval(() => void fetchNotifications(), 60_000);
-    return () => clearInterval(interval);
+    const initialFetch = window.setTimeout(() => {
+      void fetchNotifications();
+    }, 0);
+    const interval = window.setInterval(() => void fetchNotifications(), 60_000);
+    return () => {
+      window.clearTimeout(initialFetch);
+      window.clearInterval(interval);
+    };
   }, [fetchNotifications]);
 
   /* ----- Derived time ----------------------------------------------- */

@@ -242,9 +242,13 @@ export default function AdminSidebar({
     else setInternalOpen(false);
   }, [parentOnClose]);
 
-  /* ----- Auto-close mobile drawer on route change ------------------- */
+  /* ----- Auto-close mobile drawer only when the route changes ------- */
+  const previousPathname = useRef(pathname);
   useEffect(() => {
-    closeSidebar();
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    const closeTask = window.setTimeout(closeSidebar, 0);
+    return () => window.clearTimeout(closeTask);
   }, [pathname, closeSidebar]);
 
   /* ----- Escape + focus management ---------------------------------- */
@@ -286,6 +290,7 @@ export default function AdminSidebar({
       <motion.aside
         initial={false}
         animate={{ x: isOpen ? 0 : "-100%" }}
+        style={{ visibility: isOpen ? "visible" : "hidden" }}
         transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
         className="fixed left-0 top-0 z-50 h-dvh w-[280px] max-w-[calc(100vw-24px)] lg:hidden"
         role="dialog"

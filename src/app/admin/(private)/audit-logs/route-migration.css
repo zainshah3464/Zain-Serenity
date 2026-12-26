@@ -1,0 +1,4 @@
+/* admin-audit-logs: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-audit-logs] table{font-variant-numeric:tabular-nums}
+.admin-theme [data-admin-route="/admin/audit-logs"] .admin-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.admin-theme [data-admin-route="/admin/audit-logs"] .table-wrap{overflow:hidden}

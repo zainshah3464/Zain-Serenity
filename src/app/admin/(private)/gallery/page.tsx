@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./page.module.css";
+import "./route-migration.css";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -41,8 +42,6 @@ const CATEGORIES = [
   "pool",
   "other",
 ] as const;
-
-type CategoryKey = (typeof CATEGORIES)[number];
 
 const categoryTones: Record<string, { bg: string; fg: string }> = {
   featured: {
@@ -608,7 +607,7 @@ export default function AdminGallery() {
           </div>
         ) : (
           <ul
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4"
+            className="admin-card-grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4"
             role="list"
           >
             <AnimatePresence mode="popLayout">

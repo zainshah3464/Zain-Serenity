@@ -1,5 +1,9 @@
 "use client";
 
+
+import "./AdminPageSkeleton.global.css";
+import styles from "./AdminPageSkeleton.module.css";
+
 import { usePathname } from "next/navigation";
 
 /* ------------------------------------------------------------------ */
@@ -224,7 +228,7 @@ export default function AdminPageSkeleton() {
 
   return (
     <section
-      className="admin-page-skeleton mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10"
+      className={`${styles.skeleton} admin-page-skeleton mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
       role="status"
       aria-busy="true"
       aria-label={`Loading ${page.title}`}

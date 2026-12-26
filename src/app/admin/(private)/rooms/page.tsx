@@ -16,7 +16,6 @@ import {
   Star,
   Sparkles,
   PlusCircle,
-  Eye,
   EyeOff,
   Wrench,
   BedDouble,

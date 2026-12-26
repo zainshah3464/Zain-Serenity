@@ -1,5 +1,7 @@
 "use client";
 
+
+import "./Navbar.global.css";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -7,6 +9,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
 import { Menu, X, LogOut, CalendarDays, Shield, BedDouble, BookOpen, Images, Mail, UserRound, UserPlus } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
+import styles from "./Navbar.module.css";
 
 const links = [
   { href: "/rooms", label: "STAYS", icon: BedDouble },
@@ -51,7 +54,7 @@ export default function Navbar() {
     || session?.user?.email?.charAt(0)?.toUpperCase() || "G";
 
   return (
-    <header className={`site-header ${isHero ? "" : "scrolled"}`} data-hero={isHero ? "true" : "false"}>
+    <header className={`${styles.navbar} site-header ${isHero ? "" : "scrolled"}`} data-hero={isHero ? "true" : "false"}>
       <div className="header-inner">
         <Link href="/" className="brand" aria-label="Zain's Serenity home">
           <span className="brand-symbol">

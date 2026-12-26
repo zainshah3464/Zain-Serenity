@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./page.module.css";
+import "./route-migration.css";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
@@ -57,8 +58,6 @@ const STATUS_OPTIONS = [
   { value: "no_show", label: "No-show" },
   { value: "expired", label: "Expired" },
 ];
-
-const MOBILE_STATUS_OPTIONS = STATUS_OPTIONS;
 
 /* ------------------------------------------------------------------ */
 /*  Page                                                               */

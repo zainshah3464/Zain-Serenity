@@ -1,5 +1,7 @@
 "use client";
 
+
+import "./booking-detail.global.css";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -7,6 +9,7 @@ import { ArrowLeft, CalendarDays, Users, Download, Clock3, ReceiptText } from "l
 import { formatStayDate } from "@/lib/formatStayDate";
 import { formatCurrency } from "@/lib/formatCurrency";
 import BookingMessages from "@/components/BookingMessages";
+import styles from "./booking-detail.module.css";
 
 type Booking = {
   _id: string;
@@ -61,7 +64,7 @@ export default function GuestBookingDetailPage() {
 
   if (error || !booking) {
     return (
-      <div className="page-shell still-guest-booking-detail" data-sola-screen="guest-booking-detail">
+      <div className={`${styles.page} page-shell still-guest-booking-detail`} data-sola-screen="guest-booking-detail">
         <div className="still-guest-booking-state">
           <p className="eyebrow">GUEST SPACE / RESERVATION</p>
           <h1>We couldn&apos;t find this stay.</h1>

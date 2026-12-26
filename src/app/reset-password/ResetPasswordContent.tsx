@@ -1,10 +1,13 @@
 "use client";
+
+import "@/app/shared/auth.global.css";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, KeyRound, Loader2, ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import styles from "./reset.module.css";
 
 export default function ResetPasswordContent() {
   const searchParams = useSearchParams();
@@ -43,7 +46,7 @@ export default function ResetPasswordContent() {
   };
 
   return (
-    <div className="still-auth-page auth-wrap page-shell min-h-screen flex flex-col items-center justify-center py-12 px-4" data-sola-screen="reset-password">
+    <div className={`${styles.page} still-auth-page auth-wrap page-shell min-h-screen flex flex-col items-center justify-center py-12 px-4`} data-sola-screen="reset-password">
               <Link href="/" className="still-auth-brand" aria-label="Zain Serenity home">
           <span className="still-auth-brand-symbol"><Image src="/brand/still-pwa-icon.svg" alt="" width={48} height={48} /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>

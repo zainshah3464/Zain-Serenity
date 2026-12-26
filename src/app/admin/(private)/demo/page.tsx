@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import styles from "./page.module.css";
+import "./route-migration.css";
 import {
   Compass,
   DoorOpen,

@@ -1,12 +1,15 @@
 "use client";
 
+
+import "./rooms.global.css";
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import RoomCard from "@/components/RoomCard";
 import EmptyState from "@/components/EmptyState";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, Search, X, ArrowLeft, ArrowRight } from "lucide-react";
-import { trackViewItemList } from "@/lib/ga4"; // ← GA4 tracking import
+import { trackViewItemList } from "@/lib/ga4";
+import styles from "./rooms.module.css";
 
 interface RoomApiResponse {
   _id: string;
@@ -178,7 +181,7 @@ export default function RoomsPage() {
   });
 
   return (
-    <div className="page-shell still-rooms-page min-h-screen relative overflow-hidden" data-sola-screen="rooms">
+    <div className={`${styles.page} page-shell still-rooms-page min-h-screen relative overflow-hidden`} data-sola-screen="rooms">
       {/* Animated background blobs removed as requested */}
 
       <div className="rooms-page-inner wrap max-w-6xl mx-auto relative z-10">

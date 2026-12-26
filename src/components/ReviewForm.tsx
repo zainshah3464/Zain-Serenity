@@ -1,4 +1,6 @@
 "use client";
+
+import "./ReviewForm.global.css";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -6,6 +8,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, Send, LogIn, Loader2, UserRound, PenLine } from "lucide-react";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
+import styles from "./ReviewForm.module.css";
 
 /* ─────────────────────────────────────
    ReviewForm – Enhanced UI/UX
@@ -28,7 +31,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="still-review-login-prompt"
+        className={styles.component + " still-review-login-prompt"}
       >
         <div className="still-review-login-icon">
           <LogIn className="still-review-login-icon-mark" size={22} />
@@ -94,7 +97,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1, duration: 0.5 }}
-      className="still-review-form"
+      className={styles.component + " still-review-form"}
     >
       {/* Decorative gradient top bar */}
       <div className="still-review-form-rule" />

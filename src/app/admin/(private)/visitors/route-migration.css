@@ -1,0 +1,10 @@
+/* admin-visitors: migrated page-specific rules from legacy global layers. */
+[data-sola-screen="admin-visitors"] .table-wrap{background:var(--panel,#FBFAF5)!important;border-color:var(--border,#D9DED3)!important;color:var(--text,#17211B)!important}
+[data-sola-screen="admin-visitors"] .bg-white{background:var(--panel,#FBFAF5)!important}
+[data-sola-screen="admin-visitors"] .bg-slate-50{background:var(--panel-2,#E8E7DC)!important}
+[data-sola-screen="admin-visitors"] :where(th,td,p,h1,h2,span,b){color:var(--text,#17211B)}
+[data-sola-screen="admin-visitors"] .text-slate-500{color:var(--sub,#58635A)!important}
+[data-sola-screen="admin-visitors"] .border-slate-100{border-color:var(--border,#D9DED3)!important}
+[data-sola-screen="admin-visitors"] .border-cyan-100{border-color:var(--border,#D9DED3)!important}
+.admin-theme .admin-route[data-sola-screen=admin-visitors] table{font-variant-numeric:tabular-nums}
+.admin-theme [data-admin-route="/admin/visitors"] .table-wrap{overflow:hidden}
