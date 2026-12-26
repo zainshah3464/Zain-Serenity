@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./page.module.css";
+import "./route-migration.css";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 
 import { useEffect, useRef, useState } from "react";

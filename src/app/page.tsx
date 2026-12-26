@@ -1,3 +1,4 @@
+import "./home.global.css";
 import dbConnect from "@/lib/dbConnect";
 import Room from "@/models/Room";
 import HousekeepingTask from "@/models/HousekeepingTask";
@@ -9,6 +10,8 @@ import LocationMap from "@/components/LocationMap";
 import { StillSolaIntroSections, StillSolaStorySection, StillSolaCallToAction } from "@/components/StillSolaHomeSections";
 import EmptyState from "@/components/EmptyState";
 import Link from "next/link";
+import "./home-reference.css";
+import styles from "./home.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +50,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="sola-homepage" data-sola-screen="home">
+    <div className={`sola-homepage ${styles.home}`} data-sola-screen="home">
       <StillSolaHero />
       <StillSolaIntroSections />
       <section className="section rooms-showcase" id="rooms">

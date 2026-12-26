@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useSession } from "next-auth/react";
 import { redirect, usePathname } from "next/navigation";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminTopbar from "@/components/admin/AdminTopbar";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import "@/app/admin/admin-shell.css";
 import { getStillSolaScreenId } from "@/lib/stillSolaRoutes";
 
 /* ------------------------------------------------------------------ */
@@ -41,6 +42,8 @@ export default function PrivateAdminLayout({
   const screenId = getStillSolaScreenId(pathname);
   const { data: session, status } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const closeSidebar = useCallback(() => setSidebarOpen(false), []);
+  const toggleSidebar = useCallback(() => setSidebarOpen((open) => !open), []);
 
   /* ---------- Loading ---------- */
   if (status === "loading") {
@@ -69,13 +72,13 @@ export default function PrivateAdminLayout({
       >
         <AdminSidebar
           isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
+          onClose={closeSidebar}
         />
 
         <div className="admin-workspace flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           <AdminTopbar
             user={session.user}
-            onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+            onToggleSidebar={toggleSidebar}
           />
 
           <main className="still-admin-main min-h-0 min-w-0 flex-1 overflow-y-auto">

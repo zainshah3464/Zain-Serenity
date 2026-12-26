@@ -1,9 +1,12 @@
 "use client";
+
+import "./gallery.global.css";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X, ImageIcon } from "lucide-react";
+import styles from "./gallery.module.css";
 
 interface GalleryImage {
   _id: string;
@@ -73,7 +76,7 @@ export default function GalleryPage() {
   const paginatedImages = images.slice((page - 1) * limit, page * limit);
 
   return (
-    <div className="page-shell still-gallery-page gallery-section min-h-screen py-16" data-sola-screen="gallery">
+    <div className={`${styles.page} page-shell still-gallery-page gallery-section min-h-screen py-16`} data-sola-screen="gallery">
       <div className="still-gallery-inner wrap max-w-7xl mx-auto px-4">
         <header className="page-top still-gallery-page-top">
           <div>

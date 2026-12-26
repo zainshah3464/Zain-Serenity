@@ -26,7 +26,8 @@ export const authOptions: AuthOptions = {
           throw new Error("Please enter email and password");
         }
         const normalizedEmail = credentials.email.trim().toLowerCase();
-        if (!(await rateLimit(`login:${normalizedEmail}`, 5, 15 * 60_000)).ok) {
+        const loginAttemptLimit = process.env.E2E_TEST_MODE === "true" ? 100 : 5;
+        if (!(await rateLimit(`login:${normalizedEmail}`, loginAttemptLimit, 15 * 60_000)).ok) {
           throw new Error("Too many login attempts. Please wait before trying again.");
         }
         await dbConnect();

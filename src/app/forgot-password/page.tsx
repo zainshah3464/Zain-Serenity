@@ -1,9 +1,12 @@
 "use client";
+
+import "@/app/shared/auth.global.css";
 import Image from "next/image";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Send, Loader2, ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import styles from "./recovery.module.css";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -32,7 +35,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="still-auth-page still-auth-recovery auth-wrap page-shell min-h-screen flex flex-col items-center justify-center py-12 px-4" data-sola-screen="forgot-password">
+    <div className={`${styles.page} still-auth-page still-auth-recovery auth-wrap page-shell min-h-screen flex flex-col items-center justify-center py-12 px-4`} data-sola-screen="forgot-password">
               <Link href="/" className="still-auth-brand" aria-label="Zain Serenity home">
           <span className="still-auth-brand-symbol"><Image src="/brand/still-pwa-icon.svg" alt="" width={48} height={48} /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>

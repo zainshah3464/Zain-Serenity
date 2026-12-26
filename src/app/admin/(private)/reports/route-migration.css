@@ -1,0 +1,9 @@
+/* admin-reports: migrated page-specific rules from legacy global layers. */
+[data-sola-screen="admin-reports"] .admin-panel,[data-sola-screen="admin-reports"] .rounded-2xl{background:var(--panel,#FBFAF5)!important;border-color:var(--border,#D9DED3)!important;color:var(--text,#17211B)!important}
+[data-sola-screen="admin-reports"] .bg-white{background:var(--panel,#FBFAF5)!important}
+[data-sola-screen="admin-reports"] .bg-slate-50{background:var(--panel-2,#E8E7DC)!important}
+[data-sola-screen="admin-reports"] :where(th,td,p,h1,h2,span,b){color:var(--text,#17211B)}
+[data-sola-screen="admin-reports"] .text-slate-500{color:var(--sub,#58635A)!important}
+[data-sola-screen="admin-reports"] .border-slate-100{border-color:var(--border,#D9DED3)!important}
+[data-sola-screen="admin-reports"] .border-cyan-100{border-color:var(--border,#D9DED3)!important}
+.admin-theme [data-admin-route="/admin/reports"] .recharts-responsive-container{min-width:0;max-width:100%}

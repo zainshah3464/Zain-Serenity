@@ -1,7 +1,10 @@
 "use client";
 
+
+import "./cookie.global.css";
 import { useEffect, useState } from "react";
 import { Check, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import styles from "./cookie.module.css";
 
 /* ------------------------------------------------------------------ */
 /*  Page                                                               */
@@ -40,7 +43,7 @@ export default function CookiePreferencesPage() {
 
   return (
     <div
-      className="page-shell still-legal-page still-cookie-page"
+      className={`${styles.page} page-shell still-legal-page still-cookie-page`}
       data-sola-screen="cookie-preferences"
       data-consent-ready={consentReady ? "true" : "false"}
     >

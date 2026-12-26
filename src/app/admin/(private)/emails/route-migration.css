@@ -1,0 +1,2 @@
+/* admin-emails: migrated page-specific rules from legacy global layers. */
+.admin-theme [data-admin-route="/admin/emails"] .admin-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}

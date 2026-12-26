@@ -1,10 +1,13 @@
 "use client";
+
+import "./SearchBar.global.css";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { Search, Calendar, X, Users } from "lucide-react";
-import { trackSelectDate, trackSearchAvailability } from "@/lib/ga4"; // ← GA4 tracking imports
+import { trackSelectDate, trackSearchAvailability } from "@/lib/ga4";
+import styles from "./SearchBar.module.css";
 
 function toLocalDateKey(date: Date) {
   const year = date.getFullYear();
@@ -56,8 +59,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
     <form
       onSubmit={handleSearch}
       // Always row layout — responsive grid is handled by the STILL stylesheet
-      className="still-search-panel relative flex flex-row items-stretch gap-2 sm:gap-3 
-                 bg-transparent border border-white/40 rounded-2xl p-2.5 sm:p-4"
+      className={styles.search + " still-search-panel relative flex flex-row items-stretch gap-2 sm:gap-3 bg-transparent border border-white/40 rounded-2xl p-2.5 sm:p-4"}
     >
       {/* Check-in */}
       <div className="still-search-field still-search-checkin flex-1 relative min-w-0">

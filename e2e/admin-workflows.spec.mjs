@@ -319,7 +319,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
             return style.wordBreak === "normal" && style.overflowWrap === "normal" && style.hyphens === "none";
           }))).toBeTruthy();
           const metricLabels = await page.locator(".still-dashboard-metric-label").allTextContents();
-          expect(metricLabels.some((label) => label.includes("Check‑ins") || label.includes("Check‑outs"))).toBeTruthy();
+          expect(metricLabels.some((label) => /check[\s\u2011-]ins|check[\s\u2011-]outs/i.test(label))).toBeTruthy();
           }
           await expect.poll(async () => values.evaluateAll((nodes) => nodes.every((node) => {
             const style = getComputedStyle(node);
@@ -327,7 +327,10 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           }))).toBeTruthy();
         }
         await expect(page.locator(".still-admin-main > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
-        await expect.poll(() => page.locator(".still-admin-main").evaluate((main) => main.scrollWidth - main.clientWidth)).toBeLessThanOrEqual(1);
+        await expect.poll(
+          () => page.locator(".still-admin-main").evaluate((main) => main.scrollWidth - main.clientWidth),
+          { message: route.path + " main content must not overflow at " + width + "px in " + theme + " mode" }
+        ).toBeLessThanOrEqual(1);
         const documentWidth = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
         if (documentWidth > width) {
           const overflowNodes = await page.evaluate(() => {

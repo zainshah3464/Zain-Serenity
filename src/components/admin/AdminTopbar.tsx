@@ -143,7 +143,9 @@ export default function AdminTopbar({
   }, []);
 
   useEffect(() => {
-    const initialFetch = window.setTimeout(() => void fetchNotifications(), 0);
+    const initialFetch = window.setTimeout(() => {
+      void fetchNotifications();
+    }, 0);
     const interval = window.setInterval(() => void fetchNotifications(), 60_000);
     return () => {
       window.clearTimeout(initialFetch);

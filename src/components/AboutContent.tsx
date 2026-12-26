@@ -1,11 +1,14 @@
 "use client";
 
+
+import "./AboutContent.global.css";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BedDouble, CalendarDays, CheckCircle2, Clock3, MessageCircle, MapPin, Search, ShieldCheck, ChevronLeft, ChevronRight, Waves, Leaf } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import styles from "./AboutContent.module.css";
 
 type Milestone = { year: string; event: string };
 type PropertyProfile = {
@@ -108,7 +111,7 @@ export default function AboutContent() {
   const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(profile.address);
 
   return (
-    <div className="still-about-content page-shell" data-sola-screen="about">
+    <div className={`${styles.page} still-about-content page-shell`} data-sola-screen="about">
       <section className="still-about-hero" aria-labelledby="about-title">
         <div className="still-about-hero-copy">
           <p className="still-about-eyebrow">THE PROPERTY / OUR STORY</p>

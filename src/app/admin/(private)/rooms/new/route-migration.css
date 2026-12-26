@@ -1,0 +1,5 @@
+/* admin-room-new: migrated page-specific rules from legacy global layers. */
+.admin-theme [data-admin-route="/admin/rooms/new"] .admin-route{max-width:1240px}
+.admin-theme [data-admin-route="/admin/rooms/new"] form{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);align-items:start;gap:18px}
+.admin-theme [data-admin-route="/admin/rooms/new"] form>section{min-width:0}
+@media(max-width:767px){.admin-theme [data-admin-route="/admin/rooms/new"] form{display:flex;flex-direction:column}}

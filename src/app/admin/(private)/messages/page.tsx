@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./page.module.css";
+import "./route-migration.css";
 import { useEffect, useState } from "react";
 import BookingMessages from "@/components/BookingMessages";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";

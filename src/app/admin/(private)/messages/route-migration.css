@@ -1,0 +1,4 @@
+/* admin-messages: migrated page-specific rules from legacy global layers. */
+@media(max-width:767px){.admin-theme .admin-route[data-sola-screen=admin-messages][data-mobile-thread=true] .inbox-list{display:none}
+.admin-theme .admin-route[data-sola-screen=admin-messages][data-mobile-thread=false] .inbox-thread{display:none}
+.admin-theme .admin-route[data-sola-screen=admin-messages] .inbox-list{max-height:calc(100svh - 250px)}}

@@ -34,3 +34,34 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The account table is intentionally wider than a phone viewport. Keep that
+   width inside this page-owned scroller instead of letting it size the shell. */
+.page.page .tablePanel {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.page.page .tableScroll {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  contain: inline-size;
+}
+
+.page.page .usersTable {
+  width: 100%;
+  min-width: 820px;
+  max-width: none;
+  overflow: visible;
+}

@@ -1,7 +1,10 @@
 "use client";
 
+
+import "./ThemeToggle.global.css";
 import { useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import styles from "./ThemeToggle.module.css";
 
 type Theme = "light" | "dark";
 
@@ -61,7 +64,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
   return (
     <button
       type="button"
-      className={"still-theme-toggle " + className}
+      className={styles.toggle + " still-theme-toggle " + className}
       onClick={toggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       aria-pressed={dark}

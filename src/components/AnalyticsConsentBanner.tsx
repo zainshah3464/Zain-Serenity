@@ -1,5 +1,7 @@
 "use client";
 
+import "./AnalyticsConsentBanner.global.css";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";

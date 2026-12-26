@@ -185,12 +185,12 @@ export const SummaryCard = ({
       ].join(" ")}
     >
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--st-muted-ink)]">
+        <p className="still-dashboard-metric-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--st-muted-ink)]">
           {title}
         </p>
         <p
           className={[
-            "mt-2 font-serif font-normal leading-none tracking-[-0.04em] text-[var(--st-forest-ink)]",
+            "still-dashboard-metric-value mt-2 font-serif font-normal leading-none tracking-[-0.04em] text-[var(--st-forest-ink)]",
             compact ? "text-2xl" : "text-3xl sm:text-4xl",
           ].join(" ")}
         >

@@ -1,3 +1,6 @@
+import "./PublicPageSkeleton.global.css";
+import styles from "./PublicPageSkeleton.module.css";
+
 type Variant =
   | "home" | "about" | "contact" | "gallery" | "booking" | "rooms" | "room"
   | "auth" | "bookings" | "bookingDetail" | "voucher" | "legal" | "cookie" | "generic";
@@ -37,7 +40,7 @@ export default function PublicPageSkeleton({ variant = "generic" }: { variant?: 
   const cookie = variant === "cookie";
 
   return (
-    <div role="status" aria-busy="true" aria-label={"Loading " + page.title} className={"still-public-skeleton still-public-skeleton-" + variant}>
+    <div role="status" aria-busy="true" aria-label={"Loading " + page.title} className={styles.skeleton + " still-public-skeleton still-public-skeleton-" + variant}>
       <div className="still-public-skeleton-inner">
         {home ? (
           <>

@@ -1,0 +1,3 @@
+/* admin-reviews: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-reviews] article{min-width:0}
+.admin-theme [data-admin-route="/admin/reviews"] .admin-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
