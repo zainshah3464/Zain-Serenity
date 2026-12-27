@@ -1,11 +1,8 @@
 "use client";
 
 
-import "./cookie.global.css";
 import { useEffect, useState } from "react";
 import { Check, ShieldCheck, SlidersHorizontal } from "lucide-react";
-import styles from "./cookie.module.css";
-
 /* ------------------------------------------------------------------ */
 /*  Page                                                               */
 /* ------------------------------------------------------------------ */
@@ -42,8 +39,10 @@ export default function CookiePreferencesPage() {
   }
 
   return (
+    <>
+      {(
     <div
-      className={`${styles.page} page-shell still-legal-page still-cookie-page`}
+      className={`page min-w-0 isolate page-shell still-legal-page still-cookie-page`}
       data-sola-screen="cookie-preferences"
       data-consent-ready={consentReady ? "true" : "false"}
     >
@@ -131,5 +130,18 @@ export default function CookiePreferencesPage() {
         </section>
       </div>
     </div>
+      )}
+      <style jsx global>{`.still-cookie-page .still-legal-inner{width:min(960px,calc(100% - 64px))}
+.still-interior-main .still-cookie-page{padding-top:calc(var(--header,68px) + 38px);padding-bottom:76px}
+.still-cookie-page .still-cookie-card{ border:1px solid var(--st-line);border-radius:22px;background:var(--st-soft-surface);padding:clamp(22px,4vw,40px); }
+.still-cookie-page .still-legal-inner{width:calc(100% - (var(--st-ux-gutter)*2))!important;max-width:none!important;margin-inline:auto}
+.still-cookie-page .still-cookie-card{max-width:1100px}
+@media(max-width:767px){.still-cookie-page .still-legal-inner{width:calc(100% - 32px)!important}}
+
+
+/* Route-owned STILL / SOLA rules. Migrated from the legacy global cascade. */
+.page{min-width:0;isolation:isolate}
+`}</style>
+    </>
   );
 }

@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import Link from "next/link";
@@ -160,7 +158,7 @@ export default function AnalyticsPage() {
   return (
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-analytics mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page admin-route sola-page-analytics mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-analytics"
       >
         {error && (
@@ -525,6 +523,39 @@ export default function AnalyticsPage() {
           exclude query strings and private/admin areas. Visitor IDs are
           pseudonymous, not identities.
         </p>
+        <style jsx>{`
+          .page {
+            min-width: 0;
+            width: 100%;
+            font-variant-numeric: tabular-nums;
+            color: var(--st-forest-ink, #17211b);
+          }
+          .page :global(.admin-header) {
+            border-bottom: 1px solid var(--st-line, #d8d6cb);
+            padding-bottom: 18px;
+          }
+          .page :focus-visible {
+            outline: 2px solid var(--st-volt-citron, #d9fb62);
+            outline-offset: 2px;
+          }
+          .page button,
+          .page select,
+          .page input { min-height: 42px; }
+          :global(html[data-theme="dark"]) .page { color: #f0f0e7; }
+          :global(.admin-theme) .page[data-sola-screen="admin-analytics"] table {
+            font-variant-numeric: tabular-nums;
+          }
+          :global(.admin-theme [data-admin-route="/admin/analytics"] .recharts-responsive-container) {
+            min-width: 0;
+            max-width: 100%;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .page * {
+              animation-duration: 0.01ms !important;
+              transition-duration: 0.01ms !important;
+            }
+          }
+        `}</style>
       </div>
     </DashboardEntryAnimation>
   );

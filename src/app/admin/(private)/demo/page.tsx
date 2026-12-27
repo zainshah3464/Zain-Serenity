@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import styles from "./page.module.css";
-import "./route-migration.css";
 import {
   Compass,
   DoorOpen,
@@ -51,8 +49,49 @@ const sections = [
 
 export default function DemoGuidePage() {
   return (
+    <>
+      <style>{`/* ==========================================================================
+   STILL / SOLA — Demo walkthrough page
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page .admin-header {
+  border-bottom: 1px solid var(--st-line, #d8d6cb);
+  padding-bottom: 18px;
+}
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-demo: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-demo] .admin-card-grid>section{position:relative;overflow:hidden}
+.admin-theme .admin-route[data-sola-screen=admin-demo] .admin-card-grid>section:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--st-volt-citron)}
+.admin-theme [data-admin-route="/admin/demo"] .admin-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+`}</style>
     <div
-      className={`${styles.page} admin-route sola-page-demo mx-auto w-full max-w-[1200px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+      className={`page min-w-0 isolate admin-route sola-page-demo mx-auto w-full max-w-[1200px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
       data-sola-screen="admin-demo"
     >
       {/* Header */}
@@ -114,5 +153,6 @@ export default function DemoGuidePage() {
         </p>
       </aside>
     </div>
+    </>
   );
 }

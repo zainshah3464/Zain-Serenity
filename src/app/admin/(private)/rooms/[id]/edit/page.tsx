@@ -1,5 +1,4 @@
 "use client";
-import styles from "./page.module.css";
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { useRouter, useParams } from "next/navigation";
@@ -228,7 +227,9 @@ export default function EditRoom() {
     );
 
   return (
-    <div className={`${styles.page} admin-route sola-page-room-edit mx-auto w-full !max-w-[1180px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-room-edit">
+    <>
+      {(
+    <div className={`page min-w-0 isolate admin-route sola-page-room-edit mx-auto w-full !max-w-[1180px] space-y-8 !px-4 !py-7 sm:px-7 lg:px-10`} data-sola-screen="admin-room-edit">
       {/* Header */}
       <div className="admin-header flex items-center gap-4 pt-4">
         <motion.button
@@ -686,5 +687,10 @@ export default function EditRoom() {
         </motion.div>
       </form>
     </div>
+      )}
+      <style jsx global>{`.page{min-width:0;width:100%}
+.page{max-width:1180px!important}.page .admin-header{border-bottom:1px solid var(--ops-line);padding-bottom:18px}.page form{background:var(--ops-paper);border:1px solid var(--ops-line);border-radius:5px;padding:clamp(16px,3vw,32px)}.page form>section{border:0!important;border-bottom:1px solid var(--ops-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:22px 0!important}.page img{object-fit:cover}@media(max-width:640px){.page form{padding:14px}}
+`}</style>
+    </>
   );
 }

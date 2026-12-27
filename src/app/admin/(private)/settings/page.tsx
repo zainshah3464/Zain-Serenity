@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import { useEffect, useState } from "react";
@@ -191,9 +189,11 @@ export default function PropertySettingsPage() {
   if (loading && !settingsLoaded) return <AdminPageSkeleton />;
 
   return (
+    <>
+      {(
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-settings mx-auto w-full max-w-[1280px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-settings mx-auto w-full max-w-[1280px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-settings"
       >
         {/* Header */}
@@ -783,5 +783,52 @@ export default function PropertySettingsPage() {
         </form>
       </div>
     </DashboardEntryAnimation>
+      )}
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Property settings page
+   ========================================================================== */
+
+.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page button,
+.page input,
+.page select,
+.page textarea {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-settings: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-settings] form{max-width:1120px}
+.admin-theme .admin-route[data-sola-screen=admin-settings] form>section{scroll-margin-top:90px}
+.admin-theme [data-admin-route="/admin/settings"] form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.admin-theme [data-admin-route="/admin/settings"] form>section{padding:clamp(18px,2vw,28px)!important}
+@media(max-width:767px){.admin-theme [data-admin-route="/admin/settings"] form{grid-template-columns:minmax(0,1fr)}}
+`}</style>
+    </>
   );
 }

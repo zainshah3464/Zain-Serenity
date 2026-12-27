@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -310,9 +308,56 @@ export default function AdminGallery() {
     : null;
 
   return (
+    <>
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Gallery page
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page img {
+  object-fit: cover;
+}
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page.page button,
+.page.page input,
+.page.page select {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-gallery: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-gallery] .gallery-grid,.admin-theme .admin-route[data-sola-screen=admin-gallery] .grid{min-width:0}
+.admin-theme [data-admin-route="/admin/gallery"] .admin-card-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.admin-theme [data-admin-route="/admin/gallery"] :where(img){aspect-ratio:4/3;object-fit:cover}
+`}</style>
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-gallery mx-auto w-full max-w-[1560px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-gallery mx-auto w-full max-w-[1560px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-gallery"
       >
         {loadError && (
@@ -800,5 +845,6 @@ export default function AdminGallery() {
         </AnimatePresence>
       </div>
     </DashboardEntryAnimation>
+    </>
   );
 }

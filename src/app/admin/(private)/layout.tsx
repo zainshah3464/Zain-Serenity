@@ -22,7 +22,7 @@ function AdminLoadingScreen({
   return (
     <div
       className="admin-theme min-h-dvh w-full p-5 md:p-8"
-      data-sola-route={screenId ?? undefined}
+      data-sola-loading-route={screenId ?? undefined}
     >
       <AdminPageSkeleton />
     </div>

@@ -1,13 +1,11 @@
 "use client";
 
 
-import "./StoryHero.global.css";
 import { useRef, useState, useEffect, useCallback, memo } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 
 import SearchBar from "./SearchBar";
-import styles from "./StoryHero.module.css";
 import { useHeroLoading } from "./HeroLoadingContext"; // 👈 import
 import { trackVideoEngagement } from "@/lib/ga4"; // ← GA4 tracking import
 
@@ -158,7 +156,7 @@ const LoadingScreen = memo(function LoadingScreen({
 
   return (
     <motion.div
-      className={`${styles.hero} still-video-loader absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden`}
+      className={`hero min-w-0 isolate still-video-loader absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.3 } }}
@@ -394,6 +392,8 @@ export default function StoryHero() {
 
   return (
     <>
+      {(
+    <>
       <div
         ref={containerRef}
         className="still-home-hero relative h-screen w-full overflow-hidden bg-black"
@@ -486,6 +486,29 @@ export default function StoryHero() {
           </motion.div>
         )}
       </div>
+    </>
+      )}
+      <style jsx global>{`.still-video-loader,.still-video-error{background:radial-gradient(ellipse at 50% 42%,rgba(217,251,98,.095),transparent 35%),linear-gradient(145deg,#0E1510 0%,#17211B 62%,#223129 100%);color:#F1EFE6}
+.still-video-loader:before,.still-video-error:before{content:"";position:absolute;inset:24px;border:1px solid rgba(168,178,164,.13);border-radius:28px;pointer-events:none}
+.still-video-loader__sun{position:absolute;top:22%;left:50%;width:clamp(90px,14vw,190px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(217,251,98,.18),rgba(217,251,98,.04) 55%,transparent 72%);filter:blur(5px);animation:still-sun-breathe 5s ease-in-out infinite}
+.still-video-loader__lockup{position:relative;z-index:1;width:min(78vw,460px);height:auto;filter:drop-shadow(0 16px 48px rgba(0,0,0,.2))}
+.still-video-loader__caption{position:relative;z-index:1;margin-top:22px;color:#A8B2A4;font:9px/1.5 var(--st-mono);letter-spacing:.2em;text-transform:uppercase}
+.still-video-loader__track{position:relative;z-index:1;width:min(160px,40vw);height:2px;margin-top:28px;background:rgba(241,239,230,.18);overflow:hidden}
+.still-video-loader__track span{display:block;height:100%;width:100%;background:var(--st-volt-citron)}
+.still-video-error__lockup{width:min(68vw,360px);height:auto;margin-bottom:30px}
+.still-video-error__eyebrow{color:var(--st-volt-citron);font:9px var(--st-mono);letter-spacing:.2em}
+.still-video-error__title{margin-top:14px;font:400 clamp(34px,5vw,56px)/1 var(--st-serif);letter-spacing:-.04em}
+.still-video-error__copy{max-width:420px;margin-top:13px;color:#A8B2A4;font-size:13px;line-height:1.8}
+@media(max-width:767px){.still-video-loader__lockup{width:min(82vw,380px)}
+.still-video-loader__sun{top:26%}}
+@media(max-width:480px){.still-video-loader:before,.still-video-error:before{inset:12px;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.still-video-loader__sun{animation:none!important}}
+@keyframes still-sun-breathe{0%,100%{opacity:.55;scale:.9}50%{opacity:1;scale:1.08}}
+@media(prefers-reduced-motion:reduce){.still-video-loader__sun{animation:none!important}}
+
+
+.hero{isolation:isolate}
+`}</style>
     </>
   );
 }

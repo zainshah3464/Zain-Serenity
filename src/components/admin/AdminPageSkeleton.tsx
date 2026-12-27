@@ -1,9 +1,6 @@
 "use client";
 
 
-import "./AdminPageSkeleton.global.css";
-import styles from "./AdminPageSkeleton.module.css";
-
 import { usePathname } from "next/navigation";
 
 /* ------------------------------------------------------------------ */
@@ -227,8 +224,10 @@ export default function AdminPageSkeleton() {
     page.kind === "gallery" ? 8 : page.kind === "guide" ? 5 : 3;
 
   return (
+    <>
+      {(
     <section
-      className={`${styles.skeleton} admin-page-skeleton mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+      className={`skeleton min-w-0 isolate admin-page-skeleton mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
       role="status"
       aria-busy="true"
       aria-label={`Loading ${page.title}`}
@@ -373,5 +372,26 @@ export default function AdminPageSkeleton() {
 
       <span className="sr-only">Loading {page.title}…</span>
     </section>
+      )}
+      <style jsx global>{`.admin-theme .admin-page-skeleton{background:var(--ops-paper);border-color:var(--ops-line)}
+.admin-page-skeleton{ width:100%; max-width:1600px; margin:0 auto; min-width:0; color:var(--st-forest-ink); }
+.admin-page-skeleton{ width: min(100%, 1600px); margin-inline: auto; }
+.admin-page-skeleton{min-width:0;max-width:100%;color:var(--text)}
+.admin-page-skeleton .admin-skeleton-panel{border-color:var(--border)!important;background:var(--panel)!important}
+.admin-page-skeleton .admin-skeleton-heading{border-color:var(--border)}
+.admin-page-skeleton .admin-skeleton-title,.admin-page-skeleton .admin-skeleton-description,.admin-page-skeleton .admin-skeleton-kicker{background:var(--panel-2)}
+.admin-page-skeleton .admin-skeleton-panel{box-shadow:var(--shadow-sm)}
+.admin-skeleton-block{position:relative;overflow:hidden;background:var(--ops-line,#e4e5dc)}
+.admin-skeleton-block::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(217,251,98,.16),transparent);animation:admin-skeleton-sheen 1.7s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.admin-skeleton-block::after{animation:none!important}}
+@keyframes admin-skeleton-sheen{100%{transform:translateX(100%)}}
+.admin-skeleton-block{position:relative;overflow:hidden;background:var(--ops-line,#e4e5dc)}
+.admin-skeleton-block::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(217,251,98,.16),transparent);animation:admin-skeleton-sheen 1.7s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.admin-skeleton-block::after{animation:none!important}}
+
+
+.skeleton{min-width:0;width:100%}
+`}</style>
+    </>
   );
 }
