@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
 
   if (status === "loading") {
     return (
-      <div className={`page min-w-0 isolate still-admin-auth min-h-screen flex items-center justify-center p-5`} data-sola-route="admin-login">
+      <div className={`page min-w-0 isolate still-admin-auth min-h-screen flex items-center justify-center p-5`} data-sola-loading-route="admin-login">
         <div className="still-admin-auth-card w-full max-w-md" role="status" aria-busy="true" aria-label="Preparing secure admin sign in">
           <span className="still-auth-skeleton still-auth-skeleton-kicker" />
           <span className="still-auth-skeleton still-auth-skeleton-title" />
