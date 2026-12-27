@@ -1,7 +1,4 @@
-import "@/app/shared/legal.global.css";
 import type { Metadata } from "next";
-import styles from "./legal.module.css";
-
 export const metadata: Metadata = {
   title: "Terms of Use",
   description:
@@ -11,7 +8,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <article
-      className={`${styles.page} legal-page legal-copy page-shell still-legal-page`}
+      className={`page min-w-0 isolate legal-page legal-copy page-shell still-legal-page`}
       data-sola-screen="terms"
     >
       <header className="still-legal-heading">

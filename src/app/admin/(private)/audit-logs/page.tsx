@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 
@@ -203,9 +201,72 @@ export default function AuditPage() {
   if (loading && logs.length === 0) return <AdminPageSkeleton />;
 
   return (
+    <>
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Audit history page
+   Minimal module. Layout is handled by Tailwind + tokens in the component.
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+/* Table scroll wrapper used elsewhere in the admin */
+.page.page .table-wrap {
+  border-radius: 18px;
+  background: var(--st-soft-surface, #fbfaf5);
+  border: 1px solid var(--st-line, #d8d6cb);
+}
+
+.page.page code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Header keeps the editorial accent from the rest of the admin */
+.page.page .admin-header {
+  border-left: 3px solid var(--st-clay-coral, #e47a5f);
+  padding-left: 18px;
+}
+
+/* Minimum hit target for buttons and inputs on mobile */
+.page.page button,
+.page.page input,
+.page.page select {
+  min-height: 42px;
+}
+
+/* Accessibility */
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-audit-logs: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-audit-logs] table{font-variant-numeric:tabular-nums}
+.admin-theme [data-admin-route="/admin/audit-logs"] .admin-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.admin-theme [data-admin-route="/admin/audit-logs"] .table-wrap{overflow:hidden}
+`}</style>
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-audit mx-auto w-full max-w-[1320px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-audit mx-auto w-full max-w-[1320px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-audit-logs"
       >
         {/* ------------------------------------------------------------ */}
@@ -441,5 +502,6 @@ export default function AuditPage() {
         </section>
       </div>
     </DashboardEntryAnimation>
+    </>
   );
 }

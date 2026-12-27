@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import { useEffect, useState } from "react";
@@ -114,7 +112,7 @@ export default function AdminBookingDetailPage() {
     return (
       <DashboardEntryAnimation>
         <div
-          className={`${styles.page} mx-auto w-full max-w-3xl space-y-4 px-4 py-10 sm:px-7 lg:px-10`}
+          className={`page min-w-0 isolate mx-auto w-full max-w-3xl space-y-4 px-4 py-10 sm:px-7 lg:px-10`}
         >
           <Link
             href="/admin/bookings"
@@ -143,9 +141,11 @@ export default function AdminBookingDetailPage() {
   const subtotal = booking.subtotal ?? booking.totalPrice;
 
   return (
+    <>
+      {(
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-booking-detail mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-booking-detail mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-booking-detail"
       >
         {/* Breadcrumb */}
@@ -393,5 +393,50 @@ export default function AdminBookingDetailPage() {
         </p>
       </div>
     </DashboardEntryAnimation>
+      )}
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Booking detail page
+   ========================================================================== */
+
+.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page .admin-grid {
+  align-items: start;
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page button,
+.page a {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-booking-detail: migrated page-specific rules from legacy global layers. */
+@media(max-width:767px){.admin-theme [data-admin-route="/admin/bookings/[id]"] .admin-grid{grid-template-columns:minmax(0,1fr)}}
+`}</style>
+    </>
   );
 }

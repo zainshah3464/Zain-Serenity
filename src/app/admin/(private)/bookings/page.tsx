@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
@@ -247,9 +245,74 @@ export default function AdminBookings() {
   }
 
   return (
+    <>
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Bookings page
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page.page button,
+.page.page input,
+.page.page select {
+  min-height: 42px;
+}
+
+/* Keep the paired date filters from forcing the bookings page wider
+   than a narrow mobile viewport. Each date control gets its own row
+   when the available width cannot accommodate both. */
+.page.page :global([aria-label="Reservation filters"] > div > div:nth-child(4)) {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.page.page :global([aria-label="Reservation filters"] > div > div:nth-child(4) > label) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.page.page :global([aria-label="Reservation filters"] > div > div:nth-child(4) input[type="date"]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-bookings: migrated page-specific rules from legacy global layers. */
+.admin-theme [data-admin-route="/admin/bookings"] .admin-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+`}</style>
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-bookings mx-auto w-full max-w-[1560px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-bookings mx-auto w-full max-w-[1560px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-bookings"
       >
         {/* Error banner */}
@@ -783,5 +846,6 @@ export default function AdminBookings() {
         )}
       </div>
     </DashboardEntryAnimation>
+    </>
   );
 }

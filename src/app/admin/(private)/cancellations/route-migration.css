@@ -1,2 +1,0 @@
-/* admin-cancellations: migrated page-specific rules from legacy global layers. */
-.admin-theme .admin-route[data-sola-screen=admin-cancellations] article{min-width:0}

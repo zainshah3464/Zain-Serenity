@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 
@@ -123,9 +121,76 @@ export default function CancellationRequestsPage() {
   if (loading && items.length === 0) return <AdminPageSkeleton />;
 
   return (
+    <>
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Cancellation requests page
+   Minimal module. Layout is handled by Tailwind + tokens in the component.
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+/* Editorial accent for the header, matching the rest of the admin */
+.page.page .admin-header {
+  border-left: 3px solid var(--st-clay-coral, #e47a5f);
+  padding-left: 18px;
+}
+
+/* Panels: keep the blueprint’s restrained radius + flat shadow */
+.page.page .sola-panel {
+  border-left: 3px solid var(--st-clay-coral, #e47a5f);
+  border-radius: 18px;
+  background: var(--st-soft-surface, #fbfaf5);
+  box-shadow: none;
+}
+
+/* Alert surfaces stay quiet, not neon */
+.page.page [role="alert"] {
+  border-radius: 12px;
+}
+
+/* Minimum hit target for buttons */
+.page.page button {
+  min-height: 42px;
+}
+
+/* Accessibility */
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page.page {
+  color: #f0f0e7;
+}
+
+[data-theme="dark"] .page.page .sola-panel {
+  background: #17221b;
+  border-color: #344338;
+  border-left-color: var(--st-clay-coral, #e47a5f);
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-cancellations: migrated page-specific rules from legacy global layers. */
+.admin-theme .admin-route[data-sola-screen=admin-cancellations] article{min-width:0}
+`}</style>
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-cancellations mx-auto w-full max-w-[1320px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-cancellations mx-auto w-full max-w-[1320px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-cancellations"
       >
         {/* ------------------------------------------------------------ */}
@@ -326,5 +391,6 @@ export default function CancellationRequestsPage() {
         )}
       </div>
     </DashboardEntryAnimation>
+    </>
   );
 }

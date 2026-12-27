@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
@@ -381,9 +379,11 @@ export default function AdminUsers() {
   }
 
   return (
+    <>
+      {(
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-users mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-users mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-users"
       >
         {error && (
@@ -583,11 +583,11 @@ export default function AdminUsers() {
           </div>
         ) : (
           <section
-            className={`${styles.tablePanel} overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)]`}
+            className={`tablePanel min-w-0 isolate overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)]`}
             aria-labelledby="users-table-heading"
           >
-            <div className={styles.tableScroll}>
-              <table className={`${styles.usersTable} min-w-[820px] w-full text-sm`}>
+            <div className="tableScroll min-w-0 isolate">
+              <table className={`usersTable min-w-0 isolate min-w-[820px] w-full text-sm`}>
                 <caption className="sr-only">
                   User accounts with name, email, role, verification, joined
                   date and actions.
@@ -846,5 +846,78 @@ export default function AdminUsers() {
         </AnimatePresence>
       </div>
     </DashboardEntryAnimation>
+      )}
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Users page
+   ========================================================================== */
+
+.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page button,
+.page input,
+.page select {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The account table is intentionally wider than a phone viewport. Keep that
+   width inside this page-owned scroller instead of letting it size the shell. */
+.page .tablePanel {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.page .tableScroll {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  contain: inline-size;
+}
+
+.page .usersTable {
+  width: 100%;
+  min-width: 820px;
+  max-width: none;
+  overflow: visible;
+}
+
+
+.admin-theme [data-admin-route="/admin/users"] .admin-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+`}</style>
+    </>
   );
 }

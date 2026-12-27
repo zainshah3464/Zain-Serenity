@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import { useEffect, useState } from "react";
@@ -118,9 +116,11 @@ export default function ReportsPage() {
   ];
 
   return (
+    <>
+      {(
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-reports mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-reports mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-reports"
       >
         {error && (
@@ -347,5 +347,53 @@ export default function ReportsPage() {
         </section>
       </div>
     </DashboardEntryAnimation>
+      )}
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Reports page
+   ========================================================================== */
+
+.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page button,
+.page a {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-reports: migrated page-specific rules from legacy global layers. */
+[data-sola-screen="admin-reports"] .admin-panel,[data-sola-screen="admin-reports"] .rounded-2xl{background:var(--panel,#FBFAF5)!important;border-color:var(--border,#D9DED3)!important;color:var(--text,#17211B)!important}
+[data-sola-screen="admin-reports"] .bg-white{background:var(--panel,#FBFAF5)!important}
+[data-sola-screen="admin-reports"] .bg-slate-50{background:var(--panel-2,#E8E7DC)!important}
+[data-sola-screen="admin-reports"] :where(th,td,p,h1,h2,span,b){color:var(--text,#17211B)}
+[data-sola-screen="admin-reports"] .text-slate-500{color:var(--sub,#58635A)!important}
+[data-sola-screen="admin-reports"] .border-slate-100{border-color:var(--border,#D9DED3)!important}
+[data-sola-screen="admin-reports"] .border-cyan-100{border-color:var(--border,#D9DED3)!important}
+.admin-theme [data-admin-route="/admin/reports"] .recharts-responsive-container{min-width:0;max-width:100%}
+`}</style>
+    </>
   );
 }

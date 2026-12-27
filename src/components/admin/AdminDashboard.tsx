@@ -40,8 +40,6 @@ import {
   RevenueChart,
 } from "@/components/admin/DashboardComponents";
 
-import styles from "./AdminDashboard.module.css";
-
 /* ------------------------------------------------------------------ */
 /*  Motion variants                                                    */
 /* ------------------------------------------------------------------ */
@@ -229,9 +227,11 @@ export default function AdminDashboard() {
   /* ---------------- Render ---------------- */
 
   return (
+    <>
+      {(
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-dashboard-page mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-dashboard-page mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-dashboard"
       >
         {error && (
@@ -923,5 +923,168 @@ export default function AdminDashboard() {
         </div>
       </div>
     </DashboardEntryAnimation>
+      )}
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Admin dashboard page
+   Token-driven. Works in light and dark mode via global --st-* variables.
+   ========================================================================== */
+
+.page {
+  min-width: 0;
+  width: 100%;
+  color: var(--st-forest-ink, #17211b);
+}
+
+/* Content rhythm ---------------------------------------------------------- */
+
+.page .admin-content {
+  gap: clamp(20px, 2.4vw, 34px);
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.page .admin-header {
+  align-items: end;
+  border-bottom: 1px solid var(--st-line, #d8d6cb);
+  padding-bottom: 20px;
+}
+
+.page .still-dashboard-page-heading {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.065em;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page .still-dashboard-page-description {
+  max-width: 52ch;
+  color: var(--st-muted-ink, #58635a);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+/* KPI grid ---------------------------------------------------------------- */
+
+.page .metric-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.page .metric-grid > * {
+  border-radius: 18px;
+  border: 1px solid var(--st-line, #d8d6cb);
+  background: var(--st-soft-surface, #fbfaf5);
+  box-shadow: none;
+  padding: 22px;
+}
+
+/* Panels ------------------------------------------------------------------ */
+
+.page .sola-panel {
+  border: 1px solid var(--st-line, #d8d6cb);
+  border-radius: 22px;
+  background: var(--st-soft-surface, #fbfaf5);
+  box-shadow: none;
+}
+
+/* Tables inside panels ---------------------------------------------------- */
+
+.page .sola-panel table {
+  border-collapse: collapse;
+}
+
+.page .sola-panel th,
+.page .sola-panel td {
+  border-color: var(--st-line, #d8d6cb);
+}
+
+/* Accessibility ----------------------------------------------------------- */
+
+.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .page .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .page .metric-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark mode --------------------------------------------------------------- */
+/* Assumes the app sets [data-theme="dark"] on <html>. If it uses a class,
+   replace the selector accordingly. Token values are still the source of
+   truth; these rules only enforce the blueprint’s dark surfaces.            */
+
+[data-theme="dark"] .page {
+  color: #f0f0e7;
+}
+
+[data-theme="dark"] .page .still-dashboard-page-heading {
+  color: #f0f0e7;
+}
+
+[data-theme="dark"] .page .still-dashboard-page-description {
+  color: #b6c0b3;
+}
+
+[data-theme="dark"] .page .metric-grid > * {
+  background: #17221b;
+  border-color: #344338;
+}
+
+[data-theme="dark"] .page .sola-panel {
+  background: #17221b;
+  border-color: #344338;
+}
+
+[data-theme="dark"] .page .sola-panel th {
+  background: #223129;
+  color: #f0f0e7;
+}
+
+[data-theme="dark"] .page .sola-panel td {
+  border-color: #344338;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* Stable metric hooks keep KPI values readable at the narrowest admin widths. */
+.page .still-dashboard-metric-label {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+.page .still-dashboard-metric-value {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  height: 30px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(1.1rem, 2vw, 1.875rem);
+  line-height: 30px;
+  letter-spacing: -0.04em;
+}
+`}</style>
+    </>
   );
 }

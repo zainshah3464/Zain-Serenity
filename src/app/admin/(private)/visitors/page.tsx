@@ -1,7 +1,5 @@
 "use client";
 
-import styles from "./page.module.css";
-import "./route-migration.css";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import Link from "next/link";
@@ -96,9 +94,57 @@ export default function VisitorsPage() {
   ];
 
   return (
+    <>
+      <style jsx global>{`/* ==========================================================================
+   STILL / SOLA — Visitors page
+   ========================================================================== */
+
+.page.page {
+  min-width: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-forest-ink, #17211b);
+}
+
+.page.page :focus-visible {
+  outline: 2px solid var(--st-volt-citron, #d9fb62);
+  outline-offset: 2px;
+}
+
+.page.page button,
+.page.page select {
+  min-height: 42px;
+}
+
+/* Dark mode --------------------------------------------------------------- */
+
+[data-theme="dark"] .page.page {
+  color: #f0f0e7;
+}
+
+/* Reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page.page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* admin-visitors: migrated page-specific rules from legacy global layers. */
+[data-sola-screen="admin-visitors"] .table-wrap{background:var(--panel,#FBFAF5)!important;border-color:var(--border,#D9DED3)!important;color:var(--text,#17211B)!important}
+[data-sola-screen="admin-visitors"] .bg-white{background:var(--panel,#FBFAF5)!important}
+[data-sola-screen="admin-visitors"] .bg-slate-50{background:var(--panel-2,#E8E7DC)!important}
+[data-sola-screen="admin-visitors"] :where(th,td,p,h1,h2,span,b){color:var(--text,#17211B)}
+[data-sola-screen="admin-visitors"] .text-slate-500{color:var(--sub,#58635A)!important}
+[data-sola-screen="admin-visitors"] .border-slate-100{border-color:var(--border,#D9DED3)!important}
+[data-sola-screen="admin-visitors"] .border-cyan-100{border-color:var(--border,#D9DED3)!important}
+.admin-theme .admin-route[data-sola-screen=admin-visitors] table{font-variant-numeric:tabular-nums}
+.admin-theme [data-admin-route="/admin/visitors"] .table-wrap{overflow:hidden}
+`}</style>
     <DashboardEntryAnimation>
       <div
-        className={`${styles.page} admin-route sola-page-visitors mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-visitors mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
         data-sola-screen="admin-visitors"
       >
         {error && (
@@ -332,5 +378,6 @@ export default function VisitorsPage() {
         </section>
       </div>
     </DashboardEntryAnimation>
+    </>
   );
 }

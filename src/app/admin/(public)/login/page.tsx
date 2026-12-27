@@ -1,5 +1,4 @@
 "use client";
-import styles from "./page.module.css";
 import { signIn, useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -45,7 +44,7 @@ export default function AdminLoginPage() {
 
   if (status === "loading") {
     return (
-      <div className={`${styles.page} still-admin-auth min-h-screen flex items-center justify-center p-5`} data-sola-route="admin-login">
+      <div className={`page min-w-0 isolate still-admin-auth min-h-screen flex items-center justify-center p-5`} data-sola-route="admin-login">
         <div className="still-admin-auth-card w-full max-w-md" role="status" aria-busy="true" aria-label="Preparing secure admin sign in">
           <span className="still-auth-skeleton still-auth-skeleton-kicker" />
           <span className="still-auth-skeleton still-auth-skeleton-title" />
@@ -60,7 +59,9 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className={`${styles.page} still-admin-auth min-h-screen flex items-center justify-center py-12 px-4`} data-sola-screen="admin-login" data-sola-route="admin-login">
+    <>
+      {(
+    <div className={`page min-w-0 isolate still-admin-auth min-h-screen flex items-center justify-center py-12 px-4`} data-sola-screen="admin-login" data-sola-route="admin-login">
       <div className="still-admin-auth-theme"><ThemeToggle /></div>
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -160,5 +161,15 @@ export default function AdminLoginPage() {
       <p className="still-admin-auth-foot"><Link href="/">Return to the guest website <span aria-hidden="true">↗</span></Link></p>
       </motion.div>
     </div>
+      )}
+      <style jsx global>{`
+.page{--ops-bg:#f4f2ec;--ops-paper:#fffefa;--ops-ink:#202923;--ops-line:#e4e5dc}
+html[data-theme="dark"] .page{--ops-bg:#121a16;--ops-paper:#1b2720;--ops-ink:#edf1e9;--ops-line:#344238}
+.page{min-width:0;width:100%}
+.page{min-height:100svh;background:radial-gradient(circle at 15% 15%,#dce7d5,transparent 34%),var(--ops-bg);color:var(--ops-ink)}.page .still-admin-auth-card{width:min(100%,520px)!important;border:1px solid var(--ops-line);border-radius:5px!important;background:var(--ops-paper)!important;box-shadow:0 28px 80px rgba(20,35,25,.12)!important;padding:clamp(24px,4vw,42px)!important}.page .still-auth-title{letter-spacing:-.06em}.page input,.page button{min-height:48px}@media(max-width:480px){.page{padding-inline:14px}.page .still-admin-auth-card{padding:22px!important}}
+
+html[data-theme="dark"] .page{background:radial-gradient(circle at 15% 15%,#263c30,transparent 34%),var(--ops-bg)}
+`}</style>
+    </>
   );
 }

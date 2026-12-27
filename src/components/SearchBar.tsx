@@ -1,14 +1,11 @@
 "use client";
 
-import "./SearchBar.global.css";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { Search, Calendar, X, Users } from "lucide-react";
 import { trackSelectDate, trackSearchAvailability } from "@/lib/ga4";
-import styles from "./SearchBar.module.css";
-
 function toLocalDateKey(date: Date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -56,10 +53,12 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
   };
 
   return (
+    <>
+      {(
     <form
       onSubmit={handleSearch}
       // Always row layout — responsive grid is handled by the STILL stylesheet
-      className={styles.search + " still-search-panel relative flex flex-row items-stretch gap-2 sm:gap-3 bg-transparent border border-white/40 rounded-2xl p-2.5 sm:p-4"}
+      className={"search min-w-0" + " still-search-panel relative flex flex-row items-stretch gap-2 sm:gap-3 bg-transparent border border-white/40 rounded-2xl p-2.5 sm:p-4"}
     >
       {/* Check-in */}
       <div className="still-search-field still-search-checkin flex-1 relative min-w-0">
@@ -89,10 +88,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
           startDate={checkIn}
           endDate={checkOut}
           placeholderText="Add date"
-          className="w-full bg-transparent text-white placeholder-white/40
-                     pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base
-                     border-b border-white/30 focus:outline-none focus:border-b-teal-400
-                     cursor-pointer transition-all duration-300"
+          className="w-full bg-transparent text-white placeholder-white/40 pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base border-b border-white/30 focus:outline-none focus:border-b-teal-400 cursor-pointer transition-all duration-300"
           dateFormat="EEE, dd MMM yyyy"
           showMonthDropdown
           showYearDropdown
@@ -143,10 +139,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
           endDate={checkOut}
           minDate={checkoutMinDate}
           placeholderText="Add date"
-          className="w-full bg-transparent text-white placeholder-white/40
-                     pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base
-                     border-b border-white/30 focus:outline-none focus:border-b-teal-400
-                     cursor-pointer transition-all duration-300"
+          className="w-full bg-transparent text-white placeholder-white/40 pl-8 sm:pl-10 pr-7 sm:pr-8 py-2.5 sm:py-3.5 text-sm sm:text-base border-b border-white/30 focus:outline-none focus:border-b-teal-400 cursor-pointer transition-all duration-300"
           dateFormat="EEE, dd MMM yyyy"
           showMonthDropdown
           showYearDropdown
@@ -189,11 +182,7 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
       <button
         type="submit"
         aria-label={submitLabel}
-        className="shrink-0 bg-gradient-to-r from-teal-500 to-emerald-500 
-                   text-white rounded-xl font-semibold 
-                   flex items-center justify-center gap-2 
-                   transition-all hover:from-teal-600 hover:to-emerald-600
-                   px-3 py-2.5 sm:px-6 sm:py-3.5"
+        className="shrink-0 bg-gradient-to-r from-teal-500 to-emerald-500 text-white rounded-xl font-semibold flex items-center justify-center gap-2 transition-all hover:from-teal-600 hover:to-emerald-600 px-3 py-2.5 sm:px-6 sm:py-3.5"
       >
         <Search size={18} className="sm:w-5 sm:h-5" />
         <span>{submitLabel}</span>
@@ -212,5 +201,35 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
         </button>
       )}
     </form>
+      )}
+      <style jsx global>{`.still-search-panel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:10px!important;padding:17px!important;border:1px solid rgba(241,239,230,.26)!important;border-radius:20px!important;background:rgba(14,21,16,.52)!important;box-shadow:0 24px 70px rgba(0,0,0,.18);backdrop-filter:blur(18px)}
+.still-search-panel>div{min-width:0}
+.still-search-panel label{color:var(--st-moss-mineral)!important;letter-spacing:.16em!important;font:8px var(--st-mono)!important}
+.still-search-panel :where(input,.react-datepicker-wrapper input){min-height:44px!important;width:100%;padding:12px 8px 8px!important;background:transparent!important;border:0!important;border-bottom:1px solid rgba(241,239,230,.28)!important;border-radius:0!important;color:var(--st-warm-paper)!important;font:12px var(--st-sans)!important;box-shadow:none!important}
+.still-search-panel :where(input)::placeholder{color:rgba(241,239,230,.55)!important}
+.still-search-panel :where(input):focus{border-bottom-color:var(--st-volt-citron)!important;box-shadow:none!important}
+.still-search-panel svg{color:var(--st-moss-mineral)!important}
+.still-search-panel button[type=submit]{min-height:48px;min-width:116px;padding-inline:22px!important;border-radius:999px!important;background:var(--st-volt-citron)!important;border:1px solid var(--st-volt-citron)!important;color:var(--st-forest-ink)!important;box-shadow:none!important;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+.still-search-panel button[type=submit]:hover{background:var(--st-warm-paper)!important;border-color:var(--st-warm-paper)!important}
+.still-search-panel button:not([type=submit]){color:var(--st-warm-paper)!important}
+@media(max-width:767px){.still-search-panel{grid-template-columns:1fr 1fr!important;gap:8px 12px!important;padding:14px!important;border-radius:16px!important}
+.still-search-panel button[type=submit]{grid-column:1/-1;width:100%;min-height:46px}}
+@media(max-width:480px){.still-search-panel{grid-template-columns:1fr!important}
+.still-search-panel button[type=submit]{grid-column:1}}
+:where(.btn--volt,.still-booking-submit,.still-about-primary-link,.still-newsletter-submit,.still-rooms-date-search button[type=submit],.still-search-panel button[type=submit]){background:var(--volt,#D9FB62)!important;background-image:none!important;color:var(--forest,#17211B)!important;border:1px solid var(--volt,#D9FB62)!important;font-weight:700;box-shadow:none}
+:where(.btn--volt,.still-booking-submit,.still-about-primary-link,.still-newsletter-submit,.still-rooms-date-search button[type=submit],.still-search-panel button[type=submit]):hover{background:var(--volt,#D9FB62)!important;color:var(--forest,#17211B)!important;border-color:var(--volt,#D9FB62)!important;filter:brightness(.96)}
+.still-search-panel{gap:12px!important}
+.still-search-panel :where(.react-datepicker-wrapper,.react-datepicker__input-container){display:block;width:100%}
+.still-search-panel input{min-height:48px!important;font-size:14px!important}
+.still-search-panel button[type=submit]{min-height:48px;padding-inline:18px}
+@media(max-width:767px){.still-search-panel{grid-template-columns:minmax(0,1fr)!important}
+.still-search-panel>*{min-width:0}
+.still-search-panel input{min-height:48px!important}
+.still-search-panel button[type=submit]{width:100%}}
+
+
+.search{min-width:0;width:100%}
+`}</style>
+    </>
   );
 }

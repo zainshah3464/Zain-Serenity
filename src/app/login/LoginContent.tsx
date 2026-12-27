@@ -1,6 +1,5 @@
 "use client";
 
-import "@/app/shared/auth.global.css";
 import Image from "next/image";
 import Link from "next/link";
 import { signIn, useSession } from "next-auth/react";
@@ -8,8 +7,6 @@ import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
-import styles from "./login.module.css";
-
 export default function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -67,7 +64,7 @@ export default function LoginContent() {
   }
 
   return (
-    <div className={`${styles.page} still-auth-page auth-wrap min-h-screen flex items-center justify-center py-12 px-4`} data-sola-screen="login">
+    <div className={`page min-w-0 isolate still-auth-page auth-wrap min-h-screen flex items-center justify-center py-12 px-4`} data-sola-screen="login">
               <Link href="/" className="still-auth-brand" aria-label="Zain Serenity home">
           <span className="still-auth-brand-symbol"><Image src="/brand/still-pwa-icon.svg" alt="" width={48} height={48} /></span>
           <span><strong>Zain&apos;s Serenity</strong><small>STILL · HOSPITALITY / STAYS</small></span>

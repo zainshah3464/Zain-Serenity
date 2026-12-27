@@ -6,6 +6,7 @@ import { HeroLoadingProvider } from "@/components/HeroLoadingContext";
 import Analytics from "@/components/Analytics";
 import AnalyticsConsentBanner from "@/components/AnalyticsConsentBanner";
 import Script from "next/script";
+import StyledJsxRegistry from "@/components/StyledJsxRegistry";
 
 // ─── Professional Metadata ───────────────────────────────
 export const metadata: Metadata = {
@@ -63,11 +64,13 @@ export default function RootLayout({
         <Analytics measurementId={process.env.NEXT_PUBLIC_GA_ID || ""} />
         <AnalyticsConsentBanner />
 
-        <HeroLoadingProvider>
-          <Providers>
-            <PublicLayoutWrapper>{children}</PublicLayoutWrapper>
-          </Providers>
-        </HeroLoadingProvider>
+        <StyledJsxRegistry>
+          <HeroLoadingProvider>
+            <Providers>
+              <PublicLayoutWrapper>{children}</PublicLayoutWrapper>
+            </Providers>
+          </HeroLoadingProvider>
+        </StyledJsxRegistry>
       </body>
     </html>
   );
