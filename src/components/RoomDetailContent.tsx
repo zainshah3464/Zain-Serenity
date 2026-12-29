@@ -209,12 +209,15 @@ export default function RoomDetailContent({
     if (viewerActivated) return;
     const node = viewerHostRef.current;
     if (!node) return;
-    if (!("IntersectionObserver" in window)) {
+    const Observer = Reflect.get(window, "IntersectionObserver") as
+      | typeof IntersectionObserver
+      | undefined;
+    if (!Observer) {
       // Defer the legacy-browser fallback until after the effect has returned.
       const frame = window.requestAnimationFrame(() => setViewerActivated(true));
       return () => window.cancelAnimationFrame(frame);
     }
-    const observer = new IntersectionObserver(
+    const observer = new Observer(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           setViewerActivated(true);
