@@ -395,7 +395,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
 test("about CTA, gallery introduction, contact layout and mobile footer keep clear contrast and spacing", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 850 });
   await page.goto("/about");
-  const aboutCta = page.locator(".still-about-primary-link");
+  const aboutCta = page.locator(".still-about-primary-link:visible");
   await expect(aboutCta).toBeVisible();
   await expect.poll(() => aboutCta.evaluate((node) => getComputedStyle(node).color)).toBe("rgb(23, 33, 27)");
   await page.goto("/gallery");
@@ -706,7 +706,7 @@ test("the hero film retry reloads the failed lazy source", async ({ page }) => {
   });
 
   await page.goto("/");
-  const playButton = page.locator(".hero-play");
+  const playButton = page.locator(".hero-play:visible");
   await expect(playButton).toBeVisible();
   await playButton.click();
   await expect.poll(() => mediaRequests).toBe(1);
