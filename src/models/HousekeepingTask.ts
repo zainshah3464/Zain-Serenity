@@ -4,6 +4,7 @@ export type HousekeepingStatus = "needs_cleaning" | "in_progress" | "inspected" 
 
 export interface IHousekeepingTask extends Document {
   roomId: string;
+  bookingCheckoutId?: string;
   status: HousekeepingStatus;
   notes: string;
   dueAt?: Date;
@@ -17,6 +18,7 @@ export interface IHousekeepingTask extends Document {
 
 const HousekeepingTaskSchema = new Schema<IHousekeepingTask>({
   roomId: { type: String, required: true, index: true },
+  bookingCheckoutId: { type: String, maxlength: 64 },
   status: {
     type: String,
     enum: ["needs_cleaning", "in_progress", "inspected", "maintenance"],
@@ -32,6 +34,10 @@ const HousekeepingTaskSchema = new Schema<IHousekeepingTask>({
 }, { timestamps: true });
 
 HousekeepingTaskSchema.index({ status: 1, updatedAt: -1 });
+HousekeepingTaskSchema.index(
+  { bookingCheckoutId: 1 },
+  { unique: true, sparse: true, name: "unique_checkout_turnover_per_booking" },
+);
 
 const HousekeepingTask: Model<IHousekeepingTask> =
   mongoose.models.HousekeepingTask ||

@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useMemo, Suspense, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import ReviewForm from "@/components/ReviewForm";
-import Room3DViewer from "@/components/Room3DViewer";
+const Room3DViewer = dynamic(() => import("@/components/Room3DViewer"), {
+  ssr: false,
+  loading: () => <ThreeDPlaceholder />,
+});
 import { trackViewItem } from "@/lib/ga4";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
@@ -198,6 +202,29 @@ export default function RoomDetailContent({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [readMoreOpen, setReadMoreOpen] = useState(false);
   const galleryImages = room.images?.length ? room.images : [room.image];
+  const viewerHostRef = useRef<HTMLDivElement>(null);
+  const [viewerActivated, setViewerActivated] = useState(false);
+
+  useEffect(() => {
+    if (viewerActivated) return;
+    const node = viewerHostRef.current;
+    if (!node) return;
+    if (!("IntersectionObserver" in window)) {
+      setViewerActivated(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setViewerActivated(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px", threshold: 0.01 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [viewerActivated]);
 
   // Ref to detect if description is truncated
   const descriptionRef = useRef<HTMLDivElement>(null);
@@ -1070,10 +1097,8 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
             <p className="mb-3 max-w-xl text-xs leading-relaxed text-[var(--st-muted-ink)]">
               Illustrative sample bedroom model. It is not a room-specific replica of this property listing.
             </p>
-            <div className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden group">
-              <Suspense fallback={<ThreeDPlaceholder />}>
-                <Room3DViewer />
-              </Suspense>
+            <div ref={viewerHostRef} className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden group">
+              {viewerActivated ? <Room3DViewer /> : <ThreeDPlaceholder />}
               <div className="still-room-detail-viewer-hint absolute bottom-4 left-1/2 -translate-x-1/2">
                 Drag to rotate • Scroll to zoom
               </div>

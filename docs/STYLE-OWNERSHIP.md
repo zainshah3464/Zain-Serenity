@@ -35,3 +35,12 @@ Every interaction must retain keyboard focus visibility and respect `prefers-red
 ## External component styles
 
 Third-party stylesheets such as `react-datepicker/dist/react-datepicker.css` remain imported from the component that uses that library. They are vendor styles, not duplicated application styles.
+
+
+## Cascade and migration review notes
+
+- The Styled JSX registry ensures styles emitted by route/components are collected during App Router rendering. It does **not** scope a `<style jsx global>` selector; treat these declarations as global for ownership and collision analysis.
+- `globals.css` remains the public/shared foundation and token contract. `admin-shell.css` remains the protected admin theme/shell foundation. Route geometry and component details remain with their TSX owner.
+- Selector repetition alone is not proof of a duplicate. Compare declarations with the enclosing media query, theme selector, specificity and source order before merging.
+- Do not remove legacy selectors or `!important` rules until all actual TSX consumers and route screenshots have been checked at mobile, tablet and desktop breakpoints in both themes.
+- This engineering change does not delete CSS. The high-risk route-specific cascade remains intact pending a full selector-to-consumer inventory and visual parity run.

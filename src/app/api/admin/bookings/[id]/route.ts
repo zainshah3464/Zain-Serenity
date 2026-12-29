@@ -14,6 +14,7 @@ import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds, getPropertyLocalDateTime } from "@/lib/propertyTime";
 import { formatCurrency } from "@/lib/formatCurrency";
 import PaymentLedger from "@/models/PaymentLedger";
+import { ensureAdminAuditLog } from "@/lib/ensureAdminAuditLog";
 
 // ---------- Refined Professional Badge System ----------
 const AMENITY_BADGES: Record<string, string> = {
@@ -91,7 +92,9 @@ export async function PATCH(
     confirmed: ["pending"], cancelled: ["pending", "confirmed"],
     checked_in: ["confirmed"], checked_out: ["checked_in"], no_show: ["confirmed"],
   };
-  const beforeBooking = await Booking.findById(id).select("status roomId checkIn checkOut").lean();
+  const beforeBooking = await Booking.findById(id)
+    .select("status roomId checkIn checkOut checkedOutAt checkoutRoomWasActive checkoutRecoveryPending")
+    .lean();
   if (!beforeBooking) return NextResponse.json({ error: "Booking not found." }, { status: 404 });
   if (status === "no_show" || status === "checked_in" || status === "checked_out") {
     const settings = await PropertySettings.findOne({ key: "default" }).select("timezone checkInTime checkOutTime").lean();
@@ -103,7 +106,7 @@ export async function PATCH(
         return NextResponse.json({ error: "A no-show can only be recorded after the scheduled arrival date." }, { status: 409 });
       }
     }
-    if (status === "checked_out") {
+    if (status === "checked_out" && beforeBooking.status !== "checked_out") {
       const departureDate = new Date(beforeBooking.checkOut).toISOString().slice(0, 10);
       let checkoutInstant: Date;
       try { checkoutInstant = getPropertyLocalDateTime(departureDate, settings?.checkOutTime || "11:00", timezone); }
@@ -125,15 +128,35 @@ export async function PATCH(
       if (!roomState || roomState.status !== "active" || openTask) return NextResponse.json({ error: "Room is not ready for check-in. Complete housekeeping and maintenance first." }, { status: 409 });
     }
   }
-  const updateFields: Partial<Pick<IBooking, "status" | "checkedInAt" | "checkedOutAt" | "noShowAt">> = { status };
-  if (status === "checked_in") updateFields.checkedInAt = new Date();
-  if (status === "checked_out") updateFields.checkedOutAt = new Date();
-  if (status === "no_show") updateFields.noShowAt = new Date();
-  const updateResult = await Booking.collection.updateOne(
-    { _id: new mongoose.Types.ObjectId(id), status: { $in: allowedFrom[status] } },
-    { $set: updateFields },
-  );
-  const updatedBooking = updateResult.matchedCount ? await Booking.findById(id) : null;
+  let updatedBooking: IBooking | null = null;
+  const checkoutRecovery = status === "checked_out" && beforeBooking.status === "checked_out";
+
+  if (checkoutRecovery) {
+    updatedBooking = await Booking.findById(id);
+  } else {
+    const updateFields: Partial<Pick<IBooking, "status" | "checkedInAt" | "checkedOutAt" | "checkoutRoomWasActive" | "checkoutRecoveryPending" | "noShowAt">> = { status };
+    if (status === "checked_in") updateFields.checkedInAt = new Date();
+    if (status === "checked_out") {
+      const roomBeforeCheckout = await Room.findById(beforeBooking.roomId).select("status").lean();
+      updateFields.checkedOutAt = new Date();
+      updateFields.checkoutRoomWasActive = roomBeforeCheckout?.status === "active";
+      updateFields.checkoutRecoveryPending = true;
+    }
+    if (status === "no_show") updateFields.noShowAt = new Date();
+    const updateResult = await Booking.collection.updateOne(
+      { _id: new mongoose.Types.ObjectId(id), status: { $in: allowedFrom[status] } },
+      { $set: updateFields },
+    );
+    updatedBooking = updateResult.matchedCount ? await Booking.findById(id) : null;
+
+    // If a concurrent admin won the state transition, reconcile the same
+    // durable checkout operation rather than returning a misleading conflict.
+    if (!updatedBooking && status === "checked_out") {
+      const racedBooking = await Booking.findById(id);
+      if (racedBooking?.status === "checked_out") updatedBooking = racedBooking;
+    }
+  }
+
   if (!updatedBooking) {
     const exists = await Booking.exists({ _id: id });
     return NextResponse.json(
@@ -143,11 +166,120 @@ export async function PATCH(
   }
 
   if (status === "checked_out") {
-    const roomBlock = await Room.updateOne({ _id: updatedBooking.roomId, status: "active" }, { $set: { status: "maintenance" } });
-    const housekeepingTask = await HousekeepingTask.create({ roomId: updatedBooking.roomId, status: "needs_cleaning", notes: "Post-checkout room turnover. Inspect and mark ready before the next arrival.", dueAt: new Date(Date.now() + 2 * 60 * 60 * 1000), updatedBy: session.user.id, roomWasActive: roomBlock.modifiedCount > 0 });
-    await AdminAuditLog.create({ actorId: session.user.id, action: "housekeeping.checkout_task_created", entityType: "housekeeping_task", entityId: housekeepingTask._id.toString(), summary: "Post-checkout housekeeping task created", metadata: { bookingId: id, roomId: updatedBooking.roomId } });
+    const bookingId = updatedBooking._id.toString();
+    const checkoutAt = updatedBooking.checkedOutAt || new Date();
+    const taskNotes = "Post-checkout room turnover. Inspect and mark ready before the next arrival.";
+    if (updatedBooking.checkoutRecoveryPending !== true) {
+      await Booking.updateOne(
+        { _id: updatedBooking._id, status: "checked_out" },
+        { $set: { checkoutRecoveryPending: true } },
+      );
+      updatedBooking.checkoutRecoveryPending = true;
+    }
+    let roomWasActive = updatedBooking.checkoutRoomWasActive;
+
+    // Backward-compatible recovery for historical checked-out documents that
+    // do not have the new marker. Never reactivate a room based on guesswork.
+    if (typeof roomWasActive !== "boolean") {
+      const roomBeforeRecovery = await Room.findById(updatedBooking.roomId).select("status").lean();
+      const legacyTask = await HousekeepingTask.findOne({
+        roomId: updatedBooking.roomId,
+        notes: taskNotes,
+        bookingCheckoutId: { $exists: false },
+        createdAt: { $gte: new Date(checkoutAt.getTime() - 5 * 60_000), $lte: new Date(checkoutAt.getTime() + 10 * 60_000) },
+      }).select("roomWasActive").lean();
+      roomWasActive = legacyTask?.roomWasActive === true && roomBeforeRecovery?.status === "maintenance";
+      await Booking.updateOne(
+        { _id: updatedBooking._id, status: "checked_out", checkoutRoomWasActive: { $exists: false } },
+        { $set: { checkoutRoomWasActive: roomWasActive } },
+      );
+      updatedBooking.checkoutRoomWasActive = roomWasActive;
+    }
+
+    // The recovery-pending flag remains true until every operational side
+    // effect and its audit records are persisted. Availability checks honor it.
+    let task = await HousekeepingTask.findOne({ bookingCheckoutId: bookingId });
+    if (!task) {
+      const legacyTask = await HousekeepingTask.findOne({
+        roomId: updatedBooking.roomId,
+        notes: taskNotes,
+        bookingCheckoutId: { $exists: false },
+        createdAt: { $gte: new Date(checkoutAt.getTime() - 5 * 60_000), $lte: new Date(checkoutAt.getTime() + 10 * 60_000) },
+      }).select("_id").lean();
+
+      if (legacyTask) {
+        task = await HousekeepingTask.findOneAndUpdate(
+          { _id: legacyTask._id, bookingCheckoutId: { $exists: false } },
+          { $set: { bookingCheckoutId: bookingId, roomWasActive } },
+          { new: true, runValidators: true },
+        );
+      }
+
+      if (!task) {
+        try {
+          task = await HousekeepingTask.findOneAndUpdate(
+            { bookingCheckoutId: bookingId },
+            {
+              $setOnInsert: {
+                bookingCheckoutId: bookingId,
+                roomId: updatedBooking.roomId,
+                status: "needs_cleaning",
+                notes: taskNotes,
+                dueAt: new Date(checkoutAt.getTime() + 2 * 60 * 60_000),
+                updatedBy: session.user.id,
+                roomWasActive,
+              },
+            },
+            { upsert: true, new: true, runValidators: true },
+          );
+        } catch (error) {
+          if ((error as { code?: number }).code !== 11000) throw error;
+          task = await HousekeepingTask.findOne({ bookingCheckoutId: bookingId });
+        }
+      }
+    }
+    if (!task) throw new Error("Checkout recovery could not persist its housekeeping task.");
+
+    // A late retry must not put a room back into maintenance once the
+    // checkout turnover task has already been inspected.
+    if (roomWasActive && task.status !== "inspected") {
+      await Room.updateOne(
+        { _id: updatedBooking.roomId, status: "active" },
+        { $set: { status: "maintenance" } },
+      );
+    }
+
+    await ensureAdminAuditLog(`checkout-task:${bookingId}`, {
+      actorId: session.user.id,
+      action: "housekeeping.checkout_task_created",
+      entityType: "housekeeping_task",
+      entityId: task._id.toString(),
+      summary: "Post-checkout housekeeping task created",
+      metadata: { bookingId, roomId: updatedBooking.roomId },
+    });
+    await ensureAdminAuditLog(`booking-status:${bookingId}:checked_out`, {
+      actorId: session.user.id,
+      action: "booking.status_changed",
+      entityType: "booking",
+      entityId: bookingId,
+      summary: "Booking status changed to checked_out",
+      metadata: { previousStatus: "checked_in", status: "checked_out" },
+    });
+    await Booking.updateOne(
+      { _id: updatedBooking._id, status: "checked_out" },
+      { $set: { checkoutRecoveryPending: false } },
+    );
+    updatedBooking.checkoutRecoveryPending = false;
+  } else {
+    await AdminAuditLog.create({
+      actorId: session.user.id,
+      action: "booking.status_changed",
+      entityType: "booking",
+      entityId: id,
+      summary: `Booking status changed to ${status}`,
+      metadata: { previousStatus: beforeBooking.status, status },
+    });
   }
-  await AdminAuditLog.create({ actorId: session.user.id, action: "booking.status_changed", entityType: "booking", entityId: id, summary: `Booking status changed to ${status}`, metadata: { previousStatus: beforeBooking.status, status } });
 
   // Send email notification
   try {

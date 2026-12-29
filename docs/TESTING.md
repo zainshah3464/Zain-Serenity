@@ -83,3 +83,12 @@ The authoritative workflow is `.github/workflows/quality.yml`. It runs on pushes
 ## Release evidence
 
 Record the commit SHA, CI run link, test suite result, known environment-only checks and any external SMTP/Cloudinary/OAuth test results in the pull request. Do not claim a production environment has been verified unless it was actually deployed and exercised.
+
+
+## Engineering regression additions
+
+The suite now includes checkout retry/deduplication, offline payment request idempotency and concurrent balance conflicts, gallery delete failure-state retention, verify-user input validation, lazy room-viewer initialization, and a mocked database reconnect/reuse test.
+
+Operational idempotency index installation is run in CI before E2E fixture seeding. Deployments must run `npm run ensure:operational-indexes` against the target database before serving the updated routes; see `docs/OPERATIONAL-IDEMPOTENCY.md`.
+
+The repository still installs Playwright transiently in CI and does not yet declare a locked local Playwright development dependency. Local `npm ci` reproducibility for E2E therefore remains an explicit follow-up until a genuine npm-generated lockfile update is available.

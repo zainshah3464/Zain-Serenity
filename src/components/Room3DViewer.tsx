@@ -74,7 +74,7 @@ function ProceduralBedroom({ visible }: { visible: boolean }) {
   );
 }
 
-function BedModel({ onReady }: { onReady: () => void }) {
+function BedModel({ onReady, allowMotion }: { onReady: () => void; allowMotion: boolean }) {
   const { scene } = useGLTF("/models/bedroom.glb");
   const ref = useRef<THREE.Group>(null!);
   const model = useMemo(() => scene.clone(true), [scene]);
@@ -95,7 +95,7 @@ function BedModel({ onReady }: { onReady: () => void }) {
   }, [model, onReady]);
 
   useFrame(({ clock }) => {
-    if (!ref.current) return;
+    if (!ref.current || !allowMotion) return;
     ref.current.rotation.y = Math.sin(clock.getElapsedTime() * 0.15) * 0.035;
   });
 
@@ -132,6 +132,15 @@ class ViewerCanvasBoundary extends Component<
 
 export default function Room3DViewer() {
   const [previewState, setPreviewState] = useState<"loading" | "ready" | "stalled" | "error">("loading");
+  const [allowMotion, setAllowMotion] = useState(false);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setAllowMotion(!preference.matches);
+    syncMotion();
+    preference.addEventListener("change", syncMotion);
+    return () => preference.removeEventListener("change", syncMotion);
+  }, []);
   const handleReady = useCallback(() => setPreviewState("ready"), []);
   const handleError = useCallback(() => setPreviewState("error"), []);
 
@@ -164,10 +173,10 @@ export default function Room3DViewer() {
         <ProceduralBedroom visible={previewState !== "ready"} />
         <ModelErrorBoundary onError={handleError}>
           <Suspense fallback={null}>
-            <BedModel onReady={handleReady} />
+            <BedModel onReady={handleReady} allowMotion={allowMotion} />
           </Suspense>
         </ModelErrorBoundary>
-        <OrbitControls enableZoom enablePan={false} minDistance={3.2} maxDistance={9} target={[0, 0, 0]} autoRotate autoRotateSpeed={0.45} minPolarAngle={0.12} maxPolarAngle={Math.PI / 2.02} enableDamping dampingFactor={0.06} />
+        <OrbitControls enableZoom enablePan={false} minDistance={3.2} maxDistance={9} target={[0, 0, 0]} autoRotate={allowMotion} autoRotateSpeed={0.45} minPolarAngle={0.12} maxPolarAngle={Math.PI / 2.02} enableDamping dampingFactor={0.06} />
       </Canvas>
       </ViewerCanvasBoundary>
       <div className="absolute left-4 top-4 rounded-full border border-white/50 bg-white/75 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.16em] text-[#17211b] backdrop-blur-md" role="status" aria-live="polite" data-testid={previewState === "stalled" ? "room-3d-stalled" : undefined}>

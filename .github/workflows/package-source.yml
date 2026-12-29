@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out exact branch commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
       - name: Create clean source archive
@@ -25,7 +25,7 @@ jobs:
           unzip -t dist/Zain-Serenity-STILL-SOLA-Complete-Project.zip
           sha256sum dist/Zain-Serenity-STILL-SOLA-Complete-Project.zip | tee dist/SHA256SUMS.txt
       - name: Upload complete project archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Zain-Serenity-STILL-SOLA-Complete-Project
           path: |
