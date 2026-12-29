@@ -434,7 +434,7 @@ export default function AdminUsers() {
 
         {/* Stats */}
         <section
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
           aria-label="Account summary"
         >
           <StatCard title="Total users" value={stats.total} icon={Users} />

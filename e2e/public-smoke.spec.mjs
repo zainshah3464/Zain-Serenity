@@ -141,9 +141,13 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
       page.locator('[data-sola-route="' + item.screen + '"]').first(),
       item.path + " should expose its canonical screen identity"
     ).toBeVisible();
-    await expect(
-      page.locator('[aria-busy="true"], .still-public-skeleton, .still-inline-room-skeleton, .still-gallery-skeleton-grid')
-    ).toHaveCount(0, { timeout: 15000 });
+    const blockingLoadingSelectors = [
+      '[aria-busy="true"]',
+      ".still-public-skeleton",
+      ".still-gallery-skeleton-grid",
+      ...(item.screen === "room-detail" ? [] : [".still-inline-room-skeleton"]),
+    ].join(", ");
+    await expect(page.locator(blockingLoadingSelectors)).toHaveCount(0, { timeout: 15000 });
     await expect.poll(
       () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
       { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }

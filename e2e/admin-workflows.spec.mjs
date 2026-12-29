@@ -679,7 +679,8 @@ test("admin users summary and filters stay readable and usable at narrow widths"
 
 test("password reset persists sessionVersion and revokes existing JWT sessions", async ({ page }) => {
   test.setTimeout(180_000);
-  const mongoose = await import("mongoose");
+  const mongooseModule = await import("mongoose");
+  const mongoose = mongooseModule.default;
   const { createHash, randomBytes } = await import("node:crypto");
   const bcrypt = await import("bcryptjs");
   const { decode } = await import("next-auth/jwt");
@@ -789,7 +790,8 @@ test("password reset persists sessionVersion and revokes existing JWT sessions",
 
 test("offline payment requests are idempotent and keep concurrent balance updates protected", async ({ page }) => {
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
-  const mongoose = await import("mongoose");
+  const mongooseModule = await import("mongoose");
+  const mongoose = mongooseModule.default;
   const { randomUUID } = await import("node:crypto");
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is required for payment idempotency tests.");
@@ -915,7 +917,8 @@ test("verify-user rejects malformed input and keeps the admin authorization boun
 
 test("checkout retries recover interrupted turnover work and do not re-block an inspected room", async ({ page }) => {
   await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_4, process.env.E2E_ADMIN_PASSWORD_4);
-  const mongoose = await import("mongoose");
+  const mongooseModule = await import("mongoose");
+  const mongoose = mongooseModule.default;
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is required for checkout recovery tests.");
 

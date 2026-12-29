@@ -33,8 +33,8 @@ function expectedThemeColor(theme) {
 }
 
 async function expectAdminLogo(page, theme) {
-  const lightLogo = page.locator('img[src*="still-horizontal-light.svg"]').first();
-  const reverseLogo = page.locator('img[src*="still-horizontal-reverse.svg"]').first();
+  const lightLogo = page.locator('header[role="banner"] img[src*="still-horizontal-light.svg"]').first();
+  const reverseLogo = page.locator('header[role="banner"] img[src*="still-horizontal-reverse.svg"]').first();
   if (theme === "dark") {
     await expect(lightLogo).toBeHidden();
     await expect(reverseLogo).toBeVisible();
