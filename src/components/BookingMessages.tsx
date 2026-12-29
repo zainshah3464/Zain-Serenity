@@ -45,7 +45,7 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
   }
   return (
     <>
-      <style jsx global>{`.still-booking-messages{
+      <style jsx>{`.still-booking-messages{
   display:grid;
   gap:16px;
   min-width:0;
@@ -122,10 +122,10 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
 }
 .still-booking-message[data-own="true"]{
   justify-self:end;
-  border-color:var(--st-deep-forest);
+  border-color:var(--st-action-primary-border);
   border-radius:15px 15px 5px 15px;
-  background:var(--st-deep-forest);
-  color:var(--st-warm-paper);
+  background:var(--st-action-primary-bg);
+  color:var(--st-action-primary-fg);
 }
 .still-booking-message-sender{
   margin:0 0 6px;
@@ -134,7 +134,7 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
   letter-spacing:.12em;
   text-transform:uppercase;
 }
-.still-booking-message[data-own="true"] .still-booking-message-sender{ color:var(--st-volt-citron); }
+.still-booking-message[data-own="true"] .still-booking-message-sender{ color:var(--st-action-primary-fg); }
 .still-booking-message-copy{
   margin:0;
   color:inherit;
@@ -180,10 +180,10 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
   min-width:104px;
   min-height:48px;
   padding:11px 16px;
-  border:1px solid var(--st-volt-citron);
+  border:1px solid var(--st-action-primary-border);
   border-radius:999px;
-  background:var(--st-volt-citron);
-  color:var(--st-forest-ink);
+  background:var(--st-action-primary-bg);
+  color:var(--st-action-primary-fg);
   font-size:11px;
   font-weight:700;
   letter-spacing:.06em;
@@ -191,10 +191,9 @@ export default function BookingMessages({ bookingId, admin = false }: { bookingI
 }
 .still-booking-message-send:hover:not(:disabled){ filter:brightness(.97);transform:translateY(-1px); }
 .still-booking-message-send:disabled{ cursor:not-allowed;opacity:.48; }
-.still-booking-message-error{ margin:0;color:#B64F3B;font-size:12px;line-height:1.5; }
-html[data-theme="dark"] .still-booking-messages{ box-shadow:0 14px 34px rgba(0,0,0,.18); }
-html[data-theme="dark"] .still-booking-message[data-own="true"]{ background:#223129;border-color:#344338; }
-html[data-theme="dark"] .still-booking-message-input{ background:#0E1510; }
+.still-booking-message-error{ margin:0;color:var(--st-clay-coral);font-size:12px;line-height:1.5; }
+:global(html[data-theme="dark"]) .still-booking-messages{ box-shadow:0 14px 34px rgba(0,0,0,.18); }
+:global(html[data-theme="dark"]) .still-booking-message-input{ background:var(--st-input-bg); }
 @media (max-width:560px){.still-booking-messages{ gap:13px;padding:15px;border-radius:17px; }
 .still-booking-messages-header{ gap:9px; }
 .still-booking-messages-title{ font-size:22px; }
@@ -212,11 +211,11 @@ html[data-theme="dark"] .still-booking-message-input{ background:#0E1510; }
 .still-booking-message-time{color:var(--sub,#58635A);font-size:10px;line-height:1.4}
 .still-booking-message-read{color:var(--sub,#58635A);font-size:9px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
 .still-booking-message[data-own="true"] .still-booking-message-read{color:var(--coral,#E47A5F)}
-html[data-theme="dark"] .still-booking-message-time{color:#B6C0B3}
-html[data-theme="dark"] .still-booking-message-read{color:#D9FB62}
+:global(html[data-theme="dark"]) .still-booking-message-time{color:var(--st-muted-ink)}
+:global(html[data-theme="dark"]) .still-booking-message-read{color:var(--st-volt-citron)}
 @media(max-width:480px){.still-booking-message{max-width:96%}}
 .still-booking-message-read.is-unread{color:var(--coral,#E47A5F);font-weight:850}
-html[data-theme="dark"] .still-booking-message-read.is-unread{color:#F19A80}
+:global(html[data-theme="dark"]) .still-booking-message-read.is-unread{color:var(--st-clay-coral)}
 
 
 .component{min-width:0}

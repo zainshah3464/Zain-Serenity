@@ -260,35 +260,35 @@ export default function NewRoom() {
    STILL / SOLA — New room form
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input,
-.page.page select,
-.page.page textarea {
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] button,
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] input,
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] select,
+.page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] textarea {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-room-new"].page[data-sola-screen="admin-room-new"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
@@ -346,7 +346,7 @@ export default function NewRoom() {
                   className={[
                     "grid h-9 w-9 place-items-center rounded-full text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                     active
-                      ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                      ? "bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                       : complete
                         ? "bg-[var(--st-forest-ink)]/20 text-[var(--st-forest-ink)]"
                         : "bg-[var(--st-paper-muted)] text-[var(--st-muted-ink)]",
@@ -593,7 +593,7 @@ export default function NewRoom() {
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="rounded-xl bg-[var(--st-forest-ink)] px-6 py-3 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+                    className="rounded-xl bg-[var(--st-action-primary-bg)] px-6 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
                   >
                     Next step →
                   </button>
@@ -700,7 +700,7 @@ export default function NewRoom() {
                             <X size={13} aria-hidden="true" />
                           </button>
                           {idx === 0 && (
-                            <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[var(--st-forest-ink)] px-2 py-0.5 text-[10px] font-semibold text-[var(--st-volt-citron)]">
+                            <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[var(--st-action-primary-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--st-action-primary-fg)]">
                               Main
                             </span>
                           )}
@@ -738,7 +738,7 @@ export default function NewRoom() {
                           className={[
                             "rounded-full border px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                             selected
-                              ? "border-transparent bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                              ? "border-transparent bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                               : "border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
                           ].join(" ")}
                         >
@@ -778,7 +778,7 @@ export default function NewRoom() {
                       onClick={addCustomAmenity}
                       disabled={customAmenity.trim() === ""}
                       aria-label="Add custom amenity"
-                      className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-40"
+                      className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-40"
                     >
                       <Plus size={16} aria-hidden="true" />
                     </button>
@@ -796,7 +796,7 @@ export default function NewRoom() {
                   <button
                     type="button"
                     onClick={() => setStep(3)}
-                    className="rounded-xl bg-[var(--st-forest-ink)] px-6 py-3 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+                    className="rounded-xl bg-[var(--st-action-primary-bg)] px-6 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
                   >
                     Next step →
                   </button>
@@ -850,7 +850,7 @@ export default function NewRoom() {
                         className={[
                           "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm transition focus-within:ring-2 focus-within:ring-[var(--st-volt-citron)]",
                           form.isFeatured
-                            ? "border-[var(--st-forest-ink)] bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                            ? "border-[var(--st-forest-ink)] bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                             : "border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)]",
                         ].join(" ")}
                       >
@@ -870,7 +870,7 @@ export default function NewRoom() {
                         className={[
                           "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm transition focus-within:ring-2 focus-within:ring-[var(--st-volt-citron)]",
                           form.isNewRoom
-                            ? "border-[var(--st-forest-ink)] bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                            ? "border-[var(--st-forest-ink)] bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                             : "border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)]",
                         ].join(" ")}
                       >
@@ -949,7 +949,7 @@ export default function NewRoom() {
                   <button
                     type="submit"
                     disabled={uploading}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-forest-ink)] px-8 py-3 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-action-primary-bg)] px-8 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50"
                   >
                     {uploading ? (
                       <Loader2

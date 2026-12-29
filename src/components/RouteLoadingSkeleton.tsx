@@ -8,6 +8,10 @@ export default function RouteLoadingSkeleton() {
   const pathname = usePathname() || "/";
   const screen = getStillSolaScreenId(pathname);
 
+  if (screen?.startsWith("admin-")) {
+    return null;
+  }
+
   switch (screen) {
     case "home": return <PublicPageSkeleton variant="home" />;
     case "rooms": return <PublicPageSkeleton variant="rooms" />;

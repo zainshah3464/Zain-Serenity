@@ -688,8 +688,8 @@ export default function EditRoom() {
       </form>
     </div>
       )}
-      <style jsx global>{`.page{min-width:0;width:100%}
-.page{max-width:1180px!important}.page .admin-header{border-bottom:1px solid var(--ops-line);padding-bottom:18px}.page form{background:var(--ops-paper);border:1px solid var(--ops-line);border-radius:5px;padding:clamp(16px,3vw,32px)}.page form>section{border:0!important;border-bottom:1px solid var(--ops-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:22px 0!important}.page img{object-fit:cover}@media(max-width:640px){.page form{padding:14px}}
+      <style jsx global>{`.page[data-sola-screen="admin-room-edit"]{min-width:0;width:100%}
+.page[data-sola-screen="admin-room-edit"]{max-width:1180px!important}.page[data-sola-screen="admin-room-edit"] .admin-header{border-bottom:1px solid var(--ops-line);padding-bottom:18px}.page[data-sola-screen="admin-room-edit"] form{background:var(--ops-paper);border:1px solid var(--ops-line);border-radius:5px;padding:clamp(16px,3vw,32px)}.page[data-sola-screen="admin-room-edit"] form>section{border:0!important;border-bottom:1px solid var(--ops-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:22px 0!important}.page[data-sola-screen="admin-room-edit"] img{object-fit:cover}@media(max-width:640px){.page[data-sola-screen="admin-room-edit"] form{padding:14px}}
 `}</style>
     </>
   );

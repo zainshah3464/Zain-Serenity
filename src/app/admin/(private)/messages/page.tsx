@@ -116,7 +116,7 @@ export default function MessagesPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
           >
             Try again
           </button>
@@ -131,65 +131,65 @@ export default function MessagesPage() {
    STILL / SOLA — Booking inbox (messages) page
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page .inbox-layout {
+.page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"] .inbox-layout {
   min-height: min(690px, calc(100dvh - 190px));
 }
 
-.page.page .inbox-list {
+.page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"] .inbox-list {
   min-width: 0;
 }
 
-.page.page .inbox-thread {
+.page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"] .inbox-thread {
   min-width: 0;
 }
 
-.page.page .inbox-mobile-back {
+.page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"] .inbox-mobile-back {
   display: none;
 }
 
-/* Mobile thread toggle — data-mobile-thread lives on the .page element */
+/* Mobile thread toggle — data-mobile-thread lives on the .page[data-sola-screen="admin-messages"] element */
 
 @media (max-width: 1023px) {
-  .page.page[data-mobile-thread="true"] .inbox-list {
+  .page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"][data-mobile-thread="true"] .inbox-list {
     display: none;
   }
 
-  .page.page[data-mobile-thread="false"] .inbox-thread {
+  .page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"][data-mobile-thread="false"] .inbox-thread {
     display: none;
   }
 
-  .page.page[data-mobile-thread="true"] .inbox-mobile-back {
+  .page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"][data-mobile-thread="true"] .inbox-mobile-back {
     display: inline-flex;
   }
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input {
+.page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"] button,
+.page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"] input {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-messages"].page[data-sola-screen="admin-messages"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

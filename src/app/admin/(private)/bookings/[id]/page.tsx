@@ -174,7 +174,7 @@ export default function AdminBookingDetailPage() {
           <div className="flex flex-wrap gap-2">
             <a
               href={`/api/bookings/${booking._id}/invoice`}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-4 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
             >
               <Download size={16} aria-hidden="true" />
               Invoice PDF
@@ -398,37 +398,37 @@ export default function AdminBookingDetailPage() {
    STILL / SOLA — Booking detail page
    ========================================================================== */
 
-.page {
+.page[data-sola-screen="admin-booking-detail"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page .admin-grid {
+.page[data-sola-screen="admin-booking-detail"] .admin-grid {
   align-items: start;
 }
 
-.page :focus-visible {
+.page[data-sola-screen="admin-booking-detail"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page button,
-.page a {
+.page[data-sola-screen="admin-booking-detail"] button,
+.page[data-sola-screen="admin-booking-detail"] a {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page {
+[data-theme="dark"] .page[data-sola-screen="admin-booking-detail"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page * {
+  .page[data-sola-screen="admin-booking-detail"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

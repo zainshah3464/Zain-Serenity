@@ -285,7 +285,7 @@ export default function AdminDashboard() {
               }
               disabled={refreshing}
               aria-label="Refresh dashboard data"
-              className="flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] shadow-sm transition hover:shadow-md disabled:opacity-60"
+              className="flex items-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--st-action-primary-fg)] shadow-sm transition hover:shadow-md disabled:opacity-60"
             >
               <RefreshCw
                 size={18}
@@ -929,7 +929,7 @@ export default function AdminDashboard() {
    Token-driven. Works in light and dark mode via global --st-* variables.
    ========================================================================== */
 
-.page {
+.page[data-sola-screen="admin-dashboard"] {
   min-width: 0;
   width: 100%;
   color: var(--st-forest-ink, #17211b);
@@ -937,19 +937,19 @@ export default function AdminDashboard() {
 
 /* Content rhythm ---------------------------------------------------------- */
 
-.page .admin-content {
+.page[data-sola-screen="admin-dashboard"] .admin-content {
   gap: clamp(20px, 2.4vw, 34px);
 }
 
 /* Header ------------------------------------------------------------------ */
 
-.page .admin-header {
+.page[data-sola-screen="admin-dashboard"] .admin-header {
   align-items: end;
   border-bottom: 1px solid var(--st-line, #d8d6cb);
   padding-bottom: 20px;
 }
 
-.page .still-dashboard-page-heading {
+.page[data-sola-screen="admin-dashboard"] .still-dashboard-page-heading {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
   line-height: 1.05;
@@ -957,7 +957,7 @@ export default function AdminDashboard() {
   color: var(--st-forest-ink, #17211b);
 }
 
-.page .still-dashboard-page-description {
+.page[data-sola-screen="admin-dashboard"] .still-dashboard-page-description {
   max-width: 52ch;
   color: var(--st-muted-ink, #58635a);
   font-size: 0.95rem;
@@ -966,12 +966,12 @@ export default function AdminDashboard() {
 
 /* KPI grid ---------------------------------------------------------------- */
 
-.page .metric-grid {
+.page[data-sola-screen="admin-dashboard"] .metric-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
-.page .metric-grid > * {
+.page[data-sola-screen="admin-dashboard"] .metric-grid > * {
   border-radius: 18px;
   border: 1px solid var(--st-line, #d8d6cb);
   background: var(--st-soft-surface, #fbfaf5);
@@ -981,7 +981,7 @@ export default function AdminDashboard() {
 
 /* Panels ------------------------------------------------------------------ */
 
-.page .sola-panel {
+.page[data-sola-screen="admin-dashboard"] .sola-panel {
   border: 1px solid var(--st-line, #d8d6cb);
   border-radius: 22px;
   background: var(--st-soft-surface, #fbfaf5);
@@ -990,18 +990,18 @@ export default function AdminDashboard() {
 
 /* Tables inside panels ---------------------------------------------------- */
 
-.page .sola-panel table {
+.page[data-sola-screen="admin-dashboard"] .sola-panel table {
   border-collapse: collapse;
 }
 
-.page .sola-panel th,
-.page .sola-panel td {
+.page[data-sola-screen="admin-dashboard"] .sola-panel th,
+.page[data-sola-screen="admin-dashboard"] .sola-panel td {
   border-color: var(--st-line, #d8d6cb);
 }
 
 /* Accessibility ----------------------------------------------------------- */
 
-.page :focus-visible {
+.page[data-sola-screen="admin-dashboard"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
@@ -1009,13 +1009,13 @@ export default function AdminDashboard() {
 /* Responsive -------------------------------------------------------------- */
 
 @media (max-width: 900px) {
-  .page .metric-grid {
+  .page[data-sola-screen="admin-dashboard"] .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 480px) {
-  .page .metric-grid {
+  .page[data-sola-screen="admin-dashboard"] .metric-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -1025,41 +1025,41 @@ export default function AdminDashboard() {
    replace the selector accordingly. Token values are still the source of
    truth; these rules only enforce the blueprint’s dark surfaces.            */
 
-[data-theme="dark"] .page {
+[data-theme="dark"] .page[data-sola-screen="admin-dashboard"] {
   color: #f0f0e7;
 }
 
-[data-theme="dark"] .page .still-dashboard-page-heading {
+[data-theme="dark"] .page[data-sola-screen="admin-dashboard"] .still-dashboard-page-heading {
   color: #f0f0e7;
 }
 
-[data-theme="dark"] .page .still-dashboard-page-description {
+[data-theme="dark"] .page[data-sola-screen="admin-dashboard"] .still-dashboard-page-description {
   color: #b6c0b3;
 }
 
-[data-theme="dark"] .page .metric-grid > * {
+[data-theme="dark"] .page[data-sola-screen="admin-dashboard"] .metric-grid > * {
   background: #17221b;
   border-color: #344338;
 }
 
-[data-theme="dark"] .page .sola-panel {
+[data-theme="dark"] .page[data-sola-screen="admin-dashboard"] .sola-panel {
   background: #17221b;
   border-color: #344338;
 }
 
-[data-theme="dark"] .page .sola-panel th {
+[data-theme="dark"] .page[data-sola-screen="admin-dashboard"] .sola-panel th {
   background: #223129;
   color: #f0f0e7;
 }
 
-[data-theme="dark"] .page .sola-panel td {
+[data-theme="dark"] .page[data-sola-screen="admin-dashboard"] .sola-panel td {
   border-color: #344338;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page * {
+  .page[data-sola-screen="admin-dashboard"] * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
@@ -1067,12 +1067,12 @@ export default function AdminDashboard() {
   }
 }
 /* Stable metric hooks keep KPI values readable at the narrowest admin widths. */
-.page .still-dashboard-metric-label {
+.page[data-sola-screen="admin-dashboard"] .still-dashboard-metric-label {
   word-break: normal;
   overflow-wrap: normal;
   hyphens: none;
 }
-.page .still-dashboard-metric-value {
+.page[data-sola-screen="admin-dashboard"] .still-dashboard-metric-value {
   display: block;
   min-width: 0;
   max-width: 100%;

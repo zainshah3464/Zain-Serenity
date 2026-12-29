@@ -5,7 +5,6 @@ import { useSession } from "next-auth/react";
 import { redirect, usePathname } from "next/navigation";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminTopbar from "@/components/admin/AdminTopbar";
-import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import "@/app/admin/admin-shell.css";
 import { getStillSolaScreenId } from "@/lib/stillSolaRoutes";
@@ -82,7 +81,6 @@ export default function PrivateAdminLayout({
           />
 
           <main className="still-admin-main min-h-0 min-w-0 flex-1 overflow-y-auto">
-            <DashboardEntryAnimation>
               {isReadOnlyDemo && (
                 <div
                   role="status"
@@ -113,7 +111,6 @@ export default function PrivateAdminLayout({
                   {children}
                 </div>
               </div>
-            </DashboardEntryAnimation>
           </main>
         </div>
       </div>

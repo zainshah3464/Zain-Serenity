@@ -142,35 +142,35 @@ export default function EnquiriesPage() {
    STILL / SOLA — Enquiries page
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-enquiries"].page[data-sola-screen="admin-enquiries"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-enquiries"].page[data-sola-screen="admin-enquiries"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input,
-.page.page select,
-.page.page textarea {
+.page[data-sola-screen="admin-enquiries"].page[data-sola-screen="admin-enquiries"] button,
+.page[data-sola-screen="admin-enquiries"].page[data-sola-screen="admin-enquiries"] input,
+.page[data-sola-screen="admin-enquiries"].page[data-sola-screen="admin-enquiries"] select,
+.page[data-sola-screen="admin-enquiries"].page[data-sola-screen="admin-enquiries"] textarea {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-enquiries"].page[data-sola-screen="admin-enquiries"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-enquiries"].page[data-sola-screen="admin-enquiries"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

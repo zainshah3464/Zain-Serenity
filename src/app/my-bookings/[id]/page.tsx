@@ -186,7 +186,7 @@ html[data-theme="dark"] .still-guest-booking-detail :where(.text-slate-900,.text
 
 
 /* Route-owned STILL / SOLA rules. Migrated from the legacy global cascade. */
-.page{min-width:0;isolation:isolate}
+.still-guest-booking-detail{min-width:0;isolation:isolate}
 `}</style>
     </>
   );

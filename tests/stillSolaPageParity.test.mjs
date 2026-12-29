@@ -126,7 +126,11 @@ test("the TSX-first architecture has only two shared application stylesheets", a
   assert.ok(globals.includes(".still-auth-page"), "Shared auth presentation belongs to the app foundation");
   assert.ok(globals.includes(".legal-page"), "Shared legal presentation belongs to the app foundation");
   assert.ok(adminShellCss.includes(".admin-theme"));
-  assert.ok(adminShellCss.includes('html[data-theme="dark"] .admin-theme'));
+  assert.ok(adminShellCss.includes(".admin-route-scope"));
+  assert.ok(globals.includes("--st-action-primary-bg:#17211B"), "Light mode defines a semantic primary action surface");
+  assert.ok(globals.includes("--st-action-primary-bg:#D9FB62"), "Dark mode defines a semantic primary action surface");
+  assert.ok(globals.includes("--st-input-bg:#FBFAF5"), "Light mode defines semantic input tokens");
+  assert.ok(globals.includes("--st-input-bg:#17221B"), "Dark mode defines semantic input tokens");
 });
 test("route styles are colocated in their owning TSX files", async () => {
   const home = await readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8");
@@ -185,17 +189,43 @@ test("SOLA tokens, responsive layouts and reduced-motion support survive migrati
   assert.ok(adminSkeleton.includes("admin-skeleton-sheen"));
   assert.ok(adminShellCss.includes("prefers-reduced-motion"));
 });
-test("root loading boundary selects a route-specific skeleton for all 39 screens", async () => {
+test("public, auth and protected admin loading boundaries have one clear owner", async () => {
   const loader = await readFile(new URL("../src/components/RouteLoadingSkeleton.tsx", import.meta.url), "utf8");
   const rootLoading = await readFile(new URL("../src/app/loading.tsx", import.meta.url), "utf8");
   const adminLoginLoading = await readFile(new URL("../src/app/admin/(public)/login/loading.tsx", import.meta.url), "utf8");
-  const adminPrivateLoading = await readFile(new URL("../src/app/admin/(private)/loading.tsx", import.meta.url), "utf8");
+  const privateLayout = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
+  const adminSkeleton = await readFile(new URL("../src/components/admin/AdminPageSkeleton.tsx", import.meta.url), "utf8");
+  const privateLoadingPath = new URL("../src/app/admin/(private)/loading.tsx", import.meta.url);
+
   assert.match(rootLoading, /RouteLoadingSkeleton/);
   for (const screen of ["home", "rooms", "room-detail", "booking", "gallery", "about", "contact", "login", "register", "forgot-password", "reset-password", "my-bookings", "guest-booking-detail", "voucher", "privacy", "terms", "cookie-preferences"]) {
     assert.ok(loader.includes('"'+screen+'"'), "Missing guest skeleton mapping for "+screen);
   }
+  assert.match(loader, /screen\?\.startsWith\("admin-"\)/);
+  assert.match(loader, /return null/);
+  assert.ok(!loader.includes("AdminPageSkeleton"), "The root fallback must not replace the admin shell with a second full-page skeleton");
+  assert.match(privateLayout, /function AdminLoadingScreen/);
+  assert.match(privateLayout, /status === "loading"/);
+  assert.match(privateLayout, /AdminLoadingScreen screenId=\{screenId\}/);
   assert.match(adminLoginLoading, /still-admin-auth-skeleton/);
-  assert.match(adminPrivateLoading, /AdminPageSkeleton/);
+  assert.equal((adminSkeleton.match(/pathname\.startsWith\("\/admin\/visitors"\)/g) || []).length, 1);
+  assert.match(adminSkeleton, /title: "Visitors"[\s\S]*?kind: "insights"/);
+
+
+  for (const routePrefix of [
+    '/admin/bookings/', '/admin/bookings', '/admin/rooms/new', '/edit',
+    '/admin/rooms', '/admin/gallery', '/admin/settings', '/admin/messages',
+    '/admin/housekeeping', '/admin/users', '/admin/visitors', '/admin/analytics',
+    '/admin/reports', '/admin/payments', '/admin/cancellations', '/admin/reviews',
+    '/admin/enquiries', '/admin/audit-logs', '/admin/emails', '/admin/demo',
+  ]) {
+    assert.ok(adminSkeleton.includes(routePrefix), "Missing protected admin route description: "+routePrefix);
+  }
+  await assert.rejects(
+    readFile(privateLoadingPath),
+    { code: "ENOENT" },
+    "Protected admin routes must not add a second route loading boundary"
+  );
 });
 
 test("page roots do not clip horizontal content or hide responsive endpoints", async () => {
@@ -230,8 +260,9 @@ test("shared actions, room media and mobile navigation keep their STILL contrast
   assert.ok(globals.includes("still-booking-submit"));
   assert.ok(roomDetail.includes(".still-room-detail-image-stage img"));
   assert.ok(navbar.includes("mobile-nav-link"));
-  assert.ok(adminShellCss.includes(".admin-reference-page .admin-route"));
-  assert.ok(adminSidebar.includes("bg-[var(--st-forest-ink)]"));
+  assert.ok(adminShellCss.includes(".admin-theme .admin-route-scope"));
+  assert.ok(adminSidebar.includes("bg-[var(--st-sidebar-bg)]"));
+  assert.ok(adminSidebar.includes("text-[var(--st-sidebar-text)]"));
   assert.ok(adminTopbar.includes("sticky top-0"));
   assert.ok(navbar.includes("<link.icon size={17}"));
 });

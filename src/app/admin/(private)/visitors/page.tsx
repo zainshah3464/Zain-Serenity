@@ -99,33 +99,33 @@ export default function VisitorsPage() {
    STILL / SOLA — Visitors page
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-visitors"].page[data-sola-screen="admin-visitors"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-visitors"].page[data-sola-screen="admin-visitors"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page select {
+.page[data-sola-screen="admin-visitors"].page[data-sola-screen="admin-visitors"] button,
+.page[data-sola-screen="admin-visitors"].page[data-sola-screen="admin-visitors"] select {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-visitors"].page[data-sola-screen="admin-visitors"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-visitors"].page[data-sola-screen="admin-visitors"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
@@ -226,7 +226,7 @@ export default function VisitorsPage() {
                   {label}
                 </p>
                 <span
-                  className="grid h-9 w-9 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                   aria-hidden="true"
                 >
                   <Icon size={16} />

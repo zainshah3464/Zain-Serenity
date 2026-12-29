@@ -17,6 +17,14 @@ function describeRoute(pathname: string) {
       kind: "dashboard",
     };
   }
+  if (pathname.startsWith("/admin/bookings/")) {
+    return {
+      title: "Reservation detail",
+      label: "Guest operations / Booking record",
+      description: "Reservation, guest, stay, payment and conversation details.",
+      kind: "detail",
+    };
+  }
   if (pathname.startsWith("/admin/bookings")) {
     return {
       title: pathname.includes("/bookings/")
@@ -92,6 +100,14 @@ function describeRoute(pathname: string) {
       kind: "table",
     };
   }
+  if (pathname.startsWith("/admin/visitors")) {
+    return {
+      title: "Visitors",
+      label: "Insights / Session explorer",
+      description: "Recent pseudonymous sessions and device activity.",
+      kind: "insights",
+    };
+  }
   if (pathname.startsWith("/admin/analytics")) {
     return {
       title: "Performance analytics",
@@ -153,14 +169,6 @@ function describeRoute(pathname: string) {
       kind: "table",
     };
   }
-  if (pathname.startsWith("/admin/visitors")) {
-    return {
-      title: "Visitors",
-      label: "Insights / Visitors",
-      description: "Explore public-site traffic and visitor activity.",
-      kind: "table",
-    };
-  }
   if (pathname.startsWith("/admin/emails")) {
     return {
       title: "Email activity",
@@ -212,12 +220,14 @@ export default function AdminPageSkeleton() {
   const page = describeRoute(pathname || "/admin");
 
   const isDashboard = page.kind === "dashboard";
+  const isInsights = page.kind === "insights";
+  const isDetail = page.kind === "detail";
   const isForm = page.kind === "form";
   const isCards =
     page.kind === "cards" ||
     page.kind === "gallery" ||
     page.kind === "guide";
-  const showToolbar = !["form", "board", "guide"].includes(page.kind);
+  const showToolbar = !["form", "board", "guide", "detail"].includes(page.kind);
   const isInbox = page.kind === "inbox";
   const isBoard = page.kind === "board";
   const cardCount =
@@ -258,6 +268,23 @@ export default function AdminPageSkeleton() {
         </div>
       )}
 
+      {/* Visitor summary + session register */}
+      {isInsights && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+              <article
+                className="rounded-[18px] border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5"
+                key={index}
+              >
+                <SkeletonBlock className="h-3 w-28" />
+                <SkeletonBlock className="mt-4 h-9 w-20" />
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Toolbar */}
       {showToolbar && (
         <div className="flex flex-wrap gap-3">
@@ -268,7 +295,84 @@ export default function AdminPageSkeleton() {
       )}
 
       {/* Form */}
-      {isForm ? (
+      {isDetail ? (
+        <div className="space-y-5">
+          <div className="grid items-start gap-4 xl:grid-cols-3">
+            <article className="space-y-5 rounded-[18px] border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 xl:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <SkeletonBlock className="h-6 w-52 max-w-full" />
+                <SkeletonBlock className="h-7 w-24 rounded-full" />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex items-center gap-3">
+                  <SkeletonBlock className="h-9 w-9 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <SkeletonBlock className="h-3 w-24" />
+                    <SkeletonBlock className="h-4 w-40 max-w-full" />
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <SkeletonBlock className="h-9 w-9 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <SkeletonBlock className="h-3 w-16" />
+                    <SkeletonBlock className="h-4 w-32 max-w-full" />
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/40 p-4">
+                <SkeletonBlock className="h-3 w-32" />
+                <SkeletonBlock className="mt-3 h-4 w-full" />
+                <SkeletonBlock className="mt-2 h-4 w-4/5" />
+              </div>
+              <div className="border-t border-[var(--st-line)] pt-4">
+                <SkeletonBlock className="h-5 w-36" />
+                <div className="mt-4 space-y-3">
+                  {Array.from({ length: 4 }, (_, index) => (
+                    <div className="flex justify-between gap-4" key={index}>
+                      <SkeletonBlock className="h-3 w-28" />
+                      <SkeletonBlock className="h-3 w-20" />
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 flex justify-between border-t border-[var(--st-line)] pt-4">
+                  <SkeletonBlock className="h-5 w-16" />
+                  <SkeletonBlock className="h-5 w-24" />
+                </div>
+              </div>
+            </article>
+            <aside className="rounded-[18px] border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5">
+              <SkeletonBlock className="h-5 w-20" />
+              <SkeletonBlock className="mt-5 h-4 w-40 max-w-full" />
+              <SkeletonBlock className="mt-2 h-3 w-full" />
+              <SkeletonBlock className="mt-3 h-3 w-28" />
+              <div className="mt-5 rounded-xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/40 p-4">
+                <SkeletonBlock className="h-3 w-28" />
+                <SkeletonBlock className="mt-3 h-5 w-24" />
+                {Array.from({ length: 3 }, (_, index) => (
+                  <SkeletonBlock className="mt-3 h-3 w-full" key={index} />
+                ))}
+              </div>
+            </aside>
+          </div>
+          <section className="rounded-[18px] border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5">
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--st-line)] pb-4">
+              <SkeletonBlock className="h-5 w-40" />
+              <SkeletonBlock className="h-8 w-24 rounded-full" />
+            </div>
+            <div className="space-y-4 py-5">
+              <SkeletonBlock className="h-12 w-3/4 rounded-2xl" />
+              <div className="flex justify-end">
+                <SkeletonBlock className="h-12 w-3/5 rounded-2xl" />
+              </div>
+              <SkeletonBlock className="h-12 w-2/3 rounded-2xl" />
+            </div>
+            <div className="flex flex-wrap gap-3 border-t border-[var(--st-line)] pt-4">
+              <SkeletonBlock className="h-11 min-w-0 flex-1 rounded-xl" />
+              <SkeletonBlock className="h-11 w-24 rounded-xl" />
+            </div>
+          </section>
+        </div>
+      ) : isForm ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
           <article className="rounded-[18px] border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 sm:p-6">
             <SkeletonBlock className="h-5 w-44" />
@@ -373,24 +477,43 @@ export default function AdminPageSkeleton() {
       <span className="sr-only">Loading {page.title}…</span>
     </section>
       )}
-      <style jsx global>{`.admin-theme .admin-page-skeleton{background:var(--ops-paper);border-color:var(--ops-line)}
-.admin-page-skeleton{ width:100%; max-width:1600px; margin:0 auto; min-width:0; color:var(--st-forest-ink); }
-.admin-page-skeleton{ width: min(100%, 1600px); margin-inline: auto; }
-.admin-page-skeleton{min-width:0;max-width:100%;color:var(--text)}
-.admin-page-skeleton .admin-skeleton-panel{border-color:var(--border)!important;background:var(--panel)!important}
-.admin-page-skeleton .admin-skeleton-heading{border-color:var(--border)}
-.admin-page-skeleton .admin-skeleton-title,.admin-page-skeleton .admin-skeleton-description,.admin-page-skeleton .admin-skeleton-kicker{background:var(--panel-2)}
-.admin-page-skeleton .admin-skeleton-panel{box-shadow:var(--shadow-sm)}
-.admin-skeleton-block{position:relative;overflow:hidden;background:var(--ops-line,#e4e5dc)}
-.admin-skeleton-block::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(217,251,98,.16),transparent);animation:admin-skeleton-sheen 1.7s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.admin-skeleton-block::after{animation:none!important}}
-@keyframes admin-skeleton-sheen{100%{transform:translateX(100%)}}
-.admin-skeleton-block{position:relative;overflow:hidden;background:var(--ops-line,#e4e5dc)}
-.admin-skeleton-block::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(217,251,98,.16),transparent);animation:admin-skeleton-sheen 1.7s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.admin-skeleton-block::after{animation:none!important}}
-
-
-.skeleton{min-width:0;width:100%}
+      <style jsx>{`
+.admin-page-skeleton {
+  width: min(100%, 1600px);
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--text);
+}
+.admin-page-skeleton .admin-skeleton-panel {
+  border-color: var(--border) !important;
+  background: var(--panel) !important;
+  box-shadow: var(--shadow-sm);
+}
+.admin-page-skeleton .admin-skeleton-heading { border-color: var(--border); }
+.admin-page-skeleton .admin-skeleton-title,
+.admin-page-skeleton .admin-skeleton-description,
+.admin-page-skeleton .admin-skeleton-kicker { background: var(--panel-2); }
+.admin-page-skeleton :global(.admin-skeleton-block) {
+  position: relative;
+  overflow: hidden;
+  background: var(--ops-line, var(--border));
+}
+.admin-page-skeleton :global(.admin-skeleton-block)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(217,251,98,.16), transparent);
+  animation: admin-skeleton-sheen 1.7s ease-in-out infinite;
+}
+@keyframes admin-skeleton-sheen {
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-skeleton :global(.admin-skeleton-block)::after { animation: none !important; }
+}
+.admin-page-skeleton.skeleton { min-width: 0; width: 100%; }
 `}</style>
     </>
   );
