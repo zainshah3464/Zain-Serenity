@@ -119,7 +119,7 @@ export default function AnalyticsPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
           >
             Try again
           </button>
@@ -235,7 +235,7 @@ export default function AnalyticsPage() {
                   {label}
                 </span>
                 <span
-                  className="grid h-9 w-9 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                   aria-hidden="true"
                 >
                   <Icon size={16} />

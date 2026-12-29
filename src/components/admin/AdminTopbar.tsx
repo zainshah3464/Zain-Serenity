@@ -404,7 +404,7 @@ export default function AdminTopbar({
             className="flex min-h-10 items-center gap-2 rounded-full border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-1.5 py-1 pr-2 transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] sm:px-2 sm:pr-3"
           >
             <span
-              className="grid h-7 w-7 place-items-center rounded-full bg-[var(--st-forest-ink)] text-xs font-semibold text-[var(--st-volt-citron)] sm:h-8 sm:w-8"
+              className="grid h-7 w-7 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-xs font-semibold text-[var(--st-action-primary-fg)] sm:h-8 sm:w-8"
               aria-hidden="true"
             >
               {userInitial}

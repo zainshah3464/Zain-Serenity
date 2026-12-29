@@ -84,7 +84,7 @@ const StatCard = ({
       </p>
     </div>
     <span
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
       aria-hidden="true"
     >
       <Icon size={16} />
@@ -237,7 +237,7 @@ export default function AdminRooms() {
           <button
             type="button"
             onClick={() => void fetchData()}
-            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
           >
             Try again
           </button>
@@ -306,7 +306,7 @@ export default function AdminRooms() {
             <button
               type="button"
               onClick={() => router.push("/admin/rooms/new")}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
             >
               <PlusCircle size={16} aria-hidden="true" />
               Add new room
@@ -427,7 +427,7 @@ export default function AdminRooms() {
             <button
               type="button"
               onClick={() => router.push("/admin/rooms/new")}
-              className="mt-2 inline-flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-4 py-2 text-xs font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+              className="mt-2 inline-flex items-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-4 py-2 text-xs font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
             >
               <PlusCircle size={14} aria-hidden="true" />
               Add new room
@@ -484,7 +484,7 @@ export default function AdminRooms() {
 
                     <div className="absolute left-3 top-3 flex gap-1.5">
                       {room.isFeatured && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--st-forest-ink)]/90 px-2 py-0.5 text-[10px] font-semibold text-[var(--st-volt-citron)] backdrop-blur-sm">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--st-action-primary-bg)]/90 px-2 py-0.5 text-[10px] font-semibold text-[var(--st-action-primary-fg)] backdrop-blur-sm">
                           <Star size={10} aria-hidden="true" />
                           Featured
                         </span>
@@ -549,7 +549,7 @@ export default function AdminRooms() {
                         className={[
                           "rounded-xl px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                           room.isFeatured
-                            ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                            ? "bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                             : "border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
                         ].join(" ")}
                       >
@@ -570,7 +570,7 @@ export default function AdminRooms() {
                         className={[
                           "rounded-xl px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                           room.isNewRoom
-                            ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                            ? "bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                             : "border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
                         ].join(" ")}
                       >
@@ -681,38 +681,38 @@ export default function AdminRooms() {
    STILL / SOLA — Room inventory page
    ========================================================================== */
 
-.page {
+.page[data-sola-screen="admin-rooms"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page img {
+.page[data-sola-screen="admin-rooms"] img {
   object-fit: cover;
 }
 
-.page :focus-visible {
+.page[data-sola-screen="admin-rooms"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page button,
-.page input,
-.page select {
+.page[data-sola-screen="admin-rooms"] button,
+.page[data-sola-screen="admin-rooms"] input,
+.page[data-sola-screen="admin-rooms"] select {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page {
+[data-theme="dark"] .page[data-sola-screen="admin-rooms"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page * {
+  .page[data-sola-screen="admin-rooms"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

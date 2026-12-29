@@ -119,9 +119,9 @@ export default function DetailModal({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <header className="flex flex-shrink-0 items-center justify-between border-b border-[var(--st-line)] bg-[var(--st-forest-ink)] px-5 py-4 text-[var(--st-volt-citron)] sm:px-6">
+            <header className="flex flex-shrink-0 items-center justify-between border-b border-[var(--st-line)] bg-[var(--st-action-primary-bg)] px-5 py-4 text-[var(--st-action-primary-fg)] sm:px-6">
               <div className="min-w-0 pr-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--st-volt-citron)]/75">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--st-action-primary-fg)]/75">
                   Detail view
                 </p>
                 <h2
@@ -134,7 +134,7 @@ export default function DetailModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-shrink-0 rounded-full p-2 text-[var(--st-volt-citron)] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] active:scale-90"
+                className="flex-shrink-0 rounded-full p-2 text-[var(--st-action-primary-fg)] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] active:scale-90"
                 aria-label="Close detail view"
               >
                 <X size={20} aria-hidden="true" />

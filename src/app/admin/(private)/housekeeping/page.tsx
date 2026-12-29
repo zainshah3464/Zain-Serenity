@@ -199,34 +199,34 @@ export default function HousekeepingPage() {
    STILL / SOLA — Housekeeping page
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-housekeeping"].page[data-sola-screen="admin-housekeeping"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-housekeeping"].page[data-sola-screen="admin-housekeeping"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input,
-.page.page select {
+.page[data-sola-screen="admin-housekeeping"].page[data-sola-screen="admin-housekeeping"] button,
+.page[data-sola-screen="admin-housekeeping"].page[data-sola-screen="admin-housekeeping"] input,
+.page[data-sola-screen="admin-housekeeping"].page[data-sola-screen="admin-housekeeping"] select {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-housekeeping"].page[data-sola-screen="admin-housekeeping"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-housekeeping"].page[data-sola-screen="admin-housekeeping"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
@@ -253,7 +253,7 @@ export default function HousekeepingPage() {
 
           <div className="flex items-center gap-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-3">
             <span
-              className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+              className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
               aria-hidden="true"
             >
               <ClipboardCheck size={18} />
@@ -369,7 +369,7 @@ export default function HousekeepingPage() {
           <button
             type="submit"
             disabled={saving || !roomId}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--st-forest-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50 lg:col-span-1"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--st-action-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50 lg:col-span-1"
           >
             <Sparkles size={16} aria-hidden="true" />
             {saving ? "Saving…" : "Add task"}

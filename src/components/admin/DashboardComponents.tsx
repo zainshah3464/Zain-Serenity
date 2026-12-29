@@ -203,7 +203,7 @@ export const SummaryCard = ({
 
       <div
         className={[
-          "grid shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]",
+          "grid shrink-0 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]",
           compact ? "h-9 w-9" : "h-11 w-11",
         ].join(" ")}
         aria-hidden="true"

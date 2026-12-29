@@ -97,9 +97,9 @@ function SidebarContent({
   isMobile: boolean;
 }) {
   return (
-    <div className="flex h-full flex-col bg-[var(--st-forest-ink)] text-[var(--st-paper-muted)]">
+    <div className="flex h-full flex-col bg-[var(--st-sidebar-bg)] text-[var(--st-sidebar-text)]">
       {/* Brand */}
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
+      <div className="flex items-center justify-between border-b border-[var(--st-sidebar-border)] px-5 py-5">
         <Link
           href="/admin"
           className="flex min-w-0 items-center"
@@ -119,7 +119,7 @@ function SidebarContent({
           <button
             type="button"
             aria-label="Close navigation menu"
-            className="grid h-10 w-10 place-items-center rounded-xl text-[var(--st-paper-muted)] transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            className="grid h-10 w-10 place-items-center rounded-xl text-[var(--st-sidebar-text)] transition hover:bg-[var(--st-sidebar-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
             onClick={closeSidebar}
           >
             <X size={20} aria-hidden="true" />
@@ -134,7 +134,7 @@ function SidebarContent({
       >
         {navGroups.map((group) => (
           <section key={group.label} className="mb-5 last:mb-0">
-            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--st-paper-muted)]/50">
+            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--st-sidebar-muted)]">
               {group.label}
             </p>
             <ul className="space-y-0.5" role="list">
@@ -161,16 +161,16 @@ function SidebarContent({
                       className={[
                         "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                         active
-                          ? "bg-[var(--st-volt-citron)] text-[var(--st-forest-ink)]"
-                          : "text-[var(--st-paper-muted)]/85 hover:bg-white/5 hover:text-[var(--st-paper-muted)]",
+                          ? "bg-[var(--st-sidebar-active-bg)] text-[var(--st-sidebar-active-text)]"
+                          : "text-[var(--st-sidebar-text)]/85 hover:bg-[var(--st-sidebar-hover)] hover:text-[var(--st-sidebar-text)]",
                       ].join(" ")}
                     >
                       <span
                         className={[
                           "grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors",
                           active
-                            ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
-                            : "bg-white/5 text-[var(--st-paper-muted)]/75 group-hover:bg-white/10 group-hover:text-[var(--st-paper-muted)]",
+                            ? "bg-[var(--st-sidebar-active-icon-bg)] text-[var(--st-sidebar-active-icon)]"
+                            : "bg-[var(--st-sidebar-hover)] text-[var(--st-sidebar-muted)] group-hover:bg-[var(--st-sidebar-hover)] group-hover:text-[var(--st-sidebar-text)]",
                         ].join(" ")}
                         aria-hidden="true"
                       >
@@ -189,11 +189,11 @@ function SidebarContent({
       </nav>
 
       {/* Footer */}
-      <div className="space-y-1 border-t border-white/10 p-3">
+      <div className="space-y-1 border-t border-[var(--st-sidebar-border)] p-3">
         <Link
           href="/"
           onClick={closeSidebar}
-          className="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm text-[var(--st-paper-muted)]/85 transition hover:bg-white/5 hover:text-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+          className="flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm text-[var(--st-sidebar-text)]/85 transition hover:bg-[var(--st-sidebar-hover)] hover:text-[var(--st-sidebar-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
         >
           <span
             className="grid h-7 w-7 place-items-center rounded-lg bg-white/5"

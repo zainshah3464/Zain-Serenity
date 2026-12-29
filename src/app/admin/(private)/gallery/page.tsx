@@ -329,7 +329,7 @@ export default function AdminGallery() {
           <button
             type="button"
             onClick={() => void fetchImages()}
-            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
           >
             Try again
           </button>
@@ -348,38 +348,38 @@ export default function AdminGallery() {
    STILL / SOLA — Gallery page
    ========================================================================== */
 
-.page.page {
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page.page img {
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] img {
   object-fit: cover;
 }
 
-.page.page :focus-visible {
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page.page button,
-.page.page input,
-.page.page select {
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] button,
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] input,
+.page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] select {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page.page {
+[data-theme="dark"] .page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page.page * {
+  .page[data-sola-screen="admin-gallery"].page[data-sola-screen="admin-gallery"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
@@ -601,7 +601,7 @@ export default function AdminGallery() {
                   type="button"
                   onClick={() => void handleUpload()}
                   disabled={!file || uploading}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--st-forest-ink)] px-6 py-3 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:cursor-not-allowed disabled:opacity-50 lg:w-auto"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--st-action-primary-bg)] px-6 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:cursor-not-allowed disabled:opacity-50 lg:w-auto"
                 >
                   {uploading ? (
                     <>
@@ -639,7 +639,7 @@ export default function AdminGallery() {
               className={[
                 "whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                 !filterCategory
-                  ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                  ? "bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                   : "border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
               ].join(" ")}
             >
@@ -655,7 +655,7 @@ export default function AdminGallery() {
                 className={[
                   "whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                   filterCategory === cat
-                    ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                    ? "bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                     : "border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] hover:bg-[var(--st-paper-muted)]",
                 ].join(" ")}
               >

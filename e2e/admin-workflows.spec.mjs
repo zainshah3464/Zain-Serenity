@@ -339,7 +339,9 @@ test("admin login and all private admin routes remain contained on mobile", asyn
             return style.whiteSpace === "nowrap" && node.getBoundingClientRect().height <= 30 && node.scrollHeight <= node.clientHeight + 1;
           }))).toBeTruthy();
         }
-        await expect(page.locator(".still-admin-main > .min-w-0")).toHaveCSS("opacity", "1", { timeout: 10000 });
+        const routeContent = page.locator(".still-admin-main > .admin-reference-page");
+        await expect(routeContent).toBeVisible();
+        await expect(routeContent).toHaveCSS("opacity", "1");
         await expect.poll(
           () => page.locator(".still-admin-main").evaluate((main) => main.scrollWidth - main.clientWidth),
           { message: route.path + " main content must not overflow at " + width + "px in " + theme + " mode" }

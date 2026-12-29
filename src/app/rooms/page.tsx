@@ -560,7 +560,7 @@ html[data-theme="dark"] .still-rooms-page .still-room-card .room-details-link{ b
 
 
 /* Route-owned STILL / SOLA rules. Migrated from the legacy global cascade. */
-.page{min-width:0;isolation:isolate}
+.still-rooms-page{min-width:0;isolation:isolate}
 `}</style>
     </>
   );

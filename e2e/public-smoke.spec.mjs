@@ -407,8 +407,8 @@ test("about CTA, gallery introduction, contact layout and mobile footer keep cle
   expect(titleRect).not.toBeNull();
   expect(introRect?.y || 0).toBeGreaterThan((titleRect?.y || 0) + (titleRect?.height || 0));
   await page.goto("/contact");
-  await expect(page.locator(".contact-form-panel")).toBeVisible();
-  await expect(page.locator(".contact-editorial")).toBeVisible();
+  await expect(page.locator(".contact-form-panel:visible").first()).toBeVisible();
+  await expect(page.locator(".contact-editorial:visible").first()).toBeVisible();
   const contactHeader = await page.locator(".site-header").boundingBox();
   const contactHeading = await page.locator(".still-contact-page-heading").boundingBox();
   expect(contactHeader).not.toBeNull();

@@ -62,7 +62,10 @@ const StatCard = ({
     className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 max-[400px]:flex-col max-[400px]:gap-2 max-[400px]:p-3"
   >
     <div className="min-w-0 flex-1 max-[400px]:w-full">
-      <p className="still-stat-label text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)] max-[400px]:text-[9px] max-[400px]:tracking-[0.12em]">
+      <p
+        className="still-stat-label text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)] max-[400px]:text-[9px] max-[400px]:tracking-[0.12em]"
+        style={{ overflowWrap: "normal", wordBreak: "normal", hyphens: "none" }}
+      >
         {title}
       </p>
       <p className="mt-2 font-serif text-2xl leading-none tabular-nums tracking-[-0.03em] text-[var(--st-forest-ink)] max-[400px]:text-xl">
@@ -70,7 +73,7 @@ const StatCard = ({
       </p>
     </div>
     <span
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)] max-[400px]:h-8 max-[400px]:w-8"
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)] max-[400px]:h-8 max-[400px]:w-8"
       aria-hidden="true"
     >
       <Icon size={16} />
@@ -369,7 +372,7 @@ export default function AdminUsers() {
           <button
             type="button"
             onClick={() => void fetchUsers()}
-            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
           >
             Try again
           </button>
@@ -851,34 +854,34 @@ export default function AdminUsers() {
    STILL / SOLA — Users page
    ========================================================================== */
 
-.page {
+.page[data-sola-screen="admin-users"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page :focus-visible {
+.page[data-sola-screen="admin-users"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page button,
-.page input,
-.page select {
+.page[data-sola-screen="admin-users"] button,
+.page[data-sola-screen="admin-users"] input,
+.page[data-sola-screen="admin-users"] select {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page {
+[data-theme="dark"] .page[data-sola-screen="admin-users"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page * {
+  .page[data-sola-screen="admin-users"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
@@ -886,7 +889,7 @@ export default function AdminUsers() {
 
 /* The account table is intentionally wider than a phone viewport. Keep that
    width inside this page-owned scroller instead of letting it size the shell. */
-.page .tablePanel {
+.page[data-sola-screen="admin-users"] .tablePanel {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -894,7 +897,7 @@ export default function AdminUsers() {
   box-sizing: border-box;
 }
 
-.page .tableScroll {
+.page[data-sola-screen="admin-users"] .tableScroll {
   display: block;
   position: relative;
   width: 100%;
@@ -908,7 +911,7 @@ export default function AdminUsers() {
   contain: inline-size;
 }
 
-.page .usersTable {
+.page[data-sola-screen="admin-users"] .usersTable {
   width: 100%;
   min-width: 820px;
   max-width: none;

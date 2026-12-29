@@ -83,7 +83,7 @@ export default function ReportsPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+            className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
           >
             Try again
           </button>
@@ -170,7 +170,7 @@ export default function ReportsPage() {
 
             <a
               href="/api/admin/reports?format=csv"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-forest-ink)] px-4 py-2.5 text-sm font-semibold text-[var(--st-volt-citron)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
             >
               <Download size={16} aria-hidden="true" />
               Export CSV
@@ -193,7 +193,7 @@ export default function ReportsPage() {
                   {label}
                 </p>
                 <span
-                  className="grid h-9 w-9 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                   aria-hidden="true"
                 >
                   <Icon size={16} />
@@ -352,33 +352,33 @@ export default function ReportsPage() {
    STILL / SOLA — Reports page
    ========================================================================== */
 
-.page {
+.page[data-sola-screen="admin-reports"] {
   min-width: 0;
   width: 100%;
   font-variant-numeric: tabular-nums;
   color: var(--st-forest-ink, #17211b);
 }
 
-.page :focus-visible {
+.page[data-sola-screen="admin-reports"] :focus-visible {
   outline: 2px solid var(--st-volt-citron, #d9fb62);
   outline-offset: 2px;
 }
 
-.page button,
-.page a {
+.page[data-sola-screen="admin-reports"] button,
+.page[data-sola-screen="admin-reports"] a {
   min-height: 42px;
 }
 
 /* Dark mode --------------------------------------------------------------- */
 
-[data-theme="dark"] .page {
+[data-theme="dark"] .page[data-sola-screen="admin-reports"] {
   color: #f0f0e7;
 }
 
 /* Reduced motion ---------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .page * {
+  .page[data-sola-screen="admin-reports"] * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

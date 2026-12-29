@@ -162,13 +162,13 @@ export default function AdminLoginPage() {
       </motion.div>
     </div>
       )}
-      <style jsx global>{`
-.page{--ops-bg:#f4f2ec;--ops-paper:#fffefa;--ops-ink:#202923;--ops-line:#e4e5dc}
-html[data-theme="dark"] .page{--ops-bg:#121a16;--ops-paper:#1b2720;--ops-ink:#edf1e9;--ops-line:#344238}
-.page{min-width:0;width:100%}
-.page{min-height:100svh;background:radial-gradient(circle at 15% 15%,#dce7d5,transparent 34%),var(--ops-bg);color:var(--ops-ink)}.page .still-admin-auth-card{width:min(100%,520px)!important;border:1px solid var(--ops-line);border-radius:5px!important;background:var(--ops-paper)!important;box-shadow:0 28px 80px rgba(20,35,25,.12)!important;padding:clamp(24px,4vw,42px)!important}.page .still-auth-title{letter-spacing:-.06em}.page input,.page button{min-height:48px}@media(max-width:480px){.page{padding-inline:14px}.page .still-admin-auth-card{padding:22px!important}}
+      <style jsx>{`
+.still-admin-auth{--ops-bg:#f4f2ec;--ops-paper:#fffefa;--ops-ink:#202923;--ops-line:#e4e5dc}
+html[data-theme="dark"] .still-admin-auth{--ops-bg:#121a16;--ops-paper:#1b2720;--ops-ink:#edf1e9;--ops-line:#344238}
+.still-admin-auth{min-width:0;width:100%}
+.still-admin-auth{min-height:100svh;background:radial-gradient(circle at 15% 15%,#dce7d5,transparent 34%),var(--ops-bg);color:var(--ops-ink)}.still-admin-auth .still-admin-auth-card{width:min(100%,520px)!important;border:1px solid var(--ops-line);border-radius:5px!important;background:var(--ops-paper)!important;box-shadow:0 28px 80px rgba(20,35,25,.12)!important;padding:clamp(24px,4vw,42px)!important}.still-admin-auth .still-auth-title{letter-spacing:-.06em}.still-admin-auth input,.still-admin-auth button{min-height:48px}@media(max-width:480px){.still-admin-auth{padding-inline:14px}.still-admin-auth .still-admin-auth-card{padding:22px!important}}
 
-html[data-theme="dark"] .page{background:radial-gradient(circle at 15% 15%,#263c30,transparent 34%),var(--ops-bg)}
+html[data-theme="dark"] .still-admin-auth{background:radial-gradient(circle at 15% 15%,#263c30,transparent 34%),var(--ops-bg)}
 `}</style>
     </>
   );
