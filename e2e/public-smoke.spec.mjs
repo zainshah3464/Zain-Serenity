@@ -141,8 +141,12 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
       page.locator('[data-sola-route="' + item.screen + '"]').first(),
       item.path + " should expose its canonical screen identity"
     ).toBeVisible();
+    // The room-detail concept model is intentionally lazy-loaded below the fold.
+    // Its busy marker must not be treated as a blocking page skeleton.
     const blockingLoadingSelectors = [
-      '[aria-busy="true"]',
+      item.screen === "room-detail"
+        ? '[aria-busy="true"]:not(.still-room-3d-skeleton)'
+        : '[aria-busy="true"]',
       ".still-public-skeleton",
       ".still-gallery-skeleton-grid",
       ...(item.screen === "room-detail" ? [] : [".still-inline-room-skeleton"]),
