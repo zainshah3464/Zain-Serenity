@@ -48,7 +48,7 @@ export const authOptions: AuthOptions = {
           id: user._id.toString(),
           email: user.email,
           role: user.role,
-          sessionVersion: user.sessionVersion || 0,
+          sessionVersion: user.sessionVersion ?? 0,
         };
       },
     }),
@@ -71,13 +71,14 @@ export const authOptions: AuthOptions = {
             email: user.email || "",
             role: "customer",
             isVerified: true,
+            sessionVersion: 0,
           });
         }
         const dbUser = existingUser || (await User.findOne({ email: user.email }));
         if (dbUser) {
           user.id = dbUser._id.toString();
           user.role = dbUser.role;
-          user.sessionVersion = dbUser.sessionVersion || 0;
+          user.sessionVersion = dbUser.sessionVersion ?? 0;
         }
       }
 
@@ -111,7 +112,7 @@ export const authOptions: AuthOptions = {
         try {
           await dbConnect();
           const currentUser = await User.findById(token.id).select("role sessionVersion isVerified").lean();
-          if (!currentUser || !currentUser.isVerified || Number(currentUser.sessionVersion || 0) !== Number(token.sessionVersion || 0)) {
+          if (!currentUser || !currentUser.isVerified || Number(currentUser.sessionVersion ?? 0) !== Number(token.sessionVersion ?? 0)) {
             token.id = "";
             token.role = "guest";
           } else {

@@ -59,18 +59,18 @@ const StatCard = ({
     initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.3, ease: "easeOut" }}
-    className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4"
+    className="flex items-start justify-between gap-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 max-[400px]:flex-col max-[400px]:gap-2 max-[400px]:p-3"
   >
-    <div className="min-w-0 flex-1">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)]">
+    <div className="min-w-0 flex-1 max-[400px]:w-full">
+      <p className="still-stat-label text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)] max-[400px]:text-[9px] max-[400px]:tracking-[0.12em]">
         {title}
       </p>
-      <p className="mt-2 font-serif text-2xl leading-none tabular-nums tracking-[-0.03em] text-[var(--st-forest-ink)]">
+      <p className="mt-2 font-serif text-2xl leading-none tabular-nums tracking-[-0.03em] text-[var(--st-forest-ink)] max-[400px]:text-xl">
         {value}
       </p>
     </div>
     <span
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)] max-[400px]:h-8 max-[400px]:w-8"
       aria-hidden="true"
     >
       <Icon size={16} />
@@ -383,7 +383,7 @@ export default function AdminUsers() {
       {(
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-users mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-users mx-auto w-full max-w-[1480px] space-y-8 px-3 py-6 sm:px-7 sm:py-7 lg:px-10`}
         data-sola-screen="admin-users"
       >
         {error && (
@@ -464,7 +464,7 @@ export default function AdminUsers() {
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             {/* Search */}
-            <div className="relative min-w-0 sm:flex-1 sm:min-w-[240px]">
+            <div className="relative w-full min-w-0 sm:flex-1 sm:min-w-[240px]">
               <Search
                 size={16}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-muted-ink)]"
@@ -494,7 +494,7 @@ export default function AdminUsers() {
             </div>
 
             {/* Role + verification */}
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 sm:flex sm:gap-2">
               <div className="flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
                 <Filter
                   size={14}
@@ -508,7 +508,7 @@ export default function AdminUsers() {
                   id="user-role"
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="w-full min-w-0 bg-transparent text-sm text-[var(--st-forest-ink)] outline-none focus-visible:outline-none"
+                  className="w-full min-w-[120px] bg-transparent text-sm text-[var(--st-forest-ink)] outline-none focus-visible:outline-none"
                 >
                   <option value="all">All roles</option>
                   <option value="admin">Admin</option>
@@ -529,7 +529,7 @@ export default function AdminUsers() {
                   id="user-verified"
                   value={verifiedFilter}
                   onChange={(e) => setVerifiedFilter(e.target.value)}
-                  className="w-full min-w-0 bg-transparent text-sm text-[var(--st-forest-ink)] outline-none focus-visible:outline-none"
+                  className="w-full min-w-[120px] bg-transparent text-sm text-[var(--st-forest-ink)] outline-none focus-visible:outline-none"
                 >
                   <option value="all">All verification</option>
                   <option value="verified">Verified</option>

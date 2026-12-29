@@ -36,7 +36,16 @@ export async function POST(req: Request) {
   const rawToken = crypto.randomBytes(32).toString("hex");
   const tokenHash = hashAuthToken(rawToken);
   try {
-    await User.create({ name, email, passwordHash, role: "customer", verificationToken: tokenHash, verificationTokenExpiry: Date.now() + 3_600_000, isVerified: false });
+    await User.create({
+      name,
+      email,
+      passwordHash,
+      role: "customer",
+      verificationToken: tokenHash,
+      verificationTokenExpiry: Date.now() + 3_600_000,
+      isVerified: false,
+      sessionVersion: 0,
+    });
   } catch (error) {
     if ((error as { code?: number }).code === 11000) return NextResponse.json({ error: "Email already exists." }, { status: 409 });
     console.error("Registration failed:", error);

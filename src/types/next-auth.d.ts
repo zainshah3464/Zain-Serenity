@@ -10,10 +10,6 @@ declare module "next-auth" {
 
   interface User extends DefaultUser {
     role: string;
-  }
-
-  interface User extends DefaultUser {
-    role: string;
     sessionVersion?: number;
   }
 }

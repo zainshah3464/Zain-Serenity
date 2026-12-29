@@ -546,3 +546,230 @@ test("consented guest visits populate admin analytics and report exports", async
   expect(csv).toContain('"traffic","unique_visitors"');
   expect(csv).toContain('"enquiries","new_enquiries"');
 });
+
+test("admin users summary and filters stay readable and usable at narrow widths", async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_3, process.env.E2E_ADMIN_PASSWORD_3);
+
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const width of [320, 375, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/admin/users");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.locator('[data-sola-screen="admin-users"]')).toBeVisible();
+      await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
+
+      const descriptor = page.getByText("Property operations", { exact: true });
+      if (width >= 768) {
+        await expect(descriptor).toBeVisible();
+        await expect(descriptor).toHaveCSS("white-space", "nowrap");
+      } else {
+        await expect(descriptor).toBeHidden();
+      }
+      await expect(page.locator('header[role="banner"] img[src*="still-horizontal"]:visible')).toHaveCount(1);
+
+      const labels = page.locator(".still-stat-label");
+      await expect(labels).toHaveCount(6);
+      await expect.poll(async () => labels.evaluateAll((nodes) => nodes.every((node) => {
+        const style = getComputedStyle(node);
+        return style.overflowWrap === "normal" && style.wordBreak === "normal" && style.hyphens === "none";
+      }))).toBeTruthy();
+      await expect.poll(async () => labels.evaluateAll((nodes) => nodes.every((node) => node.scrollWidth <= node.clientWidth + 1))).toBeTruthy();
+      for (const text of ["Admins", "Unverified"]) {
+        const label = page.locator(".still-stat-label").filter({ hasText: new RegExp(`^${text}$`, "i") });
+        await expect(label).toHaveCount(1);
+        const lineCount = await label.evaluate((node) => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return range.getClientRects().length;
+        });
+        expect(lineCount).toBe(1);
+      }
+
+      const search = page.locator("#user-search");
+      await expect(search).toBeVisible();
+      const searchBox = await search.boundingBox();
+      expect(searchBox.width).toBeGreaterThanOrEqual(200);
+      expect(searchBox.x).toBeGreaterThanOrEqual(0);
+      expect(searchBox.x + searchBox.width).toBeLessThanOrEqual(width + 0.5);
+
+      for (const id of ["user-role", "user-verified"]) {
+        const select = page.locator(`#${id}`);
+        await expect(select).toBeVisible();
+        const box = await select.boundingBox();
+        expect(box.height).toBeGreaterThanOrEqual(40);
+        expect(box.width).toBeGreaterThanOrEqual(120);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width + 0.5);
+        await expect.poll(() => select.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBeTruthy();
+      }
+
+      await page.getByRole("button", { name: "Open navigation menu" }).click();
+      const mobileSidebar = page.locator('aside[aria-label="Mobile property navigation"]');
+      await expect(mobileSidebar).toHaveAttribute("aria-hidden", "false");
+      await page.getByRole("button", { name: "Close navigation menu" }).click();
+      await expect(mobileSidebar).toHaveAttribute("aria-hidden", "true");
+
+      const themeToggle = page
+        .locator('header[role="banner"] button')
+        .filter({ has: page.locator('svg.lucide-sun, svg.lucide-moon') })
+        .first();
+      await expect(themeToggle).toBeVisible();
+      const beforeTheme = await page.locator("html").getAttribute("data-theme");
+      await themeToggle.click();
+      const afterTheme = await page.locator("html").getAttribute("data-theme");
+      expect(afterTheme).not.toBe(beforeTheme);
+      await themeToggle.click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", beforeTheme);
+
+      await page.getByRole("button", { name: /^Notifications/ }).click();
+      await expect(page.getByRole("menu", { name: "Notifications" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("menu", { name: "Notifications" })).toHaveCount(0);
+
+      await page.getByRole("button", { name: "Open account menu" }).click();
+      await expect(page.getByRole("menu", { name: "Account menu" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("menu", { name: "Account menu" })).toHaveCount(0);
+
+      const deleteButton = page.getByRole("button", { name: /^Delete / }).first();
+      await expect(deleteButton).toBeVisible();
+      await deleteButton.click();
+      await expect(page.getByRole("dialog", { name: "Delete account?" })).toBeVisible();
+      await page.getByRole("button", { name: "Cancel" }).click();
+      await expect(page.getByRole("dialog", { name: "Delete account?" })).toHaveCount(0);
+
+      const documentWidth = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
+      expect(documentWidth).toBeLessThanOrEqual(width);
+
+      if (width === 320) {
+        await page.screenshot({
+          path: testInfo.outputPath(`admin-users-${theme}-${width}.png`),
+          fullPage: true,
+          animations: "disabled",
+          caret: "hide",
+        });
+        await page.goto("/admin");
+        await expect(page.locator('[data-sola-route="admin-dashboard"]')).toBeVisible();
+        await page.screenshot({
+          path: testInfo.outputPath(`admin-dashboard-${theme}-${width}.png`),
+          fullPage: true,
+          animations: "disabled",
+          caret: "hide",
+        });
+      }
+    }
+  }
+});
+
+test("password reset persists sessionVersion and revokes existing JWT sessions", async ({ page }) => {
+  test.setTimeout(180_000);
+  const mongoose = await import("mongoose");
+  const { createHash, randomBytes } = await import("node:crypto");
+  const bcrypt = await import("bcryptjs");
+  const { decode } = await import("next-auth/jwt");
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is required for the session revocation test.");
+  await mongoose.connect(uri);
+  let userId;
+  try {
+    const db = mongoose.connection.db;
+    if (!db) throw new Error("MongoDB connection did not expose a database.");
+    const now = new Date();
+    const email = `e2e-session-revocation-${Date.now()}@example.test`;
+    const rawToken = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+    const oldPassword = "OldPassword1";
+    const newPassword = "NewPassword1";
+    const passwordHash = await bcrypt.hash(oldPassword, 10);
+    userId = new mongoose.Types.ObjectId();
+    // Deliberately omit sessionVersion to verify existing user documents that
+    // predate the schema field are treated as version 0.
+    await db.collection("users").insertOne({
+      _id: userId,
+      name: "E2E Session Revocation",
+      email,
+      passwordHash,
+      role: "admin",
+      isVerified: true,
+      resetToken: tokenHash,
+      resetTokenExpiry: Date.now() + 60_000,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    // Sign in with credentials and establish the old privileged session.
+    await page.goto("/admin/login");
+    await page.locator('input[type="email"]').fill(email);
+    await page.locator('input[type="password"]').fill(oldPassword);
+    await page.getByRole("button", { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/admin(?:\?.*)?$/);
+    const beforeReset = await page.request.get("/api/admin/rooms?limit=1");
+    expect(beforeReset.ok()).toBeTruthy();
+
+    // An invalid token must fail without incrementing sessionVersion.
+    const invalidReset = await page.request.post("/api/auth/reset-password", {
+      data: { email, token: "b".repeat(64), newPassword },
+    });
+    expect(invalidReset.status()).toBe(400);
+    let userDoc = await db.collection("users").findOne({ _id: userId });
+    expect(userDoc.sessionVersion ?? 0).toBe(0);
+
+    // An expired token must also fail without incrementing sessionVersion.
+    await db.collection("users").updateOne({ _id: userId }, { $set: { resetTokenExpiry: Date.now() - 1_000 } });
+    const expiredReset = await page.request.post("/api/auth/reset-password", {
+      data: { email, token: rawToken, newPassword },
+    });
+    expect(expiredReset.status()).toBe(400);
+    userDoc = await db.collection("users").findOne({ _id: userId });
+    expect(userDoc.sessionVersion ?? 0).toBe(0);
+    await db.collection("users").updateOne({ _id: userId }, { $set: { resetTokenExpiry: Date.now() + 60_000 } });
+
+    // The valid reset atomically updates the password, consumes the token, and
+    // increments the stored session version.
+    const validReset = await page.request.post("/api/auth/reset-password", {
+      data: { email, token: rawToken, newPassword },
+    });
+    expect(validReset.ok()).toBeTruthy();
+    userDoc = await db.collection("users").findOne({ _id: userId });
+    expect(userDoc.sessionVersion).toBe(1);
+    expect(userDoc.resetToken).toBeUndefined();
+    expect(userDoc.resetTokenExpiry).toBeUndefined();
+
+    // The old JWT no longer accesses admin APIs and no longer has its admin identity.
+    const oldAdminResponse = await page.request.get("/api/admin/rooms?limit=1");
+    expect(oldAdminResponse.status()).toBe(401);
+    const oldGuestWrite = await page.request.post("/api/bookings", { data: {} });
+    expect(oldGuestWrite.status()).toBe(401);
+    const oldSession = await page.request.get("/api/auth/session");
+    const oldSessionJson = await oldSession.json();
+    expect(oldSessionJson?.user?.id).toBe("");
+    expect(oldSessionJson?.user?.role).toBe("guest");
+
+    // A fresh credentials login with the new password receives the new version.
+    await page.context().clearCookies();
+    await page.goto("/admin/login");
+    await page.locator('input[type="email"]').fill(email);
+    await page.locator('input[type="password"]').fill(newPassword);
+    await page.getByRole("button", { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/admin(?:\?.*)?$/);
+    const afterReset = await page.request.get("/api/admin/rooms?limit=1");
+    expect(afterReset.ok()).toBeTruthy();
+    const cookies = await page.context().cookies();
+    const sessionCookie = cookies.find((cookie) => cookie.name.includes("next-auth.session-token"));
+    expect(sessionCookie).toBeTruthy();
+    const decoded = await decode({ token: sessionCookie.value, secret: process.env.NEXTAUTH_SECRET });
+    expect(decoded?.sessionVersion).toBe(1);
+  } finally {
+    if (userId) {
+      try {
+        await mongoose.connection.db.collection("users").deleteOne({ _id: userId });
+      } catch {
+        // Best-effort cleanup.
+      }
+    }
+    await mongoose.disconnect();
+  }
+});

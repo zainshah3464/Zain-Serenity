@@ -1,0 +1,201 @@
+import { test, expect } from "@playwright/test";
+
+const adminAccounts = [
+  { email: process.env.E2E_ADMIN_EMAIL, password: process.env.E2E_ADMIN_PASSWORD },
+  { email: process.env.E2E_ADMIN_EMAIL_2, password: process.env.E2E_ADMIN_PASSWORD_2 },
+  { email: process.env.E2E_ADMIN_EMAIL_3, password: process.env.E2E_ADMIN_PASSWORD_3 },
+  { email: process.env.E2E_ADMIN_EMAIL_4, password: process.env.E2E_ADMIN_PASSWORD_4 },
+  { email: process.env.E2E_ADMIN_EMAIL_5, password: process.env.E2E_ADMIN_PASSWORD_5 },
+];
+
+function adminAccount(index) {
+  const account = adminAccounts[index % adminAccounts.length];
+  if (!account.email || !account.password) {
+    throw new Error("Missing E2E admin credentials for theme contract tests.");
+  }
+  return account;
+}
+
+async function completeAdminSignIn(page, account) {
+  await page.locator('input[type="email"]').fill(account.email);
+  await page.locator('input[type="password"]').fill(account.password);
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await expect(page).toHaveURL(/\/admin(?:\?.*)?$/);
+}
+
+async function signInAsAdmin(page, account = adminAccount(0)) {
+  await page.goto("/admin/login");
+  await completeAdminSignIn(page, account);
+}
+
+function expectedThemeColor(theme) {
+  return theme === "dark" ? "#0E1510" : "#F1EFE6";
+}
+
+async function expectAdminLogo(page, theme) {
+  const lightLogo = page.locator('img[src*="still-horizontal-light.svg"]').first();
+  const reverseLogo = page.locator('img[src*="still-horizontal-reverse.svg"]').first();
+  if (theme === "dark") {
+    await expect(lightLogo).toBeHidden();
+    await expect(reverseLogo).toBeVisible();
+  } else {
+    await expect(lightLogo).toBeVisible();
+    await expect(reverseLogo).toBeHidden();
+  }
+}
+
+async function expectToggleState(page, theme) {
+  const toggle = page.locator("[data-theme-toggle]").first();
+  await expect(toggle).toBeEnabled();
+  const dark = theme === "dark";
+  await expect(toggle).toHaveAttribute("aria-pressed", dark ? "true" : "false");
+  await expect(toggle).toHaveAttribute(
+    "aria-label",
+    dark ? "Switch to light theme" : "Switch to dark theme"
+  );
+  await expect(toggle).toContainText(dark ? "Light" : "Dark");
+  if (dark) {
+    await expect(toggle.locator("svg")).toHaveClass(/lucide-sun/);
+  } else {
+    await expect(toggle.locator("svg")).toHaveClass(/lucide-moon/);
+  }
+}
+
+function watchHydration(page) {
+  const warnings = [];
+  page.on("console", (message) => {
+    if (/hydrat/i.test(message.text())) warnings.push(message.text());
+  });
+  page.on("pageerror", (error) => {
+    if (/hydrat/i.test(error.message)) warnings.push(error.message);
+  });
+  return warnings;
+}
+
+const scenarios = [
+  {
+    name: "OS light + saved app light",
+    os: "light",
+    saved: "light",
+    expected: "light",
+    admin: 0,
+  },
+  {
+    name: "OS light + saved app dark",
+    os: "light",
+    saved: "dark",
+    expected: "dark",
+    admin: 1,
+  },
+  {
+    name: "OS dark + saved app light",
+    os: "dark",
+    saved: "light",
+    expected: "light",
+    admin: 2,
+  },
+  {
+    name: "OS dark + saved app dark",
+    os: "dark",
+    saved: "dark",
+    expected: "dark",
+    admin: 3,
+  },
+  {
+    name: "No saved value + OS light",
+    os: "light",
+    saved: null,
+    expected: "light",
+    admin: 4,
+  },
+  {
+    name: "No saved value + OS dark",
+    os: "dark",
+    saved: null,
+    expected: "dark",
+    admin: 0,
+  },
+];
+
+test.describe("theme contract", () => {
+  for (const scenario of scenarios) {
+    test(`${scenario.name} keeps the persisted contract, toggle state, admin logo and theme-color`, async ({ browser }) => {
+      const context = await browser.newContext({ colorScheme: scenario.os });
+      const page = await context.newPage();
+      const hydrationWarnings = watchHydration(page);
+
+      if (scenario.saved === null) {
+        await page.addInitScript(() => window.localStorage.removeItem("still-theme"));
+      } else {
+        await page.addInitScript(
+          (theme) => window.localStorage.setItem("still-theme", theme),
+          scenario.saved
+        );
+      }
+
+      await page.goto("/admin/login");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", scenario.expected);
+      await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute(
+        "content",
+        expectedThemeColor(scenario.expected)
+      );
+
+      await completeAdminSignIn(page, adminAccount(scenario.admin));
+
+      await expect(page.locator("html")).toHaveAttribute("data-theme", scenario.expected);
+      await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute(
+        "content",
+        expectedThemeColor(scenario.expected)
+      );
+      await expectToggleState(page, scenario.expected);
+      await expectAdminLogo(page, scenario.expected);
+      expect(hydrationWarnings).toEqual([]);
+
+      await context.close();
+    });
+  }
+
+  test("theme changes stay synchronized across repeated toggles, route navigation and a second tab", async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: "light" });
+    const first = await context.newPage();
+
+    await signInAsAdmin(first, adminAccount(1));
+    await expect(first.locator("html")).toHaveAttribute("data-theme", "light");
+    await expectToggleState(first, "light");
+
+    const second = await context.newPage();
+    await second.goto("/admin");
+    await expect(second.locator("html")).toHaveAttribute("data-theme", "light");
+    await expectToggleState(second, "light");
+
+    const toggle = first.locator("[data-theme-toggle]").first();
+
+    await toggle.click();
+    await expect(first.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expectToggleState(second, "dark");
+    await expectAdminLogo(second, "dark");
+
+    await toggle.click();
+    await expect(first.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(second.locator("html")).toHaveAttribute("data-theme", "light");
+    await expectToggleState(second, "light");
+    await expectAdminLogo(second, "light");
+
+    await toggle.click();
+    await expect(first.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expectToggleState(second, "dark");
+
+    await first.goto("/admin/settings");
+    await expect(first.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(first.locator('meta[name="theme-color"]').first()).toHaveAttribute(
+      "content",
+      "#0E1510"
+    );
+    await expectToggleState(first, "dark");
+    await expectAdminLogo(first, "dark");
+
+    await context.close();
+  });
+});

@@ -171,11 +171,11 @@ export default function AdminTopbar({
 
   return (
     <header
-      className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--st-line)] bg-[var(--st-soft-surface)]/85 px-4 py-3 shadow-sm backdrop-blur-xl md:px-8"
+      className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-[var(--st-line)] bg-[var(--st-soft-surface)]/85 px-3 py-3 shadow-sm backdrop-blur-xl sm:gap-3 sm:px-4 md:px-8"
       role="banner"
     >
       {/* -------------------- Left -------------------- */}
-      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+      <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
         {onToggleSidebar && (
           <button
             type="button"
@@ -198,7 +198,7 @@ export default function AdminTopbar({
             width={180}
             height={54}
             unoptimized
-            className="h-9 w-auto dark:hidden sm:h-10"
+            className="h-8 w-auto max-[340px]:h-7 dark:hidden sm:h-10"
           />
           <Image
             src="/brand/still-horizontal-reverse.svg"
@@ -206,9 +206,9 @@ export default function AdminTopbar({
             width={180}
             height={54}
             unoptimized
-            className="hidden h-9 w-auto dark:block sm:h-10"
+            className="hidden h-8 w-auto max-[340px]:h-7 dark:block sm:h-10"
           />
-          <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--st-muted-ink)]">
+          <span className="mt-0.5 hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--st-muted-ink)] sm:block">
             Property operations
           </span>
         </Link>
@@ -222,7 +222,7 @@ export default function AdminTopbar({
       </div>
 
       {/* -------------------- Right -------------------- */}
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1 sm:gap-2">
         <ThemeToggle />
 
         {/* Notifications */}
@@ -401,7 +401,7 @@ export default function AdminTopbar({
             aria-label="Open account menu"
             aria-haspopup="menu"
             aria-expanded={profileOpen}
-            className="flex items-center gap-2 rounded-full border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-1.5 py-1 pr-2 transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] sm:px-2 sm:pr-3"
+            className="flex min-h-10 items-center gap-2 rounded-full border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-1.5 py-1 pr-2 transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] sm:px-2 sm:pr-3"
           >
             <span
               className="grid h-7 w-7 place-items-center rounded-full bg-[var(--st-forest-ink)] text-xs font-semibold text-[var(--st-volt-citron)] sm:h-8 sm:w-8"

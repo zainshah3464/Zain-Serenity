@@ -17,11 +17,17 @@ export async function GET(req: Request) {
     { email, $or: [{ verificationToken: hashAuthToken(token) }, { verificationToken: token }], verificationTokenExpiry: { $gt: Date.now() } },
     { $set: { isVerified: true }, $unset: { verificationToken: 1, verificationTokenExpiry: 1 } },
     { new: true }
-  ).select("_id email role");
+  ).select("_id email role sessionVersion");
   if (!user) return NextResponse.redirect(new URL("/login?error=invalid_or_expired_token", req.url));
 
   const sessionToken = await encode({
-    token: { id: user._id.toString(), sub: user._id.toString(), email: user.email, role: user.role },
+    token: {
+      id: user._id.toString(),
+      sub: user._id.toString(),
+      email: user.email,
+      role: user.role,
+      sessionVersion: user.sessionVersion ?? 0,
+    },
     secret: process.env.NEXTAUTH_SECRET,
   });
   const cookieStore = await cookies();

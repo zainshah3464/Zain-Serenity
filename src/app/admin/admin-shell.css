@@ -188,3 +188,8 @@ html[data-theme="dark"] .admin-theme .still-dashboard-negative{ color:#F1B9A8; }
 @media(max-width:767px){.admin-reference-page .admin-route :where(.admin-toolbar,.filter-toolbar){align-items:stretch}
 .admin-reference-page .admin-route :where(table){min-width:640px}}
 @media(prefers-reduced-motion:reduce){.admin-reference-page .admin-route :where(button,a){transition:none!important}}
+
+/* Scoped readability exception for the Users summary metric labels.
+   The broad overflow-wrap:anywhere above stays for long emails and IDs;
+   only these labels opt out so "Admins" and "Unverified" remain whole words. */
+.admin-theme .admin-route .still-stat-label{overflow-wrap:normal;word-break:normal;hyphens:none}

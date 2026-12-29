@@ -26,6 +26,15 @@ const UserSchema = new Schema<IUser>(
     resetToken: { type: String },               // ✅ new
     resetTokenExpiry: { type: Number },         // ✅ new
     lastLogin: { type: Date },                  // ✅ added
+    sessionVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isInteger,
+        message: "sessionVersion must be an integer",
+      },
+    },
   },
   { timestamps: true }
 );

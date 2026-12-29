@@ -60,7 +60,13 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <body className="min-h-screen flex flex-col antialiased">
-        <Script id="still-theme-bootstrap" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: "(function(){try{var saved=window.localStorage.getItem('still-theme');var selected=saved==='dark'||saved==='light'?saved:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=selected;}catch(_){document.documentElement.dataset.theme='light';}})();" }} />
+        <Script
+          id="still-theme-bootstrap"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){function setTheme(theme){document.documentElement.dataset.theme=theme;var meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement('meta');meta.setAttribute('name','theme-color');(document.head||document.documentElement).appendChild(meta);}meta.setAttribute('content',theme==='dark'?'#0E1510':'#F1EFE6');}try{var saved=window.localStorage.getItem('still-theme');var selected=saved==='dark'||saved==='light'?saved:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');setTheme(selected);}catch(_){setTheme('light');}})();`,
+          }}
+        />
         <Analytics measurementId={process.env.NEXT_PUBLIC_GA_ID || ""} />
         <AnalyticsConsentBanner />
 
