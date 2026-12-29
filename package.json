@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
+    "ensure:operational-indexes": "node scripts/ensure-operational-idempotency-indexes.mjs",
     "create-admin": "node --env-file-if-exists=.env.local scripts/create-admin.mjs",
     "seed:demo": "node --env-file-if-exists=.env.local scripts/seed-demo.mjs",
     "postinstall": "node scripts/copy-draco-decoders.mjs"

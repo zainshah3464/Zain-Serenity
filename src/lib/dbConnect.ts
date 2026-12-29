@@ -28,8 +28,19 @@ async function dbConnect() {
     cached.promise = mongoose.connect(MONGO_URI, { bufferCommands: false });
   }
 
-  cached.conn = await cached.promise;
-  return cached.conn;
+  const pending = cached.promise;
+  try {
+    const connection = await pending;
+    cached.conn = connection;
+    return connection;
+  } catch (error) {
+    // A stale rejection must never clear a newer retry promise.
+    if (cached.promise === pending) {
+      cached.promise = null;
+      cached.conn = null;
+    }
+    throw error;
+  }
 }
 
 export default dbConnect;

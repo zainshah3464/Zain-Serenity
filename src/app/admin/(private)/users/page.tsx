@@ -434,7 +434,7 @@ export default function AdminUsers() {
 
         {/* Stats */}
         <section
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
           aria-label="Account summary"
         >
           <StatCard title="Total users" value={stats.total} icon={Users} />
@@ -462,9 +462,9 @@ export default function AdminUsers() {
           className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4"
           aria-label="Account filters"
         >
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
             {/* Search */}
-            <div className="relative w-full min-w-0 sm:flex-1 sm:min-w-[240px]">
+            <div className="relative w-full min-w-0 lg:flex-1 lg:min-w-[240px]">
               <Search
                 size={16}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--st-muted-ink)]"
@@ -494,7 +494,7 @@ export default function AdminUsers() {
             </div>
 
             {/* Role + verification */}
-            <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 sm:flex sm:gap-2">
+            <div className="grid w-full min-w-0 grid-cols-1 gap-2 min-[480px]:grid-cols-2 lg:flex lg:w-auto lg:gap-2">
               <div className="flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
                 <Filter
                   size={14}

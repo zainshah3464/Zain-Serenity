@@ -141,9 +141,17 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
       page.locator('[data-sola-route="' + item.screen + '"]').first(),
       item.path + " should expose its canonical screen identity"
     ).toBeVisible();
-    await expect(
-      page.locator('[aria-busy="true"], .still-public-skeleton, .still-inline-room-skeleton, .still-gallery-skeleton-grid')
-    ).toHaveCount(0, { timeout: 15000 });
+    // The room-detail concept model is intentionally lazy-loaded below the fold.
+    // Its busy marker must not be treated as a blocking page skeleton.
+    const blockingLoadingSelectors = [
+      item.screen === "room-detail"
+        ? '[aria-busy="true"]:not(.still-room-3d-skeleton)'
+        : '[aria-busy="true"]',
+      ".still-public-skeleton",
+      ".still-gallery-skeleton-grid",
+      ...(item.screen === "room-detail" ? [] : [".still-inline-room-skeleton"]),
+    ].join(", ");
+    await expect(page.locator(blockingLoadingSelectors)).toHaveCount(0, { timeout: 15000 });
     await expect.poll(
       () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)),
       { message: item.path + " should not overflow horizontally at " + width + "px in " + theme + " mode" }
@@ -387,7 +395,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
 test("about CTA, gallery introduction, contact layout and mobile footer keep clear contrast and spacing", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 850 });
   await page.goto("/about");
-  const aboutCta = page.locator(".still-about-primary-link");
+  const aboutCta = page.locator(".still-about-primary-link:visible");
   await expect(aboutCta).toBeVisible();
   await expect.poll(() => aboutCta.evaluate((node) => getComputedStyle(node).color)).toBe("rgb(23, 33, 27)");
   await page.goto("/gallery");
@@ -433,7 +441,10 @@ test("gallery renders seeded local imagery, category filters and an accessible l
 test("room 3D concept stays present without external HDRI services", async ({ page }) => {
   await page.route("https://**", (route) => route.abort());
   await page.goto("/rooms/650000000000000000000005");
-  const viewer = page.locator(".still-room-3d-viewer").first();
+  const viewerSection = page.locator(".still-room-detail-viewer").first();
+  await expect(viewerSection).toBeVisible();
+  await viewerSection.scrollIntoViewIfNeeded();
+  const viewer = viewerSection.locator(".still-room-3d-viewer");
   await expect(viewer).toBeVisible();
   await expect(page.getByText("3D Model Load Failed")).toHaveCount(0);
   await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
@@ -449,7 +460,10 @@ test("a slow room model exits the 3D loading state and shows a useful fallback",
     await route.abort();
   });
   await page.goto("/rooms/650000000000000000000005");
-  const viewer = page.locator(".still-room-3d-viewer").first();
+  const viewerSection = page.locator(".still-room-detail-viewer").first();
+  await expect(viewerSection).toBeVisible();
+  await viewerSection.scrollIntoViewIfNeeded();
+  const viewer = viewerSection.locator(".still-room-3d-viewer");
   await expect(viewer).toBeVisible();
   await expect(viewer).toHaveAttribute("data-preview-state", "stalled", { timeout: 18_000 });
   await expect(viewer.getByTestId("room-3d-stalled")).toBeVisible();
@@ -617,7 +631,10 @@ test("room concept viewer loads its local 3D model", async ({ page }) => {
     expect(response.ok(), asset + " must be served locally").toBeTruthy();
   }
   await page.goto("/rooms/650000000000000000000005");
-  const viewer = page.locator(".still-room-3d-viewer").first();
+  const viewerSection = page.locator(".still-room-detail-viewer").first();
+  await expect(viewerSection).toBeVisible();
+  await viewerSection.scrollIntoViewIfNeeded();
+  const viewer = viewerSection.locator(".still-room-3d-viewer");
   await expect(viewer.locator("canvas")).toBeVisible();
   await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 15_000 });
   await expect(page.getByText(/Drag to rotate/).first()).toBeVisible();
@@ -658,4 +675,44 @@ test("room detail photography stays fully framed and the mobile heading never ov
     }
     await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
   }
+});
+
+
+test("room 3D viewer defers its WebGL canvas and model request until near the viewport", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const modelRequests = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/models/bedroom.glb")) modelRequests.push(request.url());
+  });
+
+  await page.goto("/rooms/650000000000000000000005");
+  const viewer = page.locator(".still-room-detail-viewer").first();
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator("canvas")).toHaveCount(0);
+  expect(modelRequests).toHaveLength(0);
+
+  await viewer.scrollIntoViewIfNeeded();
+  await expect(viewer.locator("canvas")).toHaveCount(1, { timeout: 20_000 });
+  await expect.poll(() => modelRequests.length).toBe(1);
+});
+
+
+test("the hero film retry reloads the failed lazy source", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let mediaRequests = 0;
+  await page.route("**/videos/hero-video.mp4", async (route) => {
+    mediaRequests += 1;
+    await route.abort();
+  });
+
+  await page.goto("/");
+  const playButton = page.locator(".hero-play:visible");
+  await expect(playButton).toBeVisible();
+  await playButton.click();
+  await expect.poll(() => mediaRequests).toBe(1);
+  await expect(playButton).toHaveAttribute("title", "Retry hero film");
+
+  await playButton.click();
+  await expect.poll(() => mediaRequests).toBe(2);
+  await expect(playButton).toHaveAttribute("title", "Retry hero film");
 });

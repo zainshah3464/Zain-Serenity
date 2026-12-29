@@ -47,9 +47,17 @@ export default function StillSolaHero() {
     return () => controller.abort();
   }, []);
 
-  const loadAndPlay = useCallback(async () => {
+  const loadAndPlay = useCallback(async (retryFailedSource = false) => {
     const video = videoRef.current;
     if (!video) return;
+
+    if (retryFailedSource) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      setVideoFailed(false);
+    }
+
     if (!video.getAttribute("src")) {
       const source = video.dataset.src;
       if (source) {
@@ -111,8 +119,8 @@ export default function StillSolaHero() {
     setActiveScene(index);
     const video = videoRef.current;
     if (!video) return;
-    if (!video.getAttribute("src")) {
-      void loadAndPlay().then(() => {
+    if (videoFailed || !video.getAttribute("src")) {
+      void loadAndPlay(videoFailed).then(() => {
         if (video.readyState >= 1) video.currentTime = scenes[index].start;
       });
     } else {
@@ -175,12 +183,12 @@ export default function StillSolaHero() {
       <button
         type="button"
         className="hero-play"
-        onClick={() => playing ? videoRef.current?.pause() : void loadAndPlay()}
+        onClick={() => playing ? videoRef.current?.pause() : void loadAndPlay(videoFailed)}
         aria-label={playing ? "Pause the hero film" : "Play the hero film"}
         title={playing ? "Pause film" : videoFailed ? "Retry hero film" : "Play hero film"}
       >
         {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-        <span>{playing ? "PAUSE THE FILM" : "PLAY THE FILM · 01:20"}</span>
+        <span>{playing ? "PAUSE THE FILM" : videoFailed ? "RETRY THE FILM · 01:20" : "PLAY THE FILM · 01:20"}</span>
       </button>
 
       <div className="hero-bottom">

@@ -141,9 +141,22 @@ test("check-in requires a ready room and checkout automatically creates a turnov
 
   const checkOut = await page.request.patch(`/api/admin/bookings/${bookingId}`, { data: { status: "checked_out" } });
   expect(checkOut.ok()).toBeTruthy();
+
+  // Retrying checkout after a completed response must reconcile the original
+  // operation and must not add a second turnover task.
+  const repeatedCheckOut = await page.request.patch(`/api/admin/bookings/${bookingId}`, { data: { status: "checked_out" } });
+  expect(repeatedCheckOut.ok()).toBeTruthy();
+  const concurrentRetries = await Promise.all([
+    page.request.patch(`/api/admin/bookings/${bookingId}`, { data: { status: "checked_out" } }),
+    page.request.patch(`/api/admin/bookings/${bookingId}`, { data: { status: "checked_out" } }),
+  ]);
+  expect(concurrentRetries.every((response) => response.ok())).toBeTruthy();
+
   const tasksResponse = await page.request.get("/api/admin/housekeeping");
   const tasks = await tasksResponse.json();
-  const turnoverTask = tasks.find((item) => item.roomId === roomId && item.notes.includes("Post-checkout room turnover"));
+  const turnoverTasks = tasks.filter((item) => item.bookingCheckoutId === bookingId);
+  expect(turnoverTasks).toHaveLength(1);
+  const turnoverTask = turnoverTasks[0];
   expect(turnoverTask).toBeTruthy();
   expect(turnoverTask.status).toBe("needs_cleaning");
   const turnoverInspection = await page.request.patch("/api/admin/housekeeping", { data: { id: turnoverTask._id, status: "inspected" } });
@@ -666,7 +679,8 @@ test("admin users summary and filters stay readable and usable at narrow widths"
 
 test("password reset persists sessionVersion and revokes existing JWT sessions", async ({ page }) => {
   test.setTimeout(180_000);
-  const mongoose = await import("mongoose");
+  const mongooseModule = await import("mongoose");
+  const mongoose = mongooseModule.default;
   const { createHash, randomBytes } = await import("node:crypto");
   const bcrypt = await import("bcryptjs");
   const { decode } = await import("next-auth/jwt");
@@ -770,6 +784,250 @@ test("password reset persists sessionVersion and revokes existing JWT sessions",
         // Best-effort cleanup.
       }
     }
+    await mongoose.disconnect();
+  }
+});
+
+test("offline payment requests are idempotent and keep concurrent balance updates protected", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_5, process.env.E2E_ADMIN_PASSWORD_5);
+  const mongooseModule = await import("mongoose");
+  const mongoose = mongooseModule.default;
+  const { randomUUID } = await import("node:crypto");
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is required for payment idempotency tests.");
+  const bookingObjectId = new mongoose.Types.ObjectId();
+  const bookingId = bookingObjectId.toString();
+  const now = new Date();
+  await mongoose.connect(uri);
+  const db = mongoose.connection.db;
+  if (!db) throw new Error("MongoDB connection did not expose a database.");
+
+  const payload = { bookingId, amount: 20, method: "cash", type: "payment" };
+  const key = randomUUID();
+  const raceKeys = [randomUUID(), randomUUID()];
+  const post = (requestPayload, idempotencyKey) => page.request.post("/api/admin/payments", {
+    headers: { "Idempotency-Key": idempotencyKey },
+    data: requestPayload,
+  });
+
+  try {
+    await db.collection("bookings").insertOne({
+      _id: bookingObjectId,
+      userId: "650000000000000000000001",
+      roomId: "650000000000000000000002",
+      checkIn: new Date(now.getTime() + 30 * 86_400_000),
+      checkOut: new Date(now.getTime() + 31 * 86_400_000),
+      guests: 1,
+      children: 0,
+      totalPrice: 100,
+      currency: "USD",
+      status: "confirmed",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    let original;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const response = await post(payload, key);
+      expect(response.ok()).toBeTruthy();
+      const ledger = await response.json();
+      original = ledger;
+      expect(ledger.transactions.filter((item) => item.idempotencyKey === key)).toHaveLength(1);
+    }
+    expect(original.amountPaid).toBe(20);
+
+    const conflictingReplay = await post({ ...payload, amount: 21 }, key);
+    expect(conflictingReplay.status()).toBe(409);
+
+    const raceResponses = await Promise.all([
+      post({ ...payload, amount: 60 }, raceKeys[0]),
+      post({ ...payload, amount: 60 }, raceKeys[1]),
+    ]);
+    expect(raceResponses.map((response) => response.status()).sort()).toEqual([200, 409]);
+
+    const finalLedger = await db.collection("paymentledgers").findOne({ bookingId });
+    expect(finalLedger.amountPaid).toBe(80);
+    expect(finalLedger.transactions).toHaveLength(2);
+    expect(finalLedger.transactions.filter((item) => item.idempotencyKey === key)).toHaveLength(1);
+    const audit = await db.collection("adminauditlogs").find({ dedupeKey: `payment:${key}` }).toArray();
+    expect(audit).toHaveLength(1);
+  } finally {
+    await Promise.all([
+      db.collection("adminauditlogs").deleteMany({ dedupeKey: { $in: [key, ...raceKeys].map((idempotencyKey) => `payment:${idempotencyKey}`) } }),
+      db.collection("paymentledgers").deleteMany({ bookingId }),
+      db.collection("bookings").deleteOne({ _id: bookingObjectId }),
+    ]);
+    await mongoose.disconnect();
+  }
+});
+
+test("gallery delete keeps the item and confirmation open when Cloudinary deletion fails", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
+  let deleteAttempts = 0;
+  await page.route("**/api/admin/gallery/650000000000000000000020", async (route) => {
+    if (route.request().method() === "DELETE") {
+      deleteAttempts += 1;
+      await route.fulfill({
+        status: 502,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "Image storage could not delete this asset. The gallery record was kept." }),
+      });
+      return;
+    }
+    await route.continue();
+  });
+  await page.goto("/admin/gallery");
+  const image = page.locator("li").filter({ hasText: "Ocean-facing suite / E2E visual fixture" });
+  await expect(image).toBeVisible();
+  await image.getByRole("button", { name: /Delete Ocean-facing suite/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Delete image?" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Delete" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Image storage could not delete");
+  await expect(dialog.getByRole("button", { name: "Delete" })).toBeEnabled();
+  await expect(image).toBeVisible();
+  expect(deleteAttempts).toBe(1);
+});
+
+test("verify-user rejects malformed input and keeps the admin authorization boundary", async ({ page }) => {
+  const unauthorized = await page.request.post("/api/admin/verify-user", {
+    data: "{",
+    headers: { "Content-Type": "application/json" },
+  });
+  expect(unauthorized.status()).toBe(401);
+
+  await signInAsAdmin(page);
+  const malformed = await page.request.post("/api/admin/verify-user", {
+    data: "{",
+    headers: { "Content-Type": "application/json" },
+  });
+  expect(malformed.status()).toBe(400);
+
+  const nonString = await page.request.post("/api/admin/verify-user", { data: { email: 42 } });
+  expect(nonString.status()).toBe(400);
+  const invalidEmail = await page.request.post("/api/admin/verify-user", { data: { email: "not-an-email" } });
+  expect(invalidEmail.status()).toBe(400);
+
+  const normalized = await page.request.post("/api/admin/verify-user", {
+    data: { email: `  ${process.env.E2E_GUEST_EMAIL.toUpperCase()}  ` },
+  });
+  expect(normalized.ok()).toBeTruthy();
+});
+
+
+test("checkout retries recover interrupted turnover work and do not re-block an inspected room", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_4, process.env.E2E_ADMIN_PASSWORD_4);
+  const mongooseModule = await import("mongoose");
+  const mongoose = mongooseModule.default;
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is required for checkout recovery tests.");
+
+  const bookingObjectId = new mongoose.Types.ObjectId();
+  const roomObjectId = new mongoose.Types.ObjectId();
+  const bookingId = bookingObjectId.toString();
+  const roomId = roomObjectId.toString();
+  const now = new Date();
+  await mongoose.connect(uri);
+  const db = mongoose.connection.db;
+  if (!db) throw new Error("MongoDB connection did not expose a database.");
+  let taskId = "";
+
+  try {
+    // This fixture models a process crash immediately after the booking state
+    // transition: the room was active, the recovery marker is durable, and no
+    // turnover task or checkout audit record has yet been written.
+    await db.collection("rooms").insertOne({
+      _id: roomObjectId,
+      name: "E2E Checkout Recovery Room",
+      description: "Isolated partial-checkout recovery fixture.",
+      price: 100,
+      image: "/images/gallery/gallery-1.jpg",
+      images: [],
+      capacity: 2,
+      amenities: ["WiFi"],
+      status: "active",
+      isFeatured: false,
+      isNewRoom: false,
+      view: "",
+      rating: 0,
+      roomType: "standard",
+      bedType: "queen",
+      size: "250 sq ft",
+      discount: 0,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.collection("bookings").insertOne({
+      _id: bookingObjectId,
+      userId: "650000000000000000000001",
+      roomId,
+      checkIn: new Date(now.getTime() - 2 * 86_400_000),
+      checkOut: new Date(now.getTime() - 86_400_000),
+      guests: 1,
+      children: 0,
+      totalPrice: 100,
+      currency: "USD",
+      status: "checked_out",
+      checkedOutAt: now,
+      checkoutRoomWasActive: true,
+      checkoutRecoveryPending: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const recovery = await page.request.patch(`/api/admin/bookings/${bookingId}`, {
+      data: { status: "checked_out" },
+    });
+    expect(recovery.ok()).toBeTruthy();
+
+    let booking = await db.collection("bookings").findOne({ _id: bookingObjectId });
+    let room = await db.collection("rooms").findOne({ _id: roomObjectId });
+    let tasks = await db.collection("housekeepingtasks").find({ bookingCheckoutId: bookingId }).toArray();
+    expect(booking.checkoutRecoveryPending).toBe(false);
+    expect(room.status).toBe("maintenance");
+    expect(tasks).toHaveLength(1);
+    taskId = tasks[0]._id.toString();
+    expect(tasks[0].roomWasActive).toBe(true);
+
+    const concurrentRetries = await Promise.all([
+      page.request.patch(`/api/admin/bookings/${bookingId}`, { data: { status: "checked_out" } }),
+      page.request.patch(`/api/admin/bookings/${bookingId}`, { data: { status: "checked_out" } }),
+    ]);
+    expect(concurrentRetries.every((response) => response.ok())).toBeTruthy();
+    tasks = await db.collection("housekeepingtasks").find({ bookingCheckoutId: bookingId }).toArray();
+    expect(tasks).toHaveLength(1);
+
+    const inspection = await page.request.patch("/api/admin/housekeeping", {
+      data: { id: taskId, status: "inspected" },
+    });
+    expect(inspection.ok()).toBeTruthy();
+    room = await db.collection("rooms").findOne({ _id: roomObjectId });
+    expect(room.status).toBe("active");
+
+    // A delayed network retry after inspection must not undo readiness.
+    const lateRetry = await page.request.patch(`/api/admin/bookings/${bookingId}`, {
+      data: { status: "checked_out" },
+    });
+    expect(lateRetry.ok()).toBeTruthy();
+    room = await db.collection("rooms").findOne({ _id: roomObjectId });
+    tasks = await db.collection("housekeepingtasks").find({ bookingCheckoutId: bookingId }).toArray();
+    booking = await db.collection("bookings").findOne({ _id: bookingObjectId });
+    expect(room.status).toBe("active");
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0].status).toBe("inspected");
+    expect(booking.checkoutRecoveryPending).toBe(false);
+  } finally {
+    await Promise.all([
+      db.collection("adminauditlogs").deleteMany({
+        $or: [
+          { dedupeKey: { $in: [`checkout-task:${bookingId}`, `booking-status:${bookingId}:checked_out`] } },
+          ...(taskId ? [{ entityId: taskId }] : []),
+        ],
+      }),
+      db.collection("housekeepingtasks").deleteMany({ bookingCheckoutId: bookingId }),
+      db.collection("bookings").deleteOne({ _id: bookingObjectId }),
+      db.collection("rooms").deleteOne({ _id: roomObjectId }),
+    ]);
     await mongoose.disconnect();
   }
 });
