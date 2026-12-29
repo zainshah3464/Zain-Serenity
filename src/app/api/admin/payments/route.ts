@@ -8,7 +8,6 @@ import Booking from "@/models/Booking";
 import PaymentLedger, { type IPaymentLedger, type PaymentMethod } from "@/models/PaymentLedger";
 import Room from "@/models/Room";
 import User from "@/models/User";
-import AdminAuditLog from "@/models/AdminAuditLog";
 import { ensureAdminAuditLog } from "@/lib/ensureAdminAuditLog";
 
 const methods: PaymentMethod[] = ["cash", "bank_transfer", "card_terminal", "other"];
