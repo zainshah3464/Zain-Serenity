@@ -2,7 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CreditCard, RefreshCw, Plus, Search, X, Receipt } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -51,6 +51,7 @@ export default function PaymentsPage() {
   const [amounts, setAmounts] = useState<Record<string, string>>({});
   const [methods, setMethods] = useState<Record<string, string>>({});
   const [type, setType] = useState<Record<string, string>>({});
+  const submissionKeys = useRef(new Map<string, { signature: string; key: string }>());
 
   const load = async () => {
     setLoading(true);
@@ -80,21 +81,56 @@ export default function PaymentsPage() {
   }, []);
 
   async function record(id: string) {
+    if (busy === id) return;
     setBusy(id);
     setError("");
+    const payload = {
+      bookingId: id,
+      amount: amounts[id],
+      method: methods[id] || "cash",
+      type: type[id] || "payment",
+    };
+    const signature = JSON.stringify(payload);
+    const storageKey = `still-payment-idempotency:${id}`;
+    const existing = submissionKeys.current.get(id);
+    let saved: { signature?: string; key?: string } | null = null;
+    try {
+      const raw = window.sessionStorage.getItem(storageKey);
+      saved = raw ? JSON.parse(raw) as { signature?: string; key?: string } : null;
+    } catch {
+      saved = null;
+    }
+    const key = existing?.signature === signature
+      ? existing.key
+      : saved?.signature === signature &&
+          typeof saved.key === "string" &&
+          /^[A-Za-z0-9_-]{16,100}$/.test(saved.key)
+        ? saved.key
+        : window.crypto.randomUUID();
+    submissionKeys.current.set(id, { signature, key });
+    try {
+      window.sessionStorage.setItem(storageKey, JSON.stringify({ signature, key }));
+    } catch {
+      // The in-memory key continues to protect retry attempts in this page.
+    }
+
     try {
       const r = await fetch("/api/admin/payments", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          bookingId: id,
-          amount: amounts[id],
-          method: methods[id] || "cash",
-          type: type[id] || "payment",
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": key,
+        },
+        body: JSON.stringify(payload),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Unable to record transaction.");
+      submissionKeys.current.delete(id);
+      try {
+        window.sessionStorage.removeItem(storageKey);
+      } catch {
+        // Storage may be unavailable in a restricted browser context.
+      }
       await load();
     } catch (e) {
       setError(

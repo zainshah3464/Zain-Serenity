@@ -26,6 +26,12 @@ export async function isRoomAvailable(
 ): Promise<boolean> {
   await dbConnect();
   await expireStalePendingBookings();
+  const checkoutRecoveryPending = await Booking.exists({
+    roomId,
+    status: "checked_out",
+    checkoutRecoveryPending: true,
+  });
+  if (checkoutRecoveryPending) return false;
   const openHousekeepingTask = await HousekeepingTask.exists({ roomId, status: { $in: ["needs_cleaning", "in_progress", "maintenance"] } });
   if (openHousekeepingTask) return false;
   const overlappingBooking = await Booking.findOne({

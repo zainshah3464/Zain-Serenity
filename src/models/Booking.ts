@@ -22,6 +22,8 @@ export interface IBooking extends Document {
   expiredAt?: Date;
   checkedInAt?: Date;
   checkedOutAt?: Date;
+  checkoutRoomWasActive?: boolean;
+  checkoutRecoveryPending?: boolean;
   noShowAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -47,6 +49,8 @@ const BookingSchema = new Schema<IBooking>({
   expiredAt: { type: Date },
   checkedInAt: { type: Date },
   checkedOutAt: { type: Date },
+  checkoutRoomWasActive: { type: Boolean },
+  checkoutRecoveryPending: { type: Boolean },
   noShowAt: { type: Date },
 }, { timestamps: true });
 

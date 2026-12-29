@@ -91,6 +91,8 @@ export default function AdminGallery() {
   const [loadError, setLoadError] = useState("");
 
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editCaption, setEditCaption] = useState("");
   const editInputRef = useRef<HTMLInputElement>(null);
@@ -156,7 +158,10 @@ export default function AdminGallery() {
   useEffect(() => {
     if (!deleteTarget) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDeleteTarget(null);
+      if (event.key === "Escape" && !deleteLoading) {
+        setDeleteTarget(null);
+        setDeleteError("");
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
@@ -169,7 +174,7 @@ export default function AdminGallery() {
       document.body.style.overflow = previousOverflow;
       window.clearTimeout(timer);
     };
-  }, [deleteTarget]);
+  }, [deleteTarget, deleteLoading]);
 
   /* ---------- File selection ---------- */
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -229,10 +234,40 @@ export default function AdminGallery() {
 
   /* ---------- Delete ---------- */
   const handleDeleteConfirm = async () => {
-    if (!deleteTarget) return;
-    await fetch(`/api/admin/gallery/${deleteTarget}`, { method: "DELETE" });
-    setDeleteTarget(null);
-    await fetchImages();
+    if (!deleteTarget || deleteLoading) return;
+    const targetId = deleteTarget;
+    setDeleteLoading(true);
+    setDeleteError("");
+    try {
+      const response = await fetch(`/api/admin/gallery/${targetId}`, { method: "DELETE" });
+      let payload: { error?: unknown } = {};
+      try {
+        const parsed: unknown = await response.json();
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          payload = parsed as { error?: unknown };
+        }
+      } catch {
+        // Non-JSON failures use the status fallback below.
+      }
+      if (!response.ok) {
+        throw new Error(
+          typeof payload.error === "string"
+            ? payload.error
+            : `Unable to delete this image (HTTP ${response.status}). Please retry.`,
+        );
+      }
+      setImages((current) => current.filter((image) => image._id !== targetId));
+      setDeleteTarget(null);
+      setDeleteError("");
+    } catch (cause) {
+      setDeleteError(
+        cause instanceof Error
+          ? cause.message
+          : "The image could not be deleted. Check your connection and retry.",
+      );
+    } finally {
+      setDeleteLoading(false);
+    }
   };
 
   /* ---------- Category change ---------- */
@@ -697,7 +732,10 @@ export default function AdminGallery() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setDeleteTarget(img._id)}
+                          onClick={() => {
+                            setDeleteError("");
+                            setDeleteTarget(img._id);
+                          }}
                           aria-label={`Delete ${img.caption || "image"}`}
                           className="grid h-7 w-7 place-items-center rounded-full bg-[var(--st-soft-surface)]/90 text-[var(--st-clay-coral)] shadow backdrop-blur transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
                         >
@@ -786,7 +824,12 @@ export default function AdminGallery() {
               exit={{ opacity: 0 }}
               className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
               role="presentation"
-              onClick={() => setDeleteTarget(null)}
+              onClick={() => {
+                if (!deleteLoading) {
+                  setDeleteTarget(null);
+                  setDeleteError("");
+                }
+              }}
             >
               <motion.div
                 ref={deleteDialogRef}
@@ -823,10 +866,19 @@ export default function AdminGallery() {
                     : "This image will be permanently removed."}{" "}
                   This action cannot be undone.
                 </p>
+                {deleteError && (
+                  <p role="alert" className="mt-3 rounded-lg border border-[var(--st-clay-coral)]/40 bg-[var(--st-clay-coral)]/10 px-3 py-2 text-sm text-[var(--st-forest-ink)]">
+                    {deleteError}
+                  </p>
+                )}
                 <div className="mt-6 flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => setDeleteTarget(null)}
+                    onClick={() => {
+                      setDeleteTarget(null);
+                      setDeleteError("");
+                    }}
+                    disabled={deleteLoading}
                     className="rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-2 text-sm font-medium text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
                   >
                     Cancel
@@ -834,9 +886,10 @@ export default function AdminGallery() {
                   <button
                     type="button"
                     onClick={() => void handleDeleteConfirm()}
+                    disabled={deleteLoading}
                     className="rounded-xl bg-[var(--st-clay-coral)] px-4 py-2 text-sm font-semibold text-white transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
                   >
-                    Delete
+                    {deleteLoading ? "Deleting…" : "Delete"}
                   </button>
                 </div>
               </motion.div>

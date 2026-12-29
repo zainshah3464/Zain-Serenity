@@ -9,6 +9,8 @@ export interface IPaymentTransaction {
   notes?: string;
   recordedBy: string;
   recordedAt: Date;
+  idempotencyKey?: string;
+  requestFingerprint?: string;
 }
 export interface IPaymentLedger extends Document {
   bookingId: string;
@@ -30,6 +32,8 @@ const TransactionSchema = new Schema<IPaymentTransaction>({
   notes: { type: String, maxlength: 500, default: "" },
   recordedBy: { type: String, required: true, maxlength: 64 },
   recordedAt: { type: Date, default: Date.now },
+  idempotencyKey: { type: String, maxlength: 100 },
+  requestFingerprint: { type: String, match: /^[a-f0-9]{64}$/ },
 }, { _id: true });
 const PaymentLedgerSchema = new Schema<IPaymentLedger>({
   bookingId: { type: String, required: true, unique: true, index: true },
@@ -43,5 +47,9 @@ const PaymentLedgerSchema = new Schema<IPaymentLedger>({
   transactions: { type: [TransactionSchema], default: [] },
 }, { timestamps: true });
 PaymentLedgerSchema.index({ status: 1, updatedAt: -1 });
+PaymentLedgerSchema.index(
+  { "transactions.idempotencyKey": 1 },
+  { unique: true, sparse: true, name: "unique_payment_idempotency_key" },
+);
 const PaymentLedger: Model<IPaymentLedger> = mongoose.models.PaymentLedger || mongoose.model<IPaymentLedger>("PaymentLedger", PaymentLedgerSchema);
 export default PaymentLedger;
