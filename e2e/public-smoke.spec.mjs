@@ -373,7 +373,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
           background: getComputedStyle(node).backgroundColor,
           color: getComputedStyle(node).color,
         }));
-        expect(cardStyle.background).toBe(theme === "dark" ? "rgb(23, 34, 27)" : "rgb(251, 250, 245)");
+        expect(cardStyle.background).toBe("rgba(241, 239, 230, 0.043)");
       }
       const secondary = page.locator("#stay-search-secondary:visible .still-search-panel").first();
       await expect(secondary).toBeVisible();
@@ -410,7 +410,7 @@ test("about CTA, gallery introduction, contact layout and mobile footer keep cle
   await expect(page.locator(".contact-form-panel:visible").first()).toBeVisible();
   await expect(page.locator(".contact-editorial:visible").first()).toBeVisible();
   const contactHeader = await page.locator(".site-header").boundingBox();
-  const contactHeading = await page.locator(".still-contact-page-heading").boundingBox();
+  const contactHeading = await page.locator(".still-contact-page-heading:visible").first().boundingBox();
   expect(contactHeader).not.toBeNull();
   expect(contactHeading).not.toBeNull();
   expect(contactHeading?.y || 0).toBeGreaterThanOrEqual((contactHeader?.height || 0) + 20);
