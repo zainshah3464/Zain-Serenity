@@ -35,7 +35,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     pricingType: String(item.pricingType || ""),
   }));
   const addOnsTotal = addOns.reduce((sum, item) => sum + (Number.isFinite(item.total) ? item.total : 0), 0);
-  const subtotal = Number(booking.subtotal ?? booking.totalPrice);
+  const taxAmount = Number(booking.taxAmount || 0);
+  const subtotal = Number(booking.subtotal ?? Math.max(0, Number(booking.totalPrice || 0) - taxAmount));
   const pdf = createInvoicePdf({
     invoiceNumber: "ZS-" + String(booking._id).slice(-10).toUpperCase(),
     bookingReference: String(booking._id).slice(-8).toUpperCase(),
@@ -53,7 +54,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     roomSubtotal: Math.max(0, subtotal - addOnsTotal),
     addOns,
     subtotal,
-    tax: Number(booking.taxAmount || 0),
+    tax: taxAmount,
     taxRate: Number(booking.taxRate || 0),
     total: Number(booking.totalPrice || 0),
     paid: Number(ledger?.amountPaid || 0),
