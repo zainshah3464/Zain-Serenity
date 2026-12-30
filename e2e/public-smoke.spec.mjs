@@ -372,12 +372,16 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
       const featuredTextStyle = await featured.evaluate((node) => ({
         title: getComputedStyle(node.querySelector(".room-card-title")).color,
         description: getComputedStyle(node.querySelector(".room-card-description")).color,
+        price: getComputedStyle(node.querySelector(".room-price strong")).color,
       }));
       expect(featuredTextStyle.title).toBe(
         theme === "dark" ? "rgb(241, 239, 230)" : "rgb(23, 33, 27)"
       );
       expect(featuredTextStyle.description).toBe(
         theme === "dark" ? "rgba(241, 239, 230, 0.67)" : "rgb(88, 99, 90)"
+      );
+      expect(featuredTextStyle.price).toBe(
+        theme === "dark" ? "rgb(217, 251, 98)" : "rgb(23, 33, 27)"
       );
       const secondary = page.locator("#stay-search-secondary:visible .still-search-panel").first();
       await expect(secondary).toBeVisible();
