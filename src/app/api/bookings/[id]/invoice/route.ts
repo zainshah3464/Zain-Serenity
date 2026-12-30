@@ -70,7 +70,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     createdAt: new Date(booking.createdAt).toISOString().slice(0, 10),
     specialRequests: booking.specialRequests || "",
   });
-  return new Response(pdf, {
+  const pdfBody = new ArrayBuffer(pdf.byteLength);
+  new Uint8Array(pdfBody).set(pdf);
+  return new Response(pdfBody, {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": 'attachment; filename="invoice-' + String(booking._id).slice(-10) + '.pdf"',
