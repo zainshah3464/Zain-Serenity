@@ -8,6 +8,7 @@ import { signOut } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
+  Activity,
   DoorOpen,
   CalendarCheck,
   ImageIcon,
@@ -37,7 +38,10 @@ import {
 const navGroups = [
   {
     label: "Overview",
-    items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }],
+    items: [
+      { href: "/admin/overview", label: "Overview", icon: Activity },
+      { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+    ],
   },
   {
     label: "Guest operations",
