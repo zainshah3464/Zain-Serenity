@@ -370,10 +370,14 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
       const featured = page.locator(".still-featured-rooms .room-card").first();
       await expect(featured).toBeVisible();
       const featuredTextStyle = await featured.evaluate((node) => ({
+        surface: getComputedStyle(node.querySelector(".room-info")).backgroundColor,
         title: getComputedStyle(node.querySelector(".room-card-title")).color,
         description: getComputedStyle(node.querySelector(".room-card-description")).color,
         price: getComputedStyle(node.querySelector(".room-price strong")).color,
       }));
+      expect(featuredTextStyle.surface).toBe(
+        theme === "dark" ? "rgb(23, 34, 27)" : "rgb(251, 250, 245)"
+      );
       expect(featuredTextStyle.title).toBe(
         theme === "dark" ? "rgb(241, 239, 230)" : "rgb(23, 33, 27)"
       );
