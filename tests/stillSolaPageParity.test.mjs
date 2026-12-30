@@ -338,7 +338,9 @@ test("second-pass guest experience, invoice and operational overview have page-o
   assert.ok(overview.includes("Recorded financial activity"));
   assert.ok(overviewApi.includes('session.user.role !== "admin"'));
   assert.ok(overviewApi.includes("PaymentLedger.aggregate"));
-  assert.ok(overviewApi.includes("HousekeepingTask.countDocuments"));
+  assert.ok(overviewApi.includes("HousekeepingTask.aggregate"));
+  assert.ok(overviewApi.includes("overdue: ["));
+  assert.ok(overviewApi.includes("inspected: ["));
   assert.ok(notification.includes('aria-controls="admin-notifications-menu"'));
   assert.ok(notification.includes("position:fixed!important"));
 });
