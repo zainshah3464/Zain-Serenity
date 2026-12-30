@@ -329,7 +329,7 @@ test("second-pass guest experience, invoice and operational overview have page-o
   assert.ok(bookingDetail.includes("outstandingBalance"));
   assert.ok(guestBookingApi.includes("userId: session.user.id"), "Guest booking details remain restricted to the signed-in guest");
   assert.ok(invoice.includes("RESERVATION TOTAL"));
-  assert.ok(invoice.includes("RECORDED PAYMENT ACTIVITY"));
+  assert.ok(invoice.includes('sectionHeading("Recorded payment activity")'));
   assert.ok(invoice.includes("processor settlement"));
   assert.ok(invoiceRoute.includes("transactions:"));
   assert.ok(invoiceRoute.includes("addOns"));
