@@ -70,7 +70,7 @@ type OverviewData = {
     maintenance: number;
     blockedByHousekeeping: number;
   };
-  housekeeping: { open: number; overdue: number };
+  housekeeping: { open: number; overdue: number; completed: number };
   guests: {
     newEnquiries: number;
     unreadConversations: number;
@@ -107,7 +107,6 @@ function formatCurrency(value: number, currency: string): string {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: safeCurrency,
-      maximumFractionDigits: 0,
     }).format(Number.isFinite(value) ? value : 0);
   } catch {
     return safeCurrency + " " + Math.round(value || 0).toLocaleString("en-US");
@@ -425,6 +424,8 @@ export default function AdminOverview() {
                   { label: "Reserved today", value: data.rooms.occupied },
                   { label: "Available now", value: data.rooms.available },
                   { label: "Housekeeping open", value: data.housekeeping.open },
+                  { label: "Overdue tasks", value: data.housekeeping.overdue },
+                  { label: "Completed / inspected", value: data.housekeeping.completed },
                 ].map((item) => (
                   <div key={item.label} className="rounded-xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/55 p-3">
                     <p className="text-[8px] font-semibold uppercase tracking-[0.1em] text-[var(--st-muted-ink)]">{item.label}</p>
@@ -441,7 +442,7 @@ export default function AdminOverview() {
                   <div className="h-full rounded-full bg-[var(--st-clay-coral)] transition-[width] duration-500" style={{ width: Math.min(100, Math.max(0, data.rooms.occupancyRate)) + "%" }} />
                 </div>
               </div>
-              <p className="mt-4 text-[9px] leading-relaxed text-[var(--st-muted-ink)]">{data.rooms.blockedByHousekeeping} active rooms blocked by housekeeping · {data.rooms.maintenance} rooms marked for maintenance.</p>
+              <p className="mt-4 text-[9px] leading-relaxed text-[var(--st-muted-ink)]">{data.rooms.blockedByHousekeeping} active rooms blocked by housekeeping · {data.rooms.maintenance} rooms marked for maintenance. Completed / inspected counts reflect tasks recorded as inspected.</p>
             </article>
 
             <article className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] sm:p-5">
