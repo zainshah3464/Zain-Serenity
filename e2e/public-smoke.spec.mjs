@@ -779,3 +779,24 @@ test("mobile hero date range opens an in-viewport calendar sheet and searches th
     await context.close();
   }
 });
+
+test("public editorial content remains constrained and centered on 2K, 4K and 8K displays", async ({ page }) => {
+  for (const width of [1920, 2560, 3840, 7680]) {
+    await page.setViewportSize({ width, height: 1100 });
+    await page.goto("/");
+    const heroCopy = await page.locator(".sola-homepage .hero-content").boundingBox();
+    expect(heroCopy).not.toBeNull();
+    expect(heroCopy?.width || 0).toBeLessThanOrEqual(1440);
+    expect(heroCopy?.x || 0).toBeGreaterThanOrEqual(0);
+    await page.goto("/rooms");
+    const roomsContent = await page.locator(".rooms-page-inner").boundingBox();
+    expect(roomsContent).not.toBeNull();
+    expect(roomsContent?.width || 0).toBeLessThanOrEqual(1560);
+    await page.goto("/gallery");
+    const galleryContent = await page.locator(".still-gallery-inner").boundingBox();
+    expect(galleryContent).not.toBeNull();
+    expect(galleryContent?.width || 0).toBeLessThanOrEqual(1440);
+    expect((galleryContent?.x || 0) + (galleryContent?.width || 0)).toBeLessThanOrEqual(width);
+    await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+  }
+});
