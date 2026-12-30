@@ -135,7 +135,7 @@ export default function TermsPage() {
           </p>
         </section>
       </div>
-      <style jsx global>{`
+      <style>{`
 .still-legal-page[data-sola-screen="terms"]{
   width:min(100% - 36px,1020px);
   max-width:1020px;
