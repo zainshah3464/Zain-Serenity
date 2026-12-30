@@ -74,7 +74,7 @@ export async function GET(request: Request) {
       housekeepingFacets,
       ledgerFacets,
       pendingEnquiries,
-      unreadConversations,
+      unreadConversationRows,
       pendingReviews,
     ] = await Promise.all([
       Booking.aggregate([
@@ -261,6 +261,8 @@ export async function GET(request: Request) {
     const trendRows = (bookingSummary.trend || []) as TrendRow[];
     const upcomingArrivals = (bookingSummary.upcomingArrivals || []) as UpcomingRow[];
     const upcomingDepartures = (bookingSummary.upcomingDepartures || []) as UpcomingRow[];
+
+    const unreadConversations = Number(unreadConversationRows?.[0]?.count || 0);
 
     const roomsSummary = (roomFacets[0] || {}) as RoomFacetSummary;
     const activeRooms = roomsSummary.active || [];
