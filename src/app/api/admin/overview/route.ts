@@ -102,6 +102,16 @@ export async function GET(request: Request) {
               },
               { $count: "count" },
             ],
+            occupiedRooms: [
+              {
+                $match: {
+                  checkIn: { $lt: todayEnd },
+                  checkOut: { $gt: todayStart },
+                  status: { $in: OVERLAPPING_BOOKING_STATUSES },
+                },
+              },
+              { $group: { _id: "$roomId" } },
+            ],
             trend: [
               { $match: { createdAt: { $gte: trendStart, $lt: tomorrowEnd } } },
               {
@@ -227,6 +237,7 @@ export async function GET(request: Request) {
     const arrivalsToday = Number(bookingSummary.arrivalsToday?.[0]?.count || 0);
     const departuresToday = Number(bookingSummary.departuresToday?.[0]?.count || 0);
     const statusRows = (bookingSummary.statuses || []) as CountRow[];
+    const occupiedRoomIds = (bookingSummary.occupiedRooms || []).map((row: { _id: string }) => row._id);
     const trendRows = (bookingSummary.trend || []) as TrendRow[];
     const upcomingArrivals = (bookingSummary.upcomingArrivals || []) as UpcomingRow[];
     const upcomingDepartures = (bookingSummary.upcomingDepartures || []) as UpcomingRow[];
