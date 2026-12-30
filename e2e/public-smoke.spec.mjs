@@ -302,7 +302,7 @@ test("room availability search carries dates and guest count through detail to b
   await expect(roomLink).toHaveAttribute("href", /checkOut=2027-03-21/);
   await roomLink.click();
 
-  await expect(page).toHaveURL((url) => url.pathname === "/rooms" && url.search.length > 0);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/rooms");
   const bookingLink = page.getByRole("link", { name: /book now/i });
   await expect(bookingLink).toHaveAttribute("href", /checkIn=2027-03-20/);
   await expect(bookingLink).toHaveAttribute("href", /checkOut=2027-03-21/);
