@@ -156,7 +156,7 @@ export default function PrivacyPage() {
         MANAGE COOKIE PREFERENCES
         <span aria-hidden="true"> ↗</span>
       </a>
-      <style jsx global>{`
+      <style>{`
 .still-legal-page[data-sola-screen="privacy"]{
   width:min(100% - 36px,1020px);
   max-width:1020px;
