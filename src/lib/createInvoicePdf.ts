@@ -81,7 +81,17 @@ function safeAmount(value: number): number {
   return Number.isFinite(value) ? Math.max(0, value) : 0;
 }
 function money(value: number, currency: string): string {
-  return clean(currency, 3) + " " + safeAmount(value).toFixed(2);
+  const safeCurrency = /^[A-Z]{3}$/.test(currency) ? currency : "USD";
+  try {
+    const formatted = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: safeCurrency,
+      currencyDisplay: "code",
+    }).format(safeAmount(value));
+    return clean(formatted.replace(/\u00a0/g, " "));
+  } catch {
+    return clean(safeCurrency + " " + safeAmount(value).toFixed(2));
+  }
 }
 function wrapText(value: unknown, maxCharacters: number): string[] {
   const source = clean(value, 1800);
@@ -236,7 +246,12 @@ export function createInvoicePdf(input: InvoiceInput): Uint8Array {
 
   sectionHeading("Itemized charges");
   tableHeader("DESCRIPTION");
-  tableRow(String(input.room) + " - accommodation", String(input.nights) + " night" + (input.nights === 1 ? "" : "s"), input.roomSubtotal);
+  const nightlyAmount = safeAmount(input.roomSubtotal) / Math.max(1, input.nights);
+  tableRow(
+    String(input.room) + " - accommodation",
+    String(input.nights) + " night" + (input.nights === 1 ? "" : "s") + " · " + money(nightlyAmount, currency) + " / night",
+    input.roomSubtotal,
+  );
   for (const addOn of addOns) {
     tableRow(
       addOn.name,
@@ -268,15 +283,17 @@ export function createInvoicePdf(input: InvoiceInput): Uint8Array {
     drawText(49, y, "No payment or refund entries have been recorded for this reservation.", 8, "F1", COLORS.muted);
     y += 24;
   }
-  ensureSpace(78);
-  fillRect(318, y + 3, PAGE_WIDTH - 356, 62, COLORS.paper);
-  drawLabel(330, y + 13, "Recorded paid");
-  drawText(330, y + 27, money(amountPaid, currency), 8.5, "F2", COLORS.ink);
-  drawLabel(430, y + 43, "Recorded refunds");
-  drawText(430, y + 54, money(refunded, currency), 7.5, "F2", COLORS.ink);
-  drawText(50, y + 20, "OUTSTANDING BALANCE", 7, "F2", COLORS.muted);
-  drawText(50, y + 36, money(balance, currency), 14, "F2", COLORS.forest);
-  y += 81;
+  ensureSpace(96);
+  fillRect(38, y + 2, PAGE_WIDTH - 76, 78, COLORS.paper);
+  drawLabel(50, y + 10, "Ledger payment status");
+  drawText(50, y + 23, clean(input.paymentStatus || "unpaid").replace(/_/g, " ").toUpperCase(), 8.5, "F2", COLORS.ink);
+  drawLabel(50, y + 43, "Outstanding balance");
+  drawText(50, y + 56, money(balance, currency), 12, "F2", COLORS.forest);
+  drawLabel(330, y + 12, "Recorded paid");
+  drawText(330, y + 25, money(amountPaid, currency), 8.5, "F2", COLORS.ink);
+  drawLabel(430, y + 47, "Recorded refunds");
+  drawText(430, y + 60, money(refunded, currency), 7.5, "F2", COLORS.ink);
+  y += 94;
 
   if (input.specialRequests && input.specialRequests.trim()) {
     sectionHeading("Guest requests");
