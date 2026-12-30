@@ -359,6 +359,8 @@ test("recovery screens and scrollbar treatments are branded, visible and theme-a
   assert.ok(offline.includes("not available in the current offline cache"));
   assert.ok(offline.includes("protected information or booking actions"));
   assert.ok(globals.includes("*::-webkit-scrollbar-track{background:transparent}"));
+  assert.ok(globals.includes("--st-sidebar-bg:#1E2A24"), "Dark admin navigation uses a distinct charcoal-forest surface");
+  assert.ok(globals.includes("--st-sidebar-hover:rgba(241,239,230,.075)"));
   assert.ok(globals.includes(".no-scrollbar{scrollbar-width:thin"));
   assert.ok(!globals.includes(".no-scrollbar::-webkit-scrollbar{display:none}"));
 });
