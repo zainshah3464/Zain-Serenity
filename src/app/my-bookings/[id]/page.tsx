@@ -88,7 +88,7 @@ export default function GuestBookingDetailPage() {
   const amountDue = booking.payment?.amountDue ?? booking.totalPrice;
   const outstandingBalance = Math.max(0, amountDue - amountPaid + refunded);
   const addOnTotal = (booking.addOns || []).reduce((sum, item) => sum + (Number.isFinite(item.total) ? item.total : 0), 0);
-  const roomSubtotal = Math.max(0, (booking.subtotal ?? booking.totalPrice) - addOnTotal);
+  const roomSubtotal = Math.max(0, (booking.subtotal ?? Math.max(0, booking.totalPrice - (booking.taxAmount || 0))) - addOnTotal);
   const nights = Math.max(1, Math.round((new Date(booking.checkOut).getTime() - new Date(booking.checkIn).getTime()) / 86_400_000));
   const statusTone = booking.status === "checked_out"
     ? "completed"
