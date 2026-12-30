@@ -17,12 +17,18 @@ const homePageStyles = ".sola-homepage{width:100%;max-width:100%;overflow-y:visi
 interface RoomData {
   _id: string;
   name: string;
+  description: string;
   price: number;
   discount?: number;
   image: string;
   isNew?: boolean;
   isFeatured?: boolean;
   rating?: number;
+  capacity: number;
+  roomType: string;
+  bedType: string;
+  size: string;
+  view: string;
 }
 
 export default async function HomePage() {
@@ -38,12 +44,18 @@ export default async function HomePage() {
       .map((room) => ({
         _id: room._id.toString(),
         name: room.name,
+        description: room.description,
         price: room.price,
         discount: room.discount || 0,
         image: room.image,
         isNew: room.isNewRoom,
         isFeatured: room.isFeatured,
         rating: room.rating,
+        capacity: room.capacity,
+        roomType: room.roomType,
+        bedType: room.bedType,
+        size: room.size,
+        view: room.view || "",
       }));
   } catch (error) {
     console.error("Failed to fetch rooms:", error);
