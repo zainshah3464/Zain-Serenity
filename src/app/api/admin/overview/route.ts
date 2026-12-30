@@ -299,8 +299,8 @@ export async function GET(request: Request) {
       count: trendMap.get(date) || 0,
     }));
 
-    const roomsById = new Map(
-      [...activeRooms, ...maintenanceRooms].map((room) => [String(room._id), room.name]),
+    const roomsById = new Map<string, string>(
+      [...activeRooms, ...maintenanceRooms].map((room): [string, string] => [String(room._id), room.name]),
     );
     const mapUpcoming = (booking: UpcomingRow, field: "checkIn" | "checkOut") => ({
       reference: String(booking._id).slice(-8).toUpperCase(),
