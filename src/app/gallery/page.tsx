@@ -273,7 +273,7 @@ export default function GalleryPage() {
   margin:0 0 32px;
   padding:0;
 }
-.still-gallery-page-top>div{display:grid;justify-items:start;gap:13px;min-width:0}
+.still-gallery-page-top>div{display:grid;justify-items:start;gap:22px;min-width:0}
 .still-gallery-page-top>.eyebrow{margin:0}
 .still-gallery-page .still-gallery-title{
   display:block;
