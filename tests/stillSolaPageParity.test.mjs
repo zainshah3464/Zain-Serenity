@@ -37,6 +37,7 @@ const routes = [
   ["src/app/cookie-preferences/page.tsx", "cookie-preferences"],
   ["src/app/admin/(public)/login/page.tsx", "admin-login"],
   ["src/components/admin/AdminDashboard.tsx", "admin-dashboard"],
+  ["src/app/admin/(private)/overview/page.tsx", "admin-overview"],
   ["src/app/admin/(private)/analytics/page.tsx", "admin-analytics"],
   ["src/app/admin/(private)/audit-logs/page.tsx", "admin-audit-logs"],
   ["src/app/admin/(private)/bookings/page.tsx", "admin-bookings"],
@@ -59,8 +60,8 @@ const routes = [
   ["src/app/admin/(private)/visitors/page.tsx", "admin-visitors"],
 ];
 
-test("all 39 screen implementations expose their expected STILL SOLA identity", async () => {
-  assert.equal(routes.length, 39);
+test("all 40 screen implementations expose their expected STILL SOLA identity", async () => {
+  assert.equal(routes.length, 40);
   const counts = { guest: 0, admin: 0 };
   for (const [file, screen] of routes) {
     const source = await readFile(new URL("../" + file, import.meta.url), "utf8");
@@ -76,17 +77,17 @@ test("all 39 screen implementations expose their expected STILL SOLA identity", 
   for (const [file] of routes) {
     counts[file.includes("/admin/") || file.includes("/admin/(") || file.startsWith("src/components/admin/") ? "admin" : "guest"] += 1;
   }
-  assert.deepEqual(counts, { guest: 17, admin: 22 });
+  assert.deepEqual(counts, { guest: 17, admin: 23 });
 });
 
-test("canonical route registry covers 39 unique guest and admin screens", async () => {
+test("canonical route registry covers 40 unique guest and admin screens", async () => {
   const registry = await readFile(new URL("../src/lib/stillSolaRoutes.ts", import.meta.url), "utf8");
   const entries = [...registry.matchAll(/area: "(guest|admin)", screen: "([^"]+)", path:/g)];
-  assert.equal(entries.length, 39);
+  assert.equal(entries.length, 40);
   const screens = entries.map((entry) => entry[2]);
-  assert.equal(new Set(screens).size, 39, "Screen identities must be unique");
+  assert.equal(new Set(screens).size, 40, "Screen identities must be unique");
   assert.equal(entries.filter((entry) => entry[1] === "guest").length, 17);
-  assert.equal(entries.filter((entry) => entry[1] === "admin").length, 22);
+  assert.equal(entries.filter((entry) => entry[1] === "admin").length, 23);
   for (const screen of routes.map(([, screen]) => screen)) {
     assert.ok(screens.includes(screen), "Missing canonical route identity: " + screen);
   }
@@ -291,4 +292,70 @@ test("room detail uses real property arrival policies and contact details", asyn
   assert.match(component, /The details of your stay\./);
   assert.match(component, /propertyDetails\.cancellationPolicy/);
   assert.match(component, /propertyDetails\.arrivalInstructions/);
+});
+test("second-pass guest experience, invoice and operational overview have page-owned implementations", async () => {
+  const footer = await readFile(new URL("../src/components/Footer.tsx", import.meta.url), "utf8");
+  const searchBar = await readFile(new URL("../src/components/SearchBar.tsx", import.meta.url), "utf8");
+  const gallery = await readFile(new URL("../src/app/gallery/page.tsx", import.meta.url), "utf8");
+  const privacy = await readFile(new URL("../src/app/privacy/page.tsx", import.meta.url), "utf8");
+  const terms = await readFile(new URL("../src/app/terms/page.tsx", import.meta.url), "utf8");
+  const contact = await readFile(new URL("../src/app/contact/page.tsx", import.meta.url), "utf8");
+  const bookingDetail = await readFile(new URL("../src/app/my-bookings/[id]/page.tsx", import.meta.url), "utf8");
+  const invoice = await readFile(new URL("../src/lib/createInvoicePdf.ts", import.meta.url), "utf8");
+  const invoiceRoute = await readFile(new URL("../src/app/api/bookings/[id]/invoice/route.ts", import.meta.url), "utf8");
+  const overview = await readFile(new URL("../src/components/admin/AdminOverview.tsx", import.meta.url), "utf8");
+  const overviewApi = await readFile(new URL("../src/app/api/admin/overview/route.ts", import.meta.url), "utf8");
+  const overviewRoute = await readFile(new URL("../src/app/admin/(private)/overview/page.tsx", import.meta.url), "utf8");
+  const notification = await readFile(new URL("../src/components/admin/AdminTopbar.tsx", import.meta.url), "utf8");
+
+  assert.ok(footer.includes("Designed &amp; Developed by"));
+  assert.ok(footer.includes("Syed Zain Ali Shah"));
+  assert.ok(!footer.includes("Ceylivo Studio"));
+  assert.ok(!footer.includes("github.com/ceylivo"));
+  assert.ok(footer.includes("Quick Links") && footer.includes("Legal"));
+  assert.ok(searchBar.includes("withPortal={isMobilePicker}"));
+  assert.ok(searchBar.includes('isMobilePicker ? "bottom" : "bottom-start"'));
+  assert.ok(gallery.includes(".still-gallery-page-top"));
+  assert.ok(gallery.includes(".still-gallery-intro"));
+  assert.ok(!gallery.includes("window.setTimeout"));
+  assert.ok(privacy.includes('aria-label="On this page"'));
+  assert.ok(terms.includes('aria-label="On this page"'));
+  assert.ok(privacy.includes("scroll-margin-top"));
+  assert.ok(terms.includes("scroll-margin-top"));
+  assert.ok(contact.includes(".contact-submit:disabled"));
+  assert.ok(contact.includes(".contact-status-error"));
+  assert.ok(bookingDetail.includes("still-payment-history"));
+  assert.ok(bookingDetail.includes("outstandingBalance"));
+  assert.ok(bookingDetail.includes("booking.user") || bookingDetail.includes("Booking not found"));
+  assert.ok(invoice.includes("RESERVATION TOTAL"));
+  assert.ok(invoice.includes("RECORDED PAYMENT ACTIVITY"));
+  assert.ok(invoice.includes("processor settlement"));
+  assert.ok(invoiceRoute.includes("transactions:"));
+  assert.ok(invoiceRoute.includes("addOns"));
+  assert.ok(overviewRoute.includes('data-sola-screen="admin-overview"'));
+  assert.ok(overview.includes("/api/admin/overview"));
+  assert.ok(overview.includes("Recorded financial activity"));
+  assert.ok(overviewApi.includes('session.user.role !== "admin"'));
+  assert.ok(overviewApi.includes("PaymentLedger.aggregate"));
+  assert.ok(overviewApi.includes("HousekeepingTask.countDocuments"));
+  assert.ok(notification.includes('aria-controls="admin-notifications-menu"'));
+  assert.ok(notification.includes("position:fixed!important"));
+});
+
+test("recovery screens and scrollbar treatments are branded, visible and theme-aware", async () => {
+  const notFound = await readFile(new URL("../src/app/not-found.tsx", import.meta.url), "utf8");
+  const routeError = await readFile(new URL("../src/app/error.tsx", import.meta.url), "utf8");
+  const globalError = await readFile(new URL("../src/app/global-error.tsx", import.meta.url), "utf8");
+  const offline = await readFile(new URL("../public/offline.html", import.meta.url), "utf8");
+  const globals = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.ok(notFound.includes("still-not-found"));
+  assert.ok(routeError.includes("reset") && routeError.includes("TRY AGAIN"));
+  assert.ok(!routeError.includes("{error.message}"));
+  assert.ok(globalError.includes("<html lang=") && globalError.includes("<body>"));
+  assert.ok(globalError.includes("localStorage.getItem(\"still-theme\")"));
+  assert.ok(offline.includes("not available offline"));
+  assert.ok(offline.includes("protected information or booking actions"));
+  assert.ok(globals.includes("*::-webkit-scrollbar-track{background:transparent}"));
+  assert.ok(globals.includes(".no-scrollbar{scrollbar-width:thin"));
+  assert.ok(!globals.includes(".no-scrollbar::-webkit-scrollbar{display:none}"));
 });
