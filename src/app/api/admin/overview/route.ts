@@ -100,7 +100,7 @@ export async function GET(request: Request) {
         status: { $in: OVERLAPPING_BOOKING_STATUSES },
       }),
       HousekeepingTask.distinct("roomId", {
-        status: { $in: ["needs_cleaning", "in_progress", "maintenance"] },
+        status: { $in: ["needs_cleaning", "in_progress"] },
       }),
       HousekeepingTask.countDocuments({ status: { $in: ["needs_cleaning", "in_progress"] } }),
       HousekeepingTask.countDocuments({
@@ -175,6 +175,8 @@ export async function GET(request: Request) {
     const occupiedSet = new Set(occupiedRoomIds.map(String).filter((id) => activeRoomSet.has(id)));
     const blockedSet = new Set(blockedRoomIds.map(String).filter((id) => activeRoomSet.has(id)));
     const unavailableSet = new Set([...occupiedSet, ...blockedSet]);
+    const maintenanceRoomIds = new Set(maintenanceRooms.map((room) => String(room._id)));
+    const roomsNeedingAttention = new Set([...blockedSet, ...maintenanceRoomIds]);
     const availableRooms = Math.max(0, activeRoomIds.length - unavailableSet.size);
     const occupancyRate = activeRoomIds.length
       ? Math.round((occupiedSet.size / activeRoomIds.length) * 100)
@@ -283,7 +285,7 @@ export async function GET(request: Request) {
           occupied: occupiedSet.size,
           available: availableRooms,
           occupancyRate,
-          requiringAttention: unavailableSet.size - occupiedSet.size + maintenanceRooms.length,
+          requiringAttention: roomsNeedingAttention.size,
           maintenance: maintenanceRooms.length,
           blockedByHousekeeping: blockedSet.size,
         },
