@@ -15,7 +15,7 @@ export default function NotFound() {
           </Link>
         </div>
       </section>
-      <style jsx>{`
+      <style>{`
         .still-not-found{
           display:grid;
           min-height:calc(100svh - var(--header,86px));
