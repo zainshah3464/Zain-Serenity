@@ -49,11 +49,14 @@ export async function GET(request: Request) {
     const currency = settings?.currency || "USD";
     const { start: todayStart, end: todayEnd } = getPropertyDateBounds(now, timezone);
     const todayKey = getPropertyDateKey(now, timezone);
-    const startCursor = new Date(todayStart.getTime() - (days - 1) * 86_400_000);
-    const startKey = getPropertyDateKey(startCursor, timezone);
+    const startCursor = new Date(todayKey + "T00:00:00.000Z");
+    startCursor.setUTCDate(startCursor.getUTCDate() - (days - 1));
+    const startKey = startCursor.toISOString().slice(0, 10);
     const trendStart = getPropertyInstantBounds(startKey, timezone).start;
     const tomorrowEnd = getPropertyInstantBounds(todayKey, timezone).end;
-    const nextSevenDays = new Date(now.getTime() + 7 * 86_400_000);
+    const nextWeekCursor = new Date(todayKey + "T00:00:00.000Z");
+    nextWeekCursor.setUTCDate(nextWeekCursor.getUTCDate() + 7);
+    const nextSevenDays = getPropertyInstantBounds(nextWeekCursor.toISOString().slice(0, 10), timezone).end;
 
     const [
       totalReservations,
@@ -153,7 +156,7 @@ export async function GET(request: Request) {
         { $sort: { _id: 1 } },
       ]),
       Booking.find({
-        checkIn: { $gte: now, $lt: nextSevenDays },
+        checkIn: { $gte: todayStart, $lt: nextSevenDays },
         status: "confirmed",
       })
         .select("_id roomId checkIn status")
