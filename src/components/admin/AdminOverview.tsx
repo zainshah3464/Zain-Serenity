@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -12,12 +12,10 @@ import {
   CircleAlert,
   Clock3,
   DoorOpen,
-  FileText,
   Mail,
   MessageCircle,
   RefreshCw,
   Star,
-  Wallet,
   Wrench,
 } from "lucide-react";
 import {
@@ -264,9 +262,10 @@ export default function AdminOverview() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const hasDataRef = useRef(false);
 
   const fetchOverview = useCallback(async (signal?: AbortSignal) => {
-    if (data) setRefreshing(true);
+    if (hasDataRef.current) setRefreshing(true);
     else setLoading(true);
     setError("");
     try {
@@ -277,6 +276,7 @@ export default function AdminOverview() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload?.error || "Unable to load the property overview.");
       setData(payload as OverviewData);
+      hasDataRef.current = true;
     } catch (cause) {
       if (cause instanceof Error && cause.name === "AbortError") return;
       setError(cause instanceof Error ? cause.message : "Unable to load the property overview.");
@@ -286,7 +286,7 @@ export default function AdminOverview() {
         setRefreshing(false);
       }
     }
-  }, [data, range]);
+  }, [range]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -298,7 +298,6 @@ export default function AdminOverview() {
   const trendHasData = Boolean(data?.dailyReservations.some((point) => point.count > 0));
   const statusesHaveData = Boolean(data?.reservations.statusDistribution.some((point) => point.count > 0));
   const paymentMethodsHaveData = Boolean(data?.payments.methods.length);
-  const attentionCount = data?.operationalAttention.reduce((sum, item) => sum + item.count, 0) || 0;
 
   return (
     <div className="admin-overview mx-auto w-full max-w-[1680px] min-w-0 space-y-6">
