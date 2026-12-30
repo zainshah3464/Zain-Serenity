@@ -45,7 +45,9 @@ export default function GalleryPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetchImages("featured", controller.signal);
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void fetchImages("featured", controller.signal);
+    });
     return () => controller.abort();
   }, [fetchImages]);
 
