@@ -236,10 +236,16 @@ export async function GET(request: Request) {
         },
       ]),
       Enquiry.countDocuments({ status: "new" }),
-      BookingMessage.countDocuments({
-        senderRole: "customer",
-        $or: [{ readAt: null }, { readAt: { $exists: false } }],
-      }),
+      BookingMessage.aggregate([
+        {
+          $match: {
+            senderRole: "customer",
+            $or: [{ readAt: null }, { readAt: { $exists: false } }],
+          },
+        },
+        { $group: { _id: "$bookingId" } },
+        { $count: "count" },
+      ]),
       Review.countDocuments({ moderationStatus: "pending" }),
     ]);
 
