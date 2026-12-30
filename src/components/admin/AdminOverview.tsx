@@ -289,7 +289,9 @@ export default function AdminOverview() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetchOverview(controller.signal);
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void fetchOverview(controller.signal);
+    });
     return () => controller.abort();
   }, [fetchOverview]);
 
