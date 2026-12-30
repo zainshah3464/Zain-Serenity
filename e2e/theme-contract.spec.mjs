@@ -78,7 +78,9 @@ async function expectSemanticThemeTokens(page, theme) {
 async function expectAdminSidebarPalette(page) {
   const sidebar = page.locator('aside[aria-label="Desktop property navigation"] > div');
   await expect(sidebar).toBeVisible();
-  await expect(sidebar).toHaveCSS("background-color", "rgb(30, 42, 36)");
+  const activeTheme = await page.locator("html").getAttribute("data-theme");
+  const expectedBackground = activeTheme === "dark" ? "rgb(30, 42, 36)" : "rgb(23, 33, 27)";
+  await expect(sidebar).toHaveCSS("background-color", expectedBackground);
   await expect(sidebar).toHaveCSS("color", "rgb(241, 239, 230)");
 }
 
