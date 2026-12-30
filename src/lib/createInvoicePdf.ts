@@ -138,6 +138,7 @@ export function createInvoicePdf(input: InvoiceInput): Uint8Array {
   function paragraph(x: number, top: number, value: unknown, maxCharacters: number, size = 9, lineHeight = 14, fill: PdfColor = COLORS.muted): number {
     const lines = wrapText(value, maxCharacters);
     for (const line of lines) {
+      ensureSpace(lineHeight + 2);
       drawText(x, top, line, size, "F1", fill);
       top += lineHeight;
     }
