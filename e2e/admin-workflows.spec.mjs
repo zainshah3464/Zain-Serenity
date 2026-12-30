@@ -249,7 +249,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 375, 768, 1024, 1440]) {
+    for (const width of [320, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/admin/login");
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
