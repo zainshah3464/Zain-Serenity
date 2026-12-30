@@ -764,7 +764,7 @@ test("mobile hero date range opens an in-viewport calendar sheet and searches th
   await expect(checkOut).not.toHaveValue("");
 
   await heroSearch.getByRole("button", { name: /check availability/i }).click();
-  await expect(page).toHaveURL(/\\/rooms\\?/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/rooms");
   const url = new URL(page.url());
   expect(url.searchParams.get("checkIn")).toBeTruthy();
   expect(url.searchParams.get("checkOut")).toBeTruthy();
