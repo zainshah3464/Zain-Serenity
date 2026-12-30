@@ -13,12 +13,19 @@ export default function CookiePreferencesPage() {
   const [consentReady, setConsentReady] = useState(false);
 
   useEffect(() => {
-    setAnalytics(
-      document.cookie
-        .split("; ")
-        .some((item) => item === "analytics_consent=accepted")
-    );
-    setConsentReady(true);
+    let mounted = true;
+    queueMicrotask(() => {
+      if (!mounted) return;
+      setAnalytics(
+        document.cookie
+          .split("; ")
+          .some((item) => item === "analytics_consent=accepted")
+      );
+      setConsentReady(true);
+    });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   function save() {
