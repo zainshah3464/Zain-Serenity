@@ -174,6 +174,10 @@ export async function GET(request: Request) {
               { $match: { status: { $in: ["needs_cleaning", "in_progress"] } } },
               { $count: "count" },
             ],
+            inspected: [
+              { $match: { status: "inspected" } },
+              { $count: "count" },
+            ],
             overdue: [
               {
                 $match: {
@@ -249,6 +253,7 @@ export async function GET(request: Request) {
     const housekeepingSummary = housekeepingFacets[0] || {};
     const blockedRoomIds = (housekeepingSummary.blockedRoomIds || []).map((row: { _id: string }) => row._id);
     const openHousekeeping = Number(housekeepingSummary.open?.[0]?.count || 0);
+    const completedHousekeeping = Number(housekeepingSummary.inspected?.[0]?.count || 0);
     const overdueHousekeeping = Number(housekeepingSummary.overdue?.[0]?.count || 0);
 
     const ledgerSummary = ledgerFacets[0] || {};
@@ -377,6 +382,7 @@ export async function GET(request: Request) {
         housekeeping: {
           open: openHousekeeping,
           overdue: overdueHousekeeping,
+          completed: completedHousekeeping,
         },
         guests: {
           newEnquiries: pendingEnquiries,
