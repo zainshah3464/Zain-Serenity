@@ -176,6 +176,7 @@ export default function AdminTopbar({
   const displayName = user?.name || user?.email?.split("@")[0] || "Account";
 
   return (
+    <>
     <header
       className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-[var(--st-line)] bg-[var(--st-soft-surface)]/85 px-3 py-3 shadow-sm backdrop-blur-xl sm:gap-3 sm:px-4 md:px-8"
       role="banner"
@@ -500,5 +501,6 @@ export default function AdminTopbar({
           .still-admin-notification-popover{transition-duration:.01ms!important}
         }
       `}</style>
+    </>
   );
 }
