@@ -373,7 +373,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
           background: getComputedStyle(node).backgroundColor,
           color: getComputedStyle(node).color,
         }));
-        expect(cardStyle.background).toBe("rgba(241, 239, 230, 0.043)");
+        expect(cardStyle.background).toBe("rgb(23, 34, 27)");
       }
       const secondary = page.locator("#stay-search-secondary:visible .still-search-panel").first();
       await expect(secondary).toBeVisible();
@@ -793,7 +793,11 @@ test("public editorial content remains constrained and centered on 2K, 4K and 8K
     expect(roomsContent).not.toBeNull();
     expect(roomsContent?.width || 0).toBeLessThanOrEqual(1560);
     await page.goto("/gallery");
-    const galleryContent = await page.locator(".still-gallery-inner").boundingBox();
+    const galleryPage = page.locator(".still-gallery-page");
+    const galleryInner = page.locator(".still-gallery-page > .still-gallery-inner");
+    await expect(galleryPage).toBeVisible();
+    await expect(galleryInner).toBeVisible();
+    const galleryContent = await galleryInner.boundingBox();
     expect(galleryContent).not.toBeNull();
     expect(galleryContent?.width || 0).toBeLessThanOrEqual(1440);
     expect((galleryContent?.x || 0) + (galleryContent?.width || 0)).toBeLessThanOrEqual(width);
