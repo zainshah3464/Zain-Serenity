@@ -83,6 +83,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
   };
 
   return (
+    <>
     <div className="still-featured-rooms relative w-full overflow-hidden">
       <div className="section-head relative z-10">
         <div>
@@ -208,5 +209,6 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
 @media(max-width:767px){.still-featured-rooms .section-head{display:grid;gap:10px;margin-bottom:18px}.still-featured-rooms .section-head>p{max-width:56ch}}
 @media(prefers-reduced-motion:reduce){.still-featured-rooms :where(button,a){transition-duration:.01ms!important}}
 `}</style>
+    </>
   );
 }
