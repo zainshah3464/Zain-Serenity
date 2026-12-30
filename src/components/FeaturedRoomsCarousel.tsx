@@ -21,7 +21,8 @@ interface RoomData {
 
 export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) {
   const isMobile = useMediaQuery("(max-width: 767px)");
-  const itemsPerPage = isMobile ? 1 : 3;
+  const isTablet = useMediaQuery("(min-width: 768px) and (max-width: 1023px)");
+  const itemsPerPage = isMobile ? 1 : isTablet ? 2 : 3;
   const [currentPage, setCurrentPage] = useState(0);
   const [direction, setDirection] = useState(0);
   const touchStartX = useRef<number | null>(null);
@@ -72,7 +73,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
   };
 
   // Grid classes: mobile 1 col, desktop 3 cols
-  const gridClasses = "grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5";
+  const gridClasses = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5";
 
   // Slide variants
   const slideVariants = {
@@ -88,7 +89,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
           <div className="eyebrow">03 / THE COLLECTION</div>
           <h2>Stay your way.<br /><em>Stay a little longer.</em></h2>
         </div>
-        <p>Featured rooms are fetched from active featured Room records. These cards are visual placeholders; live names, photography, availability, rates and ratings come from the property database.</p>
+        <p>Selected rooms from the active property collection. Room details, photography, availability and nightly rates are taken from the current property records.</p>
       </div>
 
       {showStatic ? (
@@ -107,22 +108,26 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
           onTouchEnd={handleTouchEnd}
         >
           {/* Mobile controls - above cards */}
-          <div className="flex md:hidden items-center justify-between gap-3 mb-4">
+          <div className="flex md:hidden items-center justify-between gap-3 mb-4" aria-label="Featured room navigation">
             <button
+              type="button"
+              aria-label="Previous featured rooms"
               onClick={prevPage}
               disabled={activePage === 0}
-              className="flex items-center gap-1 px-3 py-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white hover:scale-105 transition-all disabled:opacity-50 disabled:pointer-events-none"
+              className="still-featured-control flex items-center gap-1 px-3 py-2 rounded-full transition-all disabled:opacity-45 disabled:pointer-events-none"
             >
               <ChevronLeft className="w-4 h-4 text-teal-600" />
               <span className="text-xs font-medium text-gray-700">Prev</span>
             </button>
-            <span className="text-xs font-medium text-gray-500 tabular-nums">
+            <span className="still-featured-page-count text-xs tabular-nums" aria-live="polite">
               {activePage + 1} / {totalPages}
             </span>
             <button
+              type="button"
+              aria-label="Next featured rooms"
               onClick={nextPage}
               disabled={activePage >= totalPages - 1}
-              className="flex items-center gap-1 px-3 py-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white hover:scale-105 transition-all disabled:opacity-50 disabled:pointer-events-none"
+              className="still-featured-control flex items-center gap-1 px-3 py-2 rounded-full transition-all disabled:opacity-45 disabled:pointer-events-none"
             >
               <span className="text-xs font-medium text-gray-700">Next</span>
               <ChevronRight className="w-4 h-4 text-teal-600" />
@@ -154,7 +159,7 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
             <button
               onClick={prevPage}
               aria-label="Previous rooms"
-              className="hidden md:flex absolute left-1 md:left-4 top-1/2 -translate-y-1/2 z-20 bg-white/90 backdrop-blur-sm p-2 md:p-3 rounded-full shadow-lg hover:bg-white hover:scale-110 transition-all"
+              className="still-featured-arrow hidden md:flex absolute left-1 md:left-4 top-1/2 -translate-y-1/2 z-20 p-2 md:p-3 rounded-full transition-all"
             >
               <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-teal-600" />
             </button>
@@ -163,14 +168,14 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
             <button
               onClick={nextPage}
               aria-label="Next rooms"
-              className="hidden md:flex absolute right-1 md:right-4 top-1/2 -translate-y-1/2 z-20 bg-white/90 backdrop-blur-sm p-2 md:p-3 rounded-full shadow-lg hover:bg-white hover:scale-110 transition-all"
+              className="still-featured-arrow hidden md:flex absolute right-1 md:right-4 top-1/2 -translate-y-1/2 z-20 p-2 md:p-3 rounded-full transition-all"
             >
               <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-teal-600" />
             </button>
           )}
 
           {/* Modern Progress Bar + Page Indicator */}
-          <div className="mt-8 flex items-center justify-center gap-4">
+          <div className="still-featured-progress mt-8 flex items-center justify-center gap-4" aria-label={"Page " + (activePage + 1) + " of " + totalPages}>
             <span className="hidden md:inline text-xs font-medium text-gray-500 tabular-nums">
               {currentPage + 1} / {totalPages}
             </span>
@@ -188,5 +193,20 @@ export default function FeaturedRoomsCarousel({ rooms }: { rooms: RoomData[] }) 
         </div>
       )}
     </div>
+      <style jsx>{`
+.still-featured-rooms{min-width:0;overflow:visible}
+.still-featured-rooms .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 28px}
+.still-featured-rooms .section-head h2{font:400 clamp(36px,4.6vw,62px)/.98 var(--st-serif);letter-spacing:-.055em}
+.still-featured-rooms .section-head h2 em{color:var(--st-clay-coral);font-weight:400}
+.still-featured-rooms .section-head>p{max-width:440px;margin:0;color:var(--st-muted-ink);font-size:12px;line-height:1.8}
+.still-featured-rooms .room-cards{align-items:stretch;min-width:0}
+.still-featured-rooms .still-featured-control,.still-featured-rooms .still-featured-arrow{border:1px solid var(--st-line);background:var(--st-soft-surface);color:var(--st-forest-ink);box-shadow:var(--st-shadow-sm)}
+.still-featured-rooms .still-featured-control:not(:disabled):hover,.still-featured-rooms .still-featured-arrow:hover{border-color:var(--st-moss-mineral);background:var(--st-paper-muted);transform:translateY(-1px)}
+.still-featured-rooms .still-featured-page-count{color:var(--st-muted-ink);font:9px var(--st-mono);letter-spacing:.1em}
+.still-featured-rooms .still-featured-progress>div{background:var(--st-line)}
+.still-featured-rooms .still-featured-progress>div>div{background:var(--st-clay-coral)}
+@media(max-width:767px){.still-featured-rooms .section-head{display:grid;gap:10px;margin-bottom:18px}.still-featured-rooms .section-head>p{max-width:56ch}}
+@media(prefers-reduced-motion:reduce){.still-featured-rooms :where(button,a){transition-duration:.01ms!important}}
+`}</style>
   );
 }
