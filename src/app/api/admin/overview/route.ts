@@ -19,6 +19,16 @@ type CountRow = { _id: string; count: number };
 type TrendRow = { _id: string; count: number };
 type MethodRow = { _id: string; amount: number; count: number };
 type UpcomingRow = { _id: string; roomId: string; checkIn?: Date; checkOut?: Date; status: string };
+type RoomFacetRow = { _id: string | { toString(): string }; name: string };
+type RoomFacetSummary = { active?: RoomFacetRow[]; maintenance?: RoomFacetRow[] };
+type IdFacetRow = { _id: string | { toString(): string } };
+type CountFacetRow = { count: number };
+type HousekeepingFacetSummary = {
+  blockedRoomIds?: IdFacetRow[];
+  open?: CountFacetRow[];
+  overdue?: CountFacetRow[];
+  inspected?: CountFacetRow[];
+};
 
 function makeDateKeys(startKey: string, days: number): string[] {
   const cursor = new Date(startKey + "T00:00:00.000Z");
@@ -246,12 +256,12 @@ export async function GET(request: Request) {
     const upcomingArrivals = (bookingSummary.upcomingArrivals || []) as UpcomingRow[];
     const upcomingDepartures = (bookingSummary.upcomingDepartures || []) as UpcomingRow[];
 
-    const roomsSummary = roomFacets[0] || {};
+    const roomsSummary = (roomFacets[0] || {}) as RoomFacetSummary;
     const activeRooms = roomsSummary.active || [];
     const maintenanceRooms = roomsSummary.maintenance || [];
 
-    const housekeepingSummary = housekeepingFacets[0] || {};
-    const blockedRoomIds = (housekeepingSummary.blockedRoomIds || []).map((row: { _id: string }) => row._id);
+    const housekeepingSummary = (housekeepingFacets[0] || {}) as HousekeepingFacetSummary;
+    const blockedRoomIds = (housekeepingSummary.blockedRoomIds || []).map((row) => String(row._id));
     const openHousekeeping = Number(housekeepingSummary.open?.[0]?.count || 0);
     const completedHousekeeping = Number(housekeepingSummary.inspected?.[0]?.count || 0);
     const overdueHousekeeping = Number(housekeepingSummary.overdue?.[0]?.count || 0);
@@ -262,8 +272,8 @@ export async function GET(request: Request) {
 
     const activeRoomIds = activeRooms.map((room) => String(room._id));
     const activeRoomSet = new Set(activeRoomIds);
-    const occupiedSet = new Set(occupiedRoomIds.map(String).filter((id) => activeRoomSet.has(id)));
-    const blockedSet = new Set(blockedRoomIds.map(String).filter((id) => activeRoomSet.has(id)));
+    const occupiedSet = new Set((occupiedRoomIds as string[]).filter((id: string) => activeRoomSet.has(id)));
+    const blockedSet = new Set(blockedRoomIds.filter((id: string) => activeRoomSet.has(id)));
     const unavailableSet = new Set([...occupiedSet, ...blockedSet]);
     const maintenanceRoomIds = new Set(maintenanceRooms.map((room) => String(room._id)));
     const roomsNeedingAttention = new Set([...blockedSet, ...maintenanceRoomIds]);
