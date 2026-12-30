@@ -59,119 +59,190 @@ export async function GET(request: Request) {
     const nextSevenDays = getPropertyInstantBounds(nextWeekCursor.toISOString().slice(0, 10), timezone).end;
 
     const [
-      totalReservations,
-      pendingRequests,
-      confirmedReservations,
-      arrivalsToday,
-      departuresToday,
-      statusRows,
-      activeRooms,
-      maintenanceRooms,
-      occupiedRoomIds,
-      blockedRoomIds,
-      openHousekeeping,
-      overdueHousekeeping,
+      bookingFacets,
+      roomFacets,
+      housekeepingFacets,
+      ledgerFacets,
       pendingEnquiries,
       unreadConversations,
       pendingReviews,
-      ledgerRows,
-      paymentMethods,
-      trendRows,
-      upcomingArrivals,
-      upcomingDepartures,
     ] = await Promise.all([
-      Booking.countDocuments(),
-      Booking.countDocuments({ status: "pending" }),
-      Booking.countDocuments({ status: "confirmed" }),
-      Booking.countDocuments({
-        checkIn: { $gte: todayStart, $lt: todayEnd },
-        status: { $in: ACTIVE_BOOKING_STATUSES },
-      }),
-      Booking.countDocuments({
-        checkOut: { $gte: todayStart, $lt: todayEnd },
-        status: { $in: ["confirmed", "checked_in"] },
-      }),
-      Booking.aggregate<CountRow>([
-        { $group: { _id: "$status", count: { $sum: 1 } } },
-        { $sort: { count: -1 } },
+      Booking.aggregate([
+        {
+          $facet: {
+            totals: [
+              {
+                $group: {
+                  _id: null,
+                  total: { $sum: 1 },
+                  pending: { $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] } },
+                  confirmed: { $sum: { $cond: [{ $eq: ["$status", "confirmed"] }, 1, 0] } },
+                },
+              },
+            ],
+            statuses: [
+              { $group: { _id: "$status", count: { $sum: 1 } } },
+              { $sort: { count: -1 } },
+            ],
+            arrivalsToday: [
+              {
+                $match: {
+                  checkIn: { $gte: todayStart, $lt: todayEnd },
+                  status: { $in: ACTIVE_BOOKING_STATUSES },
+                },
+              },
+              { $count: "count" },
+            ],
+            departuresToday: [
+              {
+                $match: {
+                  checkOut: { $gte: todayStart, $lt: todayEnd },
+                  status: { $in: ["confirmed", "checked_in"] },
+                },
+              },
+              { $count: "count" },
+            ],
+            trend: [
+              { $match: { createdAt: { $gte: trendStart, $lt: tomorrowEnd } } },
+              {
+                $group: {
+                  _id: {
+                    $dateToString: {
+                      format: "%Y-%m-%d",
+                      date: "$createdAt",
+                      timezone,
+                    },
+                  },
+                  count: { $sum: 1 },
+                },
+              },
+              { $sort: { _id: 1 } },
+            ],
+            upcomingArrivals: [
+              {
+                $match: {
+                  checkIn: { $gte: todayStart, $lt: nextSevenDays },
+                  status: "confirmed",
+                },
+              },
+              { $sort: { checkIn: 1 } },
+              { $limit: 6 },
+              { $project: { _id: 1, roomId: 1, checkIn: 1, status: 1 } },
+            ],
+            upcomingDepartures: [
+              {
+                $match: {
+                  checkOut: { $gte: todayStart, $lt: nextSevenDays },
+                  status: { $in: ["confirmed", "checked_in"] },
+                },
+              },
+              { $sort: { checkOut: 1 } },
+              { $limit: 6 },
+              { $project: { _id: 1, roomId: 1, checkOut: 1, status: 1 } },
+            ],
+          },
+        },
       ]),
-      Room.find({ status: "active" }).select("_id name").lean(),
-      Room.find({ status: "maintenance" }).select("_id name").lean(),
-      Booking.distinct("roomId", {
-        checkIn: { $lt: todayEnd },
-        checkOut: { $gt: todayStart },
-        status: { $in: OVERLAPPING_BOOKING_STATUSES },
-      }),
-      HousekeepingTask.distinct("roomId", {
-        status: { $in: ["needs_cleaning", "in_progress"] },
-      }),
-      HousekeepingTask.countDocuments({ status: { $in: ["needs_cleaning", "in_progress"] } }),
-      HousekeepingTask.countDocuments({
-        status: { $in: ["needs_cleaning", "in_progress"] },
-        dueAt: { $lt: now },
-      }),
+      Room.aggregate([
+        {
+          $facet: {
+            active: [
+              { $match: { status: "active" } },
+              { $project: { _id: 1, name: 1 } },
+            ],
+            maintenance: [
+              { $match: { status: "maintenance" } },
+              { $project: { _id: 1, name: 1 } },
+            ],
+          },
+        },
+      ]),
+      HousekeepingTask.aggregate([
+        {
+          $facet: {
+            open: [
+              { $match: { status: { $in: ["needs_cleaning", "in_progress"] } } },
+              { $count: "count" },
+            ],
+            overdue: [
+              {
+                $match: {
+                  status: { $in: ["needs_cleaning", "in_progress"] },
+                  dueAt: { $lt: now },
+                },
+              },
+              { $count: "count" },
+            ],
+            blockedRoomIds: [
+              { $match: { status: { $in: ["needs_cleaning", "in_progress"] } } },
+              { $group: { _id: "$roomId" } },
+            ],
+          },
+        },
+      ]),
+      PaymentLedger.aggregate([
+        {
+          $facet: {
+            totals: [
+              {
+                $group: {
+                  _id: null,
+                  amountDue: { $sum: "$amountDue" },
+                  amountPaid: { $sum: "$amountPaid" },
+                  refundedAmount: { $sum: "$refundedAmount" },
+                  transactionCount: {
+                    $sum: { $size: { $ifNull: ["$transactions", []] } },
+                  },
+                },
+              },
+            ],
+            methods: [
+              { $unwind: "$transactions" },
+              { $match: { "transactions.type": "payment" } },
+              {
+                $group: {
+                  _id: "$transactions.method",
+                  amount: { $sum: "$transactions.amount" },
+                  count: { $sum: 1 },
+                },
+              },
+              { $sort: { amount: -1 } },
+            ],
+          },
+        },
+      ]),
       Enquiry.countDocuments({ status: "new" }),
       BookingMessage.countDocuments({
         senderRole: "customer",
         $or: [{ readAt: null }, { readAt: { $exists: false } }],
       }),
       Review.countDocuments({ moderationStatus: "pending" }),
-      PaymentLedger.aggregate([
-        {
-          $group: {
-            _id: null,
-            amountDue: { $sum: "$amountDue" },
-            amountPaid: { $sum: "$amountPaid" },
-            refundedAmount: { $sum: "$refundedAmount" },
-            transactionCount: { $sum: { $size: { $ifNull: ["$transactions", []] } } },
-          },
-        },
-      ]),
-      PaymentLedger.aggregate<MethodRow>([
-        { $unwind: "$transactions" },
-        { $match: { "transactions.type": "payment" } },
-        {
-          $group: {
-            _id: "$transactions.method",
-            amount: { $sum: "$transactions.amount" },
-            count: { $sum: 1 },
-          },
-        },
-        { $sort: { amount: -1 } },
-      ]),
-      Booking.aggregate<TrendRow>([
-        { $match: { createdAt: { $gte: trendStart, $lt: tomorrowEnd } } },
-        {
-          $group: {
-            _id: {
-              $dateToString: {
-                format: "%Y-%m-%d",
-                date: "$createdAt",
-                timezone,
-              },
-            },
-            count: { $sum: 1 },
-          },
-        },
-        { $sort: { _id: 1 } },
-      ]),
-      Booking.find({
-        checkIn: { $gte: todayStart, $lt: nextSevenDays },
-        status: "confirmed",
-      })
-        .select("_id roomId checkIn status")
-        .sort({ checkIn: 1 })
-        .limit(6)
-        .lean(),
-      Booking.find({
-        checkOut: { $gte: todayStart, $lt: nextSevenDays },
-        status: { $in: ["confirmed", "checked_in"] },
-      })
-        .select("_id roomId checkOut status")
-        .sort({ checkOut: 1 })
-        .limit(6)
-        .lean(),
     ]);
+
+    const bookingSummary = bookingFacets[0] || {};
+    const bookingTotals = bookingSummary.totals?.[0] || {};
+    const totalReservations = Number(bookingTotals.total || 0);
+    const pendingRequests = Number(bookingTotals.pending || 0);
+    const confirmedReservations = Number(bookingTotals.confirmed || 0);
+    const arrivalsToday = Number(bookingSummary.arrivalsToday?.[0]?.count || 0);
+    const departuresToday = Number(bookingSummary.departuresToday?.[0]?.count || 0);
+    const statusRows = (bookingSummary.statuses || []) as CountRow[];
+    const trendRows = (bookingSummary.trend || []) as TrendRow[];
+    const upcomingArrivals = (bookingSummary.upcomingArrivals || []) as UpcomingRow[];
+    const upcomingDepartures = (bookingSummary.upcomingDepartures || []) as UpcomingRow[];
+
+    const roomsSummary = roomFacets[0] || {};
+    const activeRooms = roomsSummary.active || [];
+    const maintenanceRooms = roomsSummary.maintenance || [];
+
+    const housekeepingSummary = housekeepingFacets[0] || {};
+    const blockedRoomIds = (housekeepingSummary.blockedRoomIds || []).map((row: { _id: string }) => row._id);
+    const openHousekeeping = Number(housekeepingSummary.open?.[0]?.count || 0);
+    const overdueHousekeeping = Number(housekeepingSummary.overdue?.[0]?.count || 0);
+
+    const ledgerSummary = ledgerFacets[0] || {};
+    const ledgerRows = ledgerSummary.totals || [];
+    const paymentMethods = (ledgerSummary.methods || []) as MethodRow[];
 
     const activeRoomIds = activeRooms.map((room) => String(room._id));
     const activeRoomSet = new Set(activeRoomIds);
