@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
 export default function GlobalError({
@@ -26,7 +27,7 @@ export default function GlobalError({
       <body>
         <main className="still-global-error">
           <section className="still-global-error-card">
-            <img src="/brand/still-horizontal.svg" alt="Zain's Serenity" width="184" height="48" />
+            <Image src="/brand/still-horizontal.svg" alt="Zain's Serenity" width={184} height={48} priority unoptimized />
             <p className="still-global-error-kicker">STILL / RECOVERY</p>
             <span className="still-global-error-icon"><AlertTriangle size={22} /></span>
             <h1>The experience paused unexpectedly.</h1>
