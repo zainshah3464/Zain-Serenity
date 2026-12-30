@@ -716,3 +716,58 @@ test("the hero film retry reloads the failed lazy source", async ({ page }) => {
   await expect.poll(() => mediaRequests).toBe(2);
   await expect(playButton).toHaveAttribute("title", "Retry hero film");
 });
+
+test("mobile hero date range opens an in-viewport calendar sheet and searches the selected stay", async ({ page }) => {
+  const viewport = { width: 320, height: 844 };
+  await page.setViewportSize(viewport);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const heroSearch = page.locator(".hero-search");
+  const checkIn = heroSearch.getByRole("textbox", { name: "Check-in date" });
+  const checkOut = heroSearch.getByRole("textbox", { name: "Check-out date" });
+  await expect(checkIn).toBeVisible();
+  await expect(checkOut).toBeVisible();
+
+  async function chooseFirstAvailableDay() {
+    const portal = page.locator(".react-datepicker__portal");
+    await expect(portal).toBeVisible();
+    const calendar = portal.locator(".still-datepicker");
+    await expect(calendar).toBeVisible();
+
+    const rect = await calendar.boundingBox();
+    expect(rect).not.toBeNull();
+    expect(rect?.x || 0).toBeGreaterThanOrEqual(0);
+    expect((rect?.x || 0) + (rect?.width || 0)).toBeLessThanOrEqual(viewport.width);
+    expect(rect?.y || 0).toBeGreaterThanOrEqual(0);
+    expect((rect?.y || 0) + (rect?.height || 0)).toBeLessThanOrEqual(viewport.height);
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const days = calendar.locator(
+        '.react-datepicker__day:not(.react-datepicker__day--disabled):not(.react-datepicker__day--outside-month)'
+      );
+      if (await days.count()) {
+        await days.first().click();
+        return;
+      }
+      await calendar.locator(".react-datepicker__navigation--next").click();
+    }
+    throw new Error("No available date was rendered in the mobile date picker");
+  }
+
+  await checkIn.tap();
+  await chooseFirstAvailableDay();
+  await expect(checkIn).not.toHaveValue("");
+
+  await checkOut.tap();
+  await chooseFirstAvailableDay();
+  await expect(checkOut).not.toHaveValue("");
+
+  await heroSearch.getByRole("button", { name: /check availability/i }).click();
+  await expect(page).toHaveURL(/\\/rooms\\?/);
+  const url = new URL(page.url());
+  expect(url.searchParams.get("checkIn")).toBeTruthy();
+  expect(url.searchParams.get("checkOut")).toBeTruthy();
+  expect(url.searchParams.get("guests")).toBe("2");
+  await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(viewport.width);
+});
