@@ -148,9 +148,15 @@ export default function AdminTopbar({
   }, []);
 
   useEffect(() => {
-    void fetchNotifications();
+    let mounted = true;
+    queueMicrotask(() => {
+      if (mounted) void fetchNotifications();
+    });
     const interval = window.setInterval(() => void fetchNotifications(), 60_000);
-    return () => window.clearInterval(interval);
+    return () => {
+      mounted = false;
+      window.clearInterval(interval);
+    };
   }, [fetchNotifications]);
 
   useEffect(() => {
