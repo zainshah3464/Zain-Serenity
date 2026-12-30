@@ -368,13 +368,17 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
         expect((card?.height || 0)).toBeLessThan(390);
       }
       const featured = page.locator(".still-featured-rooms .room-card").first();
-      if (await featured.count()) {
-        const cardStyle = await featured.evaluate((node) => ({
-          background: getComputedStyle(node).backgroundColor,
-          color: getComputedStyle(node).color,
-        }));
-        expect(cardStyle.background).toBe("rgb(23, 34, 27)");
-      }
+      await expect(featured).toBeVisible();
+      const featuredTextStyle = await featured.evaluate((node) => ({
+        title: getComputedStyle(node.querySelector(".room-card-title")).color,
+        description: getComputedStyle(node.querySelector(".room-card-description")).color,
+      }));
+      expect(featuredTextStyle.title).toBe(
+        theme === "dark" ? "rgb(241, 239, 230)" : "rgb(23, 33, 27)"
+      );
+      expect(featuredTextStyle.description).toBe(
+        theme === "dark" ? "rgba(241, 239, 230, 0.67)" : "rgb(88, 99, 90)"
+      );
       const secondary = page.locator("#stay-search-secondary:visible .still-search-panel").first();
       await expect(secondary).toBeVisible();
       await expect.poll(async () => secondary.evaluate((node) => node.getBoundingClientRect().width)).toBeGreaterThan(250);
@@ -784,7 +788,11 @@ test("public editorial content remains constrained and centered on 2K, 4K and 8K
   for (const width of [1920, 2560, 3840, 7680]) {
     await page.setViewportSize({ width, height: 1100 });
     await page.goto("/");
-    const heroCopy = await page.locator(".sola-homepage .hero-content").boundingBox();
+    const heroContent = page.locator(".sola-homepage .hero-content");
+    // The first session-resolution shell can briefly render before the hero.
+    // Wait for the real content surface before measuring its large-screen width.
+    await expect(heroContent).toBeVisible();
+    const heroCopy = await heroContent.boundingBox();
     expect(heroCopy).not.toBeNull();
     expect(heroCopy?.width || 0).toBeLessThanOrEqual(1440);
     expect(heroCopy?.x || 0).toBeGreaterThanOrEqual(0);
