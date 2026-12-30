@@ -24,7 +24,7 @@ type InvoiceInput = {
   room: string;
   checkIn: string;
   checkOut: string;
-  nights: number;
+  nights?: number;
   guests: number;
   status: string;
   currency: string;
@@ -116,6 +116,7 @@ function wrapText(value: unknown, maxCharacters: number): string[] {
 /** Creates a structured, vector-based A4 reservation invoice using built-in Helvetica fonts. */
 export function createInvoicePdf(input: InvoiceInput): Uint8Array {
   const currency = clean(input.currency || "USD", 3) || "USD";
+  const stayNights = Math.max(1, Number.isFinite(input.nights) ? Number(input.nights) : 1);
   const addOns = (input.addOns || []).filter(function(item) {
     return Number.isFinite(item.total) && item.total >= 0;
   });
@@ -237,7 +238,7 @@ export function createInvoicePdf(input: InvoiceInput): Uint8Array {
   const guestBottom = detailColumn(38, y, "Prepared for", input.guest, 32);
   paragraph(38, guestBottom + 1, input.email, 42, 8, 12, COLORS.muted);
   const roomBottom = detailColumn(310, y, "Room / accommodation", input.room, 38);
-  paragraph(310, roomBottom + 1, String(input.guests) + " guests  -  " + String(input.nights) + " nights", 40, 8, 12, COLORS.muted);
+  paragraph(310, roomBottom + 1, String(input.guests) + " guests  -  " + String(stayNights) + " nights", 40, 8, 12, COLORS.muted);
   y = Math.max(guestBottom, roomBottom) + 32;
   const stayBottom = detailColumn(38, y, "Check-in", input.checkIn, 32);
   const checkoutBottom = detailColumn(205, y, "Check-out", input.checkOut, 32);
@@ -246,10 +247,10 @@ export function createInvoicePdf(input: InvoiceInput): Uint8Array {
 
   sectionHeading("Itemized charges");
   tableHeader("DESCRIPTION");
-  const nightlyAmount = safeAmount(input.roomSubtotal) / Math.max(1, input.nights);
+  const nightlyAmount = safeAmount(input.roomSubtotal) / stayNights;
   tableRow(
     String(input.room) + " - accommodation",
-    String(input.nights) + " night" + (input.nights === 1 ? "" : "s") + " · " + money(nightlyAmount, currency) + " / night",
+    String(stayNights) + " night" + (stayNights === 1 ? "" : "s") + " · " + money(nightlyAmount, currency) + " / night",
     input.roomSubtotal,
   );
   for (const addOn of addOns) {
@@ -303,7 +304,7 @@ export function createInvoicePdf(input: InvoiceInput): Uint8Array {
   ensureSpace(55);
   fillRect(38, y + 2, PAGE_WIDTH - 76, 42, COLORS.mutedPaper);
   paragraph(49, y + 10,
-    "This invoice is a reservation statement for the demonstration property. Payment figures reflect only recorded ledger entries; no card charge, bank transfer or external payment settlement is initiated or verified by this document.",
+    "This invoice is a reservation statement for the demonstration property. It does not initiate card charges, bank transfers or external payment settlement. Payment figures reflect only recorded entries in the property ledger.",
     112, 7, 10, COLORS.muted);
   finishPage();
 
