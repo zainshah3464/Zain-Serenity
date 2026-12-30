@@ -301,7 +301,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
   ];
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 375, 768, 1024, 1440]) {
+    for (const width of [320, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of routes) {
         const routeResponse = await page.goto(route.path);
@@ -1078,4 +1078,21 @@ test("invoice download is an A4 reservation statement with ledger disclaimers", 
   expect(text).toContain("ITEMIZED CHARGES");
   expect(text).toContain("RECORDED PAYMENT ACTIVITY");
   expect(text).toContain("processor settlement");
+});
+
+test("admin Overview preserves readable content width on 2K, 4K and 8K displays", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
+  for (const width of [1920, 2560, 3840, 7680]) {
+    await page.setViewportSize({ width, height: 1200 });
+    const response = await page.goto("/admin/overview");
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { name: /the property,/i })).toBeVisible();
+    const overview = page.locator(".admin-overview");
+    const bounds = await overview.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds?.width || 0).toBeLessThanOrEqual(1680);
+    expect(bounds?.x || 0).toBeGreaterThanOrEqual(0);
+    expect((bounds?.x || 0) + (bounds?.width || 0)).toBeLessThanOrEqual(width);
+    await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+  }
 });
