@@ -277,6 +277,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
 
   const routes = [
     { path: "/admin", screen: "admin-dashboard" },
+    { path: "/admin/overview", screen: "admin-overview" },
     { path: "/admin/bookings", screen: "admin-bookings" },
     { path: "/admin/bookings/650000000000000000000006", screen: "admin-booking-detail" },
     { path: "/admin/rooms", screen: "admin-rooms" },
@@ -309,6 +310,23 @@ test("admin login and all private admin routes remain contained on mobile", asyn
         await expect(page.locator(".still-admin-main")).toBeVisible();
         await expect(page.locator('[data-sola-route="' + route.screen + '"]')).toBeVisible();
         await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
+        if (route.screen === "admin-overview") {
+          await expect(page.getByRole("heading", { name: /the property,/i })).toBeVisible();
+          await expect(page.getByText("Recorded financial activity")).toBeVisible();
+          await expect(page.getByText(/not gateway settlement|not processor settlement/i)).toBeVisible();
+        }
+        if (route.screen === "admin-dashboard" && width === 320) {
+          const notificationButton = page.locator('[aria-controls="admin-notifications-menu"]');
+          await expect(notificationButton).toBeVisible();
+          await notificationButton.click();
+          const notificationPanel = page.locator("#admin-notifications-menu");
+          await expect(notificationPanel).toBeVisible();
+          const panelRect = await notificationPanel.boundingBox();
+          expect(panelRect).not.toBeNull();
+          expect(panelRect?.x || 0).toBeGreaterThanOrEqual(0);
+          expect((panelRect?.x || 0) + (panelRect?.width || 0)).toBeLessThanOrEqual(width);
+          expect(panelRect?.height || 0).toBeLessThanOrEqual(900);
+        }
         if (route.screen === "admin-dashboard" && width <= 768) {
           const mobileSidebar = page.locator('aside[aria-label="Mobile property navigation"]');
           await expect(mobileSidebar).toHaveAttribute("aria-hidden", "true");
@@ -1032,4 +1050,32 @@ test("checkout retries recover interrupted turnover work and do not re-block an 
     ]);
     await mongoose.disconnect();
   }
+});
+
+test("admin Overview API returns protected live operational aggregates and ledger labels", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
+  const response = await page.request.get("/api/admin/overview?range=30d");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  const data = await response.json();
+  expect(data.reservations).toHaveProperty("total");
+  expect(data.rooms).toHaveProperty("occupancyRate");
+  expect(data.payments.label).toBe("Recorded ledger activity");
+  expect(data.payments).toHaveProperty("outstandingBalance");
+  expect(Array.isArray(data.dailyReservations)).toBeTruthy();
+  expect(Array.isArray(data.operationalAttention)).toBeTruthy();
+});
+
+test("invoice download is an A4 reservation statement with ledger disclaimers", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
+  const response = await page.request.get("/api/bookings/650000000000000000000006/invoice");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("application/pdf");
+  const bytes = await response.body();
+  const text = bytes.toString("latin1");
+  expect(text.startsWith("%PDF-1.4")).toBeTruthy();
+  expect(text).toContain("STILL / SOLA");
+  expect(text).toContain("ITEMIZED CHARGES");
+  expect(text).toContain("RECORDED PAYMENT ACTIVITY");
+  expect(text).toContain("processor settlement");
 });
