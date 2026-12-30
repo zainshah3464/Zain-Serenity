@@ -301,6 +301,7 @@ test("second-pass guest experience, invoice and operational overview have page-o
   const terms = await readFile(new URL("../src/app/terms/page.tsx", import.meta.url), "utf8");
   const contact = await readFile(new URL("../src/app/contact/page.tsx", import.meta.url), "utf8");
   const bookingDetail = await readFile(new URL("../src/app/my-bookings/[id]/page.tsx", import.meta.url), "utf8");
+  const guestBookingApi = await readFile(new URL("../src/app/api/bookings/[id]/route.ts", import.meta.url), "utf8");
   const invoice = await readFile(new URL("../src/lib/createInvoicePdf.ts", import.meta.url), "utf8");
   const invoiceRoute = await readFile(new URL("../src/app/api/bookings/[id]/invoice/route.ts", import.meta.url), "utf8");
   const overview = await readFile(new URL("../src/components/admin/AdminOverview.tsx", import.meta.url), "utf8");
@@ -326,7 +327,7 @@ test("second-pass guest experience, invoice and operational overview have page-o
   assert.ok(contact.includes(".contact-status-error"));
   assert.ok(bookingDetail.includes("still-payment-history"));
   assert.ok(bookingDetail.includes("outstandingBalance"));
-  assert.ok(bookingDetail.includes("booking.user") || bookingDetail.includes("Booking not found"));
+  assert.ok(guestBookingApi.includes("userId: session.user.id"), "Guest booking details remain restricted to the signed-in guest");
   assert.ok(invoice.includes("RESERVATION TOTAL"));
   assert.ok(invoice.includes("RECORDED PAYMENT ACTIVITY"));
   assert.ok(invoice.includes("processor settlement"));
@@ -353,7 +354,7 @@ test("recovery screens and scrollbar treatments are branded, visible and theme-a
   assert.ok(!routeError.includes("{error.message}"));
   assert.ok(globalError.includes("<html lang=") && globalError.includes("<body>"));
   assert.ok(globalError.includes("localStorage.getItem(\"still-theme\")"));
-  assert.ok(offline.includes("not available offline"));
+  assert.ok(offline.includes("not available in the current offline cache"));
   assert.ok(offline.includes("protected information or booking actions"));
   assert.ok(globals.includes("*::-webkit-scrollbar-track{background:transparent}"));
   assert.ok(globals.includes(".no-scrollbar{scrollbar-width:thin"));
