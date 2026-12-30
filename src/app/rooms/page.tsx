@@ -129,7 +129,13 @@ export default function RoomsPage() {
   }, [checkIn, checkOut, guests]);
 
   useEffect(() => {
-    void fetchRooms(currentPage);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void fetchRooms(currentPage);
+    });
+    return () => {
+      active = false;
+    };
   }, [currentPage, fetchRooms]);
 
   // GA4 Tracking: view_item_list jab rooms load ho jayein
