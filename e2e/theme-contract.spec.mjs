@@ -157,6 +157,70 @@ const scenarios = [
   },
 ];
 
+
+  test("admin preloader logo variants and animated SVG respect theme and reduced motion", async ({ page }, testInfo) => {
+    let releaseSession;
+    let signalSessionRequest;
+    const sessionHeld = new Promise((resolve) => { releaseSession = resolve; });
+    const sessionRequested = new Promise((resolve) => { signalSessionRequest = resolve; });
+    let intercepted = false;
+    await page.route("**/api/auth/session", async (route) => {
+      if (intercepted) return route.continue();
+      intercepted = true;
+      signalSessionRequest();
+      await sessionHeld;
+      await route.fulfill({ status: 200, contentType: "application/json", body: "null" });
+    });
+
+    await page.goto("/admin/overview", { waitUntil: "domcontentloaded" });
+    await sessionRequested;
+    const preloader = page.locator(".still-admin-preloader");
+    await expect(preloader).toBeVisible();
+    const lightLogo = preloader.locator("img.still-admin-loader-light");
+    const darkLogo = preloader.locator("img.still-admin-loader-dark");
+    await expect(lightLogo).toBeVisible();
+    await expect(darkLogo).toBeHidden();
+    await expect.poll(() => lightLogo.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+    await page.screenshot({ path: testInfo.outputPath("admin-preloader-light.png"), animations: "disabled" });
+
+    await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+    await expect(lightLogo).toBeHidden();
+    await expect(darkLogo).toBeVisible();
+    await expect.poll(() => darkLogo.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+    await page.screenshot({ path: testInfo.outputPath("admin-preloader-dark.png"), animations: "disabled" });
+
+    const animation = await page.evaluate(async () => {
+      const response = await fetch("/brand/still-animated-loader-horizontal.svg");
+      if (!response.ok) throw new Error("Preloader SVG request failed: " + response.status);
+      const source = await response.text();
+      const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
+      const host = document.createElement("div");
+      host.setAttribute("aria-hidden", "true");
+      host.style.cssText = "position:fixed;top:0;left:0;width:14px;height:4px;opacity:.01;pointer-events:none;overflow:hidden";
+      host.append(document.importNode(parsed.documentElement, true));
+      document.body.append(host);
+      const arc = host.querySelector(".loader-arc");
+      if (!arc) throw new Error("The preloader SVG arc was not found.");
+      const style = getComputedStyle(arc);
+      return { host, duration: style.animationDuration, name: style.animationName, transformBox: style.transformBox };
+    });
+    expect(animation.duration).toBe("2.4s");
+    expect(animation.name).toBe("orbit");
+    expect(animation.transformBox).toBe("fill-box");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const reduced = await page.evaluate(() => {
+      const arc = document.querySelector("body > div[aria-hidden='true'] .loader-arc");
+      return arc ? getComputedStyle(arc).animationName : "";
+    });
+    expect(reduced).toBe("none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
+    releaseSession();
+    await expect(page).toHaveURL(/\\/admin\\/login/);
+    await page.unroute("**/api/auth/session");
+  });
+
 test.describe("theme contract", () => {
   for (const scenario of scenarios) {
     test(`${scenario.name} keeps the persisted contract, toggle state, admin logo and theme-color`, async ({ browser }) => {

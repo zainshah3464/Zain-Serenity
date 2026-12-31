@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+const adminViewportHeights = { 375: 812, 390: 844, 768: 1024, 1366: 768, 1920: 1080 };
+
 async function revealPageForScreenshot(page) {
   await page.evaluate(async () => {
     const previousBehavior = document.documentElement.style.scrollBehavior;
@@ -249,8 +251,8 @@ test("admin login and all private admin routes remain contained on mobile", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 768, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+    for (const width of [375, 390, 768, 1366, 1920]) {
+      await page.setViewportSize({ width, height: adminViewportHeights[width] ?? 900 });
       await page.goto("/admin/login");
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await expect(page.locator('[data-sola-route="admin-login"]')).toBeVisible();
@@ -315,7 +317,18 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           await expect(page.getByText("Recorded financial activity")).toBeVisible();
           await expect(page.getByText(/not gateway settlement|not processor settlement/i)).toBeVisible();
         }
-        if (route.screen === "admin-dashboard" && width === 320) {
+        if (route.screen === "admin-room-edit") {
+          const save = page.locator('[data-sola-screen="admin-room-edit"] button[type="submit"]');
+          await expect(save).toBeAttached();
+          const actionColors = await save.evaluate((node) => ({
+            background: getComputedStyle(node).backgroundColor,
+            foreground: getComputedStyle(node).color,
+          }));
+          expect(actionColors).toEqual(theme === "dark"
+            ? { background: "rgb(217, 251, 98)", foreground: "rgb(14, 21, 16)" }
+            : { background: "rgb(23, 33, 27)", foreground: "rgb(217, 251, 98)" });
+        }
+        if (route.screen === "admin-dashboard" && width === 375) {
           const notificationButton = page.locator('[aria-controls="admin-notifications-menu"]');
           await expect(notificationButton).toBeVisible();
           await notificationButton.click();
@@ -344,7 +357,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           await expect(heading).toContainText("Here's the picture.");
           const values = page.locator(".still-dashboard-metric-value");
           await expect(values.first()).toBeVisible();
-          if (width === 320) {
+          if (width === 375) {
             await expect.poll(async () => page.locator(".still-dashboard-metric-label").evaluateAll((nodes) => nodes.every((node) => {
             const style = getComputedStyle(node);
             return style.wordBreak === "normal" && style.overflowWrap === "normal" && style.hyphens === "none";
@@ -364,6 +377,20 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           () => page.locator(".still-admin-main").evaluate((main) => main.scrollWidth - main.clientWidth),
           { message: route.path + " main content must not overflow at " + width + "px in " + theme + " mode" }
         ).toBeLessThanOrEqual(1);
+        const verticalScrollOwners = await page.evaluate(() => {
+          const main = document.querySelector(".still-admin-main");
+          return {
+            documentHeight: document.documentElement.scrollHeight,
+            viewportHeight: document.documentElement.clientHeight,
+            pageScrollY: window.scrollY,
+            mainOverflowY: main ? getComputedStyle(main).overflowY : "",
+            mainScrollHeight: main?.scrollHeight ?? 0,
+            mainClientHeight: main?.clientHeight ?? 0,
+          };
+        });
+        expect(verticalScrollOwners.pageScrollY, route.path + " must not create a second document scroller").toBe(0);
+        expect(verticalScrollOwners.documentHeight, route.path + " document root must stay viewport-height").toBeLessThanOrEqual(verticalScrollOwners.viewportHeight + 2);
+        expect(["auto", "scroll"]).toContain(verticalScrollOwners.mainOverflowY);
         const documentWidth = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
         if (documentWidth > width) {
           const overflowNodes = await page.evaluate(() => {
