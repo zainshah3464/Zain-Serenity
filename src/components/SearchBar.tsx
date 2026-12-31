@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useRouter } from "next/navigation";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -15,6 +16,7 @@ function toLocalDateKey(date: Date) {
 
 export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { submitLabel?: string }) {
   const router = useRouter();
+  const isMobilePicker = useMediaQuery("(max-width: 767px)");
   const guestsId = useId();
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
@@ -97,7 +99,8 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
           calendarClassName="still-datepicker"
           minDate={today}
           maxDate={checkOut ? new Date(checkOut.getFullYear(), checkOut.getMonth(), checkOut.getDate() - 1) : undefined}
-          popperPlacement="bottom-start"
+          popperPlacement={isMobilePicker ? "bottom" : "bottom-start"}
+          withPortal={isMobilePicker}
         />
         {checkIn && (
           <button
@@ -146,7 +149,8 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
           dropdownMode="select"
           showPopperArrow={false}
           calendarClassName="still-datepicker"
-          popperPlacement="bottom-start"
+          popperPlacement={isMobilePicker ? "bottom" : "bottom-start"}
+          withPortal={isMobilePicker}
         />
         {checkOut && (
           <button
@@ -195,40 +199,143 @@ export default function SearchBar({ submitLabel = "CHECK AVAILABILITY" }: { subm
         <button
           type="button"
           onClick={clearDates}
-          className="absolute -top-5 right-0 text-[10px] sm:text-xs text-teal-400/80 hover:text-teal-300 underline underline-offset-2"
+          className="still-search-clear"
         >
           Clear dates
         </button>
       )}
     </form>
       )}
-      <style jsx global>{`.still-search-panel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:10px!important;padding:17px!important;border:1px solid rgba(241,239,230,.26)!important;border-radius:20px!important;background:rgba(14,21,16,.52)!important;box-shadow:0 24px 70px rgba(0,0,0,.18);backdrop-filter:blur(18px)}
-.still-search-panel>div{min-width:0}
-.still-search-panel label{color:var(--st-moss-mineral)!important;letter-spacing:.16em!important;font:8px var(--st-mono)!important}
-.still-search-panel :where(input,.react-datepicker-wrapper input){min-height:44px!important;width:100%;padding:12px 8px 8px!important;background:transparent!important;border:0!important;border-bottom:1px solid rgba(241,239,230,.28)!important;border-radius:0!important;color:var(--st-warm-paper)!important;font:12px var(--st-sans)!important;box-shadow:none!important}
-.still-search-panel :where(input)::placeholder{color:rgba(241,239,230,.55)!important}
-.still-search-panel :where(input):focus{border-bottom-color:var(--st-volt-citron)!important;box-shadow:none!important}
-.still-search-panel svg{color:var(--st-moss-mineral)!important}
-.still-search-panel button[type=submit]{min-height:48px;min-width:116px;padding-inline:22px!important;border-radius:999px!important;background:var(--st-volt-citron)!important;border:1px solid var(--st-volt-citron)!important;color:var(--st-forest-ink)!important;box-shadow:none!important;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
-.still-search-panel button[type=submit]:hover{background:var(--st-warm-paper)!important;border-color:var(--st-warm-paper)!important}
-.still-search-panel button:not([type=submit]){color:var(--st-warm-paper)!important}
-@media(max-width:767px){.still-search-panel{grid-template-columns:1fr 1fr!important;gap:8px 12px!important;padding:14px!important;border-radius:16px!important}
-.still-search-panel button[type=submit]{grid-column:1/-1;width:100%;min-height:46px}}
-@media(max-width:480px){.still-search-panel{grid-template-columns:1fr!important}
-.still-search-panel button[type=submit]{grid-column:1}}
-:where(.btn--volt,.still-booking-submit,.still-about-primary-link,.still-newsletter-submit,.still-rooms-date-search button[type=submit],.still-search-panel button[type=submit]){background:var(--volt,#D9FB62)!important;background-image:none!important;color:var(--forest,#17211B)!important;border:1px solid var(--volt,#D9FB62)!important;font-weight:700;box-shadow:none}
-:where(.btn--volt,.still-booking-submit,.still-about-primary-link,.still-newsletter-submit,.still-rooms-date-search button[type=submit],.still-search-panel button[type=submit]):hover{background:var(--volt,#D9FB62)!important;color:var(--forest,#17211B)!important;border-color:var(--volt,#D9FB62)!important;filter:brightness(.96)}
-.still-search-panel{gap:12px!important}
-.still-search-panel :where(.react-datepicker-wrapper,.react-datepicker__input-container){display:block;width:100%}
-.still-search-panel input{min-height:48px!important;font-size:14px!important}
-.still-search-panel button[type=submit]{min-height:48px;padding-inline:18px}
-@media(max-width:767px){.still-search-panel{grid-template-columns:minmax(0,1fr)!important}
-.still-search-panel>*{min-width:0}
-.still-search-panel input{min-height:48px!important}
-.still-search-panel button[type=submit]{width:100%}}
-
-
-.search{min-width:0;width:100%}
+      <style jsx global>{`
+.still-search-panel {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(132px,.72fr) minmax(170px,auto);
+  align-items:end; gap:12px!important; width:100%; min-width:0; padding:16px!important;
+  border:1px solid rgba(241,239,230,.24)!important; border-radius:18px!important;
+  background:rgba(14,21,16,.66)!important; box-shadow:0 20px 52px rgba(0,0,0,.2); backdrop-filter:blur(16px);
+}
+.still-search-panel .still-search-field { display:grid; min-width:0; align-content:start; gap:6px; }
+.still-search-panel .still-search-field>label {
+  position:static!important; inset:auto!important; display:block; width:fit-content; margin:0 0 1px;
+  color:rgba(241,239,230,.74)!important; font:9px/1.3 var(--st-mono)!important;
+  letter-spacing:.15em!important; text-transform:uppercase;
+}
+.still-search-panel .still-search-field>svg {
+  left:11px!important; top:auto!important; bottom:14px; width:16px; height:16px;
+  transform:none!important; color:var(--st-moss-mineral)!important;
+}
+.still-search-panel :where(.react-datepicker-wrapper,.react-datepicker__input-container) { display:block; width:100%; min-width:0; }
+.still-search-panel .react-datepicker-wrapper input {
+  display:block; width:100%!important; min-width:0; min-height:48px!important;
+  padding:10px 32px 10px 38px!important; border:1px solid rgba(241,239,230,.24)!important;
+  border-radius:10px!important; background:rgba(241,239,230,.055)!important;
+  color:var(--st-warm-paper)!important; font:12px/1.35 var(--st-sans)!important;
+  box-shadow:none!important; outline:none; cursor:pointer;
+}
+.still-search-panel .react-datepicker-wrapper input::placeholder { color:rgba(241,239,230,.55)!important; }
+.still-search-panel .react-datepicker-wrapper input:focus-visible {
+  border-color:var(--st-volt-citron)!important; outline:2px solid rgba(217,251,98,.22); outline-offset:2px;
+}
+.still-search-panel .still-search-field>button {
+  right:7px!important; top:auto!important; bottom:8px; display:grid; width:30px; height:30px;
+  place-items:center; padding:0; border-radius:50%; color:rgba(241,239,230,.68)!important;
+}
+.still-search-panel .still-search-field>button:hover { background:rgba(241,239,230,.1); color:var(--st-warm-paper)!important; }
+.still-search-panel .still-search-guests>label { min-height:12px; }
+.still-search-panel .still-search-guests>svg { bottom:15px; }
+.still-search-panel .still-search-guests select {
+  width:100%; min-width:0; min-height:48px; padding:10px 28px 10px 38px;
+  border:1px solid rgba(241,239,230,.24); border-radius:10px;
+  background:rgba(241,239,230,.055); color:var(--st-warm-paper); font:12px var(--st-sans);
+}
+.still-search-panel .still-search-guests option { color:#17211B; background:#FBFAF5; }
+.still-search-panel button[type=submit] {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-width:0; min-height:48px; padding:11px 18px!important;
+  border:1px solid var(--st-volt-citron)!important; border-radius:999px!important;
+  background:var(--st-volt-citron)!important; color:#17211B!important;
+  font:600 9px/1.25 var(--st-mono)!important; letter-spacing:.1em; text-align:center;
+  text-transform:uppercase; white-space:normal; box-shadow:none!important;
+  transition:transform .18s ease,filter .18s ease;
+}
+.still-search-panel button[type=submit]:hover { transform:translateY(-1px); filter:brightness(.96); }
+.still-search-panel button[type=submit]:active { transform:translateY(0); }
+.still-search-panel .still-search-error {
+  grid-column:1/-1; margin:0; padding:9px 12px; border:1px solid rgba(228,122,95,.35);
+  border-radius:9px; background:rgba(228,122,95,.12); color:#F2B29F; font-size:11px; line-height:1.5;
+}
+.still-search-panel .still-search-clear {
+  grid-column:1/-1; justify-self:end; min-height:30px; padding:3px 6px;
+  color:rgba(241,239,230,.68)!important; font:9px var(--st-mono); letter-spacing:.1em;
+  text-decoration:underline; text-underline-offset:3px;
+}
+.still-search-panel .still-search-clear:hover { color:var(--st-volt-citron)!important; }
+.react-datepicker-popper { z-index:1100!important; }
+.still-datepicker {
+  overflow:hidden; border:1px solid var(--st-line)!important; border-radius:16px!important;
+  background:var(--st-soft-surface)!important; color:var(--st-forest-ink)!important;
+  font-family:var(--st-sans)!important; box-shadow:0 18px 55px rgba(0,0,0,.2)!important;
+}
+.still-datepicker .react-datepicker__header { border-bottom:1px solid var(--st-line)!important; background:var(--st-paper-muted)!important; }
+.still-datepicker :where(.react-datepicker__current-month,.react-datepicker-time__header,.react-datepicker-year-header) {
+  color:var(--st-forest-ink)!important; font-family:var(--st-serif)!important; font-size:16px; font-weight:400;
+}
+.still-datepicker :where(.react-datepicker__day-name,.react-datepicker__day,.react-datepicker__time-name) { color:var(--st-forest-ink)!important; }
+.still-datepicker .react-datepicker__day--disabled { color:var(--st-muted-ink)!important; opacity:.38; cursor:not-allowed; }
+.still-datepicker .react-datepicker__day--outside-month { color:var(--st-muted-ink)!important; opacity:.55; }
+.still-datepicker :where(.react-datepicker__day--selected,.react-datepicker__day--keyboard-selected,.react-datepicker__day--in-range,.react-datepicker__day--in-selecting-range) {
+  border-radius:8px!important; background:var(--st-action-primary-bg)!important; color:var(--st-action-primary-fg)!important;
+}
+.still-datepicker .react-datepicker__day:hover {
+  border-radius:8px!important; background:var(--st-paper-muted)!important; color:var(--st-forest-ink)!important;
+}
+.still-datepicker :where(select,.react-datepicker__month-select,.react-datepicker__year-select) {
+  border:1px solid var(--st-line); border-radius:7px; background:var(--st-soft-surface); color:var(--st-forest-ink);
+}
+@media(max-width:1023px) {
+  .still-search-panel { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .still-search-panel .still-search-guests { grid-column:1; }
+  .still-search-panel button[type=submit] { grid-column:2; width:100%; }
+}
+@media(max-width:767px) {
+  .still-search-panel {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important; align-items:end; gap:12px 10px!important;
+    padding:14px!important; border-radius:16px!important; background:rgba(14,21,16,.76)!important;
+    backdrop-filter:blur(18px);
+  }
+  .still-search-panel .still-search-field { min-width:0; }
+  .still-search-panel .still-search-field>label { font-size:8px!important; }
+  .still-search-panel .react-datepicker-wrapper input { min-height:48px!important; padding-left:34px!important; padding-right:28px!important; font-size:11px!important; }
+  .still-search-panel .still-search-field>svg { left:9px!important; bottom:15px; width:14px; height:14px; }
+  .still-search-panel .still-search-field>button { right:3px!important; bottom:9px; width:26px; height:26px; }
+  .still-search-panel .still-search-guests { grid-column:1/-1; }
+  .still-search-panel .still-search-guests select { min-height:48px; }
+  .still-search-panel button[type=submit] { grid-column:1/-1; width:100%; min-height:48px; }
+  .react-datepicker__portal {
+    position:fixed; z-index:1200; inset:0; display:flex; align-items:flex-end!important; justify-content:center;
+    padding:0 0 env(safe-area-inset-bottom); background:rgba(7,12,9,.56); backdrop-filter:blur(5px);
+  }
+  .react-datepicker__portal .still-datepicker {
+    width:min(100%,520px); max-width:520px; margin:0; border-radius:22px 22px 0 0!important;
+    box-shadow:0 -18px 54px rgba(0,0,0,.22)!important;
+  }
+  .react-datepicker__portal .react-datepicker__month-container { float:none; width:100%; }
+  .react-datepicker__portal .react-datepicker__month { margin:10px 14px 14px; }
+  .react-datepicker__portal .react-datepicker__day-name,
+  .react-datepicker__portal .react-datepicker__day { width:2.3rem; line-height:2.3rem; margin:.12rem; }
+}
+@media(max-width:380px) {
+  .still-search-panel { gap:10px 8px!important; padding:12px!important; }
+  .still-search-panel .react-datepicker-wrapper input { font-size:10px!important; }
+  .still-search-panel button[type=submit] { font-size:8px!important; letter-spacing:.07em; }
+  .react-datepicker__portal .react-datepicker__day-name,
+  .react-datepicker__portal .react-datepicker__day { width:2.05rem; line-height:2.05rem; margin:.08rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .still-search-panel :where(button,input,select) { transition-duration:.01ms!important; }
+  .react-datepicker__portal { backdrop-filter:none; }
+}
+.search { min-width:0; width:100%; }
 `}</style>
     </>
   );

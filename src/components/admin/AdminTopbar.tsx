@@ -62,14 +62,19 @@ export default function AdminTopbar({
   const [notifError, setNotifError] = useState(false);
 
   const notifRef = useRef<HTMLDivElement>(null);
+  const notifTriggerRef = useRef<HTMLButtonElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
   /* ----- Escape closes any open menu -------------------------------- */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      const notificationsWereOpen = Boolean(
+        notifRef.current?.querySelector("#admin-notifications-menu")
+      );
       setProfileOpen(false);
       setNotifOpen(false);
+      if (notificationsWereOpen) notifTriggerRef.current?.focus();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -143,15 +148,22 @@ export default function AdminTopbar({
   }, []);
 
   useEffect(() => {
-    const initialFetch = window.setTimeout(() => {
-      void fetchNotifications();
-    }, 0);
+    let mounted = true;
+    queueMicrotask(() => {
+      if (mounted) void fetchNotifications();
+    });
     const interval = window.setInterval(() => void fetchNotifications(), 60_000);
     return () => {
-      window.clearTimeout(initialFetch);
+      mounted = false;
       window.clearInterval(interval);
     };
   }, [fetchNotifications]);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const firstItem = notifRef.current?.querySelector<HTMLElement>('[role="menuitem"]');
+    firstItem?.focus();
+  }, [notifOpen]);
 
   /* ----- Derived time ----------------------------------------------- */
   const timeString = currentTime.toLocaleTimeString("en-US", {
@@ -170,6 +182,7 @@ export default function AdminTopbar({
   const displayName = user?.name || user?.email?.split("@")[0] || "Account";
 
   return (
+    <>
     <header
       className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-[var(--st-line)] bg-[var(--st-soft-surface)]/85 px-3 py-3 shadow-sm backdrop-blur-xl sm:gap-3 sm:px-4 md:px-8"
       role="banner"
@@ -226,10 +239,11 @@ export default function AdminTopbar({
         <ThemeToggle />
 
         {/* Notifications */}
-        <div ref={notifRef} className="relative">
+        <div ref={notifRef} className="relative still-admin-notification-anchor">
           <motion.button
+            ref={notifTriggerRef}
             type="button"
-            whileHover={{ scale: 1.06 }}
+            whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.94 }}
             onClick={() => {
               setNotifOpen((open) => !open);
@@ -242,7 +256,8 @@ export default function AdminTopbar({
             }
             aria-haspopup="menu"
             aria-expanded={notifOpen}
-            className="relative grid h-10 w-10 place-items-center rounded-full text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            aria-controls="admin-notifications-menu"
+            className="relative grid h-11 w-11 place-items-center rounded-full text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
           >
             <Bell size={18} aria-hidden="true" />
             {notificationCount > 0 && (
@@ -262,9 +277,10 @@ export default function AdminTopbar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.97 }}
                 transition={{ duration: 0.15 }}
+                id="admin-notifications-menu"
                 role="menu"
                 aria-label="Notifications"
-                className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] shadow-2xl sm:w-96"
+                className="still-admin-notification-popover absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] shadow-2xl sm:w-96"
               >
                 <div className="flex items-center justify-between border-b border-[var(--st-line)] bg-[var(--st-paper-muted)]/50 px-4 py-3">
                   <p className="text-sm font-semibold text-[var(--st-forest-ink)]">
@@ -467,5 +483,30 @@ export default function AdminTopbar({
         </div>
       </div>
     </header>
+      <style jsx>{`
+        .still-admin-notification-popover{
+          max-height:min(640px,calc(100dvh - 92px));
+          transform-origin:top right;
+        }
+        .still-admin-notification-popover :global([role="menuitem"]){min-height:56px}
+        @media(max-width:520px){
+          .still-admin-notification-popover{
+            position:fixed!important;
+            top:calc(env(safe-area-inset-top,0px) + 68px)!important;
+            right:12px!important;
+            left:12px!important;
+            width:auto!important;
+            max-width:none!important;
+            max-height:calc(100dvh - 84px);
+            margin:0!important;
+            transform-origin:top center;
+          }
+          .still-admin-notification-anchor{position:static}
+        }
+        @media(prefers-reduced-motion:reduce){
+          .still-admin-notification-popover{transition-duration:.01ms!important}
+        }
+      `}</style>
+    </>
   );
 }

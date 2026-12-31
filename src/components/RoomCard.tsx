@@ -39,6 +39,8 @@ interface RoomProps {
 export default function RoomCard({ room, index = 0, staySearch }: { room: RoomProps; index?: number; staySearch?: { checkIn?: string; checkOut?: string; guests?: string } }) {
   const isMaintenance = room.status === "maintenance";
   const [currency, setCurrency] = useState("USD");
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageSrc = !imageFailed && room.image?.trim() ? room.image : "/images/hero-fallback.jpg";
   useEffect(() => {
     let active = true;
     loadPropertyCurrency().then((value) => { if (active) setCurrency(value); });
@@ -86,8 +88,9 @@ export default function RoomCard({ room, index = 0, staySearch }: { room: RoomPr
       {/* Image container */}
       <div className="room-image relative w-full aspect-[4/3] overflow-hidden">
         <Image
-          src={room.image}
+          src={imageSrc}
           alt={room.name}
+          onError={() => setImageFailed(true)}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className={`object-cover transition-transform duration-700 ${

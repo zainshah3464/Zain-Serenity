@@ -8,6 +8,14 @@ import { usePathname } from "next/navigation";
 /* ------------------------------------------------------------------ */
 
 function describeRoute(pathname: string) {
+  if (pathname === "/admin/overview") {
+    return {
+      title: "Property overview",
+      label: "Operations / Overview",
+      description: "A consolidated view of reservations, occupancy, recorded payments and property tasks.",
+      kind: "overview",
+    };
+  }
   if (pathname === "/admin") {
     return {
       title: "Property overview",
@@ -220,6 +228,7 @@ export default function AdminPageSkeleton() {
   const page = describeRoute(pathname || "/admin");
 
   const isDashboard = page.kind === "dashboard";
+  const isOverview = page.kind === "overview";
   const isInsights = page.kind === "insights";
   const isDetail = page.kind === "detail";
   const isForm = page.kind === "form";
@@ -280,6 +289,42 @@ export default function AdminPageSkeleton() {
                 <SkeletonBlock className="h-3 w-28" />
                 <SkeletonBlock className="mt-4 h-9 w-20" />
               </article>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {isOverview && (
+        <div className="space-y-5" aria-hidden="true">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }, (_, index) => (
+              <article key={index} className="admin-skeleton-panel rounded-[16px] border p-4">
+                <SkeletonBlock className="h-3 w-24" />
+                <SkeletonBlock className="mt-4 h-8 w-20" />
+                <SkeletonBlock className="mt-3 h-2 w-28" />
+              </article>
+            ))}
+          </div>
+          <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+            <section className="admin-skeleton-panel rounded-[18px] border p-5">
+              <SkeletonBlock className="h-5 w-44" />
+              <SkeletonBlock className="mt-5 h-52 w-full rounded-xl" />
+            </section>
+            <section className="admin-skeleton-panel rounded-[18px] border p-5">
+              <SkeletonBlock className="h-5 w-40" />
+              <div className="mt-5 space-y-3">
+                {Array.from({ length: 4 }, (_, index) => <SkeletonBlock key={index} className="h-10 w-full rounded-lg" />)}
+              </div>
+            </section>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {Array.from({ length: 2 }, (_, index) => (
+              <section key={index} className="admin-skeleton-panel rounded-[18px] border p-5">
+                <SkeletonBlock className="h-5 w-36" />
+                <div className="mt-4 space-y-3">
+                  {Array.from({ length: 3 }, (_, row) => <SkeletonBlock key={row} className="h-12 w-full rounded-lg" />)}
+                </div>
+              </section>
             ))}
           </div>
         </div>

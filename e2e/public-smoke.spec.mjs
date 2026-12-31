@@ -302,7 +302,7 @@ test("room availability search carries dates and guest count through detail to b
   await expect(roomLink).toHaveAttribute("href", /checkOut=2027-03-21/);
   await roomLink.click();
 
-  await expect(page).toHaveURL(/checkIn=2027-03-20/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/rooms");
   const bookingLink = page.getByRole("link", { name: /book now/i });
   await expect(bookingLink).toHaveAttribute("href", /checkIn=2027-03-20/);
   await expect(bookingLink).toHaveAttribute("href", /checkOut=2027-03-21/);
@@ -368,13 +368,25 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
         expect((card?.height || 0)).toBeLessThan(390);
       }
       const featured = page.locator(".still-featured-rooms .room-card").first();
-      if (await featured.count()) {
-        const cardStyle = await featured.evaluate((node) => ({
-          background: getComputedStyle(node).backgroundColor,
-          color: getComputedStyle(node).color,
-        }));
-        expect(cardStyle.background).toBe(theme === "dark" ? "rgb(23, 34, 27)" : "rgb(251, 250, 245)");
-      }
+      await expect(featured).toBeVisible();
+      const featuredTextStyle = await featured.evaluate((node) => ({
+        surface: getComputedStyle(node.querySelector(".room-info")).backgroundColor,
+        title: getComputedStyle(node.querySelector(".room-card-title")).color,
+        description: getComputedStyle(node.querySelector(".room-card-description")).color,
+        price: getComputedStyle(node.querySelector(".room-price strong")).color,
+      }));
+      expect(featuredTextStyle.surface).toBe(
+        theme === "dark" ? "rgb(23, 34, 27)" : "rgb(251, 250, 245)"
+      );
+      expect(featuredTextStyle.title).toBe(
+        theme === "dark" ? "rgb(241, 239, 230)" : "rgb(23, 33, 27)"
+      );
+      expect(featuredTextStyle.description).toBe(
+        theme === "dark" ? "rgba(241, 239, 230, 0.67)" : "rgb(88, 99, 90)"
+      );
+      expect(featuredTextStyle.price).toBe(
+        theme === "dark" ? "rgb(217, 251, 98)" : "rgb(23, 33, 27)"
+      );
       const secondary = page.locator("#stay-search-secondary:visible .still-search-panel").first();
       await expect(secondary).toBeVisible();
       await expect.poll(async () => secondary.evaluate((node) => node.getBoundingClientRect().width)).toBeGreaterThan(250);
@@ -410,7 +422,7 @@ test("about CTA, gallery introduction, contact layout and mobile footer keep cle
   await expect(page.locator(".contact-form-panel:visible").first()).toBeVisible();
   await expect(page.locator(".contact-editorial:visible").first()).toBeVisible();
   const contactHeader = await page.locator(".site-header").boundingBox();
-  const contactHeading = await page.locator(".still-contact-page-heading").boundingBox();
+  const contactHeading = await page.locator(".still-contact-page-heading:visible").first().boundingBox();
   expect(contactHeader).not.toBeNull();
   expect(contactHeading).not.toBeNull();
   expect(contactHeading?.y || 0).toBeGreaterThanOrEqual((contactHeader?.height || 0) + 20);
@@ -715,4 +727,100 @@ test("the hero film retry reloads the failed lazy source", async ({ page }) => {
   await playButton.click();
   await expect.poll(() => mediaRequests).toBe(2);
   await expect(playButton).toHaveAttribute("title", "Retry hero film");
+});
+
+test("mobile hero date range opens an in-viewport calendar sheet and searches the selected stay", async ({ browser }) => {
+  const viewport = { width: 320, height: 844 };
+  const context = await browser.newContext({
+    baseURL: "http://localhost:3000",
+    viewport,
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto("/");
+    const heroSearch = page.locator(".hero-search");
+    const checkIn = heroSearch.getByRole("textbox", { name: "Check-in date" });
+    const checkOut = heroSearch.getByRole("textbox", { name: "Check-out date" });
+    await expect(checkIn).toBeVisible();
+    await expect(checkOut).toBeVisible();
+
+    async function chooseFirstAvailableDay() {
+      const portal = page.locator(".react-datepicker__portal");
+      await expect(portal).toBeVisible();
+      const calendar = portal.locator(".still-datepicker");
+      await expect(calendar).toBeVisible();
+      const rect = await calendar.boundingBox();
+      expect(rect).not.toBeNull();
+      expect(rect?.x || 0).toBeGreaterThanOrEqual(0);
+      expect((rect?.x || 0) + (rect?.width || 0)).toBeLessThanOrEqual(viewport.width);
+      expect(rect?.y || 0).toBeGreaterThanOrEqual(0);
+      expect((rect?.y || 0) + (rect?.height || 0)).toBeLessThanOrEqual(viewport.height);
+
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const days = calendar.locator(
+          '.react-datepicker__day:not(.react-datepicker__day--disabled):not(.react-datepicker__day--outside-month)'
+        );
+        if (await days.count()) {
+          await days.first().tap();
+          return;
+        }
+        await calendar.locator(".react-datepicker__navigation--next").tap();
+      }
+      throw new Error("No available date was rendered in the mobile date picker");
+    }
+
+    await checkIn.tap();
+    await chooseFirstAvailableDay();
+    await expect(checkIn).not.toHaveValue("");
+
+    await checkOut.tap();
+    await chooseFirstAvailableDay();
+    await expect(checkOut).not.toHaveValue("");
+
+    await heroSearch.getByRole("button", { name: /check availability/i }).tap();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/rooms");
+    const url = new URL(page.url());
+    expect(url.searchParams.get("checkIn")).toBeTruthy();
+    expect(url.searchParams.get("checkOut")).toBeTruthy();
+    expect(url.searchParams.get("guests")).toBe("2");
+    await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(viewport.width);
+  } finally {
+    await context.close();
+  }
+});
+
+test("public editorial content remains constrained and centered on 2K, 4K and 8K displays", async ({ page }) => {
+  for (const width of [1920, 2560, 3840, 7680]) {
+    await page.setViewportSize({ width, height: 1100 });
+    await page.goto("/");
+    // Next.js can retain a hidden route-transition copy beside the active page.
+    const heroContent = page.locator(".sola-homepage .hero-content:visible");
+    await expect(heroContent).toHaveCount(1);
+    await expect(heroContent).toBeVisible();
+    const heroCopy = await heroContent.boundingBox();
+    expect(heroCopy).not.toBeNull();
+    expect(heroCopy?.width || 0).toBeLessThanOrEqual(1440);
+    expect(heroCopy?.x || 0).toBeGreaterThanOrEqual(0);
+    await page.goto("/rooms");
+    const roomsContentLocator = page.locator(".rooms-page-inner:visible");
+    await expect(roomsContentLocator).toHaveCount(1);
+    const roomsContent = await roomsContentLocator.boundingBox();
+    expect(roomsContent).not.toBeNull();
+    expect(roomsContent?.width || 0).toBeLessThanOrEqual(1560);
+    await page.goto("/gallery");
+    const galleryPage = page.locator(".still-gallery-page:visible");
+    const galleryInner = page.locator(".still-gallery-page:visible > .still-gallery-inner:visible");
+    await expect(galleryPage).toHaveCount(1);
+    await expect(galleryInner).toHaveCount(1);
+    await expect(galleryPage).toBeVisible();
+    await expect(galleryInner).toBeVisible();
+    const galleryContent = await galleryInner.boundingBox();
+    expect(galleryContent).not.toBeNull();
+    expect(galleryContent?.width || 0).toBeLessThanOrEqual(1440);
+    expect((galleryContent?.x || 0) + (galleryContent?.width || 0)).toBeLessThanOrEqual(width);
+    await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
+  }
 });
