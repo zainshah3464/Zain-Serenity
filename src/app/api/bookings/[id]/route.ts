@@ -21,7 +21,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   const [room, payment] = await Promise.all([
     Room.findById(booking.roomId).select("name").lean(),
-    PaymentLedger.findOne({ bookingId: id }).select("amountDue amountPaid refundedAmount currency status").lean(),
+    PaymentLedger.findOne({ bookingId: id }).select("amountDue amountPaid refundedAmount currency status transactions.type transactions.amount transactions.method transactions.reference transactions.recordedAt").lean(),
   ]);
 
   return NextResponse.json({
@@ -50,6 +50,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       refundedAmount: 0,
       currency: booking.currency || "USD",
       status: "unpaid",
+      transactions: [],
     },
   }, { headers: { "Cache-Control": "private, no-store" } });
 }

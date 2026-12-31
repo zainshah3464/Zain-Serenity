@@ -18,6 +18,7 @@ export const STILL_SOLA_ROUTES = [
   { area: "guest", screen: "cookie-preferences", path: "/cookie-preferences" },
   { area: "admin", screen: "admin-login", path: "/admin/login" },
   { area: "admin", screen: "admin-dashboard", path: "/admin" },
+  { area: "admin", screen: "admin-overview", path: "/admin/overview" },
   { area: "admin", screen: "admin-analytics", path: "/admin/analytics" },
   { area: "admin", screen: "admin-audit-logs", path: "/admin/audit-logs" },
   { area: "admin", screen: "admin-bookings", path: "/admin/bookings" },

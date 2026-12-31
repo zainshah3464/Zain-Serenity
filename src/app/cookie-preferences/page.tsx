@@ -13,15 +13,19 @@ export default function CookiePreferencesPage() {
   const [consentReady, setConsentReady] = useState(false);
 
   useEffect(() => {
-    const task = window.setTimeout(() => {
+    let mounted = true;
+    queueMicrotask(() => {
+      if (!mounted) return;
       setAnalytics(
         document.cookie
           .split("; ")
           .some((item) => item === "analytics_consent=accepted")
       );
       setConsentReady(true);
-    }, 0);
-    return () => window.clearTimeout(task);
+    });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   function save() {
@@ -131,16 +135,109 @@ export default function CookiePreferencesPage() {
       </div>
     </div>
       )}
-      <style jsx global>{`.still-cookie-page .still-legal-inner{width:min(960px,calc(100% - 64px))}
-.still-interior-main .still-cookie-page{padding-top:calc(var(--header,68px) + 38px);padding-bottom:76px}
-.still-cookie-page .still-cookie-card{ border:1px solid var(--st-line);border-radius:22px;background:var(--st-soft-surface);padding:clamp(22px,4vw,40px); }
-.still-cookie-page .still-legal-inner{width:calc(100% - (var(--st-ux-gutter)*2))!important;max-width:none!important;margin-inline:auto}
-.still-cookie-page .still-cookie-card{max-width:1100px}
-@media(max-width:767px){.still-cookie-page .still-legal-inner{width:calc(100% - 32px)!important}}
-
-
-/* Route-owned STILL / SOLA rules. Migrated from the legacy global cascade. */
-.page{min-width:0;isolation:isolate}
+      <style jsx global>{`
+.still-cookie-page{
+  width:100%;
+  min-width:0;
+  min-height:100svh;
+  padding:calc(var(--header,86px) + clamp(28px,4vw,48px)) 0 76px;
+  background:var(--st-warm-paper);
+  color:var(--st-forest-ink);
+}
+.still-cookie-page .still-legal-inner{width:min(calc(100% - 64px),1020px);max-width:1020px;margin-inline:auto}
+.still-cookie-page .still-legal-heading{display:grid;gap:14px;max-width:760px;margin:0 auto 30px}
+.still-cookie-page .still-legal-heading>.eyebrow{color:var(--st-clay-coral)}
+.still-cookie-page .still-legal-heading h1{margin:0;color:var(--st-forest-ink);font:400 clamp(44px,6vw,72px)/.94 var(--st-serif);letter-spacing:-.06em}
+.still-cookie-page .still-legal-heading h1 em{color:var(--st-clay-coral);font-weight:400}
+.still-cookie-page .still-legal-heading>p:last-child{max-width:64ch;margin:0;color:var(--st-muted-ink);font-size:13px;line-height:1.85}
+.still-cookie-page .still-cookie-card{
+  display:grid;
+  gap:0;
+  max-width:960px;
+  margin-inline:auto;
+  padding:clamp(20px,4vw,38px);
+  border:1px solid var(--st-line);
+  border-radius:20px;
+  background:var(--st-soft-surface);
+  box-shadow:var(--st-shadow-sm);
+}
+.still-cookie-page .still-cookie-card-heading{display:flex;align-items:center;gap:14px;padding-bottom:22px}
+.still-cookie-page .still-cookie-icon,
+.still-cookie-page .still-cookie-option-icon{
+  display:grid;
+  width:44px;
+  height:44px;
+  flex:none;
+  place-items:center;
+  border:1px solid var(--st-line);
+  border-radius:12px;
+  background:var(--st-paper-muted);
+  color:var(--st-clay-coral);
+}
+.still-cookie-page .still-cookie-card-heading .eyebrow{margin:0;color:var(--st-clay-coral)}
+.still-cookie-page .still-cookie-card-heading h2{margin:6px 0 0;color:var(--st-forest-ink);font:400 28px/1.1 var(--st-serif)}
+.still-cookie-page .still-cookie-option{
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) auto;
+  align-items:center;
+  gap:14px;
+  min-width:0;
+  padding:20px 0;
+  border-top:1px solid var(--st-line);
+}
+.still-cookie-page .still-cookie-option-copy{display:grid;gap:6px;min-width:0}
+.still-cookie-page .still-cookie-option-copy strong{color:var(--st-forest-ink);font-size:13px;font-weight:600}
+.still-cookie-page .still-cookie-option-copy p{margin:0;color:var(--st-muted-ink);font-size:11px;line-height:1.75}
+.still-cookie-page .still-cookie-always{
+  padding:7px 9px;
+  border:1px solid var(--st-line);
+  border-radius:999px;
+  background:var(--st-paper-muted);
+  color:var(--st-muted-ink);
+  font:8px var(--st-mono);
+  letter-spacing:.1em;
+  white-space:nowrap;
+}
+.still-cookie-page .still-cookie-option--toggle input{
+  width:44px;
+  height:24px;
+  margin:0;
+  accent-color:var(--st-deep-forest);
+  cursor:pointer;
+}
+.still-cookie-page .still-cookie-option--toggle input:focus-visible{outline:2px solid var(--st-clay-coral);outline-offset:4px}
+.still-cookie-page .still-cookie-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px;
+  padding-top:22px;
+  border-top:1px solid var(--st-line);
+}
+.still-cookie-page .still-cookie-actions .btn{min-height:46px;padding-inline:18px;font-size:8px;letter-spacing:.1em}
+.still-cookie-page .still-cookie-actions [role=status]{margin:0;color:var(--st-status-success-fg,var(--st-muted-ink));font-size:11px}
+.still-cookie-page .still-cookie-disclaimer{
+  margin:20px 0 0;
+  padding-top:17px;
+  border-top:1px solid var(--st-line);
+  color:var(--st-muted-ink);
+  font-size:10px;
+  line-height:1.75;
+}
+@media(max-width:767px){
+  .still-cookie-page .still-legal-inner{width:calc(100% - 36px)}
+  .still-cookie-page .still-cookie-card{padding:21px 18px;border-radius:16px}
+  .still-cookie-page .still-cookie-option{grid-template-columns:38px minmax(0,1fr);gap:12px}
+  .still-cookie-page .still-cookie-option-icon{width:38px;height:38px}
+  .still-cookie-page .still-cookie-option--toggle input,
+  .still-cookie-page .still-cookie-always{grid-column:2;justify-self:start}
+  .still-cookie-page .still-cookie-option--toggle input{grid-row:2}
+  .still-cookie-page .still-cookie-always{grid-row:2}
+}
+@media(max-width:420px){
+  .still-cookie-page .still-legal-inner{width:calc(100% - 28px)}
+  .still-cookie-page .still-cookie-actions .btn{width:100%;justify-content:center}
+}
 `}</style>
     </>
   );

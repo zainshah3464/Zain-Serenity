@@ -83,7 +83,7 @@ The old admin shell stylesheet had accumulated broad component styling and 99 `!
 
 Fixed shell minimum heights could exceed short viewports even though the admin workspace already owns an internal scroll area. Wide tables/grids need local scrolling and child `min-width:0` rather than page-level clipping. The prior global `overflow-wrap:anywhere` could break labels unnaturally.
 
-**Implemented:** removed conflicting admin shell minimum heights, retained the internal workspace scroll owner, kept shell-local `min-width:0`/table/dialog sizing and changed global wrapping default to `break-word`. Page-owned grids and responsive behaviors stay with the route. Browser verification remains pending.
+**Implemented:** removed conflicting admin shell minimum heights, retained the internal workspace scroll owner, kept shell-local `min-width:0`/table/dialog sizing and changed global wrapping default to `break-word`. Page-owned grids and responsive behaviors stay with the route. Responsive behavior was subsequently exercised by the CI browser suite; coverage limits are recorded below.
 
 ### Loading duplication
 
@@ -117,17 +117,32 @@ The next Playwright run fixed all three issues from the first run, but two publi
 - The legacy cyan button bridge initially used Deep Forest (`#0E1510`) for foreground text; the approved STILL / SOLA contrast contract calls for Forest Ink (`#17211B`). The legacy Volt mapping now uses the exact Forest Ink token, and hover selectors also cover both 600 and 700 utility variants.
 - The Contact page exposes an active form panel plus a hidden transition snapshot in the DOM. The smoke test now targets the visible panel rather than triggering Playwright strict-mode on both nodes. No contact form or routing behavior was changed.
 
-The second CI run completed its screenshots and provided error-context snapshots. A third complete run is required to validate these final corrections.
+The second CI run completed its screenshots and provided error-context snapshots. The final run below validated the corrections.
 
 ## Validation status and remaining work
 
-**Not yet visually verified.** The working environment could not clone GitHub because the runtime could not resolve GitHub, and no browser session was available. Therefore no local `npm ci`, `npm test`, typecheck, lint, build, Playwright run or screenshot review is claimed.
+**CI verification passed on the merged PR head.** The final successful run was [GitHub Actions run 52619661558](https://github.com/ceylivo/Zain-Serenity-single-vendor/actions/runs/52619661558), on commit `5dc03686ef51db8f866b82160f94a71ae7b8a1df`. Every workflow step completed successfully:
 
-The Playwright theme-contract test was extended to assert the admin sidebar's stable palette and test document-level horizontal overflow at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920px. GitHub Actions must execute this after the PR is opened. Screenshots and visual checks of every route in light/dark, desktop/tablet/mobile remain outstanding.
+- Dependency installation and unit tests.
+- TypeScript typecheck.
+- ESLint with `--max-warnings=0`.
+- Production dependency audit.
+- Production build.
+- Playwright runner and Chromium installation.
+- Operational test index setup and isolated browser fixture seeding.
+- Browser smoke, admin workflow and theme-contract tests.
+- Rendered STILL / SOLA screenshot artifact upload.
 
-Before declaring the audit complete:
-1. Run CI and fix genuine type, lint, build and Playwright regressions.
-2. Capture screenshots of public/admin routes in both themes at desktop, tablet and phone sizes.
-3. Inspect portal-rendered datepickers, dialogs and toasts in both themes.
-4. Verify empty/error/data-loading states, keyboard focus, reduced motion, forms, tables and responsive navigation.
-5. Record actual visual evidence and remaining exceptions.
+**Playwright result: 65 passed (5.5 minutes), 0 failed.** The suite exercised theme preference combinations, repeated theme changes, navigation and cross-tab synchronization; public booking, room, contact, gallery, 3D viewer, 404 and consent flows; guest booking history/detail/voucher; admin workflows and route containment; and retry/error states.
+
+### Rendered screenshot evidence
+
+The successful workflow uploaded 312 PNG screenshots across its public, guest-booking and admin route-review suites. A representative sample was inspected manually: public home (dark/desktop), contact (light/desktop), admin dashboard (light and dark/desktop), reservations (light/320px), Users (dark/320px), rooms (light/desktop), property settings (dark/desktop), and gallery (dark/320px).
+
+The full screenshot set is available as the `still-sola-route-review` workflow artifact. Automated screenshot capture is broad, but this should not be interpreted as a manual pixel-by-pixel visual sign-off of every route at every possible viewport.
+
+### Verification boundaries and remaining work
+
+The local environment could not clone GitHub because the runtime could not resolve GitHub, so local `npm ci`, `npm test`, typecheck, lint, build and browser commands were not run. Their corresponding checks were executed successfully in GitHub Actions. The screenshot suite verifies representative responsive matrices and key route groups; the exact nine-width matrix is not run against every route.
+
+The remaining quality work is a further manual page-by-page review of all route screenshots and states, including portal-rendered datepickers/dialogs/toasts, empty/error/loading states, keyboard focus and reduced motion. No claim is made that every page has received a bespoke visual redesign in this pass: this merged work primarily repairs shared theme/style/loading architecture and isolates page-owned styling while preserving existing route compositions.

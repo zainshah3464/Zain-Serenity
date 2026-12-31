@@ -175,24 +175,26 @@ export default function PublicPageSkeleton({ variant = "generic" }: { variant?: 
 .still-public-skeleton-home-hero{
   position:relative;
   display:flex;
-  min-height:clamp(610px,86svh,900px);
-  align-items:flex-end;
+  min-height:clamp(700px,88svh,920px);
+  align-items:center;
   overflow:hidden;
-  border-radius:20px;
-  padding:clamp(26px,5vw,64px);
+  border-radius:0;
+  padding:clamp(150px,20vh,220px) max(32px,calc((100% - 1440px)/2)) 150px;
   background:var(--st-deep-forest);
+  isolation:isolate;
 }
 .still-home-skeleton-media{
   position:absolute;
   inset:0;
+  z-index:-1;
   display:block;
   background:
-    linear-gradient(90deg,rgba(14,21,16,.9),rgba(14,21,16,.55) 52%,rgba(14,21,16,.18)),
-    linear-gradient(0deg,rgba(14,21,16,.8),transparent 62%),
+    linear-gradient(90deg,rgba(14,21,16,.84),rgba(14,21,16,.44) 54%,rgba(14,21,16,.2)),
+    linear-gradient(0deg,rgba(14,21,16,.64),transparent 58%),
     radial-gradient(ellipse at 72% 28%,rgba(168,178,164,.4),transparent 38%),
     var(--st-deep-forest-2);
 }
-.still-home-skeleton-copy{ position:relative; z-index:1; display:grid; width:min(820px,100%); gap:15px; }
+.still-home-skeleton-copy{ position:relative; z-index:1; display:grid; width:min(760px,calc(100% - 340px)); gap:15px; align-content:center; }
 .still-public-skeleton-home-hero .still-skeleton-kicker{ background:rgba(217,251,98,.22); }
 .still-home-skeleton-title,.still-home-skeleton-description,.still-home-skeleton-actions span,.still-home-skeleton-search :where(span,i),.still-home-skeleton-search-action,.still-home-skeleton-progress,.still-home-skeleton-support span,.still-home-skeleton-support i,.still-home-skeleton-support b{
   position:relative;
@@ -207,14 +209,21 @@ export default function PublicPageSkeleton({ variant = "generic" }: { variant?: 
 .still-home-skeleton-actions span{ width:148px; height:45px; border:1px solid rgba(240,240,231,.28); border-radius:999px; }
 .still-home-skeleton-actions span:first-child{ background:rgba(217,251,98,.28); border-color:rgba(217,251,98,.2); }
 .still-home-skeleton-search{
+  position:absolute;
+  z-index:2;
+  top:50%;
+  right:max(32px,calc((100% - 1440px)/2));
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr)) 145px;
+  grid-template-columns:minmax(0,1fr);
   gap:12px;
-  margin-top:22px;
-  padding:17px;
+  width:300px;
+  max-width:calc(100% - 36px);
+  margin:0;
+  padding:20px;
+  transform:translateY(-18%);
   border:1px solid rgba(240,240,231,.22);
-  border-radius:16px;
-  background:rgba(240,240,231,.1);
+  border-radius:18px;
+  background:rgba(14,21,16,.7);
   backdrop-filter:blur(14px);
 }
 .still-home-skeleton-search>div{ display:grid; gap:9px; min-width:0; }
@@ -274,25 +283,32 @@ export default function PublicPageSkeleton({ variant = "generic" }: { variant?: 
 .still-public-skeleton-about-support>div:first-child b{ width:62%; }
 .still-public-skeleton-about-cards{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
 .still-public-skeleton-about-cards span{ display:block; min-height:138px; border:1px solid var(--st-line); border-radius:14px; background:var(--st-soft-surface); }
-@media(max-width:800px){.still-public-skeleton-home-hero{ min-height:700px; padding:28px 22px; }
-.still-home-skeleton-title{ height:76px; }
-.still-home-skeleton-search{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-.still-home-skeleton-search-action{ grid-column:1/-1; min-height:42px; }
+@media(max-width:980px){.still-public-skeleton-home-hero{ min-height:890px; align-items:flex-start; padding:150px 22px 470px; }
+.still-home-skeleton-copy{ width:min(100%,720px); }
+.still-home-skeleton-title{ height:clamp(76px,9vw,110px); }
+.still-home-skeleton-search{ top:auto; right:22px; bottom:94px; left:22px; width:auto; max-width:none; transform:none; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.still-home-skeleton-search-action{ grid-column:2; min-height:42px; }
 .still-public-skeleton-about-hero{ grid-template-columns:1fr; gap:18px; }
 .still-public-skeleton-about-image{ min-height:340px; }
 .still-public-skeleton-about-support{ grid-template-columns:1fr; gap:20px; }}
-@media(max-width:560px){.still-public-skeleton-home-hero{ min-height:720px; min-height:82svh; border-radius:15px; padding:24px 18px; }
+@media(max-width:560px){.still-public-skeleton-home-hero{ min-height:920px; padding:132px 18px 500px; border-radius:0; align-items:flex-start; }
+.still-home-skeleton-copy{ width:100%; gap:13px; }
 .still-home-skeleton-title{ height:66px; width:96%; }
 .still-home-skeleton-description{ width:92%; }
 .still-home-skeleton-actions span{ width:130px; height:42px; }
-.still-home-skeleton-search{ gap:10px; padding:12px; }
-.still-home-skeleton-progress{ right:18px; bottom:16px; }
+.still-home-skeleton-search{ right:18px; bottom:104px; left:18px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px 9px; padding:14px; }
+.still-home-skeleton-search>div:first-child,.still-home-skeleton-search>div:nth-child(2){grid-column:auto}
+.still-home-skeleton-search>div:nth-child(3),.still-home-skeleton-search-action{grid-column:1/-1}
+.still-home-skeleton-progress{right:18px;bottom:19px;}
 .still-public-skeleton-home-support{ grid-template-columns:1fr; }
 .still-public-skeleton-home-support article{ padding:15px; }
 .still-public-skeleton-about-image{ min-height:300px; }
 .still-public-skeleton-about-cards{ grid-template-columns:1fr; }
 .still-public-skeleton-about-cards span{ min-height:98px; }}
-@media(prefers-reduced-motion:reduce){.still-home-skeleton-title::after,.still-home-skeleton-description::after{ animation:none!important; }}
+@media(max-width:340px){.still-public-skeleton-home-hero{min-height:980px;padding:120px 14px 535px}
+.still-home-skeleton-search{right:14px;bottom:110px;left:14px;grid-template-columns:1fr;padding:12px}
+.still-home-skeleton-search>div:nth-child(3),.still-home-skeleton-search-action{grid-column:1}}
+@media(prefers-reduced-motion:reduce){.still-home-skeleton-title::after,.still-home-skeleton-description::after,.still-home-skeleton-actions span::after,.still-home-skeleton-search :where(span,i)::after,.still-home-skeleton-search-action::after{ animation:none!important;transform:none!important; }}
 .still-public-skeleton-home .still-public-skeleton-inner{
   width:100%;
   max-width:none;
@@ -428,10 +444,10 @@ export default function PublicPageSkeleton({ variant = "generic" }: { variant?: 
                 <span className="still-home-skeleton-title" />
                 <span className="still-home-skeleton-description" />
                 <div className="still-home-skeleton-actions"><span /><span /></div>
-                <div className="still-home-skeleton-search">
-                  <div><span /><i /></div><div><span /><i /></div><div><span /><i /></div>
-                  <span className="still-home-skeleton-search-action" />
-                </div>
+              </div>
+              <div className="still-home-skeleton-search" aria-hidden="true">
+                <div><span /><i /></div><div><span /><i /></div><div><span /><i /></div>
+                <span className="still-home-skeleton-search-action" />
               </div>
               <span className="still-home-skeleton-progress" aria-hidden="true"><i /></span>
             </section>

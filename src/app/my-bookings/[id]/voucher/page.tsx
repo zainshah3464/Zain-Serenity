@@ -137,18 +137,24 @@ html[data-theme="dark"] .still-voucher-page .still-voucher-footer{ background:va
 .still-voucher-page .still-voucher-footer{ break-inside:avoid; }}
 .still-voucher-page .still-voucher-print{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:40px;padding:10px 18px;border:1px solid var(--st-volt-citron);
-  border-radius:999px;background:var(--st-volt-citron);color:var(--st-forest-ink);
-  font:9px var(--st-mono);font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-  transition:transform .18s,background .18s,border-color .18s;
+  min-height:44px;padding:10px 18px;border:1px solid var(--st-action-primary-border);
+  border-radius:999px;background:var(--st-action-primary-bg);color:var(--st-action-primary-fg);
+  font:600 9px var(--st-mono);letter-spacing:.1em;text-transform:uppercase;
+  transition:transform .18s,background .18s,border-color .18s,color .18s;
 }
-.still-voucher-page .still-voucher-print:hover{ transform:translateY(-1px);background:var(--st-forest-ink);border-color:var(--st-forest-ink);color:var(--st-warm-paper); }
+.still-voucher-page .still-voucher-print:hover{
+  transform:translateY(-1px);
+  background:var(--st-action-primary-hover-bg);
+  border-color:var(--st-action-primary-hover-bg);
+  color:var(--st-action-primary-hover-fg);
+}
+.still-voucher-page .still-voucher-print:active{transform:translateY(0)}
 .still-voucher-page .still-voucher-print:focus-visible{ outline:3px solid var(--st-clay-coral);outline-offset:3px; }
 @media print{.still-voucher-page .still-voucher-print{ display:none!important; }}
 
 
 /* Route-owned STILL / SOLA rules. Migrated from the legacy global cascade. */
-.page{min-width:0;isolation:isolate}
+.still-voucher-page{min-width:0;isolation:isolate}
 `}</style>
     <div className={`page min-w-0 isolate booking-voucher still-voucher-page page-shell min-h-screen px-4 py-10 print:bg-white print:p-0`} data-sola-screen="voucher">
       <div className="still-voucher-actions mx-auto mb-5 flex max-w-3xl items-center justify-between print:hidden">
