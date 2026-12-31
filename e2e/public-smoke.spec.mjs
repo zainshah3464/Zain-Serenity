@@ -796,21 +796,25 @@ test("public editorial content remains constrained and centered on 2K, 4K and 8K
   for (const width of [1920, 2560, 3840, 7680]) {
     await page.setViewportSize({ width, height: 1100 });
     await page.goto("/");
-    const heroContent = page.locator(".sola-homepage .hero-content");
-    // The first session-resolution shell can briefly render before the hero.
-    // Wait for the real content surface before measuring its large-screen width.
+    // Next.js can retain a hidden route-transition copy beside the active page.
+    const heroContent = page.locator(".sola-homepage .hero-content:visible");
+    await expect(heroContent).toHaveCount(1);
     await expect(heroContent).toBeVisible();
     const heroCopy = await heroContent.boundingBox();
     expect(heroCopy).not.toBeNull();
     expect(heroCopy?.width || 0).toBeLessThanOrEqual(1440);
     expect(heroCopy?.x || 0).toBeGreaterThanOrEqual(0);
     await page.goto("/rooms");
-    const roomsContent = await page.locator(".rooms-page-inner").boundingBox();
+    const roomsContentLocator = page.locator(".rooms-page-inner:visible");
+    await expect(roomsContentLocator).toHaveCount(1);
+    const roomsContent = await roomsContentLocator.boundingBox();
     expect(roomsContent).not.toBeNull();
     expect(roomsContent?.width || 0).toBeLessThanOrEqual(1560);
     await page.goto("/gallery");
-    const galleryPage = page.locator(".still-gallery-page");
-    const galleryInner = page.locator(".still-gallery-page > .still-gallery-inner");
+    const galleryPage = page.locator(".still-gallery-page:visible");
+    const galleryInner = page.locator(".still-gallery-page:visible > .still-gallery-inner:visible");
+    await expect(galleryPage).toHaveCount(1);
+    await expect(galleryInner).toHaveCount(1);
     await expect(galleryPage).toBeVisible();
     await expect(galleryInner).toBeVisible();
     const galleryContent = await galleryInner.boundingBox();
