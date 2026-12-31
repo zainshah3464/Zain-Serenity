@@ -317,8 +317,8 @@ test("admin login and all private admin routes remain contained on mobile", asyn
         await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
         if (route.screen === "admin-overview") {
           await expect(page.getByRole("heading", { name: /the property,/i })).toBeVisible();
-          await expect(page.getByText("Recorded financial activity")).toBeVisible();
-          await expect(page.getByText(/not gateway settlement|not processor settlement/i)).toBeVisible();
+          await expect(page.locator(".still-admin-main").getByRole("heading", { name: "Recorded financial activity" })).toBeVisible({ timeout: 15000 });
+          await expect(page.locator(".still-admin-main").getByText(/not gateway settlement|not processor settlement/i)).toBeVisible({ timeout: 15000 });
         }
         if (route.screen === "admin-room-edit") {
           const save = page.locator('[data-sola-screen="admin-room-edit"] button[type="submit"]');

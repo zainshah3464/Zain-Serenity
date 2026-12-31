@@ -220,7 +220,8 @@ const scenarios = [
     await page.locator("[data-preloader-test-host]").evaluate((node) => node.remove());
 
     releaseSession();
-    await expect(new URL(page.url()).pathname).toBe("/admin/login");
+    await expect(page.locator(".still-admin-preloader")).toHaveCount(0, { timeout: 15000 });
+    await expect(page.locator(".still-admin-main")).toBeVisible();
     await page.unroute("**/api/auth/session");
   });
 

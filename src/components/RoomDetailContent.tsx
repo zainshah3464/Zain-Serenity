@@ -790,7 +790,10 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
 .still-room-detail .still-room-detail-heading p:last-child{max-width:720px;line-height:1.8;color:var(--sub,#58635A)}
 .still-room-detail .still-room-detail-layout{align-items:start}
 .still-room-detail .still-room-detail-gallery{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0}
-.still-room-detail .still-room-detail-gallery .room-thumbs{display:block;flex:none;min-width:0;max-width:100%;height:auto;min-height:0;margin:0;padding:0;overflow:visible}
+.still-room-detail .still-room-detail-gallery .room-thumbs{display:block;flex:0 0 80px;align-self:start;justify-self:start;min-width:0;max-width:100%;width:100%;height:80px;min-height:80px;max-height:80px;margin:0;padding:0;overflow:hidden}
+.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{box-sizing:border-box;height:80px;min-height:80px;max-height:80px}
+@media(min-width:640px){.still-room-detail .still-room-detail-gallery .room-thumbs{flex-basis:96px;height:96px;min-height:96px;max-height:96px}.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{height:96px;min-height:96px;max-height:96px}}
+@media(min-width:768px){.still-room-detail .still-room-detail-gallery .room-thumbs{flex-basis:112px;height:112px;min-height:112px;max-height:112px}.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{height:112px;min-height:112px;max-height:112px}}
 .still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{display:flex;align-items:center;flex:none;min-width:0;max-width:100%;width:100%;height:80px;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 1px;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--moss) transparent}
 @media(min-width:640px){.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{height:96px}}
 @media(min-width:768px){.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{height:112px}}

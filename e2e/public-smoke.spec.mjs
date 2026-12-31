@@ -480,11 +480,26 @@ test("room detail loads the original GLB model locally without external HDRI ser
   await page.route("https://**", (route) => route.abort());
   const failedRoomAssets = [];
   const decoderRequests = [];
+  const decoderResponses = [];
+  const modelErrors = [];
+  page.on("pageerror", (error) => modelErrors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" && /DRACOLoader|GLTFLoader|bedroom\.glb|draco/i.test(message.text())) {
+      modelErrors.push(message.text());
+    }
+  });
   page.on("request", (request) => {
     if (request.url().includes("/draco/")) decoderRequests.push(new URL(request.url()).pathname);
   });
+  page.on("response", (response) => {
+    if (response.url().includes("/draco/")) {
+      decoderResponses.push({ path: new URL(response.url()).pathname, status: response.status() });
+    }
+  });
   page.on("requestfailed", (request) => {
-    if (/\/(models\/bedroom\.glb|draco\/)/.test(request.url())) failedRoomAssets.push(request.url());
+    if (/\/(models\/bedroom\.glb|draco\/)/.test(request.url())) {
+      failedRoomAssets.push({ url: request.url(), failure: request.failure()?.errorText || "unknown" });
+    }
   });
   const modelResponsePromise = page.waitForResponse((response) =>
     new URL(response.url()).pathname === "/models/bedroom.glb"
@@ -499,11 +514,14 @@ test("room detail loads the original GLB model locally without external HDRI ser
   expect(modelResponse.status()).toBe(200);
   expect(modelResponse.headers()["content-type"] || "").toMatch(/model\/gltf-binary|application\/octet-stream/i);
   await expect(page.getByText("3D Model Load Failed")).toHaveCount(0);
-  await expect(viewer).toHaveAttribute("data-preview-state", "ready", { timeout: 90_000 });
+  await expect.poll(async () => viewer.getAttribute("data-preview-state"), { timeout: 45_000, message: () => JSON.stringify({ decoderRequests, decoderResponses, failedRoomAssets, modelErrors }) }).toBe("ready");
   await expect(viewer.locator("canvas")).toBeVisible();
   expect(failedRoomAssets).toEqual([]);
   expect(decoderRequests.some((path) => path.endsWith("draco_wasm_wrapper.js"))).toBeTruthy();
   expect(decoderRequests.some((path) => path.endsWith("draco_decoder.wasm"))).toBeTruthy();
+  expect(decoderResponses.length).toBeGreaterThan(0);
+  expect(decoderResponses.every((response) => response.status === 200), JSON.stringify(decoderResponses)).toBeTruthy();
+  expect(modelErrors).toEqual([]);
 });
 
 test("room detail keeps one thumbnail scroller, a compact gallery and the guest review section at responsive sizes", async ({ page }) => {
@@ -749,12 +767,8 @@ test("room concept viewer loads its local 3D model", async ({ page }) => {
   const viewer = viewerSection.locator(".still-room-3d-viewer");
   await expect(viewer.locator("canvas")).toBeVisible();
   await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 15_000 });
-  const previewState = await viewer.getAttribute("data-preview-state");
-  if (previewState === "ready") {
-    await expect(viewer.getByText(/Drag to rotate/)).toBeVisible();
-  } else {
-    await expect(viewer.locator(".still-room-3d-fallback")).toBeVisible();
-  }
+  await expect(viewer).toHaveAttribute("data-preview-state", "ready", { timeout: 45_000 });
+  await expect(viewer.getByText(/Drag to rotate/)).toBeVisible();
 });
 
 

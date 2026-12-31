@@ -1,20 +1,49 @@
 "use client";
 
 
-import { useCallback, useEffect, useMemo, useRef, useState, Suspense, Component } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, Component } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useGLTF, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import * as THREE from "three";
-// Keep compressed model decoding on this origin: no third-party decoder CDN.
+
 const ROOM_MODEL_URL = "/models/bedroom.glb";
 
 
-function BedModel({ onReady, allowMotion }: { onReady: () => void; allowMotion: boolean }) {
-  const { scene } = useGLTF(ROOM_MODEL_URL, "/draco/", false);
+function BedModel({ onReady, onError, allowMotion }: { onReady: () => void; onError: () => void; allowMotion: boolean }) {
   const ref = useRef<THREE.Group>(null!);
-  const model = useMemo(() => scene.clone(true), [scene]);
+  const [loadedScene, setLoadedScene] = useState<THREE.Object3D | null>(null);
+  const model = useMemo(() => loadedScene?.clone(true) ?? null, [loadedScene]);
 
   useEffect(() => {
+    let cancelled = false;
+    const decoder = new DRACOLoader();
+    decoder.setDecoderPath("/draco/");
+    decoder.setWorkerLimit(2);
+    decoder.preload();
+
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(decoder);
+    loader.load(
+      ROOM_MODEL_URL,
+      (gltf) => {
+        if (!cancelled) setLoadedScene(gltf.scene);
+      },
+      undefined,
+      () => {
+        if (!cancelled) onError();
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      decoder.dispose();
+    };
+  }, [onError]);
+
+  useEffect(() => {
+    if (!model) return;
     model.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(model);
     const size = new THREE.Vector3();
@@ -23,34 +52,22 @@ function BedModel({ onReady, allowMotion }: { onReady: () => void; allowMotion: 
     bounds.getCenter(center);
     const largestDimension = Math.max(size.x, size.y, size.z);
     if (bounds.isEmpty() || !Number.isFinite(largestDimension) || largestDimension <= 0) {
-      throw new Error("The room model has no measurable geometry.");
+      onError();
+      return;
     }
     const scale = 2.8 / largestDimension;
     model.scale.setScalar(scale);
     model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
     model.updateMatrixWorld(true);
     onReady();
-  }, [model, onReady]);
+  }, [model, onReady, onError]);
 
   useFrame(({ clock }) => {
     if (!ref.current || !allowMotion) return;
     ref.current.rotation.y = Math.sin(clock.getElapsedTime() * 0.15) * 0.035;
   });
 
-  return <group ref={ref}><primitive object={model} /></group>;
-}
-
-class ModelErrorBoundary extends Component<
-  { children: React.ReactNode; onError: () => void },
-  { hasError: boolean }
-> {
-  constructor(props: { children: React.ReactNode; onError: () => void }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-  static getDerivedStateFromError() { return { hasError: true }; }
-  componentDidCatch() { this.props.onError(); }
-  render() { return this.state.hasError ? null : this.props.children; }
+  return model ? <group ref={ref}><primitive object={model} /></group> : null;
 }
 
 class ViewerCanvasBoundary extends Component<
@@ -108,11 +125,7 @@ export default function Room3DViewer() {
         <ambientLight intensity={0.8} />
         <directionalLight position={[5, 8, 5]} intensity={1.2} />
         <hemisphereLight args={["#f1efe6", "#526052", 1.05]} />
-        <ModelErrorBoundary onError={handleError}>
-          <Suspense fallback={null}>
-            <BedModel onReady={handleReady} allowMotion={allowMotion} />
-          </Suspense>
-        </ModelErrorBoundary>
+        <BedModel onReady={handleReady} onError={handleError} allowMotion={allowMotion} />
         <OrbitControls enableZoom enablePan={false} minDistance={3.2} maxDistance={9} target={[0, 0, 0]} autoRotate={allowMotion} autoRotateSpeed={0.45} minPolarAngle={0.12} maxPolarAngle={Math.PI / 2.02} enableDamping dampingFactor={0.06} />
       </Canvas>
       </ViewerCanvasBoundary>
