@@ -817,7 +817,7 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
 .still-room-detail .still-room-detail-review-card{min-width:0;border:1px solid var(--border)!important;border-radius:16px!important;padding:18px!important;background:var(--panel-2)!important;color:var(--text)!important}
 .still-room-detail .still-room-detail-reviews-empty{padding:28px;border:1px dashed var(--border);border-radius:16px;text-align:center;color:var(--sub)}
 @media(max-width:1100px){.still-room-detail .still-room-detail-panel{position:static}}
-@media(max-width:767px){.still-room-detail>.max-w-7xl{gap:28px!important;padding-inline:0!important}.still-room-detail .still-room-detail-gallery{gap:10px}
+@media(max-width:767px){.still-room-detail>.max-w-7xl{gap:28px!important;padding-inline:0!important}.still-room-detail .still-room-detail-gallery,.still-room-detail .still-room-detail-panel{transform:none!important}.still-room-detail .still-room-detail-gallery{gap:10px}
 .still-room-detail .still-room-detail-heading{display:block}
 .still-room-detail .still-room-detail-heading h1{font-size:clamp(36px,9vw,48px)!important;line-height:.98;margin-block:8px 10px}
 .still-room-detail .still-room-detail-heading>div>p:last-child{font-size:12px;line-height:1.65}

@@ -475,7 +475,7 @@ test("gallery renders seeded local imagery, category filters and an accessible l
   await expect(tiles).toHaveCount(9);
 });
 
-test("room detail loads the original GLB model locally without external HDRI services", async ({ page }) => {
+test("room detail loads the original GLB model locally without external HDRI services", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await page.route("https://**", (route) => route.abort());
   const failedRoomAssets = [];
@@ -504,7 +504,9 @@ test("room detail loads the original GLB model locally without external HDRI ser
   const modelResponsePromise = page.waitForResponse((response) =>
     new URL(response.url()).pathname === "/models/bedroom.glb"
   );
-  await page.goto("/rooms/650000000000000000000005");
+  const documentResponse = await page.goto("/rooms/650000000000000000000005");
+  const contentSecurityPolicy = documentResponse?.headers()["content-security-policy"] || "";
+  expect(contentSecurityPolicy).toContain("'wasm-unsafe-eval'");
   const viewerSection = page.locator(".still-room-detail-viewer").first();
   await expect(viewerSection).toBeVisible();
   await viewerSection.scrollIntoViewIfNeeded();
@@ -778,22 +780,19 @@ test("unknown public paths show the branded not-found recovery", async ({ page }
 });
 
 
-test("room concept viewer loads its local 3D model", async ({ page }) => {
+test("room concept viewer shows an accessible fallback when the original model request fails", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const asset of ["/models/bedroom.glb", "/draco/draco_wasm_wrapper.js", "/draco/draco_decoder.wasm"]) {
-    const response = await page.request.get(asset);
-    expect(response.ok(), asset + " must be served locally").toBeTruthy();
-  }
+  await page.route("**/models/bedroom.glb", (route) => route.abort("failed"));
   await page.goto("/rooms/650000000000000000000005");
   const viewerSection = page.locator(".still-room-detail-viewer").first();
   await expect(viewerSection).toBeVisible();
   await viewerSection.scrollIntoViewIfNeeded();
   const viewer = viewerSection.locator(".still-room-3d-viewer");
-  await expect(viewer.locator("canvas")).toBeVisible();
-  await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 15_000 });
-  await expect(viewer).toHaveAttribute("data-preview-state", "ready", { timeout: 45_000 });
-  await expect(viewer.getByText(/Drag to rotate/)).toBeVisible();
+  await expect(viewer).toBeVisible();
+  await expect(viewer).toHaveAttribute("data-preview-state", "error", { timeout: 15_000 });
+  await expect(viewer.locator(".still-room-3d-fallback")).toBeVisible();
+  await expect(viewer.locator(".still-room-3d-fallback")).toContainText("Interactive preview unavailable");
 });
 
 
