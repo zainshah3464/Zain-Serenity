@@ -8,71 +8,6 @@ import * as THREE from "three";
 // Keep compressed model decoding on this origin: no third-party decoder CDN.
 useGLTF.setDecoderPath("/draco/");
 
-function ProceduralBedroom({ visible }: { visible: boolean }) {
-  return (
-    <group visible={visible} position={[0, -0.2, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.05, 0]} receiveShadow>
-        <planeGeometry args={[7, 7]} />
-        <meshStandardMaterial color="#b99b78" roughness={0.86} />
-      </mesh>
-      <mesh position={[0, 1, -3.25]} receiveShadow>
-        <boxGeometry args={[7, 4.1, 0.16]} />
-        <meshStandardMaterial color="#e8e0d2" roughness={0.92} />
-      </mesh>
-      <mesh position={[-3.4, 1, 0]} receiveShadow>
-        <boxGeometry args={[0.16, 4.1, 6.5]} />
-        <meshStandardMaterial color="#d8cbbb" roughness={0.92} />
-      </mesh>
-      <mesh position={[3.4, 1, 0]} receiveShadow>
-        <boxGeometry args={[0.16, 4.1, 6.5]} />
-        <meshStandardMaterial color="#d8cbbb" roughness={0.92} />
-      </mesh>
-      <mesh position={[0, 0.02, -1.72]} castShadow>
-        <boxGeometry args={[2.75, 1.65, 0.22]} />
-        <meshStandardMaterial color="#5c6754" roughness={0.82} />
-      </mesh>
-      <mesh position={[0, -0.63, 0.05]} castShadow receiveShadow>
-        <boxGeometry args={[2.55, 0.42, 3.05]} />
-        <meshStandardMaterial color="#6c5847" roughness={0.88} />
-      </mesh>
-      <mesh position={[0, -0.34, 0.05]} castShadow>
-        <boxGeometry args={[2.48, 0.3, 2.98]} />
-        <meshStandardMaterial color="#f0ece2" roughness={0.96} />
-      </mesh>
-      <mesh position={[0, -0.17, 0.55]} castShadow>
-        <boxGeometry args={[2.42, 0.13, 1.95]} />
-        <meshStandardMaterial color="#c8bda9" roughness={1} />
-      </mesh>
-      <mesh position={[-0.62, -0.13, -1.02]} castShadow>
-        <boxGeometry args={[0.92, 0.2, 0.55]} />
-        <meshStandardMaterial color="#f8f5ed" roughness={1} />
-      </mesh>
-      <mesh position={[0.62, -0.13, -1.02]} castShadow>
-        <boxGeometry args={[0.92, 0.2, 0.55]} />
-        <meshStandardMaterial color="#f8f5ed" roughness={1} />
-      </mesh>
-      {[-1.82, 1.82].map((x) => (
-        <group key={x} position={[x, -0.5, -1.05]}>
-          <mesh castShadow><boxGeometry args={[0.72, 0.72, 0.72]} /><meshStandardMaterial color="#8c745b" roughness={0.8} /></mesh>
-          <mesh position={[0, 0.52, 0]} castShadow><cylinderGeometry args={[0.12, 0.12, 0.55, 16]} /><meshStandardMaterial color="#5b5548" /></mesh>
-          <mesh position={[0, 0.86, 0]} castShadow><sphereGeometry args={[0.27, 20, 16]} /><meshStandardMaterial color="#e8d6a8" emissive="#b88b42" emissiveIntensity={0.18} /></mesh>
-        </group>
-      ))}
-      <mesh position={[0, 1.15, -3.14]} castShadow>
-        <boxGeometry args={[2.1, 1.55, 0.06]} />
-        <meshStandardMaterial color="#b4c5bd" roughness={0.28} metalness={0.08} />
-      </mesh>
-      <mesh position={[0, 1.15, -3.08]}>
-        <boxGeometry args={[1.92, 1.36, 0.025]} />
-        <meshStandardMaterial color="#9fb8b0" roughness={0.25} />
-      </mesh>
-      <mesh position={[0, 2.7, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.62, 0.025, 8, 48]} />
-        <meshStandardMaterial color="#b69a70" metalness={0.5} roughness={0.4} />
-      </mesh>
-    </group>
-  );
-}
 
 function BedModel({ onReady, allowMotion }: { onReady: () => void; allowMotion: boolean }) {
   const { scene } = useGLTF("/models/bedroom.glb");
@@ -145,11 +80,10 @@ export default function Room3DViewer() {
   const handleError = useCallback(() => setPreviewState("error"), []);
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      setPreviewState((current) => current === "loading" ? "stalled" : current);
-    }, 8_000);
+    if (previewState !== "loading") return;
+    const timeout = window.setTimeout(() => setPreviewState("stalled"), 8_000);
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [previewState]);
 
   return (
     <>
@@ -157,11 +91,9 @@ export default function Room3DViewer() {
     <div className={`viewer min-w-0 isolate still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group`} data-preview-state={previewState}>
       {previewState !== "ready" && (
         <div className="still-room-3d-fallback pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_50%_35%,#f7f1e6_0%,#d8cbbb_100%)] px-6 text-center text-[#26342b]" role="img" aria-label="Room preview illustration">
-          <div className="flex h-36 w-56 items-end justify-center rounded-t-[5rem] border-8 border-[#b9a68d] bg-[#e9e0d2] shadow-xl">
-            <div className="mb-2 h-14 w-36 rounded-t-2xl bg-[#66745f] shadow-[0_8px_0_#8a745c]" />
-          </div>
-          <p className="text-sm font-semibold tracking-wide">A calm room, ready to welcome you</p>
-          <p className="max-w-sm text-xs text-[#526052]">The interactive preview is unavailable in this browser. Your room details and photography are still available.</p>
+          <span className="h-8 w-8 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+          <p className="text-sm font-semibold tracking-wide">Loading the room model</p>
+          <p className="max-w-sm text-xs">The original room model is being prepared. Room photography remains available above.</p>
         </div>
       )}
       <ViewerCanvasBoundary onError={handleError}>
@@ -170,7 +102,6 @@ export default function Room3DViewer() {
         <directionalLight position={[5, 8, 5]} intensity={1.35} castShadow shadow-mapSize={1024} />
         <hemisphereLight args={["#f1efe6", "#526052", 1.05]} />
         <ContactShadows position={[0, -1.02, 0]} opacity={0.35} scale={8} blur={2.5} far={4} />
-        <ProceduralBedroom visible={previewState !== "ready"} />
         <ModelErrorBoundary onError={handleError}>
           <Suspense fallback={null}>
             <BedModel onReady={handleReady} allowMotion={allowMotion} />
@@ -182,9 +113,7 @@ export default function Room3DViewer() {
       <div className="absolute left-4 top-4 rounded-full border border-white/50 bg-white/75 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.16em] text-[#17211b] backdrop-blur-md" role="status" aria-live="polite" data-testid={previewState === "stalled" ? "room-3d-stalled" : undefined}>
         {previewState === "ready" ? "Interactive 3D model" : previewState === "error" ? "Interactive room preview" : previewState === "stalled" ? "Interactive model is still loading · room preview remains usable" : "Preparing room preview"}
       </div>
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/75 px-4 py-1.5 text-xs text-[#17211b] shadow-sm backdrop-blur-md pointer-events-none">
-        Drag to rotate · Scroll to zoom
-      </div>
+      {previewState === "ready" && <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/75 px-4 py-1.5 text-xs text-[#17211b] shadow-sm backdrop-blur-md pointer-events-none">Drag to rotate · Scroll to zoom</div>}
     </div>
       )}
       <style jsx global>{`.still-room-detail .still-room-3d-viewer{ border-color:var(--st-line)!important; background:var(--st-paper-muted)!important; box-shadow:none!important; border-radius:18px!important; }
