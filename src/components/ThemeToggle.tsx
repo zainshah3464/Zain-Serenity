@@ -18,7 +18,7 @@ function applyTheme(theme: Theme) {
   meta.setAttribute("content", theme === "dark" ? "#0E1510" : "#F1EFE6");
 }
 
-function isTheme(value: string | null): value is Theme {
+function isTheme(value: string | null | undefined): value is Theme {
   return value === "light" || value === "dark";
 }
 
