@@ -3,14 +3,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense, Component } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useGLTF, OrbitControls, ContactShadows } from "@react-three/drei";
+import { useGLTF, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 // Keep compressed model decoding on this origin: no third-party decoder CDN.
-useGLTF.setDecoderPath("/draco/");
+const ROOM_MODEL_URL = "/models/bedroom.glb";
 
 
 function BedModel({ onReady, allowMotion }: { onReady: () => void; allowMotion: boolean }) {
-  const { scene } = useGLTF("/models/bedroom.glb");
+  const { scene } = useGLTF(ROOM_MODEL_URL, "/draco/", false);
   const ref = useRef<THREE.Group>(null!);
   const model = useMemo(() => scene.clone(true), [scene]);
 
@@ -104,11 +104,10 @@ export default function Room3DViewer() {
         </div>
       )}
       <ViewerCanvasBoundary onError={handleError}>
-      <Canvas camera={{ position: [4.8, 3.4, 6.2], fov: 42 }} dpr={[1, 1.5]} shadows gl={{ antialias: true, alpha: true }} style={{ background: "transparent" }}>
+      <Canvas camera={{ position: [4.8, 3.4, 6.2], fov: 42 }} dpr={1} gl={{ antialias: false, alpha: true, powerPreference: "low-power" }} style={{ background: "transparent" }}>
         <ambientLight intensity={0.8} />
-        <directionalLight position={[5, 8, 5]} intensity={1.35} castShadow shadow-mapSize={1024} />
+        <directionalLight position={[5, 8, 5]} intensity={1.2} />
         <hemisphereLight args={["#f1efe6", "#526052", 1.05]} />
-        <ContactShadows position={[0, -1.02, 0]} opacity={0.35} scale={8} blur={2.5} far={4} />
         <ModelErrorBoundary onError={handleError}>
           <Suspense fallback={null}>
             <BedModel onReady={handleReady} allowMotion={allowMotion} />

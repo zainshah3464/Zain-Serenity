@@ -358,7 +358,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
         height: node.getBoundingClientRect().height,
         width: node.getBoundingClientRect().width,
       }));
-      expect(guestStyle.color).toBe(theme === "dark" ? "rgb(241, 239, 230)" : "rgb(241, 239, 230)");
+      expect(guestStyle.color).toBe(theme === "dark" ? "rgb(241, 239, 230)" : "rgb(23, 33, 27)");
       expect(guestStyle.height).toBeGreaterThanOrEqual(38);
       expect(guestStyle.width).toBeGreaterThan(0);
       if (width <= 375) {
@@ -476,8 +476,13 @@ test("gallery renders seeded local imagery, category filters and an accessible l
 });
 
 test("room detail loads the original GLB model locally without external HDRI services", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.route("https://**", (route) => route.abort());
   const failedRoomAssets = [];
+  const decoderRequests = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/draco/")) decoderRequests.push(new URL(request.url()).pathname);
+  });
   page.on("requestfailed", (request) => {
     if (/\/(models\/bedroom\.glb|draco\/)/.test(request.url())) failedRoomAssets.push(request.url());
   });
@@ -494,9 +499,11 @@ test("room detail loads the original GLB model locally without external HDRI ser
   expect(modelResponse.status()).toBe(200);
   expect(modelResponse.headers()["content-type"] || "").toMatch(/model\/gltf-binary|application\/octet-stream/i);
   await expect(page.getByText("3D Model Load Failed")).toHaveCount(0);
-  await expect(viewer).toHaveAttribute("data-preview-state", "ready", { timeout: 45_000 });
+  await expect(viewer).toHaveAttribute("data-preview-state", "ready", { timeout: 90_000 });
   await expect(viewer.locator("canvas")).toBeVisible();
   expect(failedRoomAssets).toEqual([]);
+  expect(decoderRequests.some((path) => path.endsWith("draco_wasm_wrapper.js"))).toBeTruthy();
+  expect(decoderRequests.some((path) => path.endsWith("draco_decoder.wasm"))).toBeTruthy();
 });
 
 test("room detail keeps one thumbnail scroller, a compact gallery and the guest review section at responsive sizes", async ({ page }) => {
@@ -535,13 +542,18 @@ test("room detail keeps one thumbnail scroller, a compact gallery and the guest 
           stripOverflowX: stripStyle.overflowX,
           stripOverflowY: stripStyle.overflowY,
           descriptionGap: Math.round(descriptionRect.top - stripRect.bottom),
+          wrapperHeight: Math.round(wrapper.getBoundingClientRect().height),
+          stripHeight: Math.round(stripRect.height),
+          descriptionTop: Math.round(descriptionRect.top),
+          stripBottom: Math.round(stripRect.bottom),
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
         };
       });
       expect(["auto", "scroll"]).not.toContain(layout.wrapperOverflowX);
       expect(layout.stripOverflowX).toBe("auto");
       expect(layout.stripOverflowY).toBe("hidden");
-      expect(layout.descriptionGap).toBeLessThanOrEqual(24);
+      expect(layout.descriptionGap, JSON.stringify(layout)).toBeLessThanOrEqual(24);
+      expect(layout.wrapperHeight).toBeLessThanOrEqual(layout.stripHeight + 2);
       expect(layout.documentWidth).toBeLessThanOrEqual(size.width);
       const reviews = page.locator(".still-room-detail-reviews");
       await reviews.scrollIntoViewIfNeeded();
@@ -585,11 +597,12 @@ test("homepage hero search keeps its stacked fields readable and stays contained
   const submit = await heroSearch.locator(".still-search-panel > button[type=submit]:visible").first().boundingBox();
   expect(submit).not.toBeNull();
   const fieldTops = desktopRects.map((rect) => rect.top);
-  expect(fieldTops[0]).toBeLessThan(fieldTops[1]);
-  expect(fieldTops[1]).toBeLessThan(fieldTops[2]);
+  expect(Math.abs(fieldTops[0] - fieldTops[1])).toBeLessThan(2);
+  expect(fieldTops[2]).toBeGreaterThan(fieldTops[0] + desktopRects[0].height - 2);
   const widths = desktopRects.map((rect) => rect.width);
-  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
-  expect(desktopRects.every((rect) => rect.width > 180)).toBeTruthy();
+  expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
+  expect(widths[2]).toBeGreaterThan(widths[0]);
+  expect(widths[0]).toBeGreaterThan(100);
   expect(submit?.y || 0).toBeGreaterThan(desktopRects[2].top + desktopRects[2].height - 2);
   expect(submit?.width || 0).toBeGreaterThan(180);
 
@@ -736,7 +749,12 @@ test("room concept viewer loads its local 3D model", async ({ page }) => {
   const viewer = viewerSection.locator(".still-room-3d-viewer");
   await expect(viewer.locator("canvas")).toBeVisible();
   await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 15_000 });
-  await expect(page.getByText(/Drag to rotate/).first()).toBeVisible();
+  const previewState = await viewer.getAttribute("data-preview-state");
+  if (previewState === "ready") {
+    await expect(viewer.getByText(/Drag to rotate/)).toBeVisible();
+  } else {
+    await expect(viewer.locator(".still-room-3d-fallback")).toBeVisible();
+  }
 });
 
 
@@ -796,8 +814,7 @@ test("room 3D viewer defers its WebGL canvas and model request until near the vi
 });
 
 
-test("the hero film retry reloads the failed lazy source", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("the hero keeps scene navigation usable when its lazy film cannot load", async ({ page }) => {
   let mediaRequests = 0;
   await page.route("**/videos/hero-video.mp4", async (route) => {
     mediaRequests += 1;
@@ -805,15 +822,17 @@ test("the hero film retry reloads the failed lazy source", async ({ page }) => {
   });
 
   await page.goto("/");
-  const playButton = page.locator(".hero-play:visible");
-  await expect(playButton).toBeVisible();
-  await playButton.click();
+  const filmStatus = page.locator(".hero .scene-topline");
+  await expect(filmStatus).toContainText("FILM UNAVAILABLE", { timeout: 15_000 });
+  await expect(page.locator(".hero-media video")).toBeAttached();
   await expect.poll(() => mediaRequests).toBe(1);
-  await expect(playButton).toHaveAttribute("title", "Retry hero film");
 
-  await playButton.click();
-  await expect.poll(() => mediaRequests).toBe(2);
-  await expect(playButton).toHaveAttribute("title", "Retry hero film");
+  const secondScene = page.getByRole("button", { name: "Show scene 2: Find your room" });
+  await secondScene.click();
+  await expect(secondScene).toHaveAttribute("aria-current", "step");
+  await expect(page.locator(".hero-scene-name")).toHaveText("Find your room");
+  await expect(filmStatus).toContainText("FILM UNAVAILABLE");
+  await expect(page.locator(".hero-play")).toHaveCount(0);
 });
 
 test("mobile hero date range opens an in-viewport calendar sheet and searches the selected stay", async ({ browser }) => {

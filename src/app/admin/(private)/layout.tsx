@@ -64,7 +64,7 @@ function AdminLoadingScreen({
           }
           .still-admin-preloader-mark{width:min(520px,78vw);max-width:100%}
           .still-admin-preloader-mark :global(img){display:block;width:100%;height:auto}
-          .still-admin-loader-dark{display:none}
+          .still-admin-preloader-mark :global(img.still-admin-loader-dark){display:none}
           .still-admin-preloader>p{
             margin:0;
             color:var(--st-muted-ink);
@@ -72,8 +72,8 @@ function AdminLoadingScreen({
             letter-spacing:.19em;
             text-align:center;
           }
-          :global(html[data-theme="dark"]) .still-admin-preloader .still-admin-loader-light{display:none}
-          :global(html[data-theme="dark"]) .still-admin-preloader .still-admin-loader-dark{display:block}
+          :global(html[data-theme="dark"]) .still-admin-preloader-mark :global(img.still-admin-loader-light){display:none}
+          :global(html[data-theme="dark"]) .still-admin-preloader-mark :global(img.still-admin-loader-dark){display:block}
           @media(max-width:480px){
             .still-admin-preloader-mark{width:min(440px,88vw)}
             .still-admin-preloader>p{font-size:7px;letter-spacing:.14em}

@@ -392,7 +392,10 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           };
         });
         expect(verticalScrollOwners.pageScrollY, route.path + " must not create a second document scroller").toBe(0);
-        expect(verticalScrollOwners.documentHeight, route.path + " document root must stay viewport-height").toBeLessThanOrEqual(verticalScrollOwners.viewportHeight + 2);
+        expect(
+          verticalScrollOwners.documentHeight,
+          route.path + " document root must stay viewport-height: " + JSON.stringify(verticalScrollOwners)
+        ).toBeLessThanOrEqual(verticalScrollOwners.viewportHeight + 2);
         expect(["auto", "scroll"]).toContain(verticalScrollOwners.mainOverflowY);
         const documentWidth = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
         if (documentWidth > width) {
