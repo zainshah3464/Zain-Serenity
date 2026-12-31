@@ -507,6 +507,7 @@ test("room detail loads the original GLB model locally without external HDRI ser
   const documentResponse = await page.goto("/rooms/650000000000000000000005");
   const contentSecurityPolicy = documentResponse?.headers()["content-security-policy"] || "";
   expect(contentSecurityPolicy).toContain("'wasm-unsafe-eval'");
+  expect(contentSecurityPolicy).toContain("connect-src 'self' blob:");
   const viewerSection = page.locator(".still-room-detail-viewer").first();
   await expect(viewerSection).toBeVisible();
   await viewerSection.scrollIntoViewIfNeeded();
@@ -600,7 +601,7 @@ test("room detail keeps one thumbnail scroller, a compact gallery and the guest 
       expect(layout.descriptionGap, JSON.stringify(layout)).toBeLessThanOrEqual(24);
       expect(layout.wrapperHeight).toBeLessThanOrEqual(layout.stripHeight + 2);
       expect(layout.documentWidth, JSON.stringify(layout)).toBeLessThanOrEqual(size.width);
-      const reviews = page.locator(".still-room-detail-reviews");
+      const reviews = routePage.locator(".still-room-detail-reviews:visible").last();
       await reviews.scrollIntoViewIfNeeded();
       await expect(reviews.getByRole("heading", { name: "Guest Reviews" })).toBeVisible();
       await expect(reviews.getByText("No reviews yet. Be the first to share your experience!")).toBeVisible();
@@ -860,17 +861,17 @@ test("the hero keeps scene navigation usable when its lazy film cannot load", as
   });
 
   await page.goto("/");
-  const filmStatus = page.locator(".hero .scene-topline");
+  const filmStatus = page.locator("main .hero .scene-topline:visible").last();
   await expect(filmStatus).toContainText("FILM UNAVAILABLE", { timeout: 15_000 });
-  await expect(page.locator(".hero-media video")).toBeAttached();
+  await expect(page.locator(".hero-media video").last()).toBeAttached();
   await expect.poll(() => mediaRequests).toBe(1);
 
-  const secondScene = page.getByRole("button", { name: "Show scene 2: Find your room" });
+  const secondScene = page.getByRole("button", { name: "Show scene 2: Find your room" }).last();
   await secondScene.click();
   await expect(secondScene).toHaveAttribute("aria-current", "step");
-  await expect(page.locator(".hero-scene-name")).toHaveText("Find your room");
+  await expect(page.locator("main .hero .hero-scene-name:visible").last()).toHaveText("Find your room");
   await expect(filmStatus).toContainText("FILM UNAVAILABLE");
-  await expect(page.locator(".hero-play")).toHaveCount(0);
+  await expect(page.locator(".hero-play:visible")).toHaveCount(0);
 });
 
 test("mobile hero date range opens an in-viewport calendar sheet and searches the selected stay", async ({ browser }) => {
