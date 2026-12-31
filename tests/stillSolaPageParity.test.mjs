@@ -314,7 +314,8 @@ test("second-pass guest experience, invoice and operational overview have page-o
   const notification = await readFile(new URL("../src/components/admin/AdminTopbar.tsx", import.meta.url), "utf8");
 
   assert.ok(footer.includes("Designed &amp; Developed by"));
-  assert.ok(footer.includes("Syed Zain Ali Shah"));
+  assert.ok(footer.includes("Zain Shah"), "The public developer credit must use the approved display name");
+  assert.ok(footer.includes("https://github.com/zainshah3464"), "The footer links to the supplied GitHub profile");
   assert.ok(!footer.includes("Ceylivo Studio"));
   assert.ok(!footer.includes("github.com/ceylivo"));
   assert.ok(footer.includes("Quick Links") && footer.includes("Legal"));
