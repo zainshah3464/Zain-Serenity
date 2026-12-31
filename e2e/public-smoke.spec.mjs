@@ -567,7 +567,7 @@ test("room detail keeps one thumbnail scroller, a compact gallery and the guest 
       await expect(stage).toBeVisible();
       await expect(strip.locator("button").first()).toBeVisible();
       const layout = await page.evaluate(() => {
-        const wrapper = document.querySelector(".still-room-detail-gallery .room-thumbs");
+        const wrapper = document.querySelector(".still-room-detail-gallery .still-room-detail-thumbnails-wrap");
         const stripNode = document.querySelector(".still-room-detail-gallery .still-room-detail-thumbnails");
         const description = document.querySelector(".still-room-detail-description");
         if (!wrapper || !stripNode || !description) throw new Error("Room gallery layout nodes are missing.");

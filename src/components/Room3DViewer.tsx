@@ -44,7 +44,7 @@ function BedModel({ onReady, onError, onProgress, allowMotion }: { onReady: () =
       cancelled = true;
       decoder.dispose();
     };
-  }, [onError]);
+  }, [onError, onProgress]);
 
   useEffect(() => {
     if (!model) return;
