@@ -233,7 +233,7 @@ export default function SearchBar({
       </form>
 
       <style jsx global>{`
-        .still-search-panel {
+        .still-search-panel--default {
           display: grid !important;
           grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(132px, 0.72fr) minmax(170px, auto);
           align-items: end;
@@ -247,14 +247,14 @@ export default function SearchBar({
           box-shadow: 0 20px 52px rgba(0, 0, 0, 0.2);
           backdrop-filter: blur(16px);
         }
-        .still-search-panel .still-search-field {
+        .still-search-panel--default .still-search-field {
           position: relative;
           display: grid;
           align-content: end;
           gap: 7px;
           min-width: 0;
         }
-        .still-search-panel .still-search-field > label:not(.sr-only) {
+        .still-search-panel--default .still-search-field > label:not(.sr-only) {
           position: static !important;
           display: block;
           width: fit-content;
@@ -264,7 +264,7 @@ export default function SearchBar({
           letter-spacing: 0.14em !important;
           text-transform: uppercase;
         }
-        .still-search-panel .still-search-field > label.sr-only {
+        .still-search-panel--default .still-search-field > label.sr-only {
           position: absolute !important;
           width: 1px !important;
           height: 1px !important;
@@ -275,7 +275,7 @@ export default function SearchBar({
           white-space: nowrap !important;
           border: 0 !important;
         }
-        .still-search-panel .still-search-field > svg {
+        .still-search-panel--default .still-search-field > svg {
           position: absolute;
           left: 11px !important;
           bottom: 16px;
@@ -286,12 +286,12 @@ export default function SearchBar({
           pointer-events: none;
           transform: none !important;
         }
-        .still-search-panel :where(.react-datepicker-wrapper, .react-datepicker__input-container) {
+        .still-search-panel--default :where(.react-datepicker-wrapper, .react-datepicker__input-container) {
           display: block;
           width: 100%;
           min-width: 0;
         }
-        .still-search-panel .react-datepicker-wrapper input {
+        .still-search-panel--default .react-datepicker-wrapper input {
           display: block;
           width: 100% !important;
           min-width: 0;
@@ -306,15 +306,15 @@ export default function SearchBar({
           outline: none;
           cursor: pointer;
         }
-        .still-search-panel .react-datepicker-wrapper input::placeholder {
+        .still-search-panel--default .react-datepicker-wrapper input::placeholder {
           color: rgba(241, 239, 230, 0.58) !important;
         }
-        .still-search-panel .react-datepicker-wrapper input:focus-visible {
+        .still-search-panel--default .react-datepicker-wrapper input:focus-visible {
           border-color: var(--st-volt-citron) !important;
           outline: 2px solid rgba(217, 251, 98, 0.22);
           outline-offset: 2px;
         }
-        .still-search-panel .still-search-clear-one {
+        .still-search-panel--default .still-search-clear-one {
           position: absolute;
           right: 5px;
           bottom: 8px;
@@ -329,11 +329,11 @@ export default function SearchBar({
           background: transparent;
           color: rgba(241, 239, 230, 0.72);
         }
-        .still-search-panel .still-search-clear-one:hover {
+        .still-search-panel--default .still-search-clear-one:hover {
           background: rgba(241, 239, 230, 0.1);
           color: var(--st-warm-paper);
         }
-        .still-search-panel .still-search-guests select {
+        .still-search-panel--default .still-search-guests select {
           display: block;
           width: 100%;
           min-width: 0;
@@ -346,11 +346,11 @@ export default function SearchBar({
           font: 12px var(--st-sans);
           appearance: none;
         }
-        .still-search-panel .still-search-guests option {
+        .still-search-panel--default .still-search-guests option {
           color: #17211b;
           background: #fbfaf5;
         }
-        .still-search-panel .still-search-submit {
+        .still-search-panel--default .still-search-submit {
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -371,11 +371,11 @@ export default function SearchBar({
           box-shadow: none !important;
           transition: transform 0.18s ease, filter 0.18s ease;
         }
-        .still-search-panel .still-search-submit:hover {
+        .still-search-panel--default .still-search-submit:hover {
           transform: translateY(-1px);
           filter: brightness(0.96);
         }
-        .still-search-panel .still-search-error {
+        .still-search-panel--default .still-search-error {
           grid-column: 1 / -1;
           margin: 0;
           padding: 9px 12px;
@@ -386,7 +386,7 @@ export default function SearchBar({
           font-size: 11px;
           line-height: 1.5;
         }
-        .still-search-panel .still-search-clear-all {
+        .still-search-panel--default .still-search-clear-all {
           grid-column: 1 / -1;
           justify-self: end;
           min-height: 30px;
@@ -399,7 +399,7 @@ export default function SearchBar({
           text-decoration: underline;
           text-underline-offset: 3px;
         }
-        .still-search-panel .still-search-clear-all:hover {
+        .still-search-panel--default .still-search-clear-all:hover {
           color: var(--st-volt-citron) !important;
         }
         .react-datepicker-popper { z-index: 1100 !important; }
@@ -451,15 +451,15 @@ export default function SearchBar({
           color: var(--st-forest-ink);
         }
         @media (max-width: 1023px) {
-          .still-search-panel {
+          .still-search-panel--default {
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
           }
-          .still-search-panel .still-search-guests { grid-column: 1; }
-          .still-search-panel .still-search-submit { grid-column: 2; }
+          .still-search-panel--default .still-search-guests { grid-column: 1; }
+          .still-search-panel--default .still-search-submit { grid-column: 2; }
         }
         @media (max-width: 767px) {
-          .still-search-panel {
+          .still-search-panel--default {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             align-items: stretch;
             gap: 12px 10px !important;
@@ -468,34 +468,34 @@ export default function SearchBar({
             background: rgba(14, 21, 16, 0.76) !important;
             backdrop-filter: blur(18px);
           }
-          .still-search-panel .still-search-field { min-width: 0; }
-          .still-search-panel .still-search-field > label:not(.sr-only) { font-size: 8px !important; }
-          .still-search-panel .react-datepicker-wrapper input {
+          .still-search-panel--default .still-search-field { min-width: 0; }
+          .still-search-panel--default .still-search-field > label:not(.sr-only) { font-size: 8px !important; }
+          .still-search-panel--default .react-datepicker-wrapper input {
             min-height: 46px !important;
             padding-left: 34px !important;
             padding-right: 27px !important;
             font-size: 11px !important;
           }
-          .still-search-panel .still-search-field > svg {
+          .still-search-panel--default .still-search-field > svg {
             left: 9px !important;
             bottom: 15px;
             width: 14px;
             height: 14px;
           }
-          .still-search-panel .still-search-clear-one {
+          .still-search-panel--default .still-search-clear-one {
             right: 2px;
             bottom: 7px;
             width: 25px;
             height: 25px;
           }
-          .still-search-panel .still-search-guests,
-          .still-search-panel .still-search-submit {
+          .still-search-panel--default .still-search-guests,
+          .still-search-panel--default .still-search-submit {
             grid-column: 1 / -1;
             width: 100%;
             justify-self: stretch;
           }
-          .still-search-panel .still-search-guests select { min-height: 48px; }
-          .still-search-panel .still-search-submit { min-height: 50px; }
+          .still-search-panel--default .still-search-guests select { min-height: 48px; }
+          .still-search-panel--default .still-search-submit { min-height: 50px; }
           .react-datepicker__portal {
             position: fixed;
             z-index: 1200;
@@ -524,9 +524,9 @@ export default function SearchBar({
           }
         }
         @media (max-width: 380px) {
-          .still-search-panel { gap: 10px 8px !important; padding: 12px !important; }
-          .still-search-panel .react-datepicker-wrapper input { font-size: 10px !important; }
-          .still-search-panel .still-search-submit { font-size: 8px !important; letter-spacing: 0.07em; }
+          .still-search-panel--default { gap: 10px 8px !important; padding: 12px !important; }
+          .still-search-panel--default .react-datepicker-wrapper input { font-size: 10px !important; }
+          .still-search-panel--default .still-search-submit { font-size: 8px !important; letter-spacing: 0.07em; }
           .react-datepicker__portal .react-datepicker__day-name,
           .react-datepicker__portal .react-datepicker__day {
             width: 2.05rem;
@@ -535,7 +535,7 @@ export default function SearchBar({
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          .still-search-panel :where(button, input, select) { transition-duration: 0.01ms !important; }
+          .still-search-panel--default :where(button, input, select) { transition-duration: 0.01ms !important; }
           .react-datepicker__portal { backdrop-filter: none; }
         }
         .search { min-width: 0; width: 100%; }
