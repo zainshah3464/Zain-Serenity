@@ -57,6 +57,7 @@ interface BookingData {
 // ---------- CONSISTENT DATE FORMAT ----------
 function formatDate(dateString: string) {
   const d = new Date(dateString);
+  if (!Number.isFinite(d.getTime())) return "Date unavailable";
   const months = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -170,6 +171,7 @@ function ThreeDPlaceholder() {
 export default function RoomDetailContent({
   room,
   reviews,
+  reviewsUnavailable = false,
   upcomingBookings,
   propertyTimezone = "UTC",
   propertyCurrency = "USD",
@@ -178,6 +180,7 @@ export default function RoomDetailContent({
 }: {
   room: RoomData;
   reviews: ReviewData[];
+  reviewsUnavailable?: boolean;
   upcomingBookings: BookingData[];
   propertyTimezone?: string;
   propertyCurrency?: string;
@@ -825,6 +828,8 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
 @media(max-width:1100px){.still-room-detail .still-room-detail-panel{position:static}}
 @media(max-width:767px){.still-room-detail>.max-w-7xl{gap:28px!important;padding-inline:0!important}
 .still-room-detail .still-room-detail-heading{display:block}
+.still-room-detail .still-room-detail-heading h1{font-size:clamp(36px,9vw,48px)!important;line-height:.98;margin-block:8px 10px}
+.still-room-detail .still-room-detail-heading>div>p:last-child{font-size:12px;line-height:1.65}
 .still-room-detail .still-room-detail-index{display:inline-block;margin-top:12px}
 .still-room-detail .still-room-detail-image-stage{min-height:250px!important;aspect-ratio:1.2}
 .still-room-detail .still-room-detail-spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -836,7 +841,7 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
 .page{min-width:0;isolation:isolate}
 `}</style>
     <div className={`page min-w-0 isolate page-shell still-room-detail min-h-screen pb-10 md:pb-16`} data-sola-screen="room-detail">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 space-y-12 md:space-y-16 w-full">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 w-full">
         <header className="still-room-detail-heading page-top">
           <div>
             <p className="eyebrow">ROOM COLLECTION / DETAIL</p>
@@ -852,7 +857,7 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="still-room-detail-gallery room-gallery-main space-y-4 w-full min-w-0"
+            className="still-room-detail-gallery room-gallery-main w-full min-w-0"
           >
             <div
               className="still-room-detail-image-stage relative w-full h-[240px] sm:h-[320px] md:h-[450px] rounded-2xl overflow-hidden group" role="group" aria-label={room.name + " photo gallery"}
@@ -1152,7 +1157,11 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
             )}
           </h2>
 
-          {reviews.length === 0 ? (
+          {reviewsUnavailable ? (
+            <div className="still-room-detail-reviews-empty" role="status">
+              <p>Guest reviews are temporarily unavailable. Please try again later.</p>
+            </div>
+          ) : reviews.length === 0 ? (
             <div className="still-room-detail-reviews-empty">
               <Coffee size={32} className="still-room-detail-empty-icon" aria-hidden="true" />
               <p>No reviews yet. Be the first to share your experience!</p>

@@ -25,26 +25,34 @@ async function getRoom(id: string) {
 }
 
 async function getReviews(roomId: string) {
-  await dbConnect();
-  const reviews = await Review.find({ roomId, $or: [{ moderationStatus: "approved" }, { moderationStatus: { $exists: false } }] })
-    .select("rating comment createdAt userId")
-    .sort({ createdAt: -1 })
-    .limit(50)
-    .lean();
-  const userIds: string[] = [...new Set(
-    reviews.map((review) => String(review.userId || "")).filter(Boolean)
-  )];
-  const users = userIds.length
-    ? await User.find({ _id: { $in: userIds } }).select("name").lean()
-    : [];
-  const userMap = new Map(users.map((user) => [user._id.toString(), user.name]));
-  return reviews.map((review) => ({
-    _id: review._id.toString(),
-    rating: review.rating,
-    comment: review.comment,
-    createdAt: review.createdAt.toISOString(),
-    user: review.userId ? { name: userMap.get(String(review.userId)) || "Guest" } : null,
-  }));
+  try {
+    await dbConnect();
+    const reviews = await Review.find({ roomId, $or: [{ moderationStatus: "approved" }, { moderationStatus: { $exists: false } }] })
+      .select("rating comment createdAt userId")
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean();
+    const userIds: string[] = [...new Set(
+      reviews.map((review) => String(review.userId || "")).filter(Boolean)
+    )];
+    const users = userIds.length
+      ? await User.find({ _id: { $in: userIds } }).select("name").lean()
+      : [];
+    const userMap = new Map(users.map((user) => [user._id.toString(), user.name]));
+    return reviews.map((review) => {
+      const createdAt = review.createdAt ? new Date(review.createdAt) : null;
+      return {
+        _id: review._id.toString(),
+        rating: review.rating,
+        comment: review.comment,
+        createdAt: createdAt && Number.isFinite(createdAt.getTime()) ? createdAt.toISOString() : "",
+        user: review.userId ? { name: userMap.get(String(review.userId)) || "Guest" } : null,
+      };
+    });
+  } catch (error) {
+    console.error("Failed to fetch room reviews:", error);
+    return null;
+  }
 }
 
 async function getUpcomingBookings(roomId: string, timezone: string) {
@@ -99,6 +107,7 @@ export default async function RoomDetailPage({
   const propertySettings = await PropertySettings.findOne({ key: "default" }).select("timezone currency checkInTime checkOutTime arrivalInstructions cancellationPolicy address contactPhone").lean();
   const propertyTimezone = propertySettings?.timezone || "Indian/Mauritius";
   const propertyCurrency = propertySettings?.currency || "USD";
-  const [reviews, upcomingBookings] = await Promise.all([getReviews(id), getUpcomingBookings(id, propertyTimezone)]);
-  return <RoomDetailContent room={room} reviews={reviews} upcomingBookings={upcomingBookings} propertyTimezone={propertyTimezone} propertyCurrency={propertyCurrency} staySearch={staySearch} propertyDetails={{ checkInTime: propertySettings?.checkInTime || "15:00", checkOutTime: propertySettings?.checkOutTime || "11:00", arrivalInstructions: propertySettings?.arrivalInstructions || "", cancellationPolicy: propertySettings?.cancellationPolicy || "Free cancellation up to 48 hours before check-in.", address: propertySettings?.address || "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: propertySettings?.contactPhone || "+230 5 204 9191" }} />;
+  const [reviewResult, upcomingBookings] = await Promise.all([getReviews(id), getUpcomingBookings(id, propertyTimezone)]);
+  const reviews = reviewResult ?? [];
+  return <RoomDetailContent room={room} reviews={reviews} reviewsUnavailable={reviewResult === null} upcomingBookings={upcomingBookings} propertyTimezone={propertyTimezone} propertyCurrency={propertyCurrency} staySearch={staySearch} propertyDetails={{ checkInTime: propertySettings?.checkInTime || "15:00", checkOutTime: propertySettings?.checkOutTime || "11:00", arrivalInstructions: propertySettings?.arrivalInstructions || "", cancellationPolicy: propertySettings?.cancellationPolicy || "Free cancellation up to 48 hours before check-in.", address: propertySettings?.address || "Coastal Road, Crystal Cove, Grand Gaube, Mauritius", contactPhone: propertySettings?.contactPhone || "+230 5 204 9191" }} />;
 }
