@@ -665,7 +665,7 @@ export default function AdminRooms() {
                     type="button"
                     onClick={() => void handleDeleteConfirm()}
                     disabled={deleting}
-                    className="rounded-xl bg-[var(--st-clay-coral)] px-4 py-2 text-sm font-semibold text-white transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50"
+                    className="rounded-xl bg-[var(--st-status-danger-bg)] border border-[var(--st-line)] px-4 py-2 text-sm font-semibold text-[var(--st-status-danger-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50"
                   >
                     {deleting ? "Archiving…" : "Archive"}
                   </button>

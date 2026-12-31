@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
 type Theme = "light" | "dark";
@@ -22,54 +22,58 @@ function isTheme(value: string | null | undefined): value is Theme {
   return value === "light" || value === "dark";
 }
 
+function getThemeSnapshot(): Theme {
+  const bootstrapped = document.documentElement.dataset.theme;
+  if (isTheme(bootstrapped)) return bootstrapped;
+
+  try {
+    const stored = window.localStorage.getItem("still-theme");
+    if (isTheme(stored)) return stored;
+  } catch {
+    // Fall back to the operating-system preference when storage is unavailable.
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function getServerThemeSnapshot(): Theme {
+  return "light";
+}
+
+function subscribeToTheme(onStoreChange: () => void) {
+  const onThemeChange = (event: Event) => {
+    const requested = (event as CustomEvent<Theme>).detail;
+    if (isTheme(requested)) applyTheme(requested);
+    onStoreChange();
+  };
+
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== "still-theme" || !isTheme(event.newValue)) return;
+    applyTheme(event.newValue);
+    onStoreChange();
+  };
+
+  window.addEventListener("still-theme-change", onThemeChange);
+  window.addEventListener("storage", onStorage);
+
+  return () => {
+    window.removeEventListener("still-theme-change", onThemeChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
 export default function ThemeToggle({ className = "" }: { className?: string }) {
-  // Keep the server render and the first browser render identical.
-  // The saved/bootstrap theme is applied after hydration in the effect below.
-  const [theme, setTheme] = useState<Theme>("light");
+  // useSyncExternalStore keeps the SSR snapshot stable, then observes the theme
+  // already bootstrapped on <html> without a synchronous state update in an effect.
+  const theme = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
+  );
   const dark = theme === "dark";
 
   useEffect(() => {
-    let initialTheme: Theme = "light";
-    const bootstrapped = document.documentElement.dataset.theme;
-    let stored: string | null = null;
-
-    try {
-      stored = window.localStorage.getItem("still-theme");
-    } catch {
-      stored = null;
-    }
-
-    if (isTheme(bootstrapped)) {
-      initialTheme = bootstrapped;
-    } else if (isTheme(stored)) {
-      initialTheme = stored;
-    } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      initialTheme = "dark";
-    }
-
-    applyTheme(initialTheme);
-    setTheme(initialTheme);
-
-    const syncTheme = (event: Event) => {
-      const requested = (event as CustomEvent<Theme>).detail;
-      if (!isTheme(requested)) return;
-      applyTheme(requested);
-      setTheme(requested);
-    };
-
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== "still-theme" || !isTheme(event.newValue)) return;
-      applyTheme(event.newValue);
-      setTheme(event.newValue);
-    };
-
-    window.addEventListener("still-theme-change", syncTheme);
-    window.addEventListener("storage", onStorage);
-
-    return () => {
-      window.removeEventListener("still-theme-change", syncTheme);
-      window.removeEventListener("storage", onStorage);
-    };
+    applyTheme(getThemeSnapshot());
   }, []);
 
   function toggle() {
@@ -82,7 +86,6 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       // Theme switching still works for this page when storage is unavailable.
     }
 
-    setTheme(next);
     window.dispatchEvent(new CustomEvent<Theme>("still-theme-change", { detail: next }));
   }
 

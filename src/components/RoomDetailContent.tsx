@@ -1108,9 +1108,6 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
             </p>
             <div ref={viewerHostRef} className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden group">
               {viewerActivated ? <Room3DViewer /> : <ThreeDPlaceholder />}
-              <div className="still-room-detail-viewer-hint absolute bottom-4 left-1/2 -translate-x-1/2">
-                Drag to rotate • Scroll to zoom
-              </div>
             </div>
           </div>
         </motion.div>

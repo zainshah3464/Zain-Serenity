@@ -452,8 +452,8 @@ export default function EditRoom() {
                   whileHover={{ scale: 1.02 }}
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl border cursor-pointer transition ${
                     form.isFeatured
-                      ? "bg-yellow-50 border-yellow-300 text-yellow-700"
-                      : "bg-[var(--st-soft-surface)] border-[var(--st-line)] text-[var(--st-muted-ink)] hover:border-yellow-200"
+                      ? "bg-[var(--st-status-warning-bg)] border-[var(--st-line)] text-[var(--st-status-warning-fg)]"
+                      : "bg-[var(--st-soft-surface)] border-[var(--st-line)] text-[var(--st-muted-ink)] hover:border-[var(--st-status-warning-fg)]"
                   }`}
                 >
                   <input
@@ -462,7 +462,7 @@ export default function EditRoom() {
                     onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
                     className="sr-only"
                   />
-                  <Star size={16} className={form.isFeatured ? "text-yellow-500 fill-yellow-500" : "text-[var(--st-moss-mineral)]"} />
+                  <Star size={16} className={form.isFeatured ? "text-[var(--st-status-warning-fg)] fill-[var(--st-status-warning-fg)]" : "text-[var(--st-moss-mineral)]"} />
                   Featured
                 </motion.label>
                 <motion.label
@@ -516,13 +516,13 @@ export default function EditRoom() {
                         whileTap={{ scale: 0.9 }}
                         type="button"
                         onClick={() => removeExistingImage(idx)}
-                        className="text-white bg-red-500/80 rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition shadow"
+                        className="bg-[var(--st-status-danger-bg)] text-[var(--st-status-danger-fg)] border border-[var(--st-line)] rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition shadow"
                       >
                         <Trash2 size={14} />
                       </motion.button>
                     </div>
                     {idx === 0 && (
-                      <span className="absolute bottom-1 left-1 bg-[var(--st-forest-ink)] text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
+                      <span className="absolute bottom-1 left-1 bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)] text-[10px] px-1.5 py-0.5 rounded-full font-medium">
                         Main
                       </span>
                     )}
@@ -609,7 +609,7 @@ export default function EditRoom() {
                 onClick={() => toggleAmenity(amenity)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition border ${
                   form.amenities.includes(amenity)
-                    ? "bg-[var(--st-forest-ink)] text-white border-[var(--st-forest-ink)] shadow-sm"
+                    ? "bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)] border-[var(--st-action-primary-border)] shadow-sm"
                     : "bg-[var(--st-soft-surface)] text-[var(--st-muted-ink)] border-[var(--st-line)] hover:border-[var(--st-line)]"
                 }`}
               >
@@ -679,7 +679,7 @@ export default function EditRoom() {
           <button
             type="submit"
             disabled={uploading}
-            className="w-full flex items-center justify-center gap-2 bg-[var(--st-forest-ink)] hover:bg-[var(--st-forest-ink)] text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-slate-300/50 hover:shadow-xl transition disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 bg-[var(--st-action-primary-bg)] hover:bg-[var(--st-action-primary-hover-bg)] text-[var(--st-action-primary-fg)] hover:text-[var(--st-action-primary-hover-fg)] border border-[var(--st-action-primary-border)] py-4 rounded-xl font-bold text-lg shadow-lg shadow-slate-300/50 hover:shadow-xl transition disabled:opacity-50"
           >
             {uploading ? <Loader2 size={20} className="animate-spin" /> : <Save size={20} />}
             {uploading ? "Updating Room..." : "Update Room"}
