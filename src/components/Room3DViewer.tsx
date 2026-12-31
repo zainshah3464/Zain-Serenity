@@ -126,8 +126,11 @@ export default function Room3DViewer() {
       <style jsx global>{`.still-room-detail .still-room-3d-viewer{ border-color:var(--st-line)!important; background:var(--st-paper-muted)!important; box-shadow:none!important; border-radius:18px!important; }
 html[data-theme="dark"] .still-room-detail .still-room-3d-viewer{ background:var(--st-deep-forest-2)!important; }
 .still-room-3d-fallback{
-  position:relative;
+  position:absolute;
+  inset:0;
+  z-index:1;
   overflow:hidden;
+  pointer-events:none;
   background:radial-gradient(ellipse at 50% 32%,#F5F2E9 0%,#DCE3D9 56%,#C4D0C5 100%);
   color:#26342B;
 }

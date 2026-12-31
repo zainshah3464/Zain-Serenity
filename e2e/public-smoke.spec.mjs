@@ -495,6 +495,59 @@ test("room detail loads the original GLB model locally without external HDRI ser
   expect(failedRoomAssets).toEqual([]);
 });
 
+test("room detail keeps one thumbnail scroller, a compact gallery and the guest review section at responsive sizes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const sizes = [
+    { width: 375, height: 812 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 1366, height: 768 },
+    { width: 1920, height: 1080 },
+  ];
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      const response = await page.goto("/rooms/650000000000000000000005");
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const gallery = page.locator(".still-room-detail-gallery");
+      const stage = gallery.locator(".still-room-detail-image-stage");
+      const strip = gallery.locator(".still-room-detail-thumbnails");
+      await expect(gallery).toBeVisible();
+      await expect(stage).toBeVisible();
+      await expect(strip.locator("button").first()).toBeVisible();
+      const layout = await page.evaluate(() => {
+        const wrapper = document.querySelector(".still-room-detail-gallery .room-thumbs");
+        const stripNode = document.querySelector(".still-room-detail-gallery .still-room-detail-thumbnails");
+        const description = document.querySelector(".still-room-detail-description");
+        if (!wrapper || !stripNode || !description) throw new Error("Room gallery layout nodes are missing.");
+        const wrapperStyle = getComputedStyle(wrapper);
+        const stripStyle = getComputedStyle(stripNode);
+        const stripRect = stripNode.getBoundingClientRect();
+        const descriptionRect = description.getBoundingClientRect();
+        return {
+          wrapperOverflowX: wrapperStyle.overflowX,
+          stripOverflowX: stripStyle.overflowX,
+          stripOverflowY: stripStyle.overflowY,
+          descriptionGap: Math.round(descriptionRect.top - stripRect.bottom),
+          documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+        };
+      });
+      expect(["auto", "scroll"]).not.toContain(layout.wrapperOverflowX);
+      expect(layout.stripOverflowX).toBe("auto");
+      expect(layout.stripOverflowY).toBe("hidden");
+      expect(layout.descriptionGap).toBeLessThanOrEqual(24);
+      expect(layout.documentWidth).toBeLessThanOrEqual(size.width);
+      const reviews = page.locator(".still-room-detail-reviews");
+      await reviews.scrollIntoViewIfNeeded();
+      await expect(reviews.getByRole("heading", { name: "Guest Reviews" })).toBeVisible();
+      await expect(reviews.getByText("No reviews yet. Be the first to share your experience!")).toBeVisible();
+      await expect(reviews.getByRole("link", { name: "login" })).toBeVisible();
+    }
+  }
+});
+
 test("a slow room model exits the 3D loading state and shows a useful fallback", async ({ page }) => {
   test.setTimeout(30_000);
   await page.route("**/models/bedroom.glb", async (route) => {

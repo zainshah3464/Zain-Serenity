@@ -805,7 +805,9 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
 .still-room-detail .still-room-detail-heading>div{max-width:900px}
 .still-room-detail .still-room-detail-heading p:last-child{max-width:720px;line-height:1.8;color:var(--sub,#58635A)}
 .still-room-detail .still-room-detail-layout{align-items:start}
-.still-room-detail .still-room-detail-gallery{display:grid;gap:18px}
+.still-room-detail .still-room-detail-gallery{display:grid;gap:12px}
+.still-room-detail .still-room-detail-gallery .room-thumbs{display:block;min-width:0;max-width:100%;margin:0;padding:0;overflow:visible}
+.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{display:flex;min-width:0;max-width:100%;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 1px;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--moss) transparent}
 .still-room-detail .still-room-detail-image-stage{min-height:clamp(280px,38vw,560px)!important;max-height:600px;aspect-ratio:1.48;height:auto!important;border-radius:22px!important;background:var(--panel-2)!important}
 .still-room-detail .still-room-detail-image-stage img{object-fit:contain!important;object-position:center!important}
 .still-room-detail .still-room-detail-image-stage>div{min-width:0;min-height:0}
@@ -826,7 +828,7 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
 .still-room-detail .still-room-detail-review-card{min-width:0;border:1px solid var(--border)!important;border-radius:16px!important;padding:18px!important;background:var(--panel-2)!important;color:var(--text)!important}
 .still-room-detail .still-room-detail-reviews-empty{padding:28px;border:1px dashed var(--border);border-radius:16px;text-align:center;color:var(--sub)}
 @media(max-width:1100px){.still-room-detail .still-room-detail-panel{position:static}}
-@media(max-width:767px){.still-room-detail>.max-w-7xl{gap:28px!important;padding-inline:0!important}
+@media(max-width:767px){.still-room-detail>.max-w-7xl{gap:28px!important;padding-inline:0!important}.still-room-detail .still-room-detail-gallery{gap:10px}
 .still-room-detail .still-room-detail-heading{display:block}
 .still-room-detail .still-room-detail-heading h1{font-size:clamp(36px,9vw,48px)!important;line-height:.98;margin-block:8px 10px}
 .still-room-detail .still-room-detail-heading>div>p:last-child{font-size:12px;line-height:1.65}

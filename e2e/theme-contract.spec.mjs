@@ -202,7 +202,9 @@ const scenarios = [
       const arc = host.querySelector(".loader-arc");
       if (!arc) throw new Error("The preloader SVG arc was not found.");
       const style = getComputedStyle(arc);
-      return { host, duration: style.animationDuration, name: style.animationName, transformBox: style.transformBox };
+      const result = { duration: style.animationDuration, name: style.animationName, transformBox: style.transformBox };
+      host.dataset.preloaderTestHost = "true";
+      return result;
     });
     expect(animation.duration).toBe("2.4s");
     expect(animation.name).toBe("orbit");
@@ -210,11 +212,12 @@ const scenarios = [
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     const reduced = await page.evaluate(() => {
-      const arc = document.querySelector("body > div[aria-hidden='true'] .loader-arc");
+      const arc = document.querySelector("[data-preloader-test-host] .loader-arc");
       return arc ? getComputedStyle(arc).animationName : "";
     });
     expect(reduced).toBe("none");
     await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.locator("[data-preloader-test-host]").evaluate((node) => node.remove());
 
     releaseSession();
     await expect(page).toHaveURL(/\\/admin\\/login/);
