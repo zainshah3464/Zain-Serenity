@@ -239,7 +239,8 @@ test("page roots do not clip horizontal content or hide responsive endpoints", a
   const adminLayout = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
   const roomDetail = await readFile(new URL("../src/components/RoomDetailContent.tsx", import.meta.url), "utf8");
   const roomViewer = await readFile(new URL("../src/components/Room3DViewer.tsx", import.meta.url), "utf8");
-  assert.ok(roomViewer.includes('useGLTF.setDecoderPath("/draco/")'));
+  assert.ok(roomViewer.includes('useGLTF(ROOM_MODEL_URL, "/draco/", false)'), "The room GLB uses the same-origin Draco decoder and does not initialise Meshopt");
+  assert.ok(roomViewer.includes('const ROOM_MODEL_URL = "/models/bedroom.glb"'));
   assert.ok(!roomViewer.includes("Environment preset="));
   assert.ok(!globals.includes("overflow-x:clip"));
   assert.ok(!publicShell.includes("overflow-x:clip"));
