@@ -8,12 +8,22 @@ import AnalyticsConsentBanner from "@/components/AnalyticsConsentBanner";
 import Script from "next/script";
 import StyledJsxRegistry from "@/components/StyledJsxRegistry";
 
-// ─── Professional Metadata ───────────────────────────────
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"),
-  title: { default: "Zain's Serenity | Hospitality Website Demo", template: "%s | Zain's Serenity Demo" },
-  description: "A fictional single-property hospitality website demo and software development portfolio project. Property details and content are illustrative placeholders.",
-  keywords: ["hospitality website demo", "hotel website template", "single-property booking website", "Zain's Serenity demo"],
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000",
+  ),
+  title: {
+    default: "Zain's Serenity | Hospitality Website Demo",
+    template: "%s | Zain's Serenity Demo",
+  },
+  description:
+    "A fictional single-property hospitality website demo and software development portfolio project. Property details and content are illustrative placeholders.",
+  keywords: [
+    "hospitality website demo",
+    "hotel website template",
+    "single-property booking website",
+    "Zain's Serenity demo",
+  ],
   authors: [{ name: "Ceylivo Studio", url: "https://github.com/ceylivo" }],
   publisher: "Ceylivo Studio",
   openGraph: {
@@ -21,7 +31,14 @@ export const metadata: Metadata = {
     siteName: "Zain's Serenity Demo",
     title: "Zain's Serenity | Hospitality Website Demo",
     description: "A fictional single-property hospitality website demonstration.",
-    images: [{ url: "/images/og-image.jpg", width: 1200, height: 630, alt: "Zain's Serenity hospitality website demo" }],
+    images: [
+      {
+        url: "/images/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Zain's Serenity hospitality website demo",
+      },
+    ],
     locale: "en_US",
   },
   twitter: {
@@ -32,8 +49,16 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/brand/favicon-light.svg", type: "image/svg+xml", media: "(prefers-color-scheme: light)" },
-      { url: "/brand/favicon-dark.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" },
+      {
+        url: "/brand/favicon-light.svg",
+        type: "image/svg+xml",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/brand/favicon-dark.svg",
+        type: "image/svg+xml",
+        media: "(prefers-color-scheme: dark)",
+      },
     ],
     apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
@@ -42,7 +67,6 @@ export const metadata: Metadata = {
   category: "technology",
 };
 
-// ─── Viewport & Theme ────────────────────────────────────
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -51,25 +75,21 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-// ─── Root Layout ─────────────────────────────────────────
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const themeBootstrap = `(function(){function setTheme(theme){document.documentElement.dataset.theme=theme;var meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement('meta');meta.setAttribute('name','theme-color');(document.head||document.documentElement).appendChild(meta);}meta.setAttribute('content',theme==='dark'?'#0E1510':'#F1EFE6');}try{var saved=window.localStorage.getItem('still-theme');var selected=saved==='dark'||saved==='light'?saved:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');setTheme(selected);}catch(_){setTheme('light');}})();`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
-      <body className="min-h-screen flex flex-col antialiased">
+      <head>
         <Script
           id="still-theme-bootstrap"
           strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `(function(){function setTheme(theme){document.documentElement.dataset.theme=theme;var meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement('meta');meta.setAttribute('name','theme-color');(document.head||document.documentElement).appendChild(meta);}meta.setAttribute('content',theme==='dark'?'#0E1510':'#F1EFE6');}try{var saved=window.localStorage.getItem('still-theme');var selected=saved==='dark'||saved==='light'?saved:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');setTheme(selected);}catch(_){setTheme('light');}})();`,
-          }}
+          dangerouslySetInnerHTML={{ __html: themeBootstrap }}
         />
+      </head>
+      <body className="min-h-screen flex flex-col antialiased">
         <Analytics measurementId={process.env.NEXT_PUBLIC_GA_ID || ""} />
         <AnalyticsConsentBanner />
-
         <StyledJsxRegistry>
           <HeroLoadingProvider>
             <Providers>
