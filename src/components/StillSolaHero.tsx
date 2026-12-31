@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Pause, Play, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import SearchBar from "@/components/SearchBar";
@@ -27,7 +27,7 @@ export default function StillSolaHero() {
   const rootRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [activeScene, setActiveScene] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [propertyHero, setPropertyHero] = useState<{ title: string; description: string } | null>(null);
 
@@ -53,32 +53,26 @@ export default function StillSolaHero() {
     return () => controller.abort();
   }, []);
 
-  const loadAndPlay = useCallback(async (retryFailedSource = false) => {
+  const loadAndPlay = useCallback(async () => {
     const video = videoRef.current;
-    if (!video) return;
-
-    if (retryFailedSource) {
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      setVideoFailed(false);
-    }
+    if (!video || videoFailed) return;
 
     if (!video.getAttribute("src")) {
       const source = video.dataset.src;
-      if (source) {
-        video.src = source;
-        video.load();
+      if (!source) {
+        setVideoFailed(true);
+        return;
       }
+      video.src = source;
+      video.load();
     }
 
     try {
       await video.play();
-      setPlaying(true);
     } catch {
-      setPlaying(false);
+      // Keep the full-bleed poster visible when browser autoplay is unavailable.
     }
-  }, []);
+  }, [videoFailed]);
 
   useEffect(() => {
     const node = rootRef.current;
@@ -88,7 +82,6 @@ export default function StillSolaHero() {
       const entry = entries[0];
       if (!entry?.isIntersecting) {
         videoRef.current?.pause();
-        setPlaying(false);
         return;
       }
 
@@ -103,7 +96,7 @@ export default function StillSolaHero() {
 
       if (reducedMotion || constrained || videoFailed) return;
       void loadAndPlay();
-    }, { threshold: 0.35 });
+    }, { threshold: 0.12, rootMargin: "120px 0px" });
 
     observer.observe(node);
     return () => observer.disconnect();
@@ -119,22 +112,22 @@ export default function StillSolaHero() {
       );
       if (index >= 0) setActiveScene(index);
     };
-    const onPlay = () => setPlaying(true);
-    const onPause = () => setPlaying(false);
+    const onPlaying = () => {
+      setVideoReady(true);
+      setVideoFailed(false);
+    };
     const onError = () => {
+      setVideoReady(false);
       setVideoFailed(true);
-      setPlaying(false);
     };
 
     video.addEventListener("timeupdate", updateScene);
-    video.addEventListener("play", onPlay);
-    video.addEventListener("pause", onPause);
+    video.addEventListener("playing", onPlaying);
     video.addEventListener("error", onError);
 
     return () => {
       video.removeEventListener("timeupdate", updateScene);
-      video.removeEventListener("play", onPlay);
-      video.removeEventListener("pause", onPause);
+      video.removeEventListener("playing", onPlaying);
       video.removeEventListener("error", onError);
     };
   }, []);
@@ -142,17 +135,20 @@ export default function StillSolaHero() {
   const selectScene = (index: number) => {
     setActiveScene(index);
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || videoFailed) return;
 
-    if (videoFailed || !video.getAttribute("src")) {
-      void loadAndPlay(videoFailed).then(() => {
-        if (video.readyState >= 1) video.currentTime = scenes[index].start;
-      });
+    const seekAndContinue = () => {
+      if (video.readyState < 1) return;
+      video.currentTime = scenes[index].start;
+      void video.play().catch(() => undefined);
+    };
+
+    if (!video.getAttribute("src")) {
+      void loadAndPlay().then(seekAndContinue);
       return;
     }
 
-    video.currentTime = scenes[index].start;
-    if (playing) void video.play().catch(() => undefined);
+    seekAndContinue();
   };
 
   const baseScene = scenes[activeScene];
@@ -167,7 +163,7 @@ export default function StillSolaHero() {
   return (
     <>
       <section ref={rootRef} className={`${styles.hero} hero still-home-hero`} id="topHero" aria-label="Zain's Serenity introduction">
-        <div className={`${styles.media} hero-media`} aria-hidden="true">
+        <div className={`${styles.media} hero-media`} data-video-ready={videoReady ? "true" : "false"} aria-hidden="true">
           <Image
             className={`${styles.poster} hero-poster`}
             src="/images/hero-fallback.jpg"
@@ -220,18 +216,6 @@ export default function StillSolaHero() {
           <SearchBar variant="hero" />
         </aside>
 
-        <button
-          type="button"
-          className={`${styles.playButton} hero-play`}
-          onClick={() => (playing ? videoRef.current?.pause() : void loadAndPlay(videoFailed))}
-          aria-label={playing ? "Pause the hero film" : "Play the hero film"}
-          title={playing ? "Pause film" : videoFailed ? "Retry hero film" : "Play hero film"}
-        >
-          {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-          <span>
-            {playing ? "PAUSE THE FILM" : videoFailed ? "RETRY THE FILM · 01:20" : "PLAY THE FILM · 01:20"}
-          </span>
-        </button>
 
         <div className={`${styles.bottom} hero-bottom`}>
           <div className={`${styles.progress} scene-progress`}>
