@@ -11,7 +11,7 @@ import * as THREE from "three";
 const ROOM_MODEL_URL = "/models/bedroom.glb";
 
 
-function BedModel({ onReady, onError, allowMotion }: { onReady: () => void; onError: () => void; allowMotion: boolean }) {
+function BedModel({ onReady, onError, onProgress, allowMotion }: { onReady: () => void; onError: (message?: string) => void; onProgress: (loaded: number, total: number) => void; allowMotion: boolean }) {
   const ref = useRef<THREE.Group>(null!);
   const [loadedScene, setLoadedScene] = useState<THREE.Object3D | null>(null);
   const model = useMemo(() => loadedScene?.clone(true) ?? null, [loadedScene]);
@@ -20,7 +20,7 @@ function BedModel({ onReady, onError, allowMotion }: { onReady: () => void; onEr
     let cancelled = false;
     const decoder = new DRACOLoader();
     decoder.setDecoderPath("/draco/");
-    decoder.setWorkerLimit(2);
+    decoder.setWorkerLimit(4);
     decoder.preload();
 
     const loader = new GLTFLoader();
@@ -30,9 +30,13 @@ function BedModel({ onReady, onError, allowMotion }: { onReady: () => void; onEr
       (gltf) => {
         if (!cancelled) setLoadedScene(gltf.scene);
       },
-      undefined,
-      () => {
-        if (!cancelled) onError();
+      (event) => { if (!cancelled) onProgress(event.loaded, event.total || 0); },
+      (error) => {
+        if (!cancelled) {
+          const message = error instanceof Error ? error.message : String(error);
+          console.error("[room-3d] Original GLB load/decode failed:", error);
+          onError(message);
+        }
       },
     );
 
@@ -87,6 +91,8 @@ class ViewerCanvasBoundary extends Component<
 
 export default function Room3DViewer() {
   const [previewState, setPreviewState] = useState<"loading" | "ready" | "stalled" | "error">("loading");
+  const [modelError, setModelError] = useState("");
+  const [loadProgress, setLoadProgress] = useState(0);
   const [allowMotion, setAllowMotion] = useState(false);
 
   useEffect(() => {
@@ -96,8 +102,9 @@ export default function Room3DViewer() {
     preference.addEventListener("change", syncMotion);
     return () => preference.removeEventListener("change", syncMotion);
   }, []);
-  const handleReady = useCallback(() => setPreviewState("ready"), []);
-  const handleError = useCallback(() => setPreviewState("error"), []);
+  const handleReady = useCallback(() => { setModelError(""); setPreviewState("ready"); }, []);
+  const handleError = useCallback((message = "The original room model could not be decoded.") => { setModelError(message); setPreviewState("error"); }, []);
+  const handleProgress = useCallback((loaded: number, total: number) => { if (total > 0) setLoadProgress(Math.min(100, Math.round((loaded / total) * 100))); }, []);
 
   useEffect(() => {
     if (previewState !== "loading") return;
@@ -108,7 +115,7 @@ export default function Room3DViewer() {
   return (
     <>
       {(
-    <div className={`viewer min-w-0 isolate still-room-3d-viewer relative w-full h-[320px] sm:h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group`} data-preview-state={previewState}>
+    <div className={`viewer min-w-0 isolate still-room-3d-viewer relative w-full h-[320px] sm:h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group`} data-preview-state={previewState} data-model-error={modelError || undefined} data-model-progress={loadProgress}>
       {previewState !== "ready" && (
         <div className="still-room-3d-fallback pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center gap-3 px-6 text-center" role="status" aria-live="polite">
           {previewState !== "error" && <span className="h-8 w-8 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />}
@@ -116,7 +123,7 @@ export default function Room3DViewer() {
             {previewState === "error" ? "Interactive preview unavailable" : previewState === "stalled" ? "The room model is taking longer than expected" : "Loading the room model"}
           </p>
           <p className="max-w-sm text-xs">
-            {previewState === "error" ? "The original room model could not be loaded in this browser. The room photography and booking details remain available above." : "The original room model is being prepared. Room photography remains available above."}
+            {previewState === "error" ? "The original room model could not be loaded in this browser. The room photography and booking details remain available above." : previewState === "stalled" ? "Original model is loading" + (loadProgress ? " · " + loadProgress + "% received" : "") + ". Room photography remains available above." : "The original room model is being prepared. Room photography remains available above."}
           </p>
         </div>
       )}
@@ -125,11 +132,11 @@ export default function Room3DViewer() {
         <ambientLight intensity={0.8} />
         <directionalLight position={[5, 8, 5]} intensity={1.2} />
         <hemisphereLight args={["#f1efe6", "#526052", 1.05]} />
-        <BedModel onReady={handleReady} onError={handleError} allowMotion={allowMotion} />
+        <BedModel onReady={handleReady} onError={handleError} onProgress={handleProgress} allowMotion={allowMotion} />
         <OrbitControls enableZoom enablePan={false} minDistance={3.2} maxDistance={9} target={[0, 0, 0]} autoRotate={allowMotion} autoRotateSpeed={0.45} minPolarAngle={0.12} maxPolarAngle={Math.PI / 2.02} enableDamping dampingFactor={0.06} />
       </Canvas>
       </ViewerCanvasBoundary>
-      <div className="absolute left-4 top-4 rounded-full border border-white/50 bg-white/75 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.16em] text-[#17211b] backdrop-blur-md" role="status" aria-live="polite" data-testid={previewState === "stalled" ? "room-3d-stalled" : undefined}>
+      <div className="absolute left-4 top-4 rounded-full border border-white/50 bg-white/75 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.16em] text-[#17211b] backdrop-blur-md" role="status" aria-live="polite" data-testid={previewState === "stalled" ? "room-3d-stalled" : undefined} data-model-phase={previewState}>
         {previewState === "ready" ? "Interactive 3D model" : previewState === "error" ? "Interactive room preview" : previewState === "stalled" ? "Interactive model is still loading · room preview remains usable" : "Preparing room preview"}
       </div>
       {previewState === "ready" && <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/75 px-4 py-1.5 text-xs text-[#17211b] shadow-sm backdrop-blur-md pointer-events-none">Drag to rotate · Scroll to zoom</div>}

@@ -425,7 +425,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           await page.screenshot({ path: testInfo.outputPath("overflow-" + route.screen + "-" + theme + "-" + width + ".png"), fullPage: true });
         }
         expect(documentWidth, route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode").toBeLessThanOrEqual(width);
-        await revealPageForScreenshot(page);
+        if ([390, 1366, 1920].includes(width)) await revealPageForScreenshot(page);
         if (route.screen === "admin-gallery") {
           const thumbnails = page.locator(".admin-card-grid img[alt*='E2E visual fixture']");
           await expect(thumbnails).toHaveCount(9);
@@ -433,12 +433,14 @@ test("admin login and all private admin routes remain contained on mobile", asyn
             images.every((img) => img.complete && img.naturalWidth > 0)
           )).toBeTruthy();
         }
-        await page.screenshot({
-          path: testInfo.outputPath("admin-" + route.screen + "-" + theme + "-" + width + ".png"),
-          fullPage: true,
-          animations: "disabled",
-          caret: "hide",
-        });
+        if ([390, 1366, 1920].includes(width)) {
+          await page.screenshot({
+            path: testInfo.outputPath("admin-" + route.screen + "-" + theme + "-" + width + ".png"),
+            fullPage: true,
+            animations: "disabled",
+            caret: "hide",
+          });
+        }
         expect(routePageErrors, route.path + " should not throw browser runtime errors").toEqual([]);
       }
     }

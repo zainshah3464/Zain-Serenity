@@ -221,7 +221,7 @@ const scenarios = [
 
     releaseSession();
     await expect(page.locator(".still-admin-preloader")).toHaveCount(0, { timeout: 15000 });
-    await expect(page.locator(".still-admin-main")).toBeVisible();
+    await expect(page.locator('[data-sola-route="admin-login"]')).toBeVisible();
     await page.unroute("**/api/auth/session");
   });
 

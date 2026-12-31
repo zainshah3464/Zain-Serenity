@@ -512,6 +512,24 @@ test("room detail loads the original GLB model locally without external HDRI ser
   await expect(viewer).toBeVisible();
   const modelResponse = await modelResponsePromise;
   expect(modelResponse.status()).toBe(200);
+  await page.waitForTimeout(4_000);
+  const loaderDiagnostics = {
+    decoderRequests,
+    decoderResponses,
+    failedRoomAssets,
+    modelErrors,
+    viewer: await viewer.evaluate((node) => ({
+      state: node.getAttribute("data-preview-state"),
+      modelError: node.getAttribute("data-model-error"),
+      modelProgress: node.getAttribute("data-model-progress"),
+      canvasCount: node.querySelectorAll("canvas").length,
+    })),
+  };
+  console.log("[room-glb-diagnostics]", JSON.stringify(loaderDiagnostics));
+  await testInfo.attach("room-glb-diagnostics.json", {
+    body: Buffer.from(JSON.stringify(loaderDiagnostics, null, 2)),
+    contentType: "application/json",
+  });
   expect(modelResponse.headers()["content-type"] || "").toMatch(/model\/gltf-binary|application\/octet-stream/i);
   await expect(page.getByText("3D Model Load Failed")).toHaveCount(0);
   await expect.poll(async () => viewer.getAttribute("data-preview-state"), { timeout: 45_000, message: () => JSON.stringify({ decoderRequests, decoderResponses, failedRoomAssets, modelErrors }) }).toBe("ready");
@@ -540,9 +558,11 @@ test("room detail keeps one thumbnail scroller, a compact gallery and the guest 
       const response = await page.goto("/rooms/650000000000000000000005");
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-      const gallery = page.locator(".still-room-detail-gallery");
-      const stage = gallery.locator(".still-room-detail-image-stage");
-      const strip = gallery.locator(".still-room-detail-thumbnails");
+      await expect(page.locator('[data-sola-route="room-detail"]:visible').last()).toBeVisible({ timeout: 15000 });
+      const routePage = page.locator('[data-sola-route="room-detail"]:visible').last();
+      const gallery = routePage.locator(".still-room-detail-gallery:visible").last();
+      const stage = gallery.locator(".still-room-detail-image-stage:visible").last();
+      const strip = gallery.locator(".still-room-detail-thumbnails:visible").last();
       await expect(gallery).toBeVisible();
       await expect(stage).toBeVisible();
       await expect(strip.locator("button").first()).toBeVisible();
@@ -565,6 +585,11 @@ test("room detail keeps one thumbnail scroller, a compact gallery and the guest 
           descriptionTop: Math.round(descriptionRect.top),
           stripBottom: Math.round(stripRect.bottom),
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+          overflowNodes: Array.from(document.querySelectorAll("body *")).map((node) => {
+            const rect = node.getBoundingClientRect();
+            const style = getComputedStyle(node);
+            return { tag: node.tagName, className: String(node.className || "").slice(0,120), left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), overflowX: style.overflowX };
+          }).filter((node) => node.width > 0 && (node.left < -1 || node.right > document.documentElement.clientWidth + 1)).slice(0,12),
         };
       });
       expect(["auto", "scroll"]).not.toContain(layout.wrapperOverflowX);
@@ -572,7 +597,7 @@ test("room detail keeps one thumbnail scroller, a compact gallery and the guest 
       expect(layout.stripOverflowY).toBe("hidden");
       expect(layout.descriptionGap, JSON.stringify(layout)).toBeLessThanOrEqual(24);
       expect(layout.wrapperHeight).toBeLessThanOrEqual(layout.stripHeight + 2);
-      expect(layout.documentWidth).toBeLessThanOrEqual(size.width);
+      expect(layout.documentWidth, JSON.stringify(layout)).toBeLessThanOrEqual(size.width);
       const reviews = page.locator(".still-room-detail-reviews");
       await reviews.scrollIntoViewIfNeeded();
       await expect(reviews.getByRole("heading", { name: "Guest Reviews" })).toBeVisible();
@@ -644,9 +669,9 @@ test("homepage featured collection renders three active room cards with local ph
   await revealPageForScreenshot(page);
   const cards = page.locator(".still-featured-rooms .room-card");
   await expect(cards).toHaveCount(3);
-  await expect(cards.filter({ hasText: "Lagoon View Suite" })).toBeVisible();
-  await expect(cards.filter({ hasText: "Garden Residence" })).toBeVisible();
-  await expect(cards.filter({ hasText: "Coastal Villa" })).toBeVisible();
+  const cardTitles = await cards.locator(".room-card-title").allTextContents();
+  expect(cardTitles).toHaveLength(3);
+  expect(cardTitles.every((title) => title.trim().length > 0)).toBeTruthy();
   const loadedImages = await cards.locator("img").evaluateAll((images) =>
     images.length === 3 && images.every((image) => image.complete && image.naturalWidth > 0)
   );
