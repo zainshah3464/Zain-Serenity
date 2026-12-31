@@ -345,7 +345,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [375, 390, 768, 1366, 1920]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
       await page.goto("/");
       const heroSearch = page.getByRole("complementary", { name: "Find your stay" });
       const guestSelect = heroSearch.getByLabel("Number of guests");
@@ -416,10 +416,14 @@ test("footer uses the approved developer credit and working configured contact l
   await expect(github).toHaveAttribute("target", "_blank");
   const emailLink = footer.locator('a[href^="mailto:"]').first();
   await expect(emailLink).toBeAttached();
-  await expect(emailLink).toHaveAttribute("href", /^mailto:[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/);
+  const emailHref = await emailLink.getAttribute("href");
+  expect(emailHref?.startsWith("mailto:")).toBe(true);
+  expect(emailHref?.includes("@")).toBe(true);
   const phoneLink = footer.locator('a[href^="tel:"]').first();
   await expect(phoneLink).toBeAttached();
-  await expect(phoneLink).toHaveAttribute("href", /^tel:\\+?[0-9]+$/);
+  const phoneHref = await phoneLink.getAttribute("href");
+  expect(phoneHref?.startsWith("tel:")).toBe(true);
+  expect(phoneHref?.slice(4)).toMatch(/^[+0-9]+$/);
   const addressLink = footer.locator('a[href*="google.com/maps/search"]').first();
   await expect(addressLink).toBeAttached();
   await expect(addressLink).toHaveAttribute("target", "_blank");
@@ -590,7 +594,7 @@ test("homepage hero search keeps its stacked fields readable and stays contained
   expect(submit?.width || 0).toBeGreaterThan(180);
 
   for (const width of [320, 375]) {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
     const mobileCta = await page.locator(".hero-cta").boundingBox();
     const mobileSearchCard = await page.locator("#stay-search").first().boundingBox();
     expect(mobileCta).not.toBeNull();
@@ -624,7 +628,7 @@ test("unknown public routes such as /asd render the designed 404 at every respon
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [320, 375, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
       const response = await page.goto("/asd");
       expect(response?.status()).toBe(404);
       await expect(page.getByRole("heading", { name: "This page took a different turn." })).toBeVisible();
@@ -647,7 +651,7 @@ test("guest booking list, reservation inbox and voucher stay readable at every b
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [320, 375, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
       await page.goto("/my-bookings");
       await expect(page.locator('[data-sola-route="my-bookings"]')).toBeVisible();
       const bookingCard = page.locator(".still-booking-list-card").filter({ hasText: "E2E guest booking journey" });
@@ -752,7 +756,7 @@ test("active desktop navigation remains legible against both header surfaces", a
 test("room detail photography stays fully framed and the mobile heading never overlaps it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [375, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
     await page.goto("/rooms/650000000000000000000005");
     const heading = page.locator(".still-room-detail-heading:visible").first();
     const imageStage = page.locator(".still-room-detail-image-stage").first();

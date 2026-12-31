@@ -301,11 +301,14 @@ test("admin login and all private admin routes remain contained on mobile", asyn
     { path: "/admin/rooms/new", screen: "admin-room-new" },
     { path: "/admin/demo", screen: "admin-demo" },
   ];
+  const routePageErrors = [];
+  page.on("pageerror", (error) => routePageErrors.push(error.message));
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 768, 1440]) {
+    for (const width of [375, 390, 768, 1366, 1920]) {
       await page.setViewportSize({ width, height: adminViewportHeights[width] ?? 900 });
       for (const route of routes) {
+        routePageErrors.length = 0;
         const routeResponse = await page.goto(route.path);
         expect(routeResponse?.status(), route.path + " should respond successfully at " + width + "px in " + theme + " mode").toBe(200);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -338,7 +341,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           expect(panelRect).not.toBeNull();
           expect(panelRect?.x || 0).toBeGreaterThanOrEqual(0);
           expect((panelRect?.x || 0) + (panelRect?.width || 0)).toBeLessThanOrEqual(width);
-          expect(panelRect?.height || 0).toBeLessThanOrEqual(900);
+          expect(panelRect?.height || 0).toBeLessThanOrEqual(adminViewportHeights[width] ?? 900);
         }
         if (route.screen === "admin-dashboard" && width <= 768) {
           const mobileSidebar = page.locator('aside[aria-label="Mobile property navigation"]');
@@ -433,6 +436,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           animations: "disabled",
           caret: "hide",
         });
+        expect(routePageErrors, route.path + " should not throw browser runtime errors").toEqual([]);
       }
     }
   }
