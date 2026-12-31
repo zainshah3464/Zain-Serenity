@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
 import SearchBar from "@/components/SearchBar";
 import styles from "./StillSolaHero.module.css";
 
@@ -164,15 +163,6 @@ export default function StillSolaHero() {
     <>
       <section ref={rootRef} className={`${styles.hero} hero still-home-hero`} id="topHero" aria-label="Zain's Serenity introduction">
         <div className={`${styles.media} hero-media`} data-video-ready={videoReady ? "true" : "false"} aria-hidden="true">
-          <Image
-            className={`${styles.poster} hero-poster`}
-            src="/images/hero-fallback.jpg"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            unoptimized
-          />
           <video
             className={styles.video}
             ref={videoRef}
