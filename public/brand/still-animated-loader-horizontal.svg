@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Zain Serenity brand identity"><style>
-        .loader-arc{transform-box:view-box;transform-origin:213px 150px;animation:orbit 2.4s cubic-bezier(.63,.05,.35,.95) infinite}
+        .loader-arc{transform-box:view-box;transform-origin:17.75% 50%}
         .loader-sun{transform-box:fill-box;transform-origin:center;animation:loader-glow 2.4s ease-in-out infinite}
         @keyframes orbit{to{transform:rotate(360deg)}}
         @keyframes loader-glow{0%,100%{opacity:.86;transform:scale(.94)}50%{opacity:1;transform:scale(1.1)}}
-        @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-        </style><circle class="loader-track" cx="213" cy="150" r="110" fill="none" stroke="#A8B2A4" stroke-width="3" opacity=".23"/><g class="loader-arc"><circle cx="213" cy="150" r="110" fill="none" stroke="#17211B" stroke-width="4" stroke-linecap="round" stroke-dasharray="150 540"/></g><g class="brand-mark" transform="translate(38 55) scale(0.972222 0.973684)" opacity="1">
+        @media(prefers-reduced-motion:reduce){*{animation:none!important}.loader-arc animateTransform{display:none!important}}
+        </style><circle class="loader-track" cx="213" cy="150" r="110" fill="none" stroke="#A8B2A4" stroke-width="3" opacity=".23"/><g class="loader-arc"><animateTransform attributeName="transform" attributeType="XML" type="rotate" from="0 213 150" to="360 213 150" dur="2.4s" repeatCount="indefinite"/><circle cx="213" cy="150" r="110" fill="none" stroke="#17211B" stroke-width="4" stroke-linecap="round" stroke-dasharray="150 540"/></g><g class="brand-mark" transform="translate(38 55) scale(0.972222 0.973684)" opacity="1">
 <circle class="sun loader-sun" cx="274" cy="36" r="19" fill="#D9FB62"/>
 <path class="headland" d="M24 112 C48 107 67 96 87 83 C104 72 119 59 137 61 C151 62 161 73 174 76 C188 79 202 77 216 83 C238 92 266 101 292 106 C307 109 322 111 336 112 Z" fill="#17211B"/>
 <path class="waterline waterline-one" d="M22 128.5 C98 124.7 263 124.7 338 128.5 L338 131.5 C263 135.3 98 135.3 22 131.5 Z" fill="#17211B"/>

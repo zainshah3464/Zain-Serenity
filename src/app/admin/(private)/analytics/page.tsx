@@ -48,7 +48,7 @@ type Data = {
 };
 
 const panelClass =
-  "rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 text-[var(--st-forest-ink)] shadow-sm sm:p-6";
+  "min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 text-[var(--st-forest-ink)] shadow-[var(--st-shadow-sm)] sm:p-5";
 
 /* ------------------------------------------------------------------ */
 /*  Page                                                               */
@@ -129,6 +129,15 @@ export default function AnalyticsPage() {
   }
 
   const summary = data?.summary;
+  const conversion = summary?.bookingStarts
+    ? ((100 * summary.bookingsCreated) / summary.bookingStarts).toFixed(1)
+    : "0.0";
+  const avgEngagement = Math.round(
+    (summary?.engagementMs || 0) /
+      Math.max(1, summary?.pageViews || 1) /
+      1000
+  );
+
   const cards = [
     { label: "Unique visitors", value: summary?.visitors ?? 0, icon: Users },
     { label: "Sessions", value: summary?.sessions ?? 0, icon: Activity },
@@ -144,21 +153,14 @@ export default function AnalyticsPage() {
       icon: CalendarCheck,
     },
     { label: "Events captured", value: summary?.events ?? 0, icon: Layers },
+    { label: "Booking conversion", value: `${conversion}%`, icon: TrendingUp },
+    { label: "Avg. engagement / view", value: `${avgEngagement}s`, icon: Activity },
   ];
-
-  const conversion = summary?.bookingStarts
-    ? ((100 * summary.bookingsCreated) / summary.bookingStarts).toFixed(1)
-    : "0.0";
-  const avgEngagement = Math.round(
-    (summary?.engagementMs || 0) /
-      Math.max(1, summary?.pageViews || 1) /
-      1000
-  );
 
   return (
     <DashboardEntryAnimation>
       <div
-        className={`page admin-route sola-page-analytics mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page admin-route sola-page-analytics mx-auto w-full max-w-[1480px] space-y-5 px-3 py-4 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-analytics"
       >
         {error && (
@@ -241,7 +243,7 @@ export default function AnalyticsPage() {
                   <Icon size={16} />
                 </span>
               </div>
-              <p className="mt-3 font-serif text-3xl font-normal tabular-nums tracking-[-0.03em] text-[var(--st-forest-ink)]">
+              <p className="mt-3 font-serif text-[clamp(22px,3vw,30px)] font-normal tabular-nums tracking-[-0.03em] text-[var(--st-forest-ink)]">
                 {value.toLocaleString()}
               </p>
             </article>
@@ -331,7 +333,7 @@ export default function AnalyticsPage() {
                     <Area
                       type="monotone"
                       dataKey="sessions"
-                      stroke="var(--st-clay-coral, #E47A5F)"
+                      stroke="var(--st-coral-ink, #8C4132)"
                       fill="transparent"
                     />
                   </AreaChart>

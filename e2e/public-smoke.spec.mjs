@@ -971,3 +971,34 @@ test("public editorial content remains constrained and centered on 2K, 4K and 8K
     await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
   }
 });
+
+
+test("guest authentication submit actions keep a readable citron foreground in both themes", async ({ browser }) => {
+  const routes = [
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password?token=visual-test-token&email=guest%40example.com",
+  ];
+
+  for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.addInitScript((value) => window.localStorage.setItem("still-theme", value), theme);
+
+    for (const route of routes) {
+      await page.goto(route);
+      const submit = page.locator('.still-auth-page button[type="submit"]').first();
+      await expect(submit).toBeVisible();
+      const colors = await submit.evaluate((node) => ({
+        background: getComputedStyle(node).backgroundColor,
+        foreground: getComputedStyle(node).color,
+      }));
+      expect(colors, `${route} should keep dark label ink in ${theme} mode`).toEqual({
+        background: "rgb(217, 251, 98)",
+        foreground: "rgb(23, 33, 27)",
+      });
+    }
+    await context.close();
+  }
+});
