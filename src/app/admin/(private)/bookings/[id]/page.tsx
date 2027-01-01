@@ -151,7 +151,7 @@ export default function AdminBookingDetailPage() {
         {/* Breadcrumb */}
         <Link
           href="/admin/bookings"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--st-forest-ink)] transition hover:text-[var(--st-clay-coral)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--st-forest-ink)] transition hover:text-[var(--st-coral-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
         >
           <ArrowLeft size={16} aria-hidden="true" />
           Bookings
@@ -160,7 +160,7 @@ export default function AdminBookingDetailPage() {
         {/* Header */}
         <header className="admin-header flex flex-wrap items-start justify-between gap-4 border-b border-[var(--st-line)] pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
               Operations record
             </p>
             <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -204,7 +204,7 @@ export default function AdminBookingDetailPage() {
               <div className="flex items-start gap-3">
                 <CalendarDays
                   size={18}
-                  className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+                  className="mt-0.5 shrink-0 text-[var(--st-coral-ink)]"
                   aria-hidden="true"
                 />
                 <div>
@@ -221,7 +221,7 @@ export default function AdminBookingDetailPage() {
               <div className="flex items-start gap-3">
                 <Users
                   size={18}
-                  className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+                  className="mt-0.5 shrink-0 text-[var(--st-coral-ink)]"
                   aria-hidden="true"
                 />
                 <div>
@@ -253,7 +253,7 @@ export default function AdminBookingDetailPage() {
               <h3 className="flex items-center gap-2 font-serif text-lg tracking-[-0.02em] text-[var(--st-forest-ink)]">
                 <Receipt
                   size={16}
-                  className="text-[var(--st-clay-coral)]"
+                  className="text-[var(--st-coral-ink)]"
                   aria-hidden="true"
                 />
                 Price snapshot
@@ -310,7 +310,7 @@ export default function AdminBookingDetailPage() {
             <h2 className="flex items-center gap-2 font-serif text-lg tracking-[-0.02em] text-[var(--st-forest-ink)]">
               <User
                 size={16}
-                className="text-[var(--st-clay-coral)]"
+                className="text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               Guest
@@ -335,7 +335,7 @@ export default function AdminBookingDetailPage() {
                 <>
                   <XCircle
                     size={14}
-                    className="text-[var(--st-clay-coral)]"
+                    className="text-[var(--st-coral-ink)]"
                     aria-hidden="true"
                   />
                   Account not verified

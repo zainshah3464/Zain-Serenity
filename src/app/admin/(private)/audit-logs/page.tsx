@@ -273,7 +273,7 @@ export default function AuditPage() {
         {/* Header                                                        */}
         {/* ------------------------------------------------------------ */}
         <header className="admin-header border-b border-[var(--st-line)] pb-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Security &amp; accountability
           </p>
           <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">

@@ -317,7 +317,7 @@ export default function AdminGallery() {
           className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
           role="alert"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Property / Media library
           </p>
           <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -414,7 +414,7 @@ export default function AdminGallery() {
         {/* Header */}
         <header className="admin-header flex flex-wrap items-end justify-between gap-4 border-b border-[var(--st-line)] pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
               Property / Media library
             </p>
             <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -429,7 +429,7 @@ export default function AdminGallery() {
             <div className="flex items-center gap-2 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
               <ImageIcon
                 size={16}
-                className="text-[var(--st-clay-coral)]"
+                className="text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               <div>
@@ -459,7 +459,7 @@ export default function AdminGallery() {
             <div className="flex items-center gap-2 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
               <Images
                 size={16}
-                className="text-[var(--st-clay-coral)]"
+                className="text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               <div>
@@ -496,7 +496,7 @@ export default function AdminGallery() {
             <div className="flex items-center gap-2">
               <Upload
                 size={18}
-                className="text-[var(--st-clay-coral)]"
+                className="text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               <h2
@@ -737,7 +737,7 @@ export default function AdminGallery() {
                             setDeleteTarget(img._id);
                           }}
                           aria-label={`Delete ${img.caption || "image"}`}
-                          className="grid h-7 w-7 place-items-center rounded-full bg-[var(--st-soft-surface)]/90 text-[var(--st-clay-coral)] shadow backdrop-blur transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
+                          className="grid h-7 w-7 place-items-center rounded-full bg-[var(--st-soft-surface)]/90 text-[var(--st-coral-ink)] shadow backdrop-blur transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)]"
                         >
                           <Trash2 size={13} aria-hidden="true" />
                         </button>
@@ -845,7 +845,7 @@ export default function AdminGallery() {
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-clay-coral)]/15 text-[var(--st-clay-coral)]"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-clay-coral)]/15 text-[var(--st-coral-ink)]"
                     aria-hidden="true"
                   >
                     <AlertTriangle size={20} />
@@ -887,7 +887,7 @@ export default function AdminGallery() {
                     type="button"
                     onClick={() => void handleDeleteConfirm()}
                     disabled={deleteLoading}
-                    className="rounded-xl bg-[var(--st-status-danger-bg)] border border-[var(--st-line)] px-4 py-2 text-sm font-semibold text-[var(--st-status-danger-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+                    className="rounded-xl bg-[var(--st-status-danger-bg)] border border-[var(--st-line)] px-4 py-2 text-sm font-semibold text-[var(--st-status-danger-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
                   >
                     {deleteLoading ? "Deleting…" : "Delete"}
                   </button>

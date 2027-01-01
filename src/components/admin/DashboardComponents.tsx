@@ -190,8 +190,8 @@ export const SummaryCard = ({
         </p>
         <p
           className={[
-            "still-dashboard-metric-value mt-2 font-serif font-normal leading-none tracking-[-0.04em] text-[var(--st-forest-ink)]",
-            compact ? "text-2xl" : "text-3xl sm:text-4xl",
+            "still-dashboard-metric-value mt-2 whitespace-nowrap font-serif font-normal leading-none tracking-[-0.04em] text-[var(--st-forest-ink)]",
+            compact ? "text-2xl" : "text-2xl sm:text-3xl",
           ].join(" ")}
         >
           {value}

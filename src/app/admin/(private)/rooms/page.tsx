@@ -225,7 +225,7 @@ export default function AdminRooms() {
           className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
           role="alert"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Property / Rooms
           </p>
           <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -277,7 +277,7 @@ export default function AdminRooms() {
         {/* Header */}
         <header className="admin-header flex flex-wrap items-end justify-between gap-4 border-b border-[var(--st-line)] pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
               Property / Rooms
             </p>
             <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -586,7 +586,7 @@ export default function AdminRooms() {
                         onClick={() =>
                           router.push(`/admin/rooms/${room._id}/edit`)
                         }
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--st-forest-ink)] transition hover:text-[var(--st-clay-coral)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--st-forest-ink)] transition hover:text-[var(--st-coral-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
                       >
                         <Pencil size={15} aria-hidden="true" />
                         Edit
@@ -594,7 +594,7 @@ export default function AdminRooms() {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(room._id)}
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--st-clay-coral)] transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--st-coral-ink)] transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)]"
                       >
                         <Trash2 size={15} aria-hidden="true" />
                         Archive
@@ -631,7 +631,7 @@ export default function AdminRooms() {
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-clay-coral)]/15 text-[var(--st-clay-coral)]"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-clay-coral)]/15 text-[var(--st-coral-ink)]"
                     aria-hidden="true"
                   >
                     <AlertTriangle size={20} />
@@ -665,7 +665,7 @@ export default function AdminRooms() {
                     type="button"
                     onClick={() => void handleDeleteConfirm()}
                     disabled={deleting}
-                    className="rounded-xl bg-[var(--st-status-danger-bg)] border border-[var(--st-line)] px-4 py-2 text-sm font-semibold text-[var(--st-status-danger-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50"
+                    className="rounded-xl bg-[var(--st-status-danger-bg)] border border-[var(--st-line)] px-4 py-2 text-sm font-semibold text-[var(--st-status-danger-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:opacity-50"
                   >
                     {deleting ? "Archiving…" : "Archive"}
                   </button>

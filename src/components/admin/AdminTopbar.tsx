@@ -267,7 +267,7 @@ export default function AdminTopbar({
             <Bell size={18} aria-hidden="true" />
             {notificationCount > 0 && (
               <span
-                className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--st-clay-coral)] px-1 text-[10px] font-bold leading-none text-white"
+                className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--st-clay-coral)] px-1 text-[10px] font-bold leading-none text-[var(--st-deep-forest)]"
                 aria-hidden="true"
               >
                 {notificationCount > 9 ? "9+" : notificationCount}
@@ -313,7 +313,7 @@ export default function AdminTopbar({
                     <div className="py-8 text-center text-sm text-[var(--st-muted-ink)]">
                       <AlertCircle
                         size={24}
-                        className="mx-auto mb-2 text-[var(--st-clay-coral)]"
+                        className="mx-auto mb-2 text-[var(--st-coral-ink)]"
                         aria-hidden="true"
                       />
                       <p className="font-medium text-[var(--st-forest-ink)]">
@@ -477,7 +477,7 @@ export default function AdminTopbar({
                     setProfileOpen(false);
                     void signOut({ callbackUrl: "/" });
                   }}
-                  className="flex w-full items-center gap-3 border-t border-[var(--st-line)] px-4 py-3 text-left text-sm text-[var(--st-clay-coral)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--st-clay-coral)]"
+                  className="flex w-full items-center gap-3 border-t border-[var(--st-line)] px-4 py-3 text-left text-sm text-[var(--st-coral-ink)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--st-coral-ink)]"
                 >
                   <LogOut size={16} aria-hidden="true" />
                   Sign out

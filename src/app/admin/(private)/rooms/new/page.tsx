@@ -317,7 +317,7 @@ export default function NewRoom() {
               <ArrowLeft size={18} aria-hidden="true" />
             </button>
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
                 Property / Rooms
               </p>
               <h1 className="mt-1 font-serif text-[clamp(1.75rem,3vw,2.5rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -374,7 +374,7 @@ export default function NewRoom() {
                 >
                   <Info
                     size={16}
-                    className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+                    className="mt-0.5 shrink-0 text-[var(--st-coral-ink)]"
                     aria-hidden="true"
                   />
                   <span>{error}</span>
@@ -394,7 +394,7 @@ export default function NewRoom() {
                 <h2 className="flex items-center gap-2 font-serif text-xl tracking-[-0.02em] text-[var(--st-forest-ink)]">
                   <FileText
                     size={18}
-                    className="text-[var(--st-clay-coral)]"
+                    className="text-[var(--st-coral-ink)]"
                     aria-hidden="true"
                   />
                   Basic information
@@ -613,7 +613,7 @@ export default function NewRoom() {
                 <h2 className="flex items-center gap-2 font-serif text-xl tracking-[-0.02em] text-[var(--st-forest-ink)]">
                   <ImageIcon
                     size={18}
-                    className="text-[var(--st-clay-coral)]"
+                    className="text-[var(--st-coral-ink)]"
                     aria-hidden="true"
                   />
                   Images &amp; amenities
@@ -816,7 +816,7 @@ export default function NewRoom() {
                 <h2 className="flex items-center gap-2 font-serif text-xl tracking-[-0.02em] text-[var(--st-forest-ink)]">
                   <Info
                     size={18}
-                    className="text-[var(--st-clay-coral)]"
+                    className="text-[var(--st-coral-ink)]"
                     aria-hidden="true"
                   />
                   Room settings &amp; publish

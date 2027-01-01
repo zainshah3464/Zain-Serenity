@@ -96,9 +96,8 @@ const STATUS_COLORS = [
   "var(--st-volt-citron)",
   "var(--st-moss-mineral)",
   "var(--st-deep-forest-2)",
-  "#9A8FB5",
-  "#B8A276",
-  "#86918A",
+  "var(--st-muted-ink)",
+  "var(--st-forest-ink)",
 ];
 
 function formatCurrency(value: number, currency: string): string {
@@ -206,7 +205,7 @@ function MetricCard({
   accent?: "coral" | "citron" | "moss" | "forest";
 }) {
   const accentClasses: Record<string, string> = {
-    coral: "bg-[color:color-mix(in_srgb,var(--st-clay-coral)_14%,transparent)] text-[var(--st-clay-coral)]",
+    coral: "bg-[color:color-mix(in_srgb,var(--st-clay-coral)_14%,transparent)] text-[var(--st-coral-ink)]",
     citron: "bg-[color:color-mix(in_srgb,var(--st-volt-citron)_28%,transparent)] text-[var(--st-forest-ink)]",
     moss: "bg-[color:color-mix(in_srgb,var(--st-moss-mineral)_24%,transparent)] text-[var(--st-forest-ink)]",
     forest: "bg-[var(--st-paper-muted)] text-[var(--st-forest-ink)]",
@@ -214,7 +213,7 @@ function MetricCard({
   return (
     <Link
       href={href}
-      className="group flex min-w-0 flex-col rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--st-moss-mineral)] hover:shadow-[var(--st-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] sm:p-5"
+      className="group flex min-w-0 flex-col rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--st-moss-mineral)] hover:shadow-[var(--st-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)] sm:p-5"
     >
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 text-[9px] font-semibold uppercase tracking-[0.15em] text-[var(--st-muted-ink)]">{label}</p>
@@ -225,7 +224,7 @@ function MetricCard({
       <p className="mt-4 text-[clamp(25px,3vw,34px)] font-semibold leading-none tracking-tight text-[var(--st-forest-ink)] tabular-nums">{value}</p>
       <div className="mt-3 flex items-center justify-between gap-2">
         <p className="min-w-0 text-[10px] leading-relaxed text-[var(--st-muted-ink)]">{note}</p>
-        <ArrowUpRight size={14} className="shrink-0 text-[var(--st-muted-ink)] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--st-clay-coral)]" aria-hidden="true" />
+        <ArrowUpRight size={14} className="shrink-0 text-[var(--st-muted-ink)] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--st-coral-ink)]" aria-hidden="true" />
       </div>
     </Link>
   );
@@ -235,11 +234,11 @@ function PanelHeading({ eyebrow, title, href, linkLabel }: { eyebrow: string; ti
   return (
     <div className="mb-5 flex items-end justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-[8px] font-semibold uppercase tracking-[0.16em] text-[var(--st-clay-coral)]">{eyebrow}</p>
+        <p className="text-[8px] font-semibold uppercase tracking-[0.16em] text-[var(--st-coral-ink)]">{eyebrow}</p>
         <h2 className="mt-2 text-[25px] font-normal leading-tight tracking-tight text-[var(--st-forest-ink)]" style={{ fontFamily: "var(--st-serif)" }}>{title}</h2>
       </div>
       {href && linkLabel && (
-        <Link href={href} className="inline-flex min-h-9 shrink-0 items-center gap-1 text-[8px] font-semibold uppercase tracking-[0.1em] text-[var(--st-muted-ink)] underline decoration-[var(--st-line)] underline-offset-4 transition hover:text-[var(--st-clay-coral)]">
+        <Link href={href} className="inline-flex min-h-9 shrink-0 items-center gap-1 text-[8px] font-semibold uppercase tracking-[0.1em] text-[var(--st-muted-ink)] underline decoration-[var(--st-line)] underline-offset-4 transition hover:text-[var(--st-coral-ink)]">
           {linkLabel}<ArrowUpRight size={12} aria-hidden="true" />
         </Link>
       )}
@@ -304,8 +303,8 @@ export default function AdminOverview() {
     <div className="admin-overview mx-auto w-full max-w-[1680px] min-w-0 space-y-6">
       <header className="flex flex-col justify-between gap-4 border-b border-[var(--st-line)] pb-5 sm:flex-row sm:items-end">
         <div className="min-w-0">
-          <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">Property operations / Overview</p>
-          <h1 className="mt-3 text-[clamp(38px,5vw,60px)] font-normal leading-[0.95] tracking-[-0.055em] text-[var(--st-forest-ink)]" style={{ fontFamily: "var(--st-serif)" }}>The property, <em className="text-[var(--st-clay-coral)]">at a glance.</em></h1>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">Property operations / Overview</p>
+          <h1 className="mt-3 text-[clamp(38px,5vw,60px)] font-normal leading-[0.95] tracking-[-0.055em] text-[var(--st-forest-ink)]" style={{ fontFamily: "var(--st-serif)" }}>The property, <em className="text-[var(--st-coral-ink)]">at a glance.</em></h1>
           <p className="mt-3 max-w-[62ch] text-xs leading-relaxed text-[var(--st-muted-ink)]">A consolidated operational brief from current reservations, room inventory, guest activity and the property ledger.</p>
           {data && <p className="mt-2 text-[8px] uppercase tracking-[0.12em] text-[var(--st-muted-ink)]">Updated {formatDateTime(data.generatedAt, data.timezone)} · {data.timezone}</p>}
         </div>
@@ -315,7 +314,7 @@ export default function AdminOverview() {
             <select
               value={range}
               onChange={(event) => setRange(event.target.value)}
-              className="h-10 min-w-[130px] rounded-xl border border-[var(--st-input-border)] bg-[var(--st-input-bg)] px-3 text-[11px] font-medium normal-case tracking-normal text-[var(--st-input-fg)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
+              className="h-10 min-w-[130px] rounded-xl border border-[var(--st-input-border)] bg-[var(--st-input-bg)] px-3 text-[11px] font-medium normal-case tracking-normal text-[var(--st-input-fg)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)]"
             >
               <option value="7d">Last 7 days</option>
               <option value="30d">Last 30 days</option>
@@ -338,7 +337,7 @@ export default function AdminOverview() {
         <OverviewSkeleton />
       ) : error && !data ? (
         <section className="grid justify-items-start gap-3 rounded-2xl border border-[var(--st-clay-coral)]/35 bg-[var(--st-clay-coral)]/5 p-6" role="alert">
-          <CircleAlert size={22} className="text-[var(--st-clay-coral)]" aria-hidden="true" />
+          <CircleAlert size={22} className="text-[var(--st-coral-ink)]" aria-hidden="true" />
           <h2 className="text-xl font-normal text-[var(--st-forest-ink)]" style={{ fontFamily: "var(--st-serif)" }}>Overview unavailable</h2>
           <p className="max-w-[58ch] text-xs leading-relaxed text-[var(--st-muted-ink)]">{error}</p>
           <button type="button" onClick={() => void fetchOverview()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--st-action-primary-border)] bg-[var(--st-action-primary-bg)] px-4 text-[8px] font-semibold uppercase tracking-[0.1em] text-[var(--st-action-primary-fg)]">
@@ -350,7 +349,7 @@ export default function AdminOverview() {
           {error && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--st-clay-coral)]/35 bg-[var(--st-clay-coral)]/5 px-4 py-3 text-[11px] text-[var(--st-muted-ink)]" role="status">
               <span>{error} Showing the last successfully loaded view.</span>
-              <button type="button" onClick={() => void fetchOverview()} className="font-semibold text-[var(--st-clay-coral)] underline underline-offset-4">Retry</button>
+              <button type="button" onClick={() => void fetchOverview()} className="font-semibold text-[var(--st-coral-ink)] underline underline-offset-4">Retry</button>
             </div>
           )}
 
@@ -488,11 +487,11 @@ export default function AdminOverview() {
                 <div className="divide-y divide-[var(--st-line)]">
                   {data.operationalAttention.map((item) => (
                     <Link key={item.key} href={item.href} className="group flex min-w-0 items-center gap-3 py-3 first:pt-0 last:pb-0">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--st-paper-muted)] text-[var(--st-clay-coral)]">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--st-paper-muted)] text-[var(--st-coral-ink)]">
                         {item.key.includes("housekeeping") || item.key.includes("maintenance") ? <Wrench size={16} /> : item.key.includes("enquiries") ? <Mail size={16} /> : item.key.includes("conversations") ? <MessageCircle size={16} /> : item.key.includes("reviews") ? <Star size={16} /> : <CalendarCheck size={16} />}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <strong className="block text-[11px] font-semibold text-[var(--st-forest-ink)] group-hover:text-[var(--st-clay-coral)]">{item.title}</strong>
+                        <strong className="block text-[11px] font-semibold text-[var(--st-forest-ink)] group-hover:text-[var(--st-coral-ink)]">{item.title}</strong>
                         <small className="mt-1 block text-[9px] leading-relaxed text-[var(--st-muted-ink)]">{item.description}</small>
                       </span>
                       <strong className="text-lg font-semibold tabular-nums text-[var(--st-forest-ink)]">{item.count}</strong>
@@ -513,7 +512,7 @@ export default function AdminOverview() {
               <PanelHeading eyebrow="Next seven days" title="Arrivals & departures" href="/admin/bookings" linkLabel="All reservations" />
               <div className="grid gap-5 md:grid-cols-2">
                 <div className="min-w-0">
-                  <p className="mb-3 flex items-center gap-2 text-[8px] font-semibold uppercase tracking-[0.13em] text-[var(--st-clay-coral)]"><CalendarCheck size={13} /> Upcoming arrivals</p>
+                  <p className="mb-3 flex items-center gap-2 text-[8px] font-semibold uppercase tracking-[0.13em] text-[var(--st-coral-ink)]"><CalendarCheck size={13} /> Upcoming arrivals</p>
                   {data.upcomingArrivals.length ? data.upcomingArrivals.map((item) => (
                     <div key={item.reference} className="border-t border-[var(--st-line)] py-3 first:border-0 first:pt-0">
                       <div className="flex items-start justify-between gap-2">
@@ -525,7 +524,7 @@ export default function AdminOverview() {
                   )) : <p className="rounded-lg bg-[var(--st-paper-muted)]/45 p-3 text-[9px] text-[var(--st-muted-ink)]">No confirmed arrivals in the next seven days.</p>}
                 </div>
                 <div className="min-w-0">
-                  <p className="mb-3 flex items-center gap-2 text-[8px] font-semibold uppercase tracking-[0.13em] text-[var(--st-clay-coral)]"><CalendarDays size={13} /> Upcoming departures</p>
+                  <p className="mb-3 flex items-center gap-2 text-[8px] font-semibold uppercase tracking-[0.13em] text-[var(--st-coral-ink)]"><CalendarDays size={13} /> Upcoming departures</p>
                   {data.upcomingDepartures.length ? data.upcomingDepartures.map((item) => (
                     <div key={item.reference} className="border-t border-[var(--st-line)] py-3 first:border-0 first:pt-0">
                       <div className="flex items-start justify-between gap-2">
