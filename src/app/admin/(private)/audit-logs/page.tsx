@@ -197,6 +197,17 @@ export default function AuditPage() {
 
   const totalPages = Math.max(1, pagination.pages);
   const hasQuery = useMemo(() => appliedQuery.length > 0, [appliedQuery]);
+  const uniqueActors = useMemo(
+    () => new Set(logs.map((item) => item.actor?.email || item.actor?.name).filter(Boolean)).size,
+    [logs]
+  );
+  const entityKinds = useMemo(() => new Set(logs.map((item) => item.entityType || "other")).size, [logs]);
+  const actionBreakdown = useMemo(() => {
+    const counts = new Map<string, number>();
+    logs.forEach((item) => counts.set(item.action || "other", (counts.get(item.action || "other") || 0) + 1));
+    return Array.from(counts.entries()).map(([action, count]) => ({ action, count })).sort((a, b) => b.count - a.count).slice(0, 5);
+  }, [logs]);
+  const maxActionCount = Math.max(1, ...actionBreakdown.map((item) => item.count));
 
   if (loading && logs.length === 0) return <AdminPageSkeleton />;
 
@@ -266,7 +277,7 @@ export default function AuditPage() {
 `}</style>
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-audit mx-auto w-full max-w-[1320px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-audit mx-auto w-full max-w-[1480px] space-y-5 px-3 py-4 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-audit-logs"
       >
         {/* ------------------------------------------------------------ */}
@@ -284,6 +295,24 @@ export default function AuditPage() {
             changes.
           </p>
         </header>
+
+        <section className="grid grid-cols-2 gap-2.5 xl:grid-cols-4" aria-label="Audit summary">
+          {[
+            { label: "Total events", value: pagination.total, note: "Matching search scope", icon: Activity },
+            { label: "Visible records", value: logs.length, note: "On this page", icon: CalendarCheck },
+            { label: "Actors represented", value: uniqueActors, note: "Distinct visible identities", icon: Users },
+            { label: "Entity categories", value: entityKinds, note: "Across visible records", icon: Settings },
+          ].map(({ label, value, note, icon: Icon }) => (
+            <article key={label} className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-3.5 shadow-[var(--st-shadow-sm)] sm:p-4">
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 text-[9px] font-semibold uppercase tracking-[.12em] text-[var(--st-muted-ink)]">{label}</p>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--st-paper-muted)] text-[var(--st-coral-ink)]"><Icon size={15} aria-hidden="true" /></span>
+              </div>
+              <p className="mt-3 font-serif text-[clamp(22px,3vw,30px)] leading-none tabular-nums text-[var(--st-forest-ink)]">{value.toLocaleString()}</p>
+              <p className="mt-2 text-[9px] text-[var(--st-muted-ink)]">{note}</p>
+            </article>
+          ))}
+        </section>
 
         {/* ------------------------------------------------------------ */}
         {/* Search                                                        */}
@@ -332,6 +361,23 @@ export default function AuditPage() {
             Search activity
           </button>
         </form>
+
+        <section className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] sm:p-5" aria-labelledby="audit-mix-heading">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div><p className="font-mono text-[8px] uppercase tracking-[.15em] text-[var(--st-coral-ink)]">Visible page / current filter</p><h2 id="audit-mix-heading" className="mt-1 font-serif text-xl text-[var(--st-forest-ink)]">Action mix</h2></div>
+            <span className="text-[9px] text-[var(--st-muted-ink)]">Based on the {logs.length} records currently loaded</span>
+          </div>
+          {actionBreakdown.length ? (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {actionBreakdown.map((item) => (
+                <div key={item.action} className="min-w-0 rounded-xl border border-[var(--st-line)] bg-[var(--st-warm-paper)] p-3">
+                  <div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-[10px] font-semibold capitalize text-[var(--st-forest-ink)]">{item.action.replaceAll("_", " ")}</span><span className="font-mono text-[10px] tabular-nums text-[var(--st-muted-ink)]">{item.count}</span></div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--st-paper-muted)]"><span className="block h-full rounded-full bg-[var(--st-clay-coral)]" style={{ width: ((item.count / maxActionCount) * 100) + "%" }} /></div>
+                </div>
+              ))}
+            </div>
+          ) : <p className="mt-4 text-xs text-[var(--st-muted-ink)]">Action patterns will appear when records are available.</p>}
+        </section>
 
         {/* ------------------------------------------------------------ */}
         {/* Error                                                         */}

@@ -193,7 +193,7 @@ export default function PropertySettingsPage() {
       {(
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-settings mx-auto w-full max-w-[1280px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-settings mx-auto w-full max-w-[1280px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-settings"
       >
         {/* Header */}

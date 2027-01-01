@@ -206,19 +206,28 @@ const scenarios = [
       document.body.append(host);
       const arc = host.querySelector(".loader-arc");
       if (!arc) throw new Error("The preloader SVG arc was not found.");
-      const style = getComputedStyle(arc);
-      const result = { duration: style.animationDuration, name: style.animationName, transformBox: style.transformBox };
+      const orbit = arc.querySelector("animateTransform");
+      if (!orbit) throw new Error("The preloader SVG native orbit animation was not found.");
+      const result = {
+        type: orbit.getAttribute("type"),
+        from: orbit.getAttribute("from"),
+        to: orbit.getAttribute("to"),
+        duration: orbit.getAttribute("dur"),
+        repeat: orbit.getAttribute("repeatCount"),
+      };
       host.dataset.preloaderTestHost = "true";
       return result;
     });
+    expect(animation.type).toBe("rotate");
+    expect(animation.from).toBe("0 213 150");
+    expect(animation.to).toBe("360 213 150");
     expect(animation.duration).toBe("2.4s");
-    expect(animation.name).toBe("orbit");
-    expect(animation.transformBox).toBe("view-box");
+    expect(animation.repeat).toBe("indefinite");
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     const reduced = await page.evaluate(() => {
-      const arc = document.querySelector("[data-preloader-test-host] .loader-arc");
-      return arc ? getComputedStyle(arc).animationName : "";
+      const orbit = document.querySelector("[data-preloader-test-host] .loader-arc animateTransform");
+      return orbit ? getComputedStyle(orbit).display : "";
     });
     expect(reduced).toBe("none");
     await page.emulateMedia({ reducedMotion: "no-preference" });

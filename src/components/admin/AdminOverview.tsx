@@ -160,7 +160,7 @@ function methodLabel(value: string): string {
 function OverviewSkeleton() {
   return (
     <div className="space-y-5" aria-label="Loading property overview" role="status">
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         {Array.from({ length: 8 }, (_, index) => (
           <div key={index} className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4">
             <div className="h-3 w-24 animate-pulse rounded bg-[var(--st-paper-muted)]" />
@@ -300,7 +300,7 @@ export default function AdminOverview() {
   const paymentMethodsHaveData = Boolean(data?.payments.methods.length);
 
   return (
-    <div className="admin-overview mx-auto w-full max-w-[1680px] min-w-0 space-y-6">
+    <div className="admin-overview mx-auto w-full max-w-[1680px] min-w-0 space-y-5">
       <header className="flex flex-col justify-between gap-4 border-b border-[var(--st-line)] pb-5 sm:flex-row sm:items-end">
         <div className="min-w-0">
           <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">Property operations / Overview</p>

@@ -144,13 +144,21 @@ export default function EmailsPage() {
   }
 
   const statusKeys = ["sent", "failed", "sending"] as const;
+  const totalTracked = statusKeys.reduce((total, key) => total + (counts[key] || 0), 0);
+  const deliveryRate = totalTracked ? Math.round(((counts.sent || 0) / totalTracked) * 100) : 0;
+  const statusCards = [
+    { label: "Tracked messages", value: totalTracked, note: "Delivery records", icon: Mail },
+    { label: "Sent", value: counts.sent || 0, note: "Reported as delivered", icon: CheckCircle2 },
+    { label: "Failed", value: counts.failed || 0, note: "Require delivery review", icon: XCircle },
+    { label: "Sending", value: counts.sending || 0, note: "Pending or in progress", icon: Clock },
+  ];
 
   return (
     <>
       {(
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-emails mx-auto w-full max-w-[1320px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-route sola-page-emails mx-auto w-full max-w-[1480px] space-y-5 px-3 py-4 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-emails"
       >
         {error && (
@@ -188,23 +196,24 @@ export default function EmailsPage() {
         </header>
 
         {/* Status counts */}
-        <section
-          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-          aria-label="Delivery counts"
-        >
-          {statusKeys.map((key) => (
-            <article
-              key={key}
-              className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5"
-            >
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)]">
-                {key}
-              </p>
-              <p className="mt-2 font-serif text-3xl font-normal tabular-nums tracking-[-0.03em] text-[var(--st-forest-ink)]">
-                {(counts[key] || 0).toLocaleString()}
-              </p>
+        <section className="grid grid-cols-2 gap-2.5 xl:grid-cols-4" aria-label="Email delivery summary">
+          {statusCards.map(({ label, value, note, icon: Icon }) => (
+            <article key={label} className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-3.5 shadow-[var(--st-shadow-sm)] sm:p-4">
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 text-[9px] font-semibold uppercase tracking-[.12em] text-[var(--st-muted-ink)]">{label}</p>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--st-paper-muted)] text-[var(--st-coral-ink)]"><Icon size={15} aria-hidden="true" /></span>
+              </div>
+              <p className="mt-3 font-serif text-[clamp(22px,3vw,30px)] leading-none tabular-nums text-[var(--st-forest-ink)]">{value.toLocaleString()}</p>
+              <p className="mt-2 text-[9px] leading-4 text-[var(--st-muted-ink)]">{note}</p>
             </article>
           ))}
+        </section>
+        <section className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/45 px-4 py-3.5 sm:px-5" aria-label="Delivery health">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div><p className="font-mono text-[8px] font-semibold uppercase tracking-[.14em] text-[var(--st-muted-ink)]">Delivery health</p><p className="mt-1 text-xs text-[var(--st-forest-ink)]">Sent messages / tracked messages</p></div>
+            <p className="font-serif text-2xl tabular-nums text-[var(--st-forest-ink)]">{deliveryRate}%</p>
+          </div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--st-line)]"><span className="block h-full rounded-full bg-[var(--st-moss-mineral)] transition-[width] duration-500" style={{ width: deliveryRate + "%" }} /></div>
         </section>
 
         {/* Toolbar */}

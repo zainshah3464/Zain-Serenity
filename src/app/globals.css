@@ -71,7 +71,7 @@ html[data-theme="dark"] .still-auth-page{background:var(--st-warm-paper)}
   box-shadow:0 0 0 3px color-mix(in srgb,var(--st-volt-citron) 28%,transparent)!important;
 }
 .still-auth-page .still-auth-card form input:not([type=checkbox])::placeholder{ color:var(--st-muted-ink)!important;opacity:.8; }
-.still-auth-page .still-auth-card form button[type=submit]{ min-height:50px;border-radius:999px;background:var(--st-volt-citron)!important;border:1px solid var(--st-volt-citron)!important;color:var(--st-forest-ink)!important;font:9px var(--st-mono);letter-spacing:.12em;text-transform:uppercase;box-shadow:none!important; }
+.still-auth-page .still-auth-card form button[type=submit]{ min-height:50px;border-radius:999px;background:var(--st-volt-citron)!important;border:1px solid var(--st-volt-citron)!important;color:#17211B!important;font:9px var(--st-mono);letter-spacing:.12em;text-transform:uppercase;box-shadow:none!important; }
 .still-auth-page .still-auth-card form button[type=submit]:hover:not(:disabled){ filter:brightness(.97);transform:translateY(-1px); }
 .still-auth-page .still-auth-card form button[type=submit]:disabled{ cursor:not-allowed;opacity:.56; }
 .still-auth-page .still-auth-card a{ color:var(--st-forest-ink); }
