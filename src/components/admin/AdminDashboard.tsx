@@ -236,7 +236,7 @@ export default function AdminDashboard() {
       >
         {error && (
           <p
-            className="mx-auto max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="mx-auto max-w-7xl rounded-xl border border-[var(--st-line)] bg-[var(--st-status-danger-bg)] px-4 py-3 text-sm text-[var(--st-status-danger-fg)]"
             role="alert"
           >
             {error}{" "}

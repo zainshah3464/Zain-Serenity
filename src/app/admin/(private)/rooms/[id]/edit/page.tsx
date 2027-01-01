@@ -219,7 +219,7 @@ export default function EditRoom() {
   if (error && !form.name)
     return (
       <div className="text-center py-20">
-        <p className="text-red-500">{error}</p>
+        <p className="text-[var(--st-status-danger-fg)]">{error}</p>
         <button onClick={() => router.back()} className="mt-4 text-[var(--st-clay-coral)] hover:underline">
           Go back
         </button>
@@ -253,7 +253,7 @@ export default function EditRoom() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm shadow-sm"
+            className="flex items-center gap-2 rounded-xl border border-[var(--st-status-success-fg)]/30 bg-[var(--st-status-success-bg)] px-4 py-3 text-sm text-[var(--st-status-success-fg)] shadow-sm"
           >
             ✓ {success}
           </motion.div>
@@ -263,7 +263,7 @@ export default function EditRoom() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm shadow-sm"
+            className="flex items-center gap-2 rounded-xl border border-[var(--st-status-danger-fg)]/30 bg-[var(--st-status-danger-bg)] px-4 py-3 text-sm text-[var(--st-status-danger-fg)] shadow-sm"
           >
             <Info size={16} />
             {error}
@@ -571,7 +571,8 @@ export default function EditRoom() {
                       whileTap={{ scale: 0.9 }}
                       type="button"
                       onClick={() => removeNewFile(idx)}
-                      className="absolute top-1 right-1 text-white bg-red-500/80 rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition shadow"
+                      aria-label={`Remove new room image ${idx + 1}`}
+                      className="absolute right-1 top-1 rounded-full border border-[var(--st-status-danger-fg)]/40 bg-[var(--st-status-danger-bg)] p-1.5 text-[var(--st-status-danger-fg)] opacity-0 shadow transition group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
                     >
                       <X size={14} />
                     </motion.button>
