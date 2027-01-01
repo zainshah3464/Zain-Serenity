@@ -57,6 +57,7 @@ interface BookingData {
 // ---------- CONSISTENT DATE FORMAT ----------
 function formatDate(dateString: string) {
   const d = new Date(dateString);
+  if (!Number.isFinite(d.getTime())) return "Date unavailable";
   const months = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -170,6 +171,7 @@ function ThreeDPlaceholder() {
 export default function RoomDetailContent({
   room,
   reviews,
+  reviewsUnavailable = false,
   upcomingBookings,
   propertyTimezone = "UTC",
   propertyCurrency = "USD",
@@ -178,6 +180,7 @@ export default function RoomDetailContent({
 }: {
   room: RoomData;
   reviews: ReviewData[];
+  reviewsUnavailable?: boolean;
   upcomingBookings: BookingData[];
   propertyTimezone?: string;
   propertyCurrency?: string;
@@ -366,7 +369,6 @@ html[data-theme="dark"] .still-room-detail-panel :where(.text-gray-900,.text-gra
 html[data-theme="dark"] .still-room-detail .still-room-3d-error{ background:var(--st-soft-surface)!important; color:var(--st-forest-ink)!important; }
 .still-room-detail .room-detail-grid{ grid-template-columns:minmax(0,1.25fr) minmax(320px,.8fr); align-items:start; gap:24px; }
 .still-room-detail .room-gallery-main{ position:relative; min-width:0; }
-.still-room-detail .room-thumbs > div{ scrollbar-width:thin; scrollbar-color:var(--moss) transparent; }
 .still-room-detail .detail-panel{ position:sticky; top:calc(var(--header,86px) + 22px); border-radius:var(--radius-xl); }
 .still-room-detail .spec-grid > div{ border:1px solid var(--border); border-radius:12px; background:var(--panel-2); }
 .still-room-detail .amenity-list{ display:grid; gap:10px; }
@@ -382,7 +384,6 @@ html[data-theme="dark"] .still-room-detail .still-room-3d-error{ background:var(
 .still-room-detail .room-gallery-main,.still-room-detail .detail-panel{ min-width: 0; }
 .still-room-detail .room-gallery-main img{ width: 100%; }
 .still-room-detail .detail-panel{ position: sticky; top: calc(var(--header) + 18px); }
-.still-room-detail .room-thumbs{ min-width: 0; max-width: 100%; overflow-x: auto; }
 @media (max-width: 900px){.still-room-detail .room-detail-grid{ grid-template-columns: minmax(0, 1fr); }
 .still-room-detail .detail-panel{ position: static; }}
 @media (max-width: 767px){.still-room-detail .room-detail-grid{ gap: 16px; }
@@ -392,9 +393,7 @@ html[data-theme="dark"] .still-room-detail .still-room-3d-error{ background:var(
 .still-room-detail .room-detail-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.72fr);gap:26px;align-items:start}
 .still-room-detail .room-gallery-main{min-width:0}
 .still-room-detail .room-gallery-main>.relative{height:auto!important;aspect-ratio:1.33;max-height:620px;border-radius:var(--radius-xl);border:1px solid var(--border)!important;box-shadow:var(--shadow-sm)!important}
-.still-room-detail .room-thumbs{min-width:0;overflow:hidden}
-.still-room-detail .room-thumbs>div{min-width:0;overflow-x:auto;scrollbar-width:thin}
-.still-room-detail .room-thumbs button{flex:0 0 auto;border-color:var(--border)!important}
+.still-room-detail .still-room-detail-thumbnails-wrap button{flex:0 0 auto;border-color:var(--border)!important}
 .still-room-detail .detail-panel{min-width:0;position:sticky;top:calc(var(--header,86px) + 20px);border-radius:var(--radius-xl)!important;padding:clamp(20px,2.5vw,34px)!important}
 .still-room-detail .detail-panel h1{font:400 clamp(34px,4.1vw,54px)/.98 var(--display)!important;letter-spacing:-.055em;color:var(--text)!important}
 .still-room-detail .detail-panel :where(.text-teal-600,.text-teal-700,.text-cyan-700){color:var(--coral)!important}
@@ -440,8 +439,6 @@ html[data-theme="dark"] .still-room-detail .still-room-3d-error{ background:var(
 .still-room-detail .room-gallery-main{ min-width:0; }
 .still-room-detail .room-gallery-main>.relative{ aspect-ratio:1.38;height:auto!important;min-height:300px;max-height:640px;border:1px solid var(--st-line);border-radius:24px;overflow:hidden; }
 .still-room-detail .room-gallery-main img{ width:100%;height:100%;object-fit:cover; }
-.still-room-detail .room-thumbs{ display:flex;gap:9px;max-width:100%;overflow-x:auto;padding:10px 0 2px; }
-.still-room-detail .room-thumbs button{ flex:0 0 84px;border:1px solid var(--st-line)!important;border-radius:11px;overflow:hidden; }
 .still-room-detail .detail-panel{ position:sticky;top:calc(var(--header,86px) + 18px); }
 .still-room-detail .detail-panel h1{ font:400 clamp(34px,4vw,56px)/.98 var(--st-serif)!important;letter-spacing:-.055em; }
 .still-room-detail .still-room-detail-support-grid{ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px; }
@@ -451,16 +448,6 @@ html[data-theme="dark"] .still-room-detail .still-room-3d-error{ background:var(
 @media(max-width:767px){.still-room-detail>.max-w-7xl,.still-room-detail .max-w-7xl{ width:calc(100% - 32px); }
 .still-room-detail .still-room-detail-support-grid{ grid-template-columns:minmax(0,1fr); }
 .still-room-detail .room-gallery-main>.relative{ min-height:230px;aspect-ratio:1.1; }}
-.still-room-detail .room-thumbs > div > div{
-  flex:0 0 auto;
-  border:1px solid var(--st-line)!important;
-  border-radius:12px!important;
-  overflow:hidden;
-}
-.still-room-detail .room-thumbs > div > div[class*="border-teal-500"]{
-  border-color:var(--st-clay-coral)!important;
-  box-shadow:0 0 0 2px color-mix(in srgb,var(--st-clay-coral) 18%,transparent)!important;
-}
 @media (max-width: 1150px){.still-room-detail .still-room-detail-layout,.still-room-detail .room-detail-grid{ grid-template-columns:minmax(0,1fr); }
 .still-room-detail .detail-panel{ position:static; }}
 .still-room-detail .still-room-detail-heading{ align-items:end; }
@@ -802,7 +789,14 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
 .still-room-detail .still-room-detail-heading>div{max-width:900px}
 .still-room-detail .still-room-detail-heading p:last-child{max-width:720px;line-height:1.8;color:var(--sub,#58635A)}
 .still-room-detail .still-room-detail-layout{align-items:start}
-.still-room-detail .still-room-detail-gallery{display:grid;gap:18px}
+.still-room-detail .still-room-detail-gallery{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0}
+.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails-wrap{display:block;flex:none;align-self:stretch;justify-self:stretch;min-width:0;max-width:100%;width:100%;height:80px;min-height:80px;max-height:80px;margin:0;padding:0;overflow:hidden}
+.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{box-sizing:border-box;height:80px;min-height:80px;max-height:80px}
+@media(min-width:640px){.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails-wrap{flex-basis:96px;height:96px;min-height:96px;max-height:96px}.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{height:96px;min-height:96px;max-height:96px}}
+@media(min-width:768px){.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails-wrap{flex-basis:112px;height:112px;min-height:112px;max-height:112px}.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{height:112px;min-height:112px;max-height:112px}}
+.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{display:flex;align-items:center;flex:none;min-width:0;max-width:100%;width:100%;height:80px;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 1px;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--moss) transparent}
+@media(min-width:640px){.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{height:96px}}
+@media(min-width:768px){.still-room-detail .still-room-detail-gallery .still-room-detail-thumbnails{height:112px}}
 .still-room-detail .still-room-detail-image-stage{min-height:clamp(280px,38vw,560px)!important;max-height:600px;aspect-ratio:1.48;height:auto!important;border-radius:22px!important;background:var(--panel-2)!important}
 .still-room-detail .still-room-detail-image-stage img{object-fit:contain!important;object-position:center!important}
 .still-room-detail .still-room-detail-image-stage>div{min-width:0;min-height:0}
@@ -823,8 +817,10 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
 .still-room-detail .still-room-detail-review-card{min-width:0;border:1px solid var(--border)!important;border-radius:16px!important;padding:18px!important;background:var(--panel-2)!important;color:var(--text)!important}
 .still-room-detail .still-room-detail-reviews-empty{padding:28px;border:1px dashed var(--border);border-radius:16px;text-align:center;color:var(--sub)}
 @media(max-width:1100px){.still-room-detail .still-room-detail-panel{position:static}}
-@media(max-width:767px){.still-room-detail>.max-w-7xl{gap:28px!important;padding-inline:0!important}
+@media(max-width:767px){.still-room-detail>.max-w-7xl{gap:28px!important;padding-inline:0!important}.still-room-detail .still-room-detail-gallery,.still-room-detail .still-room-detail-panel{transform:none!important}.still-room-detail .still-room-detail-gallery{gap:10px}
 .still-room-detail .still-room-detail-heading{display:block}
+.still-room-detail .still-room-detail-heading h1{font-size:clamp(36px,9vw,48px)!important;line-height:.98;margin-block:8px 10px}
+.still-room-detail .still-room-detail-heading>div>p:last-child{font-size:12px;line-height:1.65}
 .still-room-detail .still-room-detail-index{display:inline-block;margin-top:12px}
 .still-room-detail .still-room-detail-image-stage{min-height:250px!important;aspect-ratio:1.2}
 .still-room-detail .still-room-detail-spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -836,7 +832,7 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
 .page{min-width:0;isolation:isolate}
 `}</style>
     <div className={`page min-w-0 isolate page-shell still-room-detail min-h-screen pb-10 md:pb-16`} data-sola-screen="room-detail">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 space-y-12 md:space-y-16 w-full">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-8 md:py-12 w-full">
         <header className="still-room-detail-heading page-top">
           <div>
             <p className="eyebrow">ROOM COLLECTION / DETAIL</p>
@@ -852,7 +848,7 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="still-room-detail-gallery room-gallery-main space-y-4 w-full min-w-0"
+            className="still-room-detail-gallery room-gallery-main w-full min-w-0"
           >
             <div
               className="still-room-detail-image-stage relative w-full h-[240px] sm:h-[320px] md:h-[450px] rounded-2xl overflow-hidden group" role="group" aria-label={room.name + " photo gallery"}
@@ -901,7 +897,7 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
             </div>
 
             {/* Horizontal scrollable thumbnail row with hint */}
-            <div className="room-thumbs relative group w-full overflow-hidden">
+            <div className="still-room-detail-thumbnails-wrap relative group w-full overflow-hidden">
               <div
                 className="still-room-detail-thumbnails flex overflow-x-auto gap-2 sm:gap-3 py-2 px-1 touch-pan-x"
                 style={{ scrollbarWidth: "thin", WebkitOverflowScrolling: "touch" }}
@@ -1103,9 +1099,6 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
             </p>
             <div ref={viewerHostRef} className="still-room-detail-viewer relative flex-1 min-h-[300px] sm:min-h-[400px] rounded-3xl overflow-hidden group">
               {viewerActivated ? <Room3DViewer /> : <ThreeDPlaceholder />}
-              <div className="still-room-detail-viewer-hint absolute bottom-4 left-1/2 -translate-x-1/2">
-                Drag to rotate • Scroll to zoom
-              </div>
             </div>
           </div>
         </motion.div>
@@ -1152,7 +1145,11 @@ html[data-theme="dark"] .still-room-detail .still-room-detail-review-avatar{ bor
             )}
           </h2>
 
-          {reviews.length === 0 ? (
+          {reviewsUnavailable ? (
+            <div className="still-room-detail-reviews-empty" role="status">
+              <p>Guest reviews are temporarily unavailable. Please try again later.</p>
+            </div>
+          ) : reviews.length === 0 ? (
             <div className="still-room-detail-reviews-empty">
               <Coffee size={32} className="still-room-detail-empty-icon" aria-hidden="true" />
               <p>No reviews yet. Be the first to share your experience!</p>

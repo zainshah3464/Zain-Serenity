@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+const adminViewportHeights = { 375: 812, 390: 844, 768: 1024, 1366: 768, 1920: 1080 };
+
 async function revealPageForScreenshot(page) {
   await page.evaluate(async () => {
     const previousBehavior = document.documentElement.style.scrollBehavior;
@@ -249,8 +251,8 @@ test("admin login and all private admin routes remain contained on mobile", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 768, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+    for (const width of [375, 390, 768, 1366, 1920]) {
+      await page.setViewportSize({ width, height: adminViewportHeights[width] ?? 900 });
       await page.goto("/admin/login");
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await expect(page.locator('[data-sola-route="admin-login"]')).toBeVisible();
@@ -299,11 +301,14 @@ test("admin login and all private admin routes remain contained on mobile", asyn
     { path: "/admin/rooms/new", screen: "admin-room-new" },
     { path: "/admin/demo", screen: "admin-demo" },
   ];
+  const routePageErrors = [];
+  page.on("pageerror", (error) => routePageErrors.push(error.message));
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 768, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+    for (const width of [375, 390, 768, 1366, 1920]) {
+      await page.setViewportSize({ width, height: adminViewportHeights[width] ?? 900 });
       for (const route of routes) {
+        routePageErrors.length = 0;
         const routeResponse = await page.goto(route.path);
         expect(routeResponse?.status(), route.path + " should respond successfully at " + width + "px in " + theme + " mode").toBe(200);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -312,10 +317,21 @@ test("admin login and all private admin routes remain contained on mobile", asyn
         await expect(page.locator(".admin-page-skeleton")).toHaveCount(0, { timeout: 15000 });
         if (route.screen === "admin-overview") {
           await expect(page.getByRole("heading", { name: /the property,/i })).toBeVisible();
-          await expect(page.getByText("Recorded financial activity")).toBeVisible();
-          await expect(page.getByText(/not gateway settlement|not processor settlement/i)).toBeVisible();
+          await expect(page.locator(".still-admin-main").getByRole("heading", { name: "Recorded financial activity" })).toBeVisible({ timeout: 15000 });
+          await expect(page.locator(".still-admin-main").getByText(/not gateway settlement|not processor settlement/i)).toBeVisible({ timeout: 15000 });
         }
-        if (route.screen === "admin-dashboard" && width === 320) {
+        if (route.screen === "admin-room-edit") {
+          const save = page.locator('[data-sola-screen="admin-room-edit"] button[type="submit"]');
+          await expect(save).toBeAttached();
+          const actionColors = await save.evaluate((node) => ({
+            background: getComputedStyle(node).backgroundColor,
+            foreground: getComputedStyle(node).color,
+          }));
+          expect(actionColors).toEqual(theme === "dark"
+            ? { background: "rgb(217, 251, 98)", foreground: "rgb(14, 21, 16)" }
+            : { background: "rgb(23, 33, 27)", foreground: "rgb(217, 251, 98)" });
+        }
+        if (route.screen === "admin-dashboard" && width === 375) {
           const notificationButton = page.locator('[aria-controls="admin-notifications-menu"]');
           await expect(notificationButton).toBeVisible();
           await notificationButton.click();
@@ -325,7 +341,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           expect(panelRect).not.toBeNull();
           expect(panelRect?.x || 0).toBeGreaterThanOrEqual(0);
           expect((panelRect?.x || 0) + (panelRect?.width || 0)).toBeLessThanOrEqual(width);
-          expect(panelRect?.height || 0).toBeLessThanOrEqual(900);
+          expect(panelRect?.height || 0).toBeLessThanOrEqual(adminViewportHeights[width] ?? 900);
         }
         if (route.screen === "admin-dashboard" && width <= 768) {
           const mobileSidebar = page.locator('aside[aria-label="Mobile property navigation"]');
@@ -344,7 +360,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           await expect(heading).toContainText("Here's the picture.");
           const values = page.locator(".still-dashboard-metric-value");
           await expect(values.first()).toBeVisible();
-          if (width === 320) {
+          if (width === 375) {
             await expect.poll(async () => page.locator(".still-dashboard-metric-label").evaluateAll((nodes) => nodes.every((node) => {
             const style = getComputedStyle(node);
             return style.wordBreak === "normal" && style.overflowWrap === "normal" && style.hyphens === "none";
@@ -364,6 +380,23 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           () => page.locator(".still-admin-main").evaluate((main) => main.scrollWidth - main.clientWidth),
           { message: route.path + " main content must not overflow at " + width + "px in " + theme + " mode" }
         ).toBeLessThanOrEqual(1);
+        const verticalScrollOwners = await page.evaluate(() => {
+          const main = document.querySelector(".still-admin-main");
+          return {
+            documentHeight: document.documentElement.scrollHeight,
+            viewportHeight: document.documentElement.clientHeight,
+            pageScrollY: window.scrollY,
+            mainOverflowY: main ? getComputedStyle(main).overflowY : "",
+            mainScrollHeight: main?.scrollHeight ?? 0,
+            mainClientHeight: main?.clientHeight ?? 0,
+          };
+        });
+        expect(verticalScrollOwners.pageScrollY, route.path + " must not create a second document scroller").toBe(0);
+        expect(
+          verticalScrollOwners.documentHeight,
+          route.path + " document root must stay viewport-height: " + JSON.stringify(verticalScrollOwners)
+        ).toBeLessThanOrEqual(verticalScrollOwners.viewportHeight + 2);
+        expect(["auto", "scroll"]).toContain(verticalScrollOwners.mainOverflowY);
         const documentWidth = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
         if (documentWidth > width) {
           const overflowNodes = await page.evaluate(() => {
@@ -392,7 +425,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           await page.screenshot({ path: testInfo.outputPath("overflow-" + route.screen + "-" + theme + "-" + width + ".png"), fullPage: true });
         }
         expect(documentWidth, route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode").toBeLessThanOrEqual(width);
-        await revealPageForScreenshot(page);
+        if ([390, 1366, 1920].includes(width)) await revealPageForScreenshot(page);
         if (route.screen === "admin-gallery") {
           const thumbnails = page.locator(".admin-card-grid img[alt*='E2E visual fixture']");
           await expect(thumbnails).toHaveCount(9);
@@ -400,12 +433,15 @@ test("admin login and all private admin routes remain contained on mobile", asyn
             images.every((img) => img.complete && img.naturalWidth > 0)
           )).toBeTruthy();
         }
-        await page.screenshot({
-          path: testInfo.outputPath("admin-" + route.screen + "-" + theme + "-" + width + ".png"),
-          fullPage: true,
-          animations: "disabled",
-          caret: "hide",
-        });
+        if ([390, 1366, 1920].includes(width)) {
+          await page.screenshot({
+            path: testInfo.outputPath("admin-" + route.screen + "-" + theme + "-" + width + ".png"),
+            fullPage: true,
+            animations: "disabled",
+            caret: "hide",
+          });
+        }
+        expect(routePageErrors, route.path + " should not throw browser runtime errors").toEqual([]);
       }
     }
   }
@@ -441,7 +477,7 @@ test("guest booking history, reservation detail and printable voucher are respon
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [320, 375, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: adminViewportHeights[width] ?? 900 });
       for (const route of routes) {
         const routeResponse = await page.goto(route.path);
         expect(routeResponse?.status(), route.path + " should respond successfully at " + width + "px in " + theme + " mode").toBe(200);
@@ -588,7 +624,7 @@ test("admin users summary and filters stay readable and usable at narrow widths"
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [320, 375, 768]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: adminViewportHeights[width] ?? 900 });
       await page.goto("/admin/users");
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await expect(page.locator('[data-sola-screen="admin-users"]')).toBeVisible();

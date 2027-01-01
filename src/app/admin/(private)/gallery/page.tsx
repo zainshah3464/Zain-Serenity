@@ -538,7 +538,7 @@ export default function AdminGallery() {
                           clearFileSelection();
                         }}
                         aria-label="Remove selected file"
-                        className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[var(--st-clay-coral)] text-white shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+                        className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[var(--st-status-danger-bg)] border border-[var(--st-line)] text-[var(--st-status-danger-fg)] shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
                       >
                         <X size={14} aria-hidden="true" />
                       </button>
@@ -887,7 +887,7 @@ export default function AdminGallery() {
                     type="button"
                     onClick={() => void handleDeleteConfirm()}
                     disabled={deleteLoading}
-                    className="rounded-xl bg-[var(--st-clay-coral)] px-4 py-2 text-sm font-semibold text-white transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
+                    className="rounded-xl bg-[var(--st-status-danger-bg)] border border-[var(--st-line)] px-4 py-2 text-sm font-semibold text-[var(--st-status-danger-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
                   >
                     {deleteLoading ? "Deleting…" : "Delete"}
                   </button>

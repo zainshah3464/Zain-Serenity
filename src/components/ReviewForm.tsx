@@ -196,6 +196,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
           />
           <textarea
             rows={3}
+            maxLength={2000}
             placeholder="Share your experience..."
             value={comment}
             onChange={(e) => setComment(e.target.value)}
@@ -204,7 +205,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
           />
           {/* Character count (UI only, no max enforced) */}
           <span className="still-review-char-count">
-            {comment.length}
+            {comment.length} / 2,000
           </span>
         </div>
 

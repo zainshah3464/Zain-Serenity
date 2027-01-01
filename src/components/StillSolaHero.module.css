@@ -59,9 +59,9 @@
   --hero-surface-border: rgba(23, 33, 27, 0.18);
   --hero-field: rgba(23, 33, 27, 0.045);
   --hero-field-border: rgba(23, 33, 27, 0.2);
-  --hero-option-surface: #FBFAF5;
-  --hero-option-ink: #17211B;
-  --hero-color-scheme: light;
+  --hero-option-surface: #17221B;
+  --hero-option-ink: #F1EFE6;
+  --hero-color-scheme: dark;
   --hero-media-scrim:
     linear-gradient(90deg, rgba(14, 21, 16, 0.48) 0%, rgba(14, 21, 16, 0.25) 48%, rgba(14, 21, 16, 0.08) 100%),
     linear-gradient(0deg, rgba(14, 21, 16, 0.4) 0%, transparent 48%, rgba(14, 21, 16, 0.14) 100%);
@@ -579,6 +579,8 @@
 }
 
 @media (max-width: 767px) {
+  .hero { min-height: max(100svh, 900px); grid-template-rows: minmax(0,1fr) auto; padding-top: max(112px, calc(env(safe-area-inset-top) + 84px)); padding-bottom: max(34px, env(safe-area-inset-bottom)); }
+
   .hero {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;

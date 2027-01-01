@@ -12,7 +12,7 @@ async function listCssFiles(directory = sourceRoot, prefix = "") {
     const relative = prefix ? join(prefix, entry.name) : entry.name;
     const absolute = join(directory, entry.name);
     if (entry.isDirectory()) return listCssFiles(absolute, relative);
-    return entry.isFile() && entry.name.endsWith(".css") ? [relative.split(sep).join("/")] : [];
+    return entry.isFile() && entry.name.endsWith(".css") && !entry.name.endsWith(".module.css") ? [relative.split(sep).join("/")] : [];
   }));
   return nested.flat();
 }
@@ -135,12 +135,15 @@ test("the TSX-first architecture has only two shared application stylesheets", a
 });
 test("route styles are colocated in their owning TSX files", async () => {
   const home = await readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  const hero = await readFile(new URL("../src/components/StillSolaHero.tsx", import.meta.url), "utf8");
+  const heroStyles = await readFile(new URL("../src/components/StillSolaHero.module.css", import.meta.url), "utf8");
   const rooms = await readFile(new URL("../src/app/rooms/page.tsx", import.meta.url), "utf8");
   const adminPage = await readFile(new URL("../src/app/admin/(private)/analytics/page.tsx", import.meta.url), "utf8");
   const adminShell = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
   assert.ok(home.includes("homePageStyles"));
   assert.ok(home.includes("dangerouslySetInnerHTML"), "Server-rendered home styles must be emitted as a native style element");
-  assert.ok(home.includes(".sola-homepage .hero-search .still-search-panel"));
+  assert.ok(hero.includes("styles.searchPanel"), "The extracted hero owns its search panel component");
+  assert.ok(heroStyles.includes(".searchPanel :global(.still-search-panel--hero)"), "Hero search layout belongs to the hero CSS module");
   assert.ok(rooms.includes("<style jsx global>"));
   assert.ok(rooms.includes(".still-rooms-page"));
   assert.ok(adminPage.includes("<style jsx>"), "Analytics owns its scoped page styles in TSX");
@@ -236,7 +239,10 @@ test("page roots do not clip horizontal content or hide responsive endpoints", a
   const adminLayout = await readFile(new URL("../src/app/admin/(private)/layout.tsx", import.meta.url), "utf8");
   const roomDetail = await readFile(new URL("../src/components/RoomDetailContent.tsx", import.meta.url), "utf8");
   const roomViewer = await readFile(new URL("../src/components/Room3DViewer.tsx", import.meta.url), "utf8");
-  assert.ok(roomViewer.includes('useGLTF.setDecoderPath("/draco/")'));
+  assert.ok(roomViewer.includes('new DRACOLoader()'), "The original GLB is decoded with Three.js Draco");
+  assert.ok(roomViewer.includes('decoder.setDecoderPath("/draco/")'), "The room GLB uses the same-origin Draco decoder");
+  assert.ok(roomViewer.includes('new GLTFLoader()'), "The GLTF loader decodes the original public model file");
+  assert.ok(roomViewer.includes('const ROOM_MODEL_URL = "/models/bedroom.glb"'));
   assert.ok(!roomViewer.includes("Environment preset="));
   assert.ok(!globals.includes("overflow-x:clip"));
   assert.ok(!publicShell.includes("overflow-x:clip"));
@@ -246,8 +252,9 @@ test("page roots do not clip horizontal content or hide responsive endpoints", a
 });
 test("hero and secondary availability searches retain separate responsive compositions", async () => {
   const home = await readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  const heroStyles = await readFile(new URL("../src/components/StillSolaHero.module.css", import.meta.url), "utf8");
   const searchBar = await readFile(new URL("../src/components/SearchBar.tsx", import.meta.url), "utf8");
-  assert.ok(home.includes(".sola-homepage .hero-search .still-search-panel"));
+  assert.ok(heroStyles.includes(".searchPanel :global(.still-search-panel--hero)"));
   assert.ok(home.includes(".sola-homepage .search-band"));
   assert.ok(searchBar.includes("still-search-panel"));
 });
@@ -310,7 +317,8 @@ test("second-pass guest experience, invoice and operational overview have page-o
   const notification = await readFile(new URL("../src/components/admin/AdminTopbar.tsx", import.meta.url), "utf8");
 
   assert.ok(footer.includes("Designed &amp; Developed by"));
-  assert.ok(footer.includes("Syed Zain Ali Shah"));
+  assert.ok(footer.includes("Zain Shah"), "The public developer credit must use the approved display name");
+  assert.ok(footer.includes("https://github.com/zainshah3464"), "The footer links to the supplied GitHub profile");
   assert.ok(!footer.includes("Ceylivo Studio"));
   assert.ok(!footer.includes("github.com/ceylivo"));
   assert.ok(footer.includes("Quick Links") && footer.includes("Legal"));

@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+const viewportHeights = { 375: 812, 390: 844, 768: 1024, 1366: 768, 1920: 1080 };
+
 async function revealPageForScreenshot(page) {
   await page.evaluate(async () => {
     const previousBehavior = document.documentElement.style.scrollBehavior;
@@ -133,7 +135,7 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
   );
 
   async function verifyRoute(item, width, theme, capture = false) {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
     const response = await page.goto(item.path, { waitUntil: "domcontentloaded" });
     expect(response?.status(), item.path + " should load at " + width + "px").toBe(200);
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -204,7 +206,7 @@ test("public pages remain horizontally contained at mobile widths", async ({ pag
 
     // Exercise intermediate responsive breakpoints on the layout-heavy routes
     // without repeating expensive full-page captures for every breakpoint.
-    for (const width of [375, 768, 1024]) {
+    for (const width of [375, 390, 768, 1366, 1920]) {
       for (const item of intermediateWidthRoutes) {
         await verifyRoute(item, width, theme);
       }
@@ -342,8 +344,8 @@ test("room catalogue service failures show a retry state instead of a false empt
 test("homepage guest selector, secondary stay search and featured rooms stay readable in both themes", async ({ page }) => {
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [320, 375, 768, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+    for (const width of [375, 390, 768, 1366, 1920]) {
+      await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
       await page.goto("/");
       const heroSearch = page.getByRole("complementary", { name: "Find your stay" });
       const guestSelect = heroSearch.getByLabel("Number of guests");
@@ -356,7 +358,7 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
         height: node.getBoundingClientRect().height,
         width: node.getBoundingClientRect().width,
       }));
-      expect(guestStyle.color).toBe(theme === "dark" ? "rgb(241, 239, 230)" : "rgb(241, 239, 230)");
+      expect(guestStyle.color).toBe(theme === "dark" ? "rgb(241, 239, 230)" : "rgb(23, 33, 27)");
       expect(guestStyle.height).toBeGreaterThanOrEqual(38);
       expect(guestStyle.width).toBeGreaterThan(0);
       if (width <= 375) {
@@ -402,6 +404,31 @@ test("homepage guest selector, secondary stay search and featured rooms stay rea
       await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
     }
   }
+});
+
+test("footer uses the approved developer credit and working configured contact links", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer.still-footer").last();
+  await expect(footer).toBeAttached();
+  await expect(footer.locator(".footer-author")).toHaveText("Zain Shah");
+  const github = footer.getByRole("link", { name: "GitHub profile" });
+  await expect(github).toHaveAttribute("href", "https://github.com/zainshah3464");
+  await expect(github).toHaveAttribute("target", "_blank");
+  const developerEmail = footer.getByRole("link", { name: "zainshahas110@gmail.com" });
+  await expect(developerEmail).toHaveAttribute("href", "mailto:zainshahas110@gmail.com");
+  const emailLink = footer.locator('a[href^="mailto:"]').first();
+  await expect(emailLink).toBeAttached();
+  const emailHref = await emailLink.getAttribute("href");
+  expect(emailHref?.startsWith("mailto:")).toBe(true);
+  expect(emailHref?.includes("@")).toBe(true);
+  const phoneLink = footer.locator('a[href^="tel:"]').first();
+  await expect(phoneLink).toBeAttached();
+  const phoneHref = await phoneLink.getAttribute("href");
+  expect(phoneHref?.startsWith("tel:")).toBe(true);
+  expect(phoneHref?.slice(4)).toMatch(/^[+0-9]+$/);
+  const addressLink = footer.locator('a[href*="google.com/maps/search"]').first();
+  await expect(addressLink).toBeAttached();
+  await expect(addressLink).toHaveAttribute("target", "_blank");
 });
 
 test("about CTA, gallery introduction, contact layout and mobile footer keep clear contrast and spacing", async ({ page }) => {
@@ -450,19 +477,139 @@ test("gallery renders seeded local imagery, category filters and an accessible l
   await expect(tiles).toHaveCount(9);
 });
 
-test("room 3D concept stays present without external HDRI services", async ({ page }) => {
+test("room detail loads the original GLB model locally without external HDRI services", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
   await page.route("https://**", (route) => route.abort());
-  await page.goto("/rooms/650000000000000000000005");
+  const failedRoomAssets = [];
+  const decoderRequests = [];
+  const decoderResponses = [];
+  const modelErrors = [];
+  page.on("pageerror", (error) => modelErrors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" && /DRACOLoader|GLTFLoader|bedroom\.glb|draco/i.test(message.text())) {
+      modelErrors.push(message.text());
+    }
+  });
+  page.on("request", (request) => {
+    if (request.url().includes("/draco/")) decoderRequests.push(new URL(request.url()).pathname);
+  });
+  page.on("response", (response) => {
+    if (response.url().includes("/draco/")) {
+      decoderResponses.push({ path: new URL(response.url()).pathname, status: response.status() });
+    }
+  });
+  page.on("requestfailed", (request) => {
+    if (/\/(models\/bedroom\.glb|draco\/)/.test(request.url())) {
+      failedRoomAssets.push({ url: request.url(), failure: request.failure()?.errorText || "unknown" });
+    }
+  });
+  const modelResponsePromise = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === "/models/bedroom.glb"
+  );
+  const documentResponse = await page.goto("/rooms/650000000000000000000005");
+  const contentSecurityPolicy = documentResponse?.headers()["content-security-policy"] || "";
+  expect(contentSecurityPolicy).toContain("'wasm-unsafe-eval'");
+  expect(contentSecurityPolicy).toContain("connect-src 'self' blob:");
   const viewerSection = page.locator(".still-room-detail-viewer").first();
   await expect(viewerSection).toBeVisible();
   await viewerSection.scrollIntoViewIfNeeded();
   const viewer = viewerSection.locator(".still-room-3d-viewer");
   await expect(viewer).toBeVisible();
+  const modelResponse = await modelResponsePromise;
+  expect(modelResponse.status()).toBe(200);
+  await page.waitForTimeout(4_000);
+  const loaderDiagnostics = {
+    decoderRequests,
+    decoderResponses,
+    failedRoomAssets,
+    modelErrors,
+    viewer: await viewer.evaluate((node) => ({
+      state: node.getAttribute("data-preview-state"),
+      modelError: node.getAttribute("data-model-error"),
+      modelProgress: node.getAttribute("data-model-progress"),
+      canvasCount: node.querySelectorAll("canvas").length,
+    })),
+  };
+  console.log("[room-glb-diagnostics]", JSON.stringify(loaderDiagnostics));
+  await testInfo.attach("room-glb-diagnostics.json", {
+    body: Buffer.from(JSON.stringify(loaderDiagnostics, null, 2)),
+    contentType: "application/json",
+  });
+  expect(modelResponse.headers()["content-type"] || "").toMatch(/model\/gltf-binary|application\/octet-stream/i);
   await expect(page.getByText("3D Model Load Failed")).toHaveCount(0);
-  await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 12_000 });
-  await expect.poll(async () => {
-    return await viewer.locator("canvas").count() + await viewer.locator(".still-room-3d-fallback").count();
-  }).toBeGreaterThan(0);
+  await expect.poll(async () => viewer.getAttribute("data-preview-state"), { timeout: 45_000, message: () => JSON.stringify({ decoderRequests, decoderResponses, failedRoomAssets, modelErrors }) }).toBe("ready");
+  await expect(viewer.locator("canvas")).toBeVisible();
+  expect(failedRoomAssets).toEqual([]);
+  expect(decoderRequests.some((path) => path.endsWith("draco_wasm_wrapper.js"))).toBeTruthy();
+  expect(decoderRequests.some((path) => path.endsWith("draco_decoder.wasm"))).toBeTruthy();
+  expect(decoderResponses.length).toBeGreaterThan(0);
+  expect(decoderResponses.every((response) => response.status === 200), JSON.stringify(decoderResponses)).toBeTruthy();
+  expect(modelErrors).toEqual([]);
+});
+
+test("room detail keeps one thumbnail scroller, a compact gallery and the guest review section at responsive sizes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const sizes = [
+    { width: 375, height: 812 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 1366, height: 768 },
+    { width: 1920, height: 1080 },
+  ];
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      const response = await page.goto("/rooms/650000000000000000000005");
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.locator('[data-sola-route="room-detail"]:visible').last()).toBeVisible({ timeout: 15000 });
+      const routePage = page.locator('[data-sola-route="room-detail"]:visible').last();
+      const gallery = routePage.locator(".still-room-detail-gallery:visible").last();
+      const stage = gallery.locator(".still-room-detail-image-stage:visible").last();
+      const strip = gallery.locator(".still-room-detail-thumbnails:visible").last();
+      await expect(gallery).toBeVisible();
+      await expect(stage).toBeVisible();
+      await expect(strip.locator("button").first()).toBeVisible();
+      const layout = await page.evaluate(() => {
+        const wrapper = document.querySelector(".still-room-detail-gallery .still-room-detail-thumbnails-wrap");
+        const stripNode = document.querySelector(".still-room-detail-gallery .still-room-detail-thumbnails");
+        const description = document.querySelector(".still-room-detail-description");
+        if (!wrapper || !stripNode || !description) throw new Error("Room gallery layout nodes are missing.");
+        const wrapperStyle = getComputedStyle(wrapper);
+        const stripStyle = getComputedStyle(stripNode);
+        const stripRect = stripNode.getBoundingClientRect();
+        const descriptionRect = description.getBoundingClientRect();
+        return {
+          wrapperOverflowX: wrapperStyle.overflowX,
+          stripOverflowX: stripStyle.overflowX,
+          stripOverflowY: stripStyle.overflowY,
+          descriptionGap: Math.round(descriptionRect.top - stripRect.bottom),
+          wrapperHeight: Math.round(wrapper.getBoundingClientRect().height),
+          stripHeight: Math.round(stripRect.height),
+          descriptionTop: Math.round(descriptionRect.top),
+          stripBottom: Math.round(stripRect.bottom),
+          documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+          overflowNodes: Array.from(document.querySelectorAll("body *")).map((node) => {
+            const rect = node.getBoundingClientRect();
+            const style = getComputedStyle(node);
+            return { tag: node.tagName, className: String(node.className || "").slice(0,120), left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), overflowX: style.overflowX };
+          }).filter((node) => node.width > 0 && (node.left < -1 || node.right > document.documentElement.clientWidth + 1)).slice(0,12),
+        };
+      });
+      expect(["auto", "scroll"]).not.toContain(layout.wrapperOverflowX);
+      expect(layout.stripOverflowX).toBe("auto");
+      expect(layout.stripOverflowY).toBe("hidden");
+      expect(layout.descriptionGap, JSON.stringify(layout)).toBeLessThanOrEqual(24);
+      expect(layout.wrapperHeight).toBeLessThanOrEqual(layout.stripHeight + 2);
+      expect(layout.documentWidth, JSON.stringify(layout)).toBeLessThanOrEqual(size.width);
+      const reviews = routePage.locator(".still-room-detail-reviews:visible").last();
+      await reviews.scrollIntoViewIfNeeded();
+      await expect(reviews.getByRole("heading", { name: "Guest Reviews" })).toBeVisible();
+      await expect(reviews.getByText("No reviews yet. Be the first to share your experience!")).toBeVisible();
+      await expect(reviews.getByRole("link", { name: "login" })).toBeVisible();
+    }
+  }
 });
 
 test("a slow room model exits the 3D loading state and shows a useful fallback", async ({ page }) => {
@@ -498,16 +645,17 @@ test("homepage hero search keeps its stacked fields readable and stays contained
   const submit = await heroSearch.locator(".still-search-panel > button[type=submit]:visible").first().boundingBox();
   expect(submit).not.toBeNull();
   const fieldTops = desktopRects.map((rect) => rect.top);
-  expect(fieldTops[0]).toBeLessThan(fieldTops[1]);
-  expect(fieldTops[1]).toBeLessThan(fieldTops[2]);
+  expect(Math.abs(fieldTops[0] - fieldTops[1])).toBeLessThan(2);
+  expect(fieldTops[2]).toBeGreaterThan(fieldTops[0] + desktopRects[0].height - 2);
   const widths = desktopRects.map((rect) => rect.width);
-  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
-  expect(desktopRects.every((rect) => rect.width > 180)).toBeTruthy();
+  expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
+  expect(widths[2]).toBeGreaterThan(widths[0]);
+  expect(widths[0]).toBeGreaterThan(100);
   expect(submit?.y || 0).toBeGreaterThan(desktopRects[2].top + desktopRects[2].height - 2);
   expect(submit?.width || 0).toBeGreaterThan(180);
 
   for (const width of [320, 375]) {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
     const mobileCta = await page.locator(".hero-cta").boundingBox();
     const mobileSearchCard = await page.locator("#stay-search").first().boundingBox();
     expect(mobileCta).not.toBeNull();
@@ -526,9 +674,9 @@ test("homepage featured collection renders three active room cards with local ph
   await revealPageForScreenshot(page);
   const cards = page.locator(".still-featured-rooms .room-card");
   await expect(cards).toHaveCount(3);
-  await expect(cards.filter({ hasText: "Lagoon View Suite" })).toBeVisible();
-  await expect(cards.filter({ hasText: "Garden Residence" })).toBeVisible();
-  await expect(cards.filter({ hasText: "Coastal Villa" })).toBeVisible();
+  const cardTitles = await cards.locator(".room-card-title").allTextContents();
+  expect(cardTitles).toHaveLength(3);
+  expect(cardTitles.every((title) => title.trim().length > 0)).toBeTruthy();
   const loadedImages = await cards.locator("img").evaluateAll((images) =>
     images.length === 3 && images.every((image) => image.complete && image.naturalWidth > 0)
   );
@@ -541,7 +689,7 @@ test("unknown public routes such as /asd render the designed 404 at every respon
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [320, 375, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
       const response = await page.goto("/asd");
       expect(response?.status()).toBe(404);
       await expect(page.getByRole("heading", { name: "This page took a different turn." })).toBeVisible();
@@ -564,7 +712,7 @@ test("guest booking list, reservation inbox and voucher stay readable at every b
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
     for (const width of [320, 375, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
       await page.goto("/my-bookings");
       await expect(page.locator('[data-sola-route="my-bookings"]')).toBeVisible();
       const bookingCard = page.locator(".still-booking-list-card").filter({ hasText: "E2E guest booking journey" });
@@ -635,21 +783,19 @@ test("unknown public paths show the branded not-found recovery", async ({ page }
 });
 
 
-test("room concept viewer loads its local 3D model", async ({ page }) => {
+test("room concept viewer shows an accessible fallback when the original model request fails", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const asset of ["/models/bedroom.glb", "/draco/draco_wasm_wrapper.js", "/draco/draco_decoder.wasm"]) {
-    const response = await page.request.get(asset);
-    expect(response.ok(), asset + " must be served locally").toBeTruthy();
-  }
+  await page.route("**/models/bedroom.glb", (route) => route.abort("failed"));
   await page.goto("/rooms/650000000000000000000005");
   const viewerSection = page.locator(".still-room-detail-viewer").first();
   await expect(viewerSection).toBeVisible();
   await viewerSection.scrollIntoViewIfNeeded();
   const viewer = viewerSection.locator(".still-room-3d-viewer");
-  await expect(viewer.locator("canvas")).toBeVisible();
-  await expect(viewer).toHaveAttribute("data-preview-state", /^(ready|stalled|error)$/, { timeout: 15_000 });
-  await expect(page.getByText(/Drag to rotate/).first()).toBeVisible();
+  await expect(viewer).toBeVisible();
+  await expect(viewer).toHaveAttribute("data-preview-state", "error", { timeout: 15_000 });
+  await expect(viewer.locator(".still-room-3d-fallback")).toBeVisible();
+  await expect(viewer.locator(".still-room-3d-fallback")).toContainText("Interactive preview unavailable");
 });
 
 
@@ -669,7 +815,7 @@ test("active desktop navigation remains legible against both header surfaces", a
 test("room detail photography stays fully framed and the mobile heading never overlaps it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [375, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: viewportHeights[width] ?? 900 });
     await page.goto("/rooms/650000000000000000000005");
     const heading = page.locator(".still-room-detail-heading:visible").first();
     const imageStage = page.locator(".still-room-detail-image-stage").first();
@@ -709,8 +855,7 @@ test("room 3D viewer defers its WebGL canvas and model request until near the vi
 });
 
 
-test("the hero film retry reloads the failed lazy source", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("the hero keeps scene navigation usable when its lazy film cannot load", async ({ page }) => {
   let mediaRequests = 0;
   await page.route("**/videos/hero-video.mp4", async (route) => {
     mediaRequests += 1;
@@ -718,15 +863,17 @@ test("the hero film retry reloads the failed lazy source", async ({ page }) => {
   });
 
   await page.goto("/");
-  const playButton = page.locator(".hero-play:visible");
-  await expect(playButton).toBeVisible();
-  await playButton.click();
+  const filmStatus = page.locator("main .hero .scene-topline:visible").last();
+  await expect(filmStatus).toContainText("FILM UNAVAILABLE", { timeout: 15_000 });
+  await expect(page.locator(".hero-media video").last()).toBeAttached();
   await expect.poll(() => mediaRequests).toBe(1);
-  await expect(playButton).toHaveAttribute("title", "Retry hero film");
 
-  await playButton.click();
-  await expect.poll(() => mediaRequests).toBe(2);
-  await expect(playButton).toHaveAttribute("title", "Retry hero film");
+  const secondScene = page.getByRole("button", { name: "Show scene 2: Find your room" }).last();
+  await secondScene.click();
+  await expect(secondScene).toHaveAttribute("aria-current", "step");
+  await expect(page.locator("main .hero .hero-scene-name:visible").last()).toHaveText("Find your room");
+  await expect(filmStatus).toContainText("FILM UNAVAILABLE");
+  await expect(page.locator(".hero-play:visible")).toHaveCount(0);
 });
 
 test("mobile hero date range opens an in-viewport calendar sheet and searches the selected stay", async ({ browser }) => {

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Zain Serenity brand identity"><style>
-        .loader-arc{transform-origin:center;animation:orbit 1.45s cubic-bezier(.63,.05,.35,.95) infinite}
-        .loader-sun{transform-box:fill-box;transform-origin:center;animation:loader-glow 1.45s ease-in-out infinite}
+        .loader-arc{transform-box:fill-box;transform-origin:center;animation:orbit 2.4s cubic-bezier(.63,.05,.35,.95) infinite}
+        .loader-sun{transform-box:fill-box;transform-origin:center;animation:loader-glow 2.4s ease-in-out infinite}
         @keyframes orbit{to{transform:rotate(360deg)}}
         @keyframes loader-glow{0%,100%{opacity:.86;transform:scale(.94)}50%{opacity:1;transform:scale(1.1)}}
         @media(prefers-reduced-motion:reduce){*{animation:none!important}}
