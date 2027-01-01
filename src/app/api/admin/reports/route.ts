@@ -68,10 +68,10 @@ export async function GET(request: Request) {
     rows.push(["traffic", "unique_visitors", String(data.traffic.visitors), "", ""]);
     rows.push(["enquiries", "new_enquiries", String(data.newEnquiries), "", ""]);
     dailyActivity.forEach((item) => {
-      rows.push(["daily_activity", "bookings", String(item.bookings), "", "date:" + item.date]);
-      rows.push(["daily_activity", "confirmed_bookings", String(item.confirmed), "", "date:" + item.date]);
-      rows.push(["daily_activity", "page_views", String(item.pageViews), "", "date:" + item.date]);
-      rows.push(["daily_activity", "sessions", String(item.sessions), "", "date:" + item.date]);
+      rows.push(["daily_activity", "bookings", String(item.bookings) + " on " + item.date, "", ""]);
+      rows.push(["daily_activity", "confirmed_bookings", String(item.confirmed) + " on " + item.date, "", ""]);
+      rows.push(["daily_activity", "page_views", String(item.pageViews) + " on " + item.date, "", ""]);
+      rows.push(["daily_activity", "sessions", String(item.sessions) + " on " + item.date, "", ""]);
     });
     const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="zain-serenity-report.csv"', "Cache-Control": "no-store" } });

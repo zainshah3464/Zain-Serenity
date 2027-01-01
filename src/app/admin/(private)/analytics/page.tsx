@@ -129,6 +129,15 @@ export default function AnalyticsPage() {
   }
 
   const summary = data?.summary;
+  const conversion = summary?.bookingStarts
+    ? ((100 * summary.bookingsCreated) / summary.bookingStarts).toFixed(1)
+    : "0.0";
+  const avgEngagement = Math.round(
+    (summary?.engagementMs || 0) /
+      Math.max(1, summary?.pageViews || 1) /
+      1000
+  );
+
   const cards = [
     { label: "Unique visitors", value: summary?.visitors ?? 0, icon: Users },
     { label: "Sessions", value: summary?.sessions ?? 0, icon: Activity },
@@ -147,15 +156,6 @@ export default function AnalyticsPage() {
     { label: "Booking conversion", value: Number(conversion), icon: TrendingUp },
     { label: "Avg. engagement / view", value: avgEngagement, icon: Activity },
   ];
-
-  const conversion = summary?.bookingStarts
-    ? ((100 * summary.bookingsCreated) / summary.bookingStarts).toFixed(1)
-    : "0.0";
-  const avgEngagement = Math.round(
-    (summary?.engagementMs || 0) /
-      Math.max(1, summary?.pageViews || 1) /
-      1000
-  );
 
   return (
     <DashboardEntryAnimation>
