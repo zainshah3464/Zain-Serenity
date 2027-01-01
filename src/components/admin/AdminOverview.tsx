@@ -96,9 +96,8 @@ const STATUS_COLORS = [
   "var(--st-volt-citron)",
   "var(--st-moss-mineral)",
   "var(--st-deep-forest-2)",
-  "#9A8FB5",
-  "#B8A276",
-  "#86918A",
+  "var(--st-muted-ink)",
+  "var(--st-forest-ink)",
 ];
 
 function formatCurrency(value: number, currency: string): string {
