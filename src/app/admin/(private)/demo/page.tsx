@@ -96,7 +96,7 @@ export default function DemoGuidePage() {
     >
       {/* Header */}
       <header className="admin-header border-b border-[var(--st-line)] pb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
           Showcase workspace
         </p>
         <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -143,7 +143,7 @@ export default function DemoGuidePage() {
       >
         <ShieldAlert
           size={18}
-          className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+          className="mt-0.5 shrink-0 text-[var(--st-coral-ink)]"
           aria-hidden="true"
         />
         <p>

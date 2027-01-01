@@ -171,7 +171,7 @@ export default function AdminDashboard() {
         className="mx-auto max-w-3xl rounded-[22px] border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
         role="alert"
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
           Operations / Overview
         </p>
         <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -262,7 +262,7 @@ export default function AdminDashboard() {
             className="admin-header flex flex-col items-start justify-between gap-4 border-b border-[var(--st-line)] pb-5 sm:flex-row sm:items-end"
           >
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
                 Overview / Live property pulse
               </p>
               <h1 className="still-dashboard-page-heading mt-2 font-serif text-[clamp(2.2rem,4vw,3.8rem)] leading-[1.05] tracking-[-0.065em] text-[var(--st-forest-ink)]">

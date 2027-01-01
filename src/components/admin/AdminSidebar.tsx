@@ -210,7 +210,7 @@ function SidebarContent({
         <button
           type="button"
           onClick={() => void signOut({ callbackUrl: "/" })}
-          className="flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-[var(--st-clay-coral)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
+          className="flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-[var(--st-coral-ink)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)]"
         >
           <span
             className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--st-clay-coral)]/15"
