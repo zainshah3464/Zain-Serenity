@@ -4,6 +4,15 @@ import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
 import { useCallback, useEffect, useState } from "react";
 import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
   Download,
   FileBarChart,
   RefreshCw,
@@ -23,6 +32,7 @@ type Reports = {
   payments: { _id: string; count: number; paid: number; refunded: number }[];
   traffic: { pageViews: number; sessions: number; visitors: number };
   newEnquiries: number;
+  dailyActivity?: { date: string; bookings: number; confirmed: number; pageViews: number; sessions: number }[];
 };
 
 const STATUS_SWATCHES = [
@@ -97,6 +107,7 @@ export default function ReportsPage() {
     { label: "Sessions", value: traffic.sessions, note: "Distinct visitor sessions", icon: Activity, accent: "text-[var(--st-forest-ink)]" },
     { label: "Page views", value: traffic.pageViews, note: viewRate.toFixed(1) + " views per session", icon: Eye, accent: "text-[var(--st-coral-ink)]" },
     { label: "New enquiries", value: data?.newEnquiries ?? 0, note: "Submitted in this period", icon: Inbox, accent: "text-[var(--st-forest-ink)]" },
+    { label: "Confirmed bookings", value: confirmedBookings, note: "Confirmed and completed stays", icon: CalendarCheck, accent: "text-[var(--st-coral-ink)]" },
   ];
 
   const statusBreakdown = (data?.bookingStatuses || []).map((item, index) => ({
@@ -104,6 +115,9 @@ export default function ReportsPage() {
     percent: statusTotal ? Math.round((item.count / statusTotal) * 100) : 0,
     color: STATUS_SWATCHES[index % STATUS_SWATCHES.length],
   }));
+  const dailyActivity = data?.dailyActivity || [];
+  const hasBookingTrend = dailyActivity.some((item) => item.bookings > 0 || item.confirmed > 0);
+  const hasTrafficTrend = dailyActivity.some((item) => item.pageViews > 0 || item.sessions > 0);
 
 
   return (
@@ -137,7 +151,7 @@ export default function ReportsPage() {
           </div>
         </header>
 
-        <section className="grid grid-cols-2 gap-2.5 xl:grid-cols-4" aria-label="Traffic and enquiry metrics">
+        <section className="grid grid-cols-2 gap-2.5 xl:grid-cols-5" aria-label="Traffic, booking and enquiry metrics">
           {metrics.map(({ label, value, note, icon: Icon, accent }) => (
             <article key={label} className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-3.5 shadow-[var(--st-shadow-sm)] sm:p-4">
               <div className="flex items-start justify-between gap-2">
@@ -150,6 +164,60 @@ export default function ReportsPage() {
               <p className="mt-2 text-[9px] leading-4 text-[var(--st-muted-ink)]">{note}</p>
             </article>
           ))}
+        </section>
+
+        <section className="grid min-w-0 gap-3 xl:grid-cols-2" aria-label="Daily property performance trends">
+          <article className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[8px] uppercase tracking-[.15em] text-[var(--st-coral-ink)]">Reservation activity</p>
+                <h2 className="mt-1 font-serif text-xl tracking-[-.03em] text-[var(--st-forest-ink)]">Daily bookings</h2>
+                <p className="mt-1 text-[9px] text-[var(--st-muted-ink)]">Requests created and confirmed / completed stays</p>
+              </div>
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--st-paper-muted)] text-[var(--st-coral-ink)]"><CalendarCheck size={17} aria-hidden="true" /></span>
+            </div>
+            {hasBookingTrend ? (
+              <div className="mt-4 h-56 min-w-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={dailyActivity} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
+                    <defs><linearGradient id="reportBookingsFill" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="var(--st-clay-coral)" stopOpacity={0.28} /><stop offset="95%" stopColor="var(--st-clay-coral)" stopOpacity={0} /></linearGradient></defs>
+                    <CartesianGrid stroke="var(--st-line)" strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="date" tickFormatter={(value) => String(value).slice(5)} tick={{ fontSize: 9, fill: "var(--st-muted-ink)" }} tickLine={false} axisLine={false} minTickGap={18} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 9, fill: "var(--st-muted-ink)" }} tickLine={false} axisLine={false} />
+                    <Tooltip contentStyle={{ background: "var(--st-soft-surface)", border: "1px solid var(--st-line)", borderRadius: 12, color: "var(--st-forest-ink)", fontSize: 10 }} />
+                    <Area type="monotone" dataKey="bookings" name="Bookings created" stroke="var(--st-clay-coral)" strokeWidth={2} fill="url(#reportBookingsFill)" />
+                    <Area type="monotone" dataKey="confirmed" name="Confirmed / completed" stroke="var(--st-moss-mineral)" strokeWidth={2} fill="transparent" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            ) : <p className="mt-4 grid h-56 place-items-center rounded-xl border border-dashed border-[var(--st-line)] px-4 text-center text-xs text-[var(--st-muted-ink)]">Daily reservation trends will appear when booking records are created.</p>}
+          </article>
+
+          <article className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[8px] uppercase tracking-[.15em] text-[var(--st-coral-ink)]">Guest activity</p>
+                <h2 className="mt-1 font-serif text-xl tracking-[-.03em] text-[var(--st-forest-ink)]">Daily traffic</h2>
+                <p className="mt-1 text-[9px] text-[var(--st-muted-ink)]">Consented page views and distinct sessions</p>
+              </div>
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--st-paper-muted)] text-[var(--st-coral-ink)]"><Activity size={17} aria-hidden="true" /></span>
+            </div>
+            {hasTrafficTrend ? (
+              <div className="mt-4 h-56 min-w-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={dailyActivity} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
+                    <defs><linearGradient id="reportTrafficFill" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="var(--st-volt-citron)" stopOpacity={0.34} /><stop offset="95%" stopColor="var(--st-volt-citron)" stopOpacity={0} /></linearGradient></defs>
+                    <CartesianGrid stroke="var(--st-line)" strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="date" tickFormatter={(value) => String(value).slice(5)} tick={{ fontSize: 9, fill: "var(--st-muted-ink)" }} tickLine={false} axisLine={false} minTickGap={18} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 9, fill: "var(--st-muted-ink)" }} tickLine={false} axisLine={false} />
+                    <Tooltip contentStyle={{ background: "var(--st-soft-surface)", border: "1px solid var(--st-line)", borderRadius: 12, color: "var(--st-forest-ink)", fontSize: 10 }} />
+                    <Area type="monotone" dataKey="pageViews" name="Page views" stroke="var(--st-forest-ink)" strokeWidth={2} fill="url(#reportTrafficFill)" />
+                    <Area type="monotone" dataKey="sessions" name="Sessions" stroke="var(--st-coral-ink)" strokeWidth={2} fill="transparent" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            ) : <p className="mt-4 grid h-56 place-items-center rounded-xl border border-dashed border-[var(--st-line)] px-4 text-center text-xs text-[var(--st-muted-ink)]">Traffic trends will appear after visitors consent to analytics measurement.</p>}
+          </article>
         </section>
 
         <section className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]" aria-label="Reservation and revenue reports">

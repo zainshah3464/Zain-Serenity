@@ -1132,3 +1132,46 @@ test("admin Overview preserves readable content width on 2K, 4K and 8K displays"
     await expect.poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(width);
   }
 });
+
+
+test("reports and admin insight pages expose the added operational breakdowns with theme-safe actions", async ({ page }) => {
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
+
+  const actionColor = async (locator) => locator.evaluate((node) => ({
+    background: getComputedStyle(node).backgroundColor,
+    foreground: getComputedStyle(node).color,
+  }));
+
+  for (const [theme, expected] of [
+    ["light", { background: "rgb(23, 33, 27)", foreground: "rgb(217, 251, 98)" }],
+    ["dark", { background: "rgb(217, 251, 98)", foreground: "rgb(14, 21, 16)" }],
+  ]) {
+    const current = await page.locator("html").getAttribute("data-theme");
+    if (current !== theme) await page.locator("[data-theme-toggle]").first().click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+
+    await page.goto("/admin/reports");
+    await expect(page.getByRole("heading", { name: "Daily bookings" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Daily traffic" })).toBeVisible();
+    const exportAction = page.getByRole("link", { name: /export csv/i });
+    await expect(exportAction).toBeVisible();
+    expect(await actionColor(exportAction)).toEqual(expected);
+
+    await page.goto("/admin/demo");
+    const overviewAction = page.locator('.sola-page-demo a[href="/admin/overview"]');
+    await expect(overviewAction).toBeVisible();
+    expect(await actionColor(overviewAction)).toEqual(theme === "dark"
+      ? { background: "rgb(217, 251, 98)", foreground: "rgb(14, 21, 16)" }
+      : { background: "rgb(23, 33, 27)", foreground: "rgb(217, 251, 98)" });
+
+    await page.goto("/admin/visitors");
+    await expect(page.getByRole("heading", { name: "Where visitors come from" })).toBeVisible();
+    await page.goto("/admin/emails");
+    await expect(page.getByRole("region", { name: "Delivery health" })).toBeVisible();
+    await page.goto("/admin/audit-logs");
+    await expect(page.getByRole("heading", { name: "Action mix" })).toBeVisible();
+    await page.goto("/admin/analytics");
+    await expect(page.getByText("Booking conversion", { exact: true })).toBeVisible();
+    await expect(page.getByText("Avg. engagement / view", { exact: true })).toBeVisible();
+  }
+});

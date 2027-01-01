@@ -198,8 +198,8 @@ export default function AdminLoginPage() {
   color:var(--ops-ink);
 }
 :global(html[data-theme="dark"]) .still-admin-auth{
-  --ops-bg:#111913;
-  --ops-paper:#17221B;
+  --ops-bg:#121212;
+  --ops-paper:#1B1B1B;
   --ops-ink:#F1EFE6;
   --ops-muted:#B6C0B3;
   --ops-line:#344338;

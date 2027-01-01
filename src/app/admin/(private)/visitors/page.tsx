@@ -179,7 +179,7 @@ export default function VisitorsPage() {
 
         {error && (
           <section role="alert" aria-live="assertive" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--st-clay-coral)]/35 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-xs text-[var(--st-forest-ink)]">
-            <p>{error}</p>
+            <div className="min-w-0"><h2 className="font-semibold">Visitor sessions unavailable</h2><p className="mt-1">{error}</p></div>
             <button type="button" onClick={() => void load()} className="font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]">Retry</button>
           </section>
         )}
@@ -202,7 +202,7 @@ export default function VisitorsPage() {
           ))}
         </section>
 
-        <section className="grid min-w-0 gap-3 lg:grid-cols-2" aria-label="Visitor breakdown">
+        <section className="grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-3" aria-label="Visitor breakdown">
           <article className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] sm:p-5">
             <div className="flex items-end justify-between gap-3">
               <div>
@@ -261,6 +261,23 @@ export default function VisitorsPage() {
                 Entry-page insights appear after consented sessions are recorded.
               </p>
             )}
+          </article>
+
+          <article className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] sm:p-5">
+            <div className="flex items-end justify-between gap-3">
+              <div><p className="font-mono text-[8px] uppercase tracking-[.15em] text-[var(--st-coral-ink)]">Acquisition</p><h2 className="mt-1 font-serif text-xl tracking-[-.03em] text-[var(--st-forest-ink)]">Where visitors come from</h2></div>
+              <Globe2 size={17} className="text-[var(--st-coral-ink)]" aria-hidden="true" />
+            </div>
+            {insights.referrers.length ? (
+              <div className="mt-4 space-y-3">
+                {insights.referrers.map((item) => (
+                  <div key={item.label} className="min-w-0">
+                    <div className="flex items-center justify-between gap-3 text-[10px]"><span className="min-w-0 flex-1 truncate font-medium text-[var(--st-forest-ink)]" title={item.label}>{item.label}</span><span className="shrink-0 font-mono text-[9px] text-[var(--st-muted-ink)]">{item.count} · {item.percent}%</span></div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--st-paper-muted)]"><span className="block h-full rounded-full bg-[var(--st-moss-mineral)] transition-[width] duration-500" style={{ width: item.percent + "%" }} /></div>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="mt-5 rounded-xl border border-dashed border-[var(--st-line)] px-3 py-6 text-center text-xs text-[var(--st-muted-ink)]">Referral information will appear as consented sessions are recorded.</p>}
           </article>
         </section>
 
