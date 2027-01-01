@@ -282,7 +282,7 @@ export default function ReviewModerationPage() {
       >
         {/* Header */}
         <header className="admin-header border-b border-[var(--st-line)] pb-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Guest experience
           </p>
           <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -388,7 +388,7 @@ export default function ReviewModerationPage() {
             <div className="flex items-center gap-2">
               <MessageSquareText
                 size={16}
-                className="text-[var(--st-clay-coral)]"
+                className="text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               <h2
@@ -516,7 +516,7 @@ export default function ReviewModerationPage() {
                             onClick={() =>
                               void moderate(review._id, "rejected")
                             }
-                            className="inline-flex items-center gap-2 rounded-xl border border-[var(--st-clay-coral)] bg-[var(--st-soft-surface)] px-4 py-2 text-xs font-semibold text-[var(--st-clay-coral)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] disabled:opacity-50"
+                            className="inline-flex items-center gap-2 rounded-xl border border-[var(--st-clay-coral)] bg-[var(--st-soft-surface)] px-4 py-2 text-xs font-semibold text-[var(--st-coral-ink)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)] disabled:opacity-50"
                           >
                             <X size={15} aria-hidden="true" />
                             Reject

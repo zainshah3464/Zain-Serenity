@@ -171,7 +171,7 @@ export default function AdminDashboard() {
         className="mx-auto max-w-3xl rounded-[22px] border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
         role="alert"
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
           Operations / Overview
         </p>
         <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -236,7 +236,7 @@ export default function AdminDashboard() {
       >
         {error && (
           <p
-            className="mx-auto max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="mx-auto max-w-7xl rounded-xl border border-[var(--st-line)] bg-[var(--st-status-danger-bg)] px-4 py-3 text-sm text-[var(--st-status-danger-fg)]"
             role="alert"
           >
             {error}{" "}
@@ -262,7 +262,7 @@ export default function AdminDashboard() {
             className="admin-header flex flex-col items-start justify-between gap-4 border-b border-[var(--st-line)] pb-5 sm:flex-row sm:items-end"
           >
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
                 Overview / Live property pulse
               </p>
               <h1 className="still-dashboard-page-heading mt-2 font-serif text-[clamp(2.2rem,4vw,3.8rem)] leading-[1.05] tracking-[-0.065em] text-[var(--st-forest-ink)]">
@@ -1092,11 +1092,11 @@ export default function AdminDashboard() {
   min-height: 30px;
   height: auto;
   overflow: visible;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   text-overflow: clip;
-  white-space: normal;
+  white-space: nowrap;
   font-size: clamp(1.05rem, 1.7vw, 1.875rem);
-  line-height: 1.1;
+  line-height: 1;
   letter-spacing: -0.04em;
 }
 `}</style>

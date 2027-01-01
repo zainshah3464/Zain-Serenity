@@ -239,7 +239,7 @@ export default function HousekeepingPage() {
         {/* Header */}
         <header className="admin-header flex flex-wrap items-end justify-between gap-4 border-b border-[var(--st-line)] pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
               Property operations
             </p>
             <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -504,7 +504,7 @@ export default function HousekeepingPage() {
                                   className={[
                                     "mt-2 inline-flex items-center gap-1.5 text-xs",
                                     isOverdue
-                                      ? "font-semibold text-[var(--st-clay-coral)]"
+                                      ? "font-semibold text-[var(--st-coral-ink)]"
                                       : "text-[var(--st-muted-ink)]",
                                   ].join(" ")}
                                 >

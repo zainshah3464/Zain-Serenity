@@ -223,7 +223,7 @@ export default function AdminBookings() {
           className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
           role="alert"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Guest operations / Bookings
           </p>
           <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -335,7 +335,7 @@ export default function AdminBookings() {
         {/* Header */}
         <header className="admin-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--st-line)] pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
               Guest operations
             </p>
             <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -411,7 +411,7 @@ export default function AdminBookings() {
             <div className="flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
               <Filter
                 size={14}
-                className="shrink-0 text-[var(--st-clay-coral)]"
+                className="shrink-0 text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               <label htmlFor="booking-status" className="sr-only">
@@ -435,7 +435,7 @@ export default function AdminBookings() {
             <div className="flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
               <Filter
                 size={14}
-                className="shrink-0 text-[var(--st-clay-coral)]"
+                className="shrink-0 text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               <label htmlFor="booking-room" className="sr-only">
@@ -460,7 +460,7 @@ export default function AdminBookings() {
             <div className="flex items-center gap-2">
               <Calendar
                 size={14}
-                className="shrink-0 text-[var(--st-clay-coral)]"
+                className="shrink-0 text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               <label className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--st-muted-ink)]">
@@ -636,7 +636,7 @@ export default function AdminBookings() {
                                   <div className="flex items-center gap-2 text-[var(--st-muted-ink)]">
                                     <Users
                                       size={14}
-                                      className="shrink-0 text-[var(--st-clay-coral)]"
+                                      className="shrink-0 text-[var(--st-coral-ink)]"
                                       aria-hidden="true"
                                     />
                                     <div>
@@ -651,7 +651,7 @@ export default function AdminBookings() {
                                   <div className="flex items-center gap-2 text-[var(--st-muted-ink)]">
                                     <Baby
                                       size={14}
-                                      className="shrink-0 text-[var(--st-clay-coral)]"
+                                      className="shrink-0 text-[var(--st-coral-ink)]"
                                       aria-hidden="true"
                                     />
                                     <div>
@@ -666,7 +666,7 @@ export default function AdminBookings() {
                                   <div className="flex items-start gap-2 text-[var(--st-muted-ink)] sm:col-span-2">
                                     <MessageSquare
                                       size={14}
-                                      className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+                                      className="mt-0.5 shrink-0 text-[var(--st-coral-ink)]"
                                       aria-hidden="true"
                                     />
                                     <div className="min-w-0">
@@ -681,7 +681,7 @@ export default function AdminBookings() {
                                   <div className="flex items-center gap-2 text-[var(--st-muted-ink)] sm:col-span-2">
                                     <Calendar
                                       size={14}
-                                      className="shrink-0 text-[var(--st-clay-coral)]"
+                                      className="shrink-0 text-[var(--st-coral-ink)]"
                                       aria-hidden="true"
                                     />
                                     <div>
@@ -718,7 +718,7 @@ export default function AdminBookings() {
                                           onClick={() =>
                                             void updateStatus(b._id, "cancelled")
                                           }
-                                          className="rounded-xl border border-[var(--st-clay-coral)] bg-[var(--st-soft-surface)] px-4 py-2 text-xs font-semibold text-[var(--st-clay-coral)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
+                                          className="rounded-xl border border-[var(--st-clay-coral)] bg-[var(--st-soft-surface)] px-4 py-2 text-xs font-semibold text-[var(--st-coral-ink)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)]"
                                         >
                                           Cancel
                                         </button>

@@ -197,7 +197,7 @@ export default function AdminLoginPage() {
   background:radial-gradient(circle at 15% 15%,rgba(168,178,164,.32),transparent 34%),var(--ops-bg);
   color:var(--ops-ink);
 }
-html[data-theme="dark"] .still-admin-auth{
+:global(html[data-theme="dark"]) .still-admin-auth{
   --ops-bg:#111913;
   --ops-paper:#17221B;
   --ops-ink:#F1EFE6;
@@ -215,7 +215,7 @@ html[data-theme="dark"] .still-admin-auth{
   box-shadow:0 28px 80px rgba(20,35,25,.12)!important;
   padding:clamp(24px,4vw,42px)!important;
 }
-html[data-theme="dark"] .still-admin-auth .still-admin-auth-card{box-shadow:0 28px 80px rgba(0,0,0,.28)!important}
+:global(html[data-theme="dark"]) .still-admin-auth .still-admin-auth-card{box-shadow:0 28px 80px rgba(0,0,0,.28)!important}
 .still-admin-auth .still-auth-eyebrow{margin:0 0 12px;color:var(--ops-muted);font:9px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.17em}
 .still-admin-auth .still-auth-title{margin:0;color:var(--ops-ink);font:400 clamp(36px,5vw,52px)/1.02 Georgia,serif;letter-spacing:-.06em}
 .still-admin-auth .still-auth-description{margin:12px auto 0;max-width:42ch;color:var(--ops-muted);font-size:13px;line-height:1.7}

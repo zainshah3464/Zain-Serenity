@@ -1,3 +1,147 @@
+/* Session preloader — uses the official theme-specific STILL loader lockups. */
+.still-admin-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  width: 100%;
+  min-width: 320px;
+  min-height: 100svh;
+  min-height: 100dvh;
+  place-items: center;
+  box-sizing: border-box;
+  padding: clamp(24px, 5vw, 72px);
+  overflow: hidden;
+  background: var(--st-warm-paper);
+  color: var(--st-forest-ink);
+  text-align: center;
+}
+
+html[data-theme="dark"] .still-admin-preloader {
+  background: var(--st-deep-forest);
+  color: #F1EFE6;
+}
+
+.still-admin-preloader-content {
+  display: grid;
+  width: min(100%, 620px);
+  min-width: 0;
+  justify-items: center;
+  margin-inline: auto;
+}
+
+.still-admin-preloader-logo {
+  display: grid;
+  width: min(100%, 560px);
+  aspect-ratio: 4 / 1;
+  place-items: center;
+  margin: 0 auto clamp(26px, 4vw, 42px);
+}
+
+.still-admin-preloader-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+  object-fit: contain;
+}
+
+
+/* Keep the theme-specific lockups above the generic image display rule. */
+.still-admin-preloader-logo img.still-admin-loader-dark {
+  display: none;
+}
+
+html[data-theme="dark"] .still-admin-preloader-logo img.still-admin-loader-light {
+  display: none;
+}
+
+html[data-theme="dark"] .still-admin-preloader-logo img.still-admin-loader-dark {
+  display: block;
+}
+
+.still-admin-preloader-kicker {
+  margin: 0;
+  color: var(--st-muted-ink);
+  font: 600 10px/1.5 var(--st-mono);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+html[data-theme="dark"] .still-admin-preloader-kicker {
+  color: #A8B2A4;
+}
+
+.still-admin-preloader-heading {
+  max-width: 18ch;
+  margin: 14px 0 0;
+  color: inherit;
+  font: 400 clamp(28px, 4vw, 42px)/1.08 var(--st-serif);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.still-admin-preloader-copy {
+  max-width: 44ch;
+  margin: 12px 0 0;
+  color: var(--st-muted-ink);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+html[data-theme="dark"] .still-admin-preloader-copy {
+  color: #A8B2A4;
+}
+
+.still-admin-preloader-indicator {
+  position: relative;
+  width: min(220px, 64vw);
+  height: 2px;
+  margin-top: 30px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.still-admin-preloader-indicator span {
+  position: absolute;
+  inset-block: 0;
+  left: -42%;
+  width: 42%;
+  border-radius: inherit;
+  background: var(--st-volt-citron);
+  animation: still-admin-loading-sweep 1.8s var(--st-ease) infinite;
+}
+
+@keyframes still-admin-loading-sweep {
+  from { transform: translateX(0); }
+  to { transform: translateX(340%); }
+}
+
+@media (max-width: 420px) {
+  .still-admin-preloader {
+    padding-inline: 24px;
+  }
+
+  .still-admin-preloader-logo {
+    width: 100%;
+    margin-bottom: 24px;
+  }
+
+  .still-admin-preloader-heading {
+    font-size: clamp(26px, 8vw, 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .still-admin-preloader-indicator span {
+    left: 0;
+    width: 100%;
+    animation: none;
+    transform: none;
+  }
+}
+
 /* STILL / SOLA — protected admin shell.
    Keep structural layout/accessibility here. Page composition belongs to each route. */
 .admin-theme {
