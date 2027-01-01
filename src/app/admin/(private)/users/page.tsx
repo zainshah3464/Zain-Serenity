@@ -360,7 +360,7 @@ export default function AdminUsers() {
           className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
           role="alert"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Guest experience / Accounts
           </p>
           <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -408,7 +408,7 @@ export default function AdminUsers() {
         {/* Header */}
         <header className="admin-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--st-line)] pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
               Guest experience / Accounts
             </p>
             <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -501,7 +501,7 @@ export default function AdminUsers() {
               <div className="flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
                 <Filter
                   size={14}
-                  className="shrink-0 text-[var(--st-clay-coral)]"
+                  className="shrink-0 text-[var(--st-coral-ink)]"
                   aria-hidden="true"
                 />
                 <label htmlFor="user-role" className="sr-only">
@@ -522,7 +522,7 @@ export default function AdminUsers() {
               <div className="flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
                 <Filter
                   size={14}
-                  className="shrink-0 text-[var(--st-clay-coral)]"
+                  className="shrink-0 text-[var(--st-coral-ink)]"
                   aria-hidden="true"
                 />
                 <label htmlFor="user-verified" className="sr-only">
@@ -664,7 +664,7 @@ export default function AdminUsers() {
                             "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                             user.isVerified
                               ? "bg-[var(--st-volt-citron)]/40 text-[var(--st-forest-ink)]"
-                              : "bg-[var(--st-clay-coral)]/15 text-[var(--st-clay-coral)]",
+                              : "bg-[var(--st-clay-coral)]/15 text-[var(--st-coral-ink)]",
                           ].join(" ")}
                         >
                           {user.isVerified ? (
@@ -685,7 +685,7 @@ export default function AdminUsers() {
                           type="button"
                           onClick={() => setDeleteModal({ user })}
                           aria-label={`Delete ${user.name}`}
-                          className="grid h-8 w-8 place-items-center rounded-full text-[var(--st-clay-coral)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
+                          className="grid h-8 w-8 place-items-center rounded-full text-[var(--st-coral-ink)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)]"
                         >
                           <Trash2 size={16} aria-hidden="true" />
                         </button>
@@ -775,7 +775,7 @@ export default function AdminUsers() {
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-clay-coral)]/15 text-[var(--st-clay-coral)]"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-[var(--st-clay-coral)]/15 text-[var(--st-coral-ink)]"
                     aria-hidden="true"
                   >
                     <AlertTriangle size={20} />
@@ -831,7 +831,7 @@ export default function AdminUsers() {
                     disabled={
                       confirmEmail !== deleteModal.user.email || deleteLoading
                     }
-                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-status-danger-bg)] border border-[var(--st-line)] px-4 py-2 text-sm font-semibold text-[var(--st-status-danger-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--st-status-danger-bg)] border border-[var(--st-line)] px-4 py-2 text-sm font-semibold text-[var(--st-status-danger-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {deleteLoading && (
                       <Loader2
