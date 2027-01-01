@@ -265,6 +265,7 @@ export default function Footer() {
             <span>Designed &amp; Developed by</span>
             <strong className="footer-author">Zain Shah</strong>
           </p>
+          <a className="footer-credit-link" href="mailto:zainshahas110@gmail.com">zainshahas110@gmail.com</a>
           <a className="footer-credit-link" href="https://github.com/zainshah3464" target="_blank" rel="noreferrer">GitHub profile</a>
         </div>
       </motion.div>
