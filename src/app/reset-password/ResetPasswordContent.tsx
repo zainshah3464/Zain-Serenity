@@ -86,7 +86,7 @@ export default function ResetPasswordContent() {
               >
                 New Password
               </label>
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-600 w-5 h-5" />
+              <Lock className="still-auth-field-icon" />
               <input
                 type="password"
                 required

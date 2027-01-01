@@ -227,7 +227,7 @@ export default function PropertySettingsPage() {
           <p
             role="status"
             aria-live="polite"
-            className="rounded-xl border border-[var(--st-volt-citron)]/50 bg-[var(--st-volt-citron)]/25 px-4 py-3 text-sm text-[var(--st-forest-ink)]"
+            className="rounded-xl border border-[var(--st-volt-citron)]/50 bg-[var(--st-volt-citron)]/25 px-4 py-3 text-sm text-[#17211B]"
           >
             {success}
           </p>

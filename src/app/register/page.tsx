@@ -85,7 +85,7 @@ export default function RegisterPage() {
             >
               Full Name
             </label>
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-600 w-5 h-5" />
+            <User className="still-auth-field-icon" />
             <input
               type="text"
               required
@@ -108,7 +108,7 @@ export default function RegisterPage() {
             >
               Email
             </label>
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-600 w-5 h-5" />
+            <Mail className="still-auth-field-icon" />
             <input
               type="email"
               required
@@ -131,7 +131,7 @@ export default function RegisterPage() {
             >
               Password
             </label>
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-600 w-5 h-5" />
+            <Lock className="still-auth-field-icon" />
             <input
               type={showPassword ? "text" : "password"}
               required

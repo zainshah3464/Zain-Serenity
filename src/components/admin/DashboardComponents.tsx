@@ -126,7 +126,7 @@ export const RatingStars = ({ rating }: { rating: number }) => (
         key={i}
         size={14}
         fill={i < rating ? "var(--st-volt-citron, #D9FB62)" : "none"}
-        className={i < rating ? "text-[var(--st-volt-citron)]" : "text-[var(--st-muted-ink)]"}
+        className={i < rating ? "text-[#17211B] dark:text-[#F1EFE6]" : "text-[var(--st-muted-ink)]"}
         strokeWidth={1.5}
         aria-hidden="true"
       />
@@ -212,7 +212,7 @@ export const SummaryCard = ({
       </div>
 
       {interactive && (
-        <span className="absolute right-3 top-3 rounded-full bg-[var(--st-forest-ink)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--st-volt-citron)] opacity-0 transition-opacity group-hover:opacity-100">
+        <span className="absolute right-3 top-3 rounded-full bg-[var(--st-deep-forest)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--st-volt-citron)] opacity-0 transition-opacity group-hover:opacity-100">
           View
         </span>
       )}
@@ -236,7 +236,7 @@ const STATUS_MAP: Record<
   },
   confirmed: {
     bg: "var(--st-volt-citron, #D9FB62)",
-    fg: "var(--st-forest-ink, #17211B)",
+    fg: "#17211B",
     icon: <BadgeCheck size={14} aria-hidden="true" />,
     label: "Confirmed",
   },
@@ -247,7 +247,7 @@ const STATUS_MAP: Record<
     label: "Cancelled",
   },
   checkedin: {
-    bg: "var(--st-forest-ink, #17211B)",
+    bg: "var(--st-deep-forest, #0E1510)",
     fg: "var(--st-volt-citron, #D9FB62)",
     icon: <CalendarCheck size={14} aria-hidden="true" />,
     label: "Checked in",
@@ -305,9 +305,9 @@ export const StatusBadge = ({ status }: { status: string }) => {
 
 const DOT_COLORS: Record<string, string> = {
   available: "var(--st-volt-citron, #D9FB62)",
-  booked: "var(--st-forest-ink, #17211B)",
-  housekeeping: "var(--st-clay-coral, #E47A5F)",
-  unavailable: "var(--st-moss-mineral, #A8B2A4)",
+  booked: "var(--st-clay-coral, #E47A5F)",
+  housekeeping: "var(--st-moss-mineral, #A8B2A4)",
+  unavailable: "var(--st-muted-ink, #58635A)",
 };
 
 export const RoomAvailabilityGrid = ({ data }: { data: RoomAvailabilityRow[] }) => {
@@ -585,7 +585,7 @@ export const RevenueChart = ({
               className={[
                 "rounded-lg px-3 py-1.5 text-xs font-semibold transition-all",
                 currentRange === r.value
-                  ? "bg-[var(--st-forest-ink)] text-[var(--st-volt-citron)]"
+                  ? "bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
                   : "text-[var(--st-muted-ink)] hover:bg-[var(--st-soft-surface)] hover:text-[var(--st-forest-ink)]",
               ].join(" ")}
             >
@@ -625,7 +625,7 @@ export const RevenueChart = ({
             type="button"
             onClick={applyCustomRange}
             disabled={!startDate || !endDate || startDate > endDate}
-            className="rounded-xl bg-[var(--st-forest-ink)] px-4 py-1.5 text-xs font-bold text-[var(--st-volt-citron)] transition disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl bg-[var(--st-action-primary-bg)] px-4 py-1.5 text-xs font-bold text-[var(--st-action-primary-fg)] transition disabled:cursor-not-allowed disabled:opacity-40"
           >
             Apply dates
           </button>

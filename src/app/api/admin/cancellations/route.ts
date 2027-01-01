@@ -7,6 +7,7 @@ import Booking from "@/models/Booking";
 import Room from "@/models/Room";
 import User from "@/models/User";
 import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
+import { cancellationDecisionEmail } from "@/lib/emailTemplates";
 import AdminAuditLog from "@/models/AdminAuditLog";
 
 async function requireAdmin() {
@@ -55,6 +56,7 @@ export async function PATCH(request: Request) {
       await sendTrackedEmail({
         to: user.email, subject: approved ? "Booking cancellation approved" : "Booking cancellation update",
         text: ["Hello " + (user.name || "Guest") + ",", decisionText, "Booking: " + booking._id.toString(), "This demo does not process payment refunds automatically. Contact the property for any payment-related follow-up."].join("\\n"),
+        html: cancellationDecisionEmail({ bookingId: booking._id.toString(), guestName: user.name || "Guest", approved }),
         template: "cancellation_decision", bookingId: booking._id.toString(), actorId: session.user.id,
       });
     }

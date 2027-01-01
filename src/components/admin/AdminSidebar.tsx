@@ -238,6 +238,8 @@ export default function AdminSidebar({
 } = {}) {
   const [internalOpen, setInternalOpen] = useState(false);
   const pathname = usePathname();
+  const drawerRef = useRef<HTMLElement>(null);
+  const wasOpen = useRef(false);
 
   const isOpen = parentIsOpen !== undefined ? parentIsOpen : internalOpen;
 
@@ -255,13 +257,45 @@ export default function AdminSidebar({
     return () => window.clearTimeout(closeTask);
   }, [pathname, closeSidebar]);
 
-  /* ----- Escape + focus management ---------------------------------- */
+  /* ----- Escape, focus trap and scroll management -------------------- */
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      if (wasOpen.current) {
+        wasOpen.current = false;
+        document.getElementById("admin-mobile-nav-trigger")?.focus();
+      }
+      return;
+    }
 
+    wasOpen.current = true;
+    const focusable = () =>
+      Array.from(
+        drawerRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => !element.hasAttribute("inert") && element.offsetParent !== null);
+
+    const focusFrame = window.requestAnimationFrame(() => focusable()[0]?.focus());
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         closeSidebar();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const elements = focusable();
+      if (elements.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -270,6 +304,7 @@ export default function AdminSidebar({
     document.body.style.overflow = "hidden";
 
     return () => {
+      window.cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
@@ -294,8 +329,9 @@ export default function AdminSidebar({
       <motion.aside
         initial={false}
         animate={{ x: isOpen ? 0 : "-100%" }}
-        style={{ visibility: isOpen ? "visible" : "hidden" }}
         transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
+        ref={drawerRef}
+        id="admin-mobile-navigation"
         className="fixed left-0 top-0 z-50 h-dvh w-[280px] max-w-[calc(100vw-24px)] lg:hidden"
         role="dialog"
         aria-modal={isOpen}

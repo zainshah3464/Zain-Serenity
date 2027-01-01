@@ -132,6 +132,8 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
+            role={messageType === "error" ? "alert" : "status"}
+            aria-live={messageType === "error" ? "assertive" : "polite"}
             className={`still-review-feedback ${
               messageType === "success"
                 ? "is-success"
@@ -149,7 +151,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
           <span className="still-review-rating-caption">
             Rating:
           </span>
-          <div className="still-review-rating-stars">
+          <div className="still-review-rating-stars" role="group" aria-label="Select a rating">
             {[1, 2, 3, 4, 5].map((star) => (
               <motion.button
                 key={star}
@@ -157,6 +159,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
                 whileHover={{ scale: 1.25, rotate: [0, -10, 10, 0] }}
                 whileTap={{ scale: 0.8 }}
                 onClick={() => setRating(star)}
+                aria-pressed={rating === star}
                 onMouseEnter={() => setHoverRating(star)}
                 onMouseLeave={() => setHoverRating(0)}
                 className={`still-review-star ${
@@ -201,6 +204,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             className="still-review-textarea"
+            aria-label="Your review"
             required
           />
           {/* Character count (UI only, no max enforced) */}
@@ -215,6 +219,7 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
           whileTap={{ scale: 0.98 }}
           type="submit"
           disabled={submitting}
+          aria-busy={submitting}
           className="still-review-submit"
         >
           {submitting ? (
@@ -269,9 +274,28 @@ export default function ReviewForm({ roomId }: { roomId: string }) {
 .still-review-form-guest-name{ overflow:hidden;color:var(--st-muted-ink);font-size:10px;font-weight:600;text-overflow:ellipsis;white-space:nowrap; }
 .still-review-form-fields{ display:grid;gap:19px; }
 html[data-theme="dark"] .still-review-login-prompt,html[data-theme="dark"] .still-review-form{ box-shadow:0 14px 34px rgba(0,0,0,.18); }
-@media (max-width:560px){.still-review-form-header{ flex-direction:column; }}
-
-
+.still-review-feedback{margin:0 0 18px;padding:12px 14px;border:1px solid var(--st-line);border-radius:12px;font-size:12px;line-height:1.65}
+.still-review-feedback.is-success{border-color:color-mix(in srgb,#526C52 35%,var(--st-line));background:color-mix(in srgb,#A8B2A4 20%,var(--st-soft-surface));color:var(--st-forest-ink)}
+.still-review-feedback.is-error{border-color:color-mix(in srgb,var(--st-clay-coral) 45%,var(--st-line));background:color-mix(in srgb,var(--st-clay-coral) 12%,var(--st-soft-surface));color:var(--st-forest-ink)}
+.still-review-rating-row{display:flex;min-width:0;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.still-review-rating-caption{color:var(--st-muted-ink);font-size:12px;font-weight:650}
+.still-review-rating-stars{display:inline-flex;align-items:center;gap:6px}
+.still-review-star{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--st-line);border-radius:12px;background:var(--st-paper-muted);color:var(--st-muted-ink);font:600 25px/1 system-ui,sans-serif;cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.still-review-star.is-active{border-color:var(--st-forest-ink);background:var(--st-volt-citron);color:#17211B}
+.still-review-star.is-inactive:hover{border-color:var(--st-clay-coral);color:var(--st-forest-ink)}
+.still-review-star:focus-visible,.still-review-submit:focus-visible{outline:2px solid var(--st-clay-coral);outline-offset:3px}
+.still-review-rating-label-pill{display:inline-flex;min-height:28px;align-items:center;padding:5px 10px;border:1px solid var(--st-line);border-radius:999px;background:var(--st-soft-surface);color:var(--st-forest-ink);font:9px/1.2 var(--st-mono);letter-spacing:.06em;text-transform:uppercase}
+.still-review-textarea-wrap{position:relative;min-width:0}
+.still-review-textarea-icon{position:absolute;top:17px;left:15px;z-index:1;color:var(--st-muted-ink);pointer-events:none}
+.still-review-textarea{display:block;width:100%;min-width:0;min-height:124px;resize:vertical;padding:14px 15px 34px 43px;border:1px solid var(--st-input-border);border-radius:14px;background:var(--st-input-bg);color:var(--st-input-fg);font:13px/1.7 var(--st-sans);outline:none;transition:border-color .18s ease,box-shadow .18s ease}
+.still-review-textarea::placeholder{color:var(--st-muted-ink);opacity:.78}
+.still-review-textarea:focus-visible{border-color:var(--st-clay-coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-clay-coral) 18%,transparent)}
+.still-review-char-count{position:absolute;right:13px;bottom:10px;color:var(--st-muted-ink);font:9px/1.4 var(--st-mono);letter-spacing:.04em;pointer-events:none}
+.still-review-submit{display:inline-flex;min-height:48px;min-width:164px;align-items:center;justify-content:center;gap:9px;padding:12px 20px;border:1px solid var(--st-action-primary-border);border-radius:999px;background:var(--st-action-primary-bg);color:var(--st-action-primary-fg);font:650 10px/1.2 var(--st-mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:transform .18s ease,filter .18s ease,opacity .18s ease}
+.still-review-submit:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.04)}
+.still-review-submit:disabled{cursor:wait;opacity:.62}
+@media(max-width:560px){.still-review-form-header{flex-direction:column}.still-review-rating-row{align-items:flex-start}.still-review-rating-stars{gap:5px}.still-review-star{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.still-review-star,.still-review-submit,.still-review-textarea{transition:none}}
 .component{min-width:0}
 `}</style>
     </>

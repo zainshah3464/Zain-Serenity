@@ -36,9 +36,9 @@ function getAmenityBadge(amenity: string): string {
     <span style="
       display:inline-block;
       font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-      background-color:#f0fdfa;
-      color:#0f766e;
-      border:1px solid #99f6e4;
+      background-color:#E8E7DC;
+      color:#17211B;
+      border:1px solid #D9DED3;
       border-radius:6px;
       padding:3px 8px;
       font-size:12px;
@@ -314,13 +314,13 @@ export async function PATCH(
             const badge = getAmenityBadge(a);
             return `<span style="display:inline-block; margin-right:14px; margin-bottom:10px; white-space:nowrap; vertical-align:middle;">
               ${badge}
-              <span style="font-size:14px; color:#374151; vertical-align:middle; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">${escapeEmailHtml(a)}</span>
+              <span style="font-size:14px; color:#17211B; vertical-align:middle; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">${escapeEmailHtml(a)}</span>
             </span>`;
           })
           .join("");
         amenitiesHtml = `
           <div style="margin-top:24px;">
-            <p style="font-size:15px; font-weight:600; color:#1f2937; margin-bottom:10px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Amenities</p>
+            <p style="font-size:15px; font-weight:600; color:#17211B; margin-bottom:10px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Amenities</p>
             <div style="line-height:1.8; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">${items}</div>
           </div>
         `;
@@ -340,61 +340,61 @@ export async function PATCH(
         subject = "Booking Confirmed – Zain's Serenity";
         title = "Your Booking is Confirmed!";
         message = `
-          <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Dear ${safeGuestName},</p>
-          <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Great news! Your stay at <strong>Zain's Serenity</strong> has been confirmed.</p>
+          <p style="font-size:15px; color:#17211B; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Dear ${safeGuestName},</p>
+          <p style="font-size:15px; color:#17211B; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Great news! Your stay at <strong>Zain's Serenity</strong> has been confirmed.</p>
           ${photoHtml}
-          <p style="font-size:15px; color:#374151; margin-top:16px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><strong>Booking Summary:</strong></p>
+          <p style="font-size:15px; color:#17211B; margin-top:16px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><strong>Booking Summary:</strong></p>
           <table cellpadding="0" cellspacing="0" style="width:100%; margin:12px 0; border-collapse:collapse; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
             <tr>
-              <td style="padding:8px 0; font-weight:600; color:#1f2937; width:40%;">Room</td>
-              <td style="color:#4b5563;">${safeRoomName}</td>
+              <td style="padding:8px 0; font-weight:600; color:#17211B; width:40%;">Room</td>
+              <td style="color:#58635A;">${safeRoomName}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0; font-weight:600; color:#1f2937;">Check-in</td>
-              <td style="color:#4b5563;">${checkIn}</td>
+              <td style="padding:8px 0; font-weight:600; color:#17211B;">Check-in</td>
+              <td style="color:#58635A;">${checkIn}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0; font-weight:600; color:#1f2937;">Check-out</td>
-              <td style="color:#4b5563;">${checkOut}</td>
+              <td style="padding:8px 0; font-weight:600; color:#17211B;">Check-out</td>
+              <td style="color:#58635A;">${checkOut}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0; font-weight:600; color:#1f2937;">Guests</td>
-              <td style="color:#4b5563;">${updatedBooking.guests} Adults${updatedBooking.children ? `, ${updatedBooking.children} Children` : ""}</td>
+              <td style="padding:8px 0; font-weight:600; color:#17211B;">Guests</td>
+              <td style="color:#58635A;">${updatedBooking.guests} Adults${updatedBooking.children ? `, ${updatedBooking.children} Children` : ""}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0; font-weight:600; color:#1f2937;">Total</td>
-              <td style="color:#0d9488; font-weight:700; font-size:16px;">${formattedPrice}</td>
+              <td style="padding:8px 0; font-weight:600; color:#17211B;">Total</td>
+              <td style="color:#17211B; font-weight:700; font-size:16px;">${formattedPrice}</td>
             </tr>
           </table>
           ${amenitiesHtml}
-          <p style="font-size:15px; color:#374151; margin-top:20px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">We look forward to welcoming you for a wonderful stay at Zain's Serenity.</p>
+          <p style="font-size:15px; color:#17211B; margin-top:20px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">We look forward to welcoming you for a wonderful stay at Zain's Serenity.</p>
         `;
         actionHtml = styledButton(`${process.env.NEXT_PUBLIC_BASE_URL}/my-bookings`, "View My Bookings");
       } else {
         subject = "Booking Cancelled – Zain's Serenity";
         title = "Booking Cancellation";
         message = `
-          <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Dear ${safeGuestName},</p>
-          <p style="font-size:15px; color:#374151; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">We're sorry to inform you that your booking at <strong>Zain's Serenity</strong> has been cancelled.</p>
+          <p style="font-size:15px; color:#17211B; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Dear ${safeGuestName},</p>
+          <p style="font-size:15px; color:#17211B; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">We're sorry to inform you that your booking at <strong>Zain's Serenity</strong> has been cancelled.</p>
           <table cellpadding="0" cellspacing="0" style="width:100%; margin:12px 0; border-collapse:collapse; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
             <tr>
-              <td style="padding:8px 0; font-weight:600; color:#1f2937; width:40%;">Room</td>
-              <td style="color:#4b5563;">${safeRoomName}</td>
+              <td style="padding:8px 0; font-weight:600; color:#17211B; width:40%;">Room</td>
+              <td style="color:#58635A;">${safeRoomName}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0; font-weight:600; color:#1f2937;">Check-in</td>
-              <td style="color:#4b5563;">${checkIn}</td>
+              <td style="padding:8px 0; font-weight:600; color:#17211B;">Check-in</td>
+              <td style="color:#58635A;">${checkIn}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0; font-weight:600; color:#1f2937;">Check-out</td>
-              <td style="color:#4b5563;">${checkOut}</td>
+              <td style="padding:8px 0; font-weight:600; color:#17211B;">Check-out</td>
+              <td style="color:#58635A;">${checkOut}</td>
             </tr>
             <tr>
-              <td style="padding:8px 0; font-weight:600; color:#1f2937;">Total</td>
-              <td style="color:#0d9488; font-weight:700; font-size:16px;">${currency} ${price}</td>
+              <td style="padding:8px 0; font-weight:600; color:#17211B;">Total</td>
+              <td style="color:#17211B; font-weight:700; font-size:16px;">${currency} ${price}</td>
             </tr>
           </table>
-          <p style="font-size:15px; color:#374151; margin-top:16px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">If you have any questions or would like to rebook, please feel free to contact us.</p>
+          <p style="font-size:15px; color:#17211B; margin-top:16px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">If you have any questions or would like to rebook, please feel free to contact us.</p>
         `;
         actionHtml = styledButton(`${process.env.NEXT_PUBLIC_BASE_URL}/rooms`, "Browse Rooms");
       }

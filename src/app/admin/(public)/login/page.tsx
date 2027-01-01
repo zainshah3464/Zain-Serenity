@@ -29,16 +29,26 @@ export default function AdminLoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
+    setError("");
     setLoading(true);
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
-    setLoading(false);
-    if (result?.error) {
-      setError(result.error);
-      setTimeout(() => setError(""), 5000);
+    try {
+      const result = await signIn("credentials", {
+        email: email.trim(),
+        password,
+        callbackUrl: "/admin",
+        redirect: false,
+      });
+      if (result?.error || !result?.ok) {
+        setError(result?.error || "Unable to sign in. Check your details and try again.");
+        return;
+      }
+      router.replace(result.url || "/admin");
+      router.refresh();
+    } catch {
+      setError("Unable to sign in right now. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -91,6 +101,9 @@ export default function AdminLoginPage() {
               id="admin-email"
               type="email"
               autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-invalid={Boolean(error)}
               required
               value={email}
               onFocus={() => setFocusedField("email")}
@@ -116,6 +129,7 @@ export default function AdminLoginPage() {
               id="admin-password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
+              aria-invalid={Boolean(error)}
               required
               value={password}
               onFocus={() => setFocusedField("password")}
@@ -140,6 +154,8 @@ export default function AdminLoginPage() {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
+                role="alert"
+                aria-live="assertive"
                 className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm"
               >
                 {error}
@@ -163,12 +179,92 @@ export default function AdminLoginPage() {
     </div>
       )}
       <style jsx>{`
-.still-admin-auth{--ops-bg:#f4f2ec;--ops-paper:#fffefa;--ops-ink:#202923;--ops-line:#e4e5dc}
-html[data-theme="dark"] .still-admin-auth{--ops-bg:#121a16;--ops-paper:#1b2720;--ops-ink:#edf1e9;--ops-line:#344238}
-.still-admin-auth{min-width:0;width:100%}
-.still-admin-auth{min-height:100svh;background:radial-gradient(circle at 15% 15%,#dce7d5,transparent 34%),var(--ops-bg);color:var(--ops-ink)}.still-admin-auth .still-admin-auth-card{width:min(100%,520px)!important;border:1px solid var(--ops-line);border-radius:5px!important;background:var(--ops-paper)!important;box-shadow:0 28px 80px rgba(20,35,25,.12)!important;padding:clamp(24px,4vw,42px)!important}.still-admin-auth .still-auth-title{letter-spacing:-.06em}.still-admin-auth input,.still-admin-auth button{min-height:48px}@media(max-width:480px){.still-admin-auth{padding-inline:14px}.still-admin-auth .still-admin-auth-card{padding:22px!important}}
-
-html[data-theme="dark"] .still-admin-auth{background:radial-gradient(circle at 15% 15%,#263c30,transparent 34%),var(--ops-bg)}
+.still-admin-auth{
+  --ops-bg:#F1EFE6;
+  --ops-paper:#FBFAF5;
+  --ops-ink:#17211B;
+  --ops-muted:#58635A;
+  --ops-line:#D9DED3;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  min-height:100svh;
+  padding:86px 16px 42px;
+  background:radial-gradient(circle at 15% 15%,rgba(168,178,164,.32),transparent 34%),var(--ops-bg);
+  color:var(--ops-ink);
+}
+html[data-theme="dark"] .still-admin-auth{
+  --ops-bg:#111913;
+  --ops-paper:#17221B;
+  --ops-ink:#F1EFE6;
+  --ops-muted:#B6C0B3;
+  --ops-line:#344338;
+  background:radial-gradient(circle at 15% 15%,rgba(55,78,61,.48),transparent 34%),var(--ops-bg);
+}
+.still-admin-auth-theme{position:absolute;top:22px;right:clamp(16px,4vw,40px);z-index:2}
+.still-admin-auth .still-admin-auth-card{
+  width:min(100%,520px)!important;
+  border:1px solid var(--ops-line);
+  border-radius:8px!important;
+  background:var(--ops-paper)!important;
+  color:var(--ops-ink);
+  box-shadow:0 28px 80px rgba(20,35,25,.12)!important;
+  padding:clamp(24px,4vw,42px)!important;
+}
+html[data-theme="dark"] .still-admin-auth .still-admin-auth-card{box-shadow:0 28px 80px rgba(0,0,0,.28)!important}
+.still-admin-auth .still-auth-eyebrow{margin:0 0 12px;color:var(--ops-muted);font:9px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.17em}
+.still-admin-auth .still-auth-title{margin:0;color:var(--ops-ink);font:400 clamp(36px,5vw,52px)/1.02 Georgia,serif;letter-spacing:-.06em}
+.still-admin-auth .still-auth-description{margin:12px auto 0;max-width:42ch;color:var(--ops-muted);font-size:13px;line-height:1.7}
+.still-admin-auth form{display:grid;gap:18px}
+.still-admin-auth form .relative.group{position:relative;min-width:0}
+.still-admin-auth .still-admin-auth-input{
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:52px;
+  border:1px solid var(--ops-line);
+  border-radius:12px;
+  background:var(--ops-bg);
+  color:var(--ops-ink);
+  font:14px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  outline:none;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.still-admin-auth .still-admin-auth-input:focus-visible{
+  border-color:#A8B2A4;
+  box-shadow:0 0 0 3px rgba(217,251,98,.24);
+}
+.still-admin-auth .still-admin-auth-input[aria-invalid="true"]{border-color:#E47A5F}
+.still-admin-auth form label{z-index:1;line-height:1.2}
+.still-admin-auth form svg{pointer-events:none}
+.still-admin-auth form button{min-height:48px}
+.still-admin-auth .still-admin-auth-submit{
+  border:1px solid #D9FB62;
+  background:#D9FB62;
+  color:#17211B;
+  font:700 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.still-admin-auth .still-admin-auth-submit:hover:not(:disabled){filter:brightness(.96);transform:translateY(-1px)}
+.still-admin-auth .still-admin-auth-submit:disabled{cursor:wait;opacity:.6}
+.still-admin-auth .still-admin-auth-foot{margin:24px 0 0;text-align:center;font-size:11px;color:var(--ops-muted)}
+.still-admin-auth .still-admin-auth-foot a{color:var(--ops-ink);text-decoration:underline;text-decoration-color:#E47A5F;text-underline-offset:4px}
+.still-admin-auth .still-admin-auth-foot a:focus-visible{outline:2px solid #E47A5F;outline-offset:3px}
+.still-admin-auth .bg-red-50{background:rgba(228,122,95,.12);border-color:rgba(228,122,95,.35);color:var(--ops-ink)}
+@media(max-width:480px){
+  .still-admin-auth{padding:78px 14px 28px}
+  .still-admin-auth .still-admin-auth-card{padding:24px 20px!important}
+  .still-admin-auth-theme{top:16px;right:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .still-admin-auth .still-admin-auth-input,.still-admin-auth .still-admin-auth-submit{transition:none}
+}
 `}</style>
     </>
   );
