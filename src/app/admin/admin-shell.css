@@ -47,15 +47,16 @@ html[data-theme="dark"] .still-admin-preloader {
 }
 
 
-.still-admin-loader-dark {
+/* Keep the theme-specific lockups above the generic image display rule. */
+.still-admin-preloader-logo img.still-admin-loader-dark {
   display: none;
 }
 
-html[data-theme="dark"] .still-admin-loader-light {
+html[data-theme="dark"] .still-admin-preloader-logo img.still-admin-loader-light {
   display: none;
 }
 
-html[data-theme="dark"] .still-admin-loader-dark {
+html[data-theme="dark"] .still-admin-preloader-logo img.still-admin-loader-dark {
   display: block;
 }
 
