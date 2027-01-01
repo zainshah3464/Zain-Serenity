@@ -46,16 +46,17 @@ html[data-theme="dark"] .still-admin-preloader {
   object-fit: contain;
 }
 
+
 .still-admin-loader-dark {
-  display: none !important;
+  display: none;
 }
 
 html[data-theme="dark"] .still-admin-loader-light {
-  display: none !important;
+  display: none;
 }
 
 html[data-theme="dark"] .still-admin-loader-dark {
-  display: block !important;
+  display: block;
 }
 
 .still-admin-preloader-kicker {
