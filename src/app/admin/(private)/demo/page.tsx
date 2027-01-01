@@ -116,20 +116,20 @@ export default function DemoGuidePage() {
         {sections.map(({ title, icon: Icon, steps }) => (
           <section
             key={title}
-            className="flex min-h-[190px] flex-col rounded-2xl bg-[var(--st-forest-ink)] p-6 text-[var(--st-paper-muted)] sm:p-7"
+            className="flex min-h-[190px] flex-col rounded-2xl bg-[#17211B] p-6 text-[#F1EFE6] sm:p-7"
           >
             <div className="flex items-center gap-3">
               <span
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--st-volt-citron)] text-[var(--st-forest-ink)]"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#D9FB62] text-[#17211B]"
                 aria-hidden="true"
               >
                 <Icon size={18} />
               </span>
-              <h2 className="font-serif text-xl leading-tight tracking-[-0.02em] text-[var(--st-paper-muted)]">
+              <h2 className="font-serif text-xl leading-tight tracking-[-0.02em] text-[#F1EFE6]">
                 {title}
               </h2>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-[var(--st-paper-muted)]/85">
+            <p className="mt-4 text-sm leading-relaxed text-[#F1EFE6]/85">
               {steps}
             </p>
           </section>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
+import { contactEnquiryEmail } from "@/lib/emailTemplates";
 import { rateLimit } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/requestIp";
 import dbConnect from "@/lib/dbConnect";
@@ -25,11 +26,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Please provide valid contact details and a message under 5,000 characters." }, { status: 400 });
   }
   await dbConnect();
-  const enquiry = await Enquiry.create({ name, email, message, subject: typeof body.subject === "string" ? body.subject.trim().slice(0, 160) : "", source: "contact-form" });
+  const enquirySubject = typeof body.subject === "string" ? body.subject.trim().slice(0, 160) : "";
+  const enquiry = await Enquiry.create({ name, email, message, subject: enquirySubject, source: "contact-form" });
   const delivery = await sendTrackedEmail({
     to: process.env.EMAIL_USER || "",
     subject: `New enquiry from ${name.replace(/[\\r\\n]/g, " ")}`,
-    text: ["Name: " + name, "Email: " + email, "Message:", message].join("\\n"),
+    text: ["Name: " + name, "Email: " + email, "Subject: " + enquirySubject, "Message:", message].join("\\n"),
+    html: contactEnquiryEmail({ name, email, subject: enquirySubject, message }),
     replyTo: email,
     template: "contact_enquiry",
   });

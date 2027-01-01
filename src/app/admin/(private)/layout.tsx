@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { redirect, usePathname } from "next/navigation";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminTopbar from "@/components/admin/AdminTopbar";
+import DashboardLoader from "@/components/admin/DashboardLoader";
 import "@/app/admin/admin-shell.css";
 import { getStillSolaScreenId } from "@/lib/stillSolaRoutes";
 
@@ -19,68 +19,9 @@ function AdminLoadingScreen({
   screenId: ReturnType<typeof getStillSolaScreenId>;
 }) {
   return (
-    <>
-      <div
-        className="still-admin-preloader admin-theme"
-        data-sola-loading-route={screenId ?? undefined}
-        role="status"
-        aria-live="polite"
-        aria-label="Preparing the secure property workspace"
-      >
-        <div className="still-admin-preloader-mark">
-          <Image
-            src="/brand/still-animated-loader-horizontal.svg"
-            alt="Zain's Serenity"
-            width={600}
-            height={150}
-            priority
-            unoptimized
-            className="still-admin-loader-light"
-          />
-          <Image
-            src="/brand/still-animated-loader-reverse.svg"
-            alt=""
-            aria-hidden="true"
-            width={600}
-            height={150}
-            priority
-            unoptimized
-            className="still-admin-loader-dark"
-          />
-        </div>
-        <p>PREPARING THE PROPERTY WORKSPACE</p>
-        <style jsx>{`
-          .still-admin-preloader{
-            display:grid;
-            min-height:100dvh;
-            width:100%;
-            place-content:center;
-            justify-items:center;
-            gap:20px;
-            padding:24px;
-            overflow:hidden;
-            background:var(--st-warm-paper);
-            color:var(--st-muted-ink);
-          }
-          .still-admin-preloader-mark{width:min(520px,78vw);max-width:100%}
-          .still-admin-preloader-mark :global(img){display:block;width:100%;height:auto}
-          .still-admin-preloader-mark :global(img.still-admin-loader-dark){display:none}
-          .still-admin-preloader>p{
-            margin:0;
-            color:var(--st-muted-ink);
-            font:8px/1.5 var(--st-mono);
-            letter-spacing:.19em;
-            text-align:center;
-          }
-          :global(html[data-theme="dark"]) .still-admin-preloader-mark :global(img.still-admin-loader-light){display:none}
-          :global(html[data-theme="dark"]) .still-admin-preloader-mark :global(img.still-admin-loader-dark){display:block}
-          @media(max-width:480px){
-            .still-admin-preloader-mark{width:min(440px,88vw)}
-            .still-admin-preloader>p{font-size:7px;letter-spacing:.14em}
-          }
-        `}</style>
-      </div>
-    </>
+    <div data-sola-loading-route={screenId ?? undefined}>
+      <DashboardLoader />
+    </div>
   );
 }
 
@@ -106,8 +47,11 @@ export default function PrivateAdminLayout({
   }
 
   /* ---------- Auth guard ---------- */
-  if (!session || session.user.role !== "admin") {
+  if (!session) {
     redirect("/admin/login");
+  }
+  if (session.user?.role !== "admin") {
+    redirect("/");
   }
 
   const isReadOnlyDemo =
@@ -133,6 +77,7 @@ export default function PrivateAdminLayout({
         <div className="admin-workspace flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           <AdminTopbar
             user={session.user}
+            isSidebarOpen={sidebarOpen}
             onToggleSidebar={toggleSidebar}
           />
 

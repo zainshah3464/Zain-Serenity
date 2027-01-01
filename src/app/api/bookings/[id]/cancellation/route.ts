@@ -8,6 +8,7 @@ import User from "@/models/User";
 import PropertySettings from "@/models/PropertySettings";
 import { getPropertyDateBounds } from "@/lib/propertyTime";
 import { sendTrackedEmail } from "@/lib/sendTrackedEmail";
+import { cancellationRequestEmail } from "@/lib/emailTemplates";
 import { rateLimit } from "@/lib/rateLimiter";
 import { getClientIp } from "@/lib/requestIp";
 
@@ -39,6 +40,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       to: property?.contactEmail || process.env.EMAIL_USER || "",
       subject: "Cancellation request received · " + (property?.propertyName || "Property"),
       text: ["A guest has requested a booking cancellation.", "Booking: " + id, "Guest: " + (user?.name || "Guest") + " (" + (user?.email || "unknown") + ")", "Reason: " + reason].join("\\n"),
+      html: cancellationRequestEmail({ bookingId: id, guestName: user?.name || "Guest", guestEmail: user?.email || "unknown", reason }),
       template: "cancellation_request", bookingId: id, actorId: session.user.id,
     });
   } catch (error) { console.error("Cancellation request notification failed:", error); }

@@ -173,3 +173,19 @@ html[data-theme="dark"] .still-legal-page,html[data-theme="dark"] .legal-page{ba
 .still-legal-page .legal-sections{ width:100%; }
 .still-legal-page .legal-sections section{ grid-template-columns:minmax(220px,.34fr) minmax(0,1fr); }
 .still-legal-page .legal-sections p{ max-width:100ch; }
+
+/* Guest authentication fields: anchor every leading icon to the actual input center. */
+.still-auth-page .still-auth-card .relative.group{position:relative;min-width:0}
+.still-auth-page .still-auth-field-icon{
+  position:absolute;
+  z-index:1;
+  top:50%;
+  left:13px;
+  display:block;
+  width:18px;
+  height:18px;
+  transform:translateY(-50%);
+  color:var(--st-clay-coral);
+  pointer-events:none;
+}
+.still-auth-page .still-auth-card form input:not([type=checkbox]){padding-left:44px!important}
