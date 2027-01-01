@@ -153,8 +153,8 @@ export default function AnalyticsPage() {
       icon: CalendarCheck,
     },
     { label: "Events captured", value: summary?.events ?? 0, icon: Layers },
-    { label: "Booking conversion", value: Number(conversion), icon: TrendingUp },
-    { label: "Avg. engagement / view", value: avgEngagement, icon: Activity },
+    { label: "Booking conversion", value: `${conversion}%`, icon: TrendingUp },
+    { label: "Avg. engagement / view", value: `${avgEngagement}s`, icon: Activity },
   ];
 
   return (
