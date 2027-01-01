@@ -414,6 +414,8 @@ test("footer uses the approved developer credit and working configured contact l
   const github = footer.getByRole("link", { name: "GitHub profile" });
   await expect(github).toHaveAttribute("href", "https://github.com/zainshah3464");
   await expect(github).toHaveAttribute("target", "_blank");
+  const developerEmail = footer.getByRole("link", { name: "zainshahas110@gmail.com" });
+  await expect(developerEmail).toHaveAttribute("href", "mailto:zainshahas110@gmail.com");
   const emailLink = footer.locator('a[href^="mailto:"]').first();
   await expect(emailLink).toBeAttached();
   const emailHref = await emailLink.getAttribute("href");
