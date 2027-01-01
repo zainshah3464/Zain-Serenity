@@ -163,7 +163,7 @@ function SidebarContent({
                       aria-current={active ? "page" : undefined}
                       onClick={closeSidebar}
                       className={[
-                        "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
+                        "admin-sidebar-link group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                         active
                           ? "bg-[var(--st-sidebar-active-bg)] text-[var(--st-sidebar-active-text)]"
                           : "text-[var(--st-sidebar-text)]/85 hover:bg-[var(--st-sidebar-hover)] hover:text-[var(--st-sidebar-text)]",

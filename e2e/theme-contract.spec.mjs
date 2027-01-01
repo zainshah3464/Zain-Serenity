@@ -79,9 +79,12 @@ async function expectAdminSidebarPalette(page) {
   const sidebar = page.locator('aside[aria-label="Desktop property navigation"] > div');
   await expect(sidebar).toBeVisible();
   const activeTheme = await page.locator("html").getAttribute("data-theme");
-  const expectedBackground = activeTheme === "dark" ? "rgb(30, 42, 36)" : "rgb(23, 33, 27)";
+  const expectedBackground = activeTheme === "dark" ? "rgb(23, 23, 23)" : "rgb(23, 33, 27)";
   await expect(sidebar).toHaveCSS("background-color", expectedBackground);
   await expect(sidebar).toHaveCSS("color", "rgb(241, 239, 230)");
+  await expect(sidebar.locator('a[aria-current="page"]')).toHaveCSS("color", "rgb(23, 33, 27)");
+  const adminCanvas = page.locator(".admin-theme");
+  await expect(adminCanvas).toHaveCSS("background-color", activeTheme === "dark" ? "rgb(18, 18, 18)" : "rgb(241, 239, 230)");
 }
 
 async function expectToggleState(page, theme) {
@@ -181,11 +184,13 @@ const scenarios = [
     await expect(lightLogo).toBeVisible();
     await expect(darkLogo).toBeHidden();
     await expect.poll(() => lightLogo.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+    await expect(preloader).toHaveCSS("background-color", "rgb(241, 239, 230)");
     await page.screenshot({ path: testInfo.outputPath("admin-preloader-light.png"), animations: "disabled" });
 
     await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
     await expect(lightLogo).toBeHidden();
     await expect(darkLogo).toBeVisible();
+    await expect(preloader).toHaveCSS("background-color", "rgb(18, 18, 18)");
     await expect.poll(() => darkLogo.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await page.screenshot({ path: testInfo.outputPath("admin-preloader-dark.png"), animations: "disabled" });
 
@@ -208,7 +213,7 @@ const scenarios = [
     });
     expect(animation.duration).toBe("2.4s");
     expect(animation.name).toBe("orbit");
-    expect(animation.transformBox).toBe("fill-box");
+    expect(animation.transformBox).toBe("view-box");
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     const reduced = await page.evaluate(() => {

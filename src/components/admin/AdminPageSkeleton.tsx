@@ -280,8 +280,8 @@ export default function AdminPageSkeleton() {
       {/* Visitor summary + session register */}
       {isInsights && (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {Array.from({ length: 3 }, (_, index) => (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
               <article
                 className="rounded-[18px] border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5"
                 key={index}
