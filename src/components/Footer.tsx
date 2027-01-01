@@ -439,7 +439,7 @@ export default function Footer() {
   text-align:right;
 }
 .still-footer .footer-credit .footer-author {
-  color:var(--st-warm-paper);
+  color:#F1EFE6;
   font-weight:600;
 }
 .still-footer .footer-credit-link{color:rgba(241,239,230,.72);font:9px/1.7 var(--st-mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-decoration-color:var(--st-volt-citron);text-underline-offset:4px}

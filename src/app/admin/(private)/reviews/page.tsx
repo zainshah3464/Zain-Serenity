@@ -51,7 +51,7 @@ const moderationTone: Record<
   },
   approved: {
     bg: "color-mix(in srgb, var(--st-volt-citron) 45%, transparent)",
-    fg: "var(--st-forest-ink)",
+    fg: "#17211B",
     label: "Approved",
     icon: <BadgeCheck size={13} aria-hidden="true" />,
   },
@@ -365,7 +365,7 @@ export default function ReviewModerationPage() {
           <p
             role="status"
             aria-live="polite"
-            className="rounded-xl border border-[var(--st-volt-citron)]/50 bg-[var(--st-volt-citron)]/25 px-4 py-3 text-sm text-[var(--st-forest-ink)]"
+            className="rounded-xl border border-[var(--st-volt-citron)]/50 bg-[var(--st-volt-citron)]/25 px-4 py-3 text-sm text-[#17211B]"
           >
             {notice}
           </p>
@@ -455,7 +455,7 @@ export default function ReviewModerationPage() {
                             <span className="text-xs text-[var(--st-muted-ink)]">
                               {review.guest?.email || "No email"}
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--st-volt-citron)]/30 px-2.5 py-1 text-xs font-semibold text-[var(--st-forest-ink)]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--st-volt-citron)]/30 px-2.5 py-1 text-xs font-semibold text-[#17211B]">
                               <Star
                                 size={12}
                                 fill="currentColor"

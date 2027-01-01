@@ -49,9 +49,11 @@ interface NotificationItem {
 export default function AdminTopbar({
   user,
   onToggleSidebar,
+  isSidebarOpen = false,
 }: {
   user: Session["user"];
   onToggleSidebar?: () => void;
+  isSidebarOpen?: boolean;
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -194,7 +196,10 @@ export default function AdminTopbar({
             type="button"
             onClick={onToggleSidebar}
             className="grid h-10 w-10 place-items-center rounded-xl text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] lg:hidden"
+            id="admin-mobile-nav-trigger"
             aria-label="Open navigation menu"
+            aria-controls="admin-mobile-navigation"
+            aria-expanded={isSidebarOpen}
           >
             <Menu size={20} aria-hidden="true" />
           </button>

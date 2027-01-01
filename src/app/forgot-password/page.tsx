@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
             >
               Email address
             </label>
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-600 w-5 h-5" />
+            <Mail className="still-auth-field-icon" />
             <input
               type="email"
               required

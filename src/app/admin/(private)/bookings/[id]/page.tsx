@@ -326,7 +326,7 @@ export default function AdminBookingDetailPage() {
                 <>
                   <CheckCircle2
                     size={14}
-                    className="text-[var(--st-volt-citron)]"
+                    className="text-[var(--st-forest-ink)] dark:text-[#D9FB62]"
                     aria-hidden="true"
                   />
                   Account verified

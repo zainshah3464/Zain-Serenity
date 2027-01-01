@@ -444,7 +444,7 @@ export default function AdminGallery() {
             <div className="flex items-center gap-2 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-3 py-2">
               <Star
                 size={16}
-                className="text-[var(--st-volt-citron)]"
+                className="text-[var(--st-forest-ink)] dark:text-[#D9FB62]"
                 aria-hidden="true"
               />
               <div>

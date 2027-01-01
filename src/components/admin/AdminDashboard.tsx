@@ -183,7 +183,7 @@ export default function AdminDashboard() {
         <button
           type="button"
           onClick={() => void fetchDashboard(chartRange, customStart, customEnd)}
-          className="mt-5 rounded-full bg-[var(--st-forest-ink)] px-5 py-3 text-sm font-semibold text-[var(--st-volt-citron)]"
+          className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)]"
         >
           Try again
         </button>
@@ -231,7 +231,7 @@ export default function AdminDashboard() {
       {(
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-dashboard-page mx-auto w-full max-w-[1640px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
+        className={`page min-w-0 isolate admin-dashboard-page mx-auto w-full max-w-[1640px] space-y-6 px-0 py-3 sm:space-y-7 sm:px-0 sm:py-4`}
         data-sola-screen="admin-dashboard"
       >
         {error && (
@@ -252,7 +252,7 @@ export default function AdminDashboard() {
           </p>
         )}
 
-        <div className="admin-content space-y-8 sm:space-y-10">
+        <div className="admin-content space-y-6 sm:space-y-8">
           {/* ============================================================ */}
           {/* Header                                                        */}
           {/* ============================================================ */}
@@ -312,7 +312,7 @@ export default function AdminDashboard() {
               Today at a glance
             </h2>
 
-            <div className="metric-grid grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-4">
+            <div className="metric-grid metric-grid--daily grid grid-cols-2 gap-2 sm:gap-3 xl:gap-4">
               <SummaryCard
                 title="Today revenue"
                 value={formatCurrency(data.todayRevenue ?? 0, currency)}
@@ -418,7 +418,7 @@ export default function AdminDashboard() {
               Property overview
             </h2>
 
-            <div className="metric-grid grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8 xl:gap-3">
+            <div className="metric-grid metric-grid--property grid grid-cols-2 gap-2 sm:gap-3 xl:gap-3">
               <SummaryCard
                 compact
                 title="New users"
@@ -964,19 +964,37 @@ export default function AdminDashboard() {
   line-height: 1.65;
 }
 
-/* KPI grid ---------------------------------------------------------------- */
-
+/* KPI grids: keep daily and property metrics independently responsive. */
 .page[data-sola-screen="admin-dashboard"] .metric-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  min-width: 0;
+  gap: clamp(8px, 1vw, 12px);
 }
-
-.page[data-sola-screen="admin-dashboard"] .metric-grid > * {
-  border-radius: 18px;
-  border: 1px solid var(--st-line, #d8d6cb);
-  background: var(--st-soft-surface, #fbfaf5);
-  box-shadow: none;
-  padding: 22px;
+.page[data-sola-screen="admin-dashboard"] .metric-grid--daily {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.page[data-sola-screen="admin-dashboard"] .metric-grid--property {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+@media (max-width: 1279px) {
+  .page[data-sola-screen="admin-dashboard"] .metric-grid--property {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  .page[data-sola-screen="admin-dashboard"] .metric-grid--daily {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .page[data-sola-screen="admin-dashboard"] .metric-grid--property {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 360px) {
+  .page[data-sola-screen="admin-dashboard"] .metric-grid--daily,
+  .page[data-sola-screen="admin-dashboard"] .metric-grid--property {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Panels ------------------------------------------------------------------ */
@@ -1037,11 +1055,6 @@ export default function AdminDashboard() {
   color: #b6c0b3;
 }
 
-[data-theme="dark"] .page[data-sola-screen="admin-dashboard"] .metric-grid > * {
-  background: #17221b;
-  border-color: #344338;
-}
-
 [data-theme="dark"] .page[data-sola-screen="admin-dashboard"] .sola-panel {
   background: #17221b;
   border-color: #344338;
@@ -1076,12 +1089,14 @@ export default function AdminDashboard() {
   display: block;
   min-width: 0;
   max-width: 100%;
-  height: 30px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: clamp(1.1rem, 2vw, 1.875rem);
-  line-height: 30px;
+  min-height: 30px;
+  height: auto;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+  font-size: clamp(1.05rem, 1.7vw, 1.875rem);
+  line-height: 1.1;
   letter-spacing: -0.04em;
 }
 `}</style>
