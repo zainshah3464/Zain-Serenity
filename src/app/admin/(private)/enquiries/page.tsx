@@ -186,12 +186,12 @@ export default function EnquiriesPage() {
       >
         {/* Header */}
         <header className="admin-header border-b border-[var(--st-line)] pb-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Guest relationships
           </p>
           <h1 className="mt-2 flex items-center gap-3 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
             <Inbox
-              className="h-7 w-7 text-[var(--st-clay-coral)]"
+              className="h-7 w-7 text-[var(--st-coral-ink)]"
               aria-hidden="true"
             />
             Enquiry inbox
@@ -332,7 +332,7 @@ export default function EnquiriesPage() {
                           <span aria-hidden="true">·</span>
                           <a
                             href={`mailto:${item.email}`}
-                            className="break-all text-[var(--st-clay-coral)] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+                            className="break-all text-[var(--st-coral-ink)] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
                           >
                             {item.email}
                           </a>

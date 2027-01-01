@@ -198,12 +198,12 @@ export default function PropertySettingsPage() {
       >
         {/* Header */}
         <header className="admin-header border-b border-[var(--st-line)] pb-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Property configuration
           </p>
           <h1 className="mt-2 flex items-center gap-3 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
             <Settings2
-              className="h-7 w-7 text-[var(--st-clay-coral)]"
+              className="h-7 w-7 text-[var(--st-coral-ink)]"
               aria-hidden="true"
             />
             Property settings
@@ -242,7 +242,7 @@ export default function PropertySettingsPage() {
             >
               <Info
                 size={16}
-                className="text-[var(--st-clay-coral)]"
+                className="text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               Opening film scene
@@ -286,7 +286,7 @@ export default function PropertySettingsPage() {
             >
               <Building2
                 size={16}
-                className="text-[var(--st-clay-coral)]"
+                className="text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               Property profile &amp; contact
@@ -397,7 +397,7 @@ export default function PropertySettingsPage() {
             >
               <FileText
                 size={16}
-                className="text-[var(--st-clay-coral)]"
+                className="text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               About page content
@@ -510,7 +510,7 @@ export default function PropertySettingsPage() {
                           )
                         }
                         aria-label={`Remove milestone ${index + 1}`}
-                        className="grid h-9 w-9 place-items-center justify-self-end rounded-full text-[var(--st-clay-coral)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
+                        className="grid h-9 w-9 place-items-center justify-self-end rounded-full text-[var(--st-coral-ink)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)]"
                       >
                         <Trash2 size={14} aria-hidden="true" />
                       </button>
@@ -529,7 +529,7 @@ export default function PropertySettingsPage() {
             >
               <Calculator
                 size={16}
-                className="text-[var(--st-clay-coral)]"
+                className="text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               Pricing &amp; tax
@@ -586,7 +586,7 @@ export default function PropertySettingsPage() {
             >
               <Clock
                 size={16}
-                className="text-[var(--st-clay-coral)]"
+                className="text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               Arrival &amp; cancellation
@@ -648,7 +648,7 @@ export default function PropertySettingsPage() {
                 >
                   <Package
                     size={16}
-                    className="text-[var(--st-clay-coral)]"
+                    className="text-[var(--st-coral-ink)]"
                     aria-hidden="true"
                   />
                   Optional add-on services
@@ -757,7 +757,7 @@ export default function PropertySettingsPage() {
                           )
                         }
                         aria-label={`Remove ${item.name || "add-on"}`}
-                        className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--st-clay-coral)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)]"
+                        className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--st-coral-ink)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)]"
                       >
                         <Trash2 size={12} aria-hidden="true" />
                         Remove

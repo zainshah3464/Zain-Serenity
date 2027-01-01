@@ -122,7 +122,7 @@ export default function EmailsPage() {
           className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
           role="alert"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Operations / Email
           </p>
           <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -171,12 +171,12 @@ export default function EmailsPage() {
 
         {/* Header */}
         <header className="admin-header border-b border-[var(--st-line)] pb-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Delivery observability
           </p>
           <h1 className="mt-2 flex items-center gap-3 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
             <Mail
-              className="h-7 w-7 text-[var(--st-clay-coral)]"
+              className="h-7 w-7 text-[var(--st-coral-ink)]"
               aria-hidden="true"
             />
             Email activity
@@ -333,7 +333,7 @@ export default function EmailsPage() {
                     >
                       <AlertTriangle
                         size={16}
-                        className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+                        className="mt-0.5 shrink-0 text-[var(--st-coral-ink)]"
                         aria-hidden="true"
                       />
                       <p className="leading-relaxed">

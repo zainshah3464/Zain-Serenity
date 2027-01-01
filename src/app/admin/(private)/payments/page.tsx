@@ -198,7 +198,7 @@ export default function PaymentsPage() {
           className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
           role="alert"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Finance / Payments
           </p>
           <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
@@ -288,12 +288,12 @@ export default function PaymentsPage() {
         {/* Header */}
         <header className="admin-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--st-line)] pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
               Offline payment ledger
             </p>
             <h1 className="mt-2 flex items-center gap-3 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
               <CreditCard
-                className="h-7 w-7 text-[var(--st-clay-coral)]"
+                className="h-7 w-7 text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               Payments

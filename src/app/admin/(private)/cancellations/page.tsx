@@ -198,12 +198,12 @@ export default function CancellationRequestsPage() {
         {/* ------------------------------------------------------------ */}
         <header className="admin-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--st-line)] pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-clay-coral)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
               Guest service
             </p>
             <h1 className="mt-2 flex items-center gap-3 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
               <CalendarX
-                className="h-7 w-7 text-[var(--st-clay-coral)]"
+                className="h-7 w-7 text-[var(--st-coral-ink)]"
                 aria-hidden="true"
               />
               Cancellation requests
@@ -258,7 +258,7 @@ export default function CancellationRequestsPage() {
         >
           <Info
             size={18}
-            className="mt-0.5 shrink-0 text-[var(--st-clay-coral)]"
+            className="mt-0.5 shrink-0 text-[var(--st-coral-ink)]"
             aria-hidden="true"
           />
           <p>
@@ -338,7 +338,7 @@ export default function CancellationRequestsPage() {
                         </p>
                       </div>
 
-                      <span className="shrink-0 rounded-full bg-[var(--st-clay-coral)]/15 px-3 py-1 text-xs font-semibold text-[var(--st-clay-coral)]">
+                      <span className="shrink-0 rounded-full bg-[var(--st-clay-coral)]/15 px-3 py-1 text-xs font-semibold text-[var(--st-coral-ink)]">
                         Awaiting review
                       </span>
                     </header>
@@ -367,7 +367,7 @@ export default function CancellationRequestsPage() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => void decide(item._id, "reject")}
-                        className="inline-flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--st-clay-coral)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-clay-coral)] disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--st-coral-ink)] transition hover:bg-[var(--st-clay-coral)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-coral-ink)] disabled:opacity-50"
                       >
                         <X size={16} aria-hidden="true" />
                         Decline
