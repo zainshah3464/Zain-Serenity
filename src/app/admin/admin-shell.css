@@ -18,7 +18,7 @@
 }
 
 html[data-theme="dark"] .still-admin-preloader {
-  background: var(--st-deep-forest);
+  background: #121212;
   color: #F1EFE6;
 }
 
@@ -315,4 +315,65 @@ body:has(.admin-theme) {
   min-height: 0;
   max-height: 100dvh;
   overflow: hidden;
+}
+
+
+/* Admin-only dark workspace palette.
+   Keep the public STILL / SOLA theme contract unchanged while giving the
+   protected workspace the requested neutral graphite canvas. */
+html[data-theme="dark"] .admin-theme {
+  --bg: #121212;
+  --panel: #1B1B1B;
+  --panel-2: #252525;
+  --text: #F1EFE6;
+  --sub: #A8B2A4;
+  --border: #343434;
+
+  --st-warm-paper: #121212;
+  --st-soft-surface: #1B1B1B;
+  --st-paper-muted: #252525;
+  --st-forest-ink: #F1EFE6;
+  --st-muted-ink: #A8B2A4;
+  --st-line: #343434;
+  --st-deep-forest: #121212;
+  --st-deep-forest-2: #202020;
+
+  --st-sidebar-bg: #171717;
+  --st-sidebar-text: #F1EFE6;
+  --st-sidebar-muted: #A8B2A4;
+  --st-sidebar-border: rgba(241, 239, 230, .12);
+  --st-sidebar-hover: rgba(241, 239, 230, .07);
+  --st-sidebar-active-bg: #D9FB62;
+  --st-sidebar-active-text: #17211B;
+  --st-sidebar-active-icon-bg: #252525;
+  --st-sidebar-active-icon: #D9FB62;
+
+  --st-action-primary-bg: #D9FB62;
+  --st-action-primary-fg: #121212;
+  --st-action-primary-border: #D9FB62;
+  --st-action-primary-hover-bg: #C8E84F;
+  --st-action-primary-hover-fg: #121212;
+  --st-action-secondary-bg: #252525;
+  --st-action-secondary-fg: #F1EFE6;
+  --st-action-secondary-border: #3A3A3A;
+
+  --st-input-bg: #1B1B1B;
+  --st-input-fg: #F1EFE6;
+  --st-input-border: #3A3A3A;
+  --st-overlay-scrim: rgba(0, 0, 0, .76);
+
+  --st-status-success-bg: #203126;
+  --st-status-success-fg: #B6D0A8;
+  --st-status-warning-bg: #32301C;
+  --st-status-warning-fg: #E5D68A;
+  --st-status-danger-bg: #321F1A;
+  --st-status-danger-fg: #F1B9A8;
+  --st-status-neutral-bg: #252525;
+  --st-status-neutral-fg: #A8B2A4;
+  --st-coral-ink: #F1B9A8;
+}
+
+/* The citron active row is intentionally dark-ink in both themes. */
+.admin-theme .admin-sidebar-link[aria-current="page"] {
+  color: #17211B !important;
 }

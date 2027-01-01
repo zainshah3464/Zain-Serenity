@@ -2,7 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Download,
   FileBarChart,
@@ -11,13 +11,10 @@ import {
   Activity,
   Eye,
   Inbox,
-  Receipt,
   CalendarCheck,
+  TrendingUp,
+  ArrowUpRight,
 } from "lucide-react";
-
-/* ------------------------------------------------------------------ */
-/*  Types                                                              */
-/* ------------------------------------------------------------------ */
 
 type Reports = {
   period: string;
@@ -28,372 +25,250 @@ type Reports = {
   newEnquiries: number;
 };
 
-/* ------------------------------------------------------------------ */
-/*  Page                                                               */
-/* ------------------------------------------------------------------ */
+const STATUS_SWATCHES = [
+  "var(--st-clay-coral)",
+  "var(--st-volt-citron)",
+  "var(--st-moss-mineral)",
+  "var(--st-deep-forest-2)",
+  "var(--st-muted-ink)",
+  "var(--st-coral-ink)",
+];
+
+function formatAmount(value: number): string {
+  return Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function humanize(value: string): string {
+  return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
 
 export default function ReportsPage() {
   const [data, setData] = useState<Reports | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const r = await fetch("/api/admin/reports", { cache: "no-store" });
-      if (!r.ok) throw new Error("Unable to load property reports.");
-      setData(await r.json());
+      const response = await fetch("/api/admin/reports", { cache: "no-store" });
+      if (!response.ok) throw new Error("Unable to load property reports.");
+      setData(await response.json());
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Unable to load property reports."
-      );
+      setError(cause instanceof Error ? cause.message : "Unable to load property reports.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     const task = window.setTimeout(() => void load(), 0);
     return () => window.clearTimeout(task);
-  }, []);
+  }, [load]);
 
-  /* ---------- Initial loading ---------- */
   if (loading && !data) return <AdminPageSkeleton />;
 
-  /* ---------- Fatal error ---------- */
   if (error && !data) {
     return (
       <DashboardEntryAnimation>
-        <section
-          className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8"
-          role="alert"
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
-            Insights / Reports
-          </p>
-          <h1 className="mt-3 font-serif text-3xl tracking-[-0.04em] text-[var(--st-forest-ink)]">
-            Reports unavailable
-          </h1>
-          <p className="mt-3 text-sm leading-6 text-[var(--st-muted-ink)]">
-            {error}
-          </p>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="mt-5 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-3 text-sm font-semibold text-[var(--st-action-primary-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
-          >
-            Try again
+        <section className="mx-auto max-w-3xl rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-6 sm:p-8" role="alert">
+          <p className="font-mono text-[9px] font-semibold uppercase tracking-[.16em] text-[var(--st-coral-ink)]">Insights / Reports</p>
+          <h1 className="mt-3 font-serif text-3xl tracking-[-.04em] text-[var(--st-forest-ink)]">Reports unavailable</h1>
+          <p className="mt-3 text-xs leading-6 text-[var(--st-muted-ink)]">{error}</p>
+          <button type="button" onClick={() => void load()} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-5 py-2.5 text-xs font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]">
+            <RefreshCw size={14} aria-hidden="true" /> Try again
           </button>
         </section>
       </DashboardEntryAnimation>
     );
   }
 
+  const statusTotal = data?.bookingStatuses.reduce((total, item) => total + item.count, 0) || 0;
+  const bookingTotal = statusTotal;
+  const confirmedBookings = data?.revenueByCurrency.reduce((total, item) => total + item.bookings, 0) || 0;
+  const paymentEntries = data?.payments.reduce((total, item) => total + item.count, 0) || 0;
+  const traffic = data?.traffic || { visitors: 0, sessions: 0, pageViews: 0 };
+  const viewRate = traffic.sessions ? traffic.pageViews / traffic.sessions : 0;
+  const sessionRate = traffic.visitors ? traffic.sessions / traffic.visitors : 0;
+  const periodLabel = data?.period === "last_30_days" ? "Last 30 days" : humanize(data?.period || "reporting period");
+
   const metrics = [
-    {
-      label: "Visitors",
-      value: data?.traffic.visitors ?? 0,
-      icon: Users,
-    },
-    {
-      label: "Sessions",
-      value: data?.traffic.sessions ?? 0,
-      icon: Activity,
-    },
-    {
-      label: "Page views",
-      value: data?.traffic.pageViews ?? 0,
-      icon: Eye,
-    },
-    {
-      label: "New enquiries",
-      value: data?.newEnquiries ?? 0,
-      icon: Inbox,
-    },
+    { label: "Unique visitors", value: traffic.visitors, note: "Consented, pseudonymous IDs", icon: Users, accent: "text-[var(--st-coral-ink)]" },
+    { label: "Sessions", value: traffic.sessions, note: "Distinct visitor sessions", icon: Activity, accent: "text-[var(--st-forest-ink)]" },
+    { label: "Page views", value: traffic.pageViews, note: viewRate.toFixed(1) + " views per session", icon: Eye, accent: "text-[var(--st-coral-ink)]" },
+    { label: "New enquiries", value: data?.newEnquiries ?? 0, note: "Submitted in this period", icon: Inbox, accent: "text-[var(--st-forest-ink)]" },
   ];
 
+  const statusBreakdown = (data?.bookingStatuses || []).map((item, index) => ({
+    ...item,
+    percent: statusTotal ? Math.round((item.count / statusTotal) * 100) : 0,
+    color: STATUS_SWATCHES[index % STATUS_SWATCHES.length],
+  }));
+
+
   return (
-    <>
-      {(
     <DashboardEntryAnimation>
-      <div
-        className={`page min-w-0 isolate admin-route sola-page-reports mx-auto w-full max-w-[1480px] space-y-8 px-4 py-7 sm:px-7 lg:px-10`}
-        data-sola-screen="admin-reports"
-      >
+      <div className="page admin-route sola-page-reports mx-auto w-full max-w-[1480px] min-w-0 space-y-5 py-2 sm:py-4" data-sola-screen="admin-reports">
         {error && (
-          <p
-            role="alert"
-            className="rounded-xl border border-[var(--st-clay-coral)]/30 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-sm text-[var(--st-forest-ink)]"
-          >
-            {error}{" "}
-            <button
-              type="button"
-              onClick={() => void load()}
-              className="ml-2 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
-            >
-              Retry
-            </button>
+          <p role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--st-clay-coral)]/35 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-xs text-[var(--st-forest-ink)]">
+            {error}
+            <button type="button" onClick={() => void load()} className="font-semibold underline underline-offset-4">Retry</button>
           </p>
         )}
 
-        {/* Header */}
-        <header className="admin-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--st-line)] pb-5">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
-              Management intelligence
-            </p>
-            <h1 className="mt-2 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-tight tracking-[-0.04em] text-[var(--st-forest-ink)]">
-              Reports
+        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--st-line)] pb-4">
+          <div className="min-w-0">
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[.17em] text-[var(--st-coral-ink)]">Insights / Management intelligence</p>
+            <h1 className="mt-2 font-serif text-[clamp(2.1rem,4vw,3.25rem)] leading-[.98] tracking-[-.05em] text-[var(--st-forest-ink)]">
+              Reports <em className="font-normal text-[var(--st-coral-ink)]">& performance.</em>
             </h1>
-            <p className="mt-2 max-w-[60ch] text-sm leading-6 text-[var(--st-muted-ink)]">
-              30-day operating summary with CSV export.
+            <p className="mt-2 max-w-[62ch] text-xs leading-6 text-[var(--st-muted-ink)]">
+              A clear operating snapshot across reservations, recorded payments and consented guest activity.
             </p>
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void load()}
-              disabled={loading}
-              aria-label="Refresh reports"
-              className="grid h-10 w-10 place-items-center rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-50"
-            >
-              <RefreshCw
-                size={17}
-                className={loading ? "animate-spin" : ""}
-                aria-hidden="true"
-              />
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <span className="mr-auto rounded-full border border-[var(--st-line)] bg-[var(--st-paper-muted)]/60 px-3 py-2 font-mono text-[9px] uppercase tracking-[.12em] text-[var(--st-muted-ink)] sm:mr-0">{periodLabel}</span>
+            <button type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh reports" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] transition hover:border-[var(--st-moss-mineral)] hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-50">
+              <RefreshCw size={16} className={loading ? "animate-spin" : ""} aria-hidden="true" />
             </button>
-
-            <a
-              href="/api/admin/reports?format=csv"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--st-soft-surface)]"
-            >
-              <Download size={16} aria-hidden="true" />
-              Export CSV
+            <a href="/api/admin/reports?format=csv" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-[10px] font-semibold text-[var(--st-action-primary-fg)] transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]">
+              <Download size={14} aria-hidden="true" /> Export CSV
             </a>
           </div>
         </header>
 
-        {/* Metric cards */}
-        <section
-          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-          aria-label="Traffic and enquiry metrics"
-        >
-          {metrics.map(({ label, value, icon: Icon }) => (
-            <article
-              key={label}
-              className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--st-muted-ink)]">
-                  {label}
-                </p>
-                <span
-                  className="grid h-9 w-9 place-items-center rounded-full bg-[var(--st-action-primary-bg)] text-[var(--st-action-primary-fg)]"
-                  aria-hidden="true"
-                >
-                  <Icon size={16} />
+        <section className="grid grid-cols-2 gap-2.5 xl:grid-cols-4" aria-label="Traffic and enquiry metrics">
+          {metrics.map(({ label, value, note, icon: Icon, accent }) => (
+            <article key={label} className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-3.5 shadow-[var(--st-shadow-sm)] sm:p-4">
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 text-[9px] font-semibold uppercase tracking-[.12em] text-[var(--st-muted-ink)]">{label}</p>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--st-paper-muted)]">
+                  <Icon size={15} className={accent} strokeWidth={1.8} aria-hidden="true" />
                 </span>
               </div>
-              <p className="mt-3 font-serif text-3xl leading-none tabular-nums tracking-[-0.03em] text-[var(--st-forest-ink)]">
-                {value.toLocaleString()}
-              </p>
+              <p className="mt-3 break-words font-serif text-[clamp(22px,3vw,30px)] leading-none tracking-[-.03em] text-[var(--st-forest-ink)] tabular-nums">{value.toLocaleString()}</p>
+              <p className="mt-2 text-[9px] leading-4 text-[var(--st-muted-ink)]">{note}</p>
             </article>
           ))}
         </section>
 
-        {/* Two-up tables */}
-        <div className="grid gap-4 xl:grid-cols-2">
-          <section
-            className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm"
-            aria-labelledby="booking-statuses-heading"
-          >
-            <div className="mb-3 flex items-center gap-2">
-              <CalendarCheck
-                size={16}
-                className="text-[var(--st-coral-ink)]"
-                aria-hidden="true"
-              />
-              <h2
-                id="booking-statuses-heading"
-                className="font-serif text-lg tracking-[-0.02em] text-[var(--st-forest-ink)]"
-              >
-                Booking status summary
-              </h2>
+        <section className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]" aria-label="Reservation and revenue reports">
+          <article className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[8px] uppercase tracking-[.15em] text-[var(--st-coral-ink)]">Reservation mix</p>
+                <h2 className="mt-1 font-serif text-xl tracking-[-.03em] text-[var(--st-forest-ink)]">Booking status</h2>
+                <p className="mt-1 text-[9px] text-[var(--st-muted-ink)]">{bookingTotal.toLocaleString()} reservations created in this period</p>
+              </div>
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--st-paper-muted)] text-[var(--st-coral-ink)]"><CalendarCheck size={17} aria-hidden="true" /></span>
             </div>
-            {data?.bookingStatuses.length ? (
-              <ul className="divide-y divide-[var(--st-line)]" role="list">
-                {data.bookingStatuses.map((item) => (
-                  <li
-                    key={item._id}
-                    className="flex items-center justify-between py-3 text-sm"
-                  >
-                    <span className="capitalize text-[var(--st-forest-ink)]">
-                      {item._id.replaceAll("_", " ")}
-                    </span>
-                    <span className="font-semibold tabular-nums text-[var(--st-forest-ink)]">
-                      {item.count}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+            {statusBreakdown.length ? (
+              <>
+                <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-[var(--st-paper-muted)]" role="img" aria-label="Stacked booking status distribution">
+                  {statusBreakdown.map((item) => (
+                    <span key={item._id} title={humanize(item._id) + ": " + item.count} className="h-full transition-[width] duration-500" style={{ width: item.percent + "%", backgroundColor: item.color }} />
+                  ))}
+                </div>
+                <div className="mt-4 space-y-3">
+                  {statusBreakdown.map((item) => (
+                    <div key={item._id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: item.color }} />
+                        <span className="truncate text-[10px] font-medium text-[var(--st-forest-ink)]">{humanize(item._id)}</span>
+                      </div>
+                      <span className="font-mono text-[10px] tabular-nums text-[var(--st-forest-ink)]">{item.count.toLocaleString()} <span className="text-[var(--st-muted-ink)]">· {item.percent}%</span></span>
+                      <div className="col-span-2 h-1 overflow-hidden rounded-full bg-[var(--st-paper-muted)]">
+                        <span className="block h-full rounded-full" style={{ width: item.percent + "%", backgroundColor: item.color }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
             ) : (
-              <p className="text-sm text-[var(--st-muted-ink)]">
-                No bookings in the last 30 days.
-              </p>
+              <div className="mt-5 rounded-xl border border-dashed border-[var(--st-line)] bg-[var(--st-paper-muted)]/25 px-4 py-8 text-center">
+                <FileBarChart size={22} className="mx-auto text-[var(--st-muted-ink)]" aria-hidden="true" />
+                <p className="mt-2 text-xs text-[var(--st-muted-ink)]">No booking records in this reporting window.</p>
+              </div>
             )}
-          </section>
+          </article>
 
-          <section
-            className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm"
-            aria-labelledby="revenue-heading"
-          >
-            <div className="mb-3 flex items-center gap-2">
-              <FileBarChart
-                size={16}
-                className="text-[var(--st-coral-ink)]"
-                aria-hidden="true"
-              />
-              <h2
-                id="revenue-heading"
-                className="font-serif text-lg tracking-[-0.02em] text-[var(--st-forest-ink)]"
-              >
-                Confirmed reservation value
-              </h2>
+          <article className="min-w-0 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[8px] uppercase tracking-[.15em] text-[var(--st-coral-ink)]">Confirmed stays</p>
+                <h2 className="mt-1 font-serif text-xl tracking-[-.03em] text-[var(--st-forest-ink)]">Reservation value</h2>
+                <p className="mt-1 text-[9px] text-[var(--st-muted-ink)]">{confirmedBookings.toLocaleString()} confirmed / completed bookings</p>
+              </div>
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--st-paper-muted)] text-[var(--st-coral-ink)]"><TrendingUp size={17} aria-hidden="true" /></span>
             </div>
             {data?.revenueByCurrency.length ? (
-              <ul className="divide-y divide-[var(--st-line)]" role="list">
+              <div className="mt-4 space-y-2">
                 {data.revenueByCurrency.map((item) => (
-                  <li
-                    key={item._id}
-                    className="flex items-center justify-between py-3 text-sm"
-                  >
-                    <span className="text-[var(--st-forest-ink)]">
-                      {item.bookings}{" "}
-                      {item.bookings === 1 ? "booking" : "bookings"} ·{" "}
-                      <span className="font-mono text-xs">{item._id}</span>
-                    </span>
-                    <span className="font-semibold tabular-nums text-[var(--st-forest-ink)]">
-                      {item.total.toLocaleString(undefined, {
-                        maximumFractionDigits: 2,
-                      })}{" "}
-                      {item._id}
-                    </span>
-                  </li>
+                  <div key={item._id} className="rounded-xl border border-[var(--st-line)] bg-[var(--st-warm-paper)] p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex rounded-full border border-[var(--st-line)] bg-[var(--st-paper-muted)] px-2.5 py-1 font-mono text-[9px] font-semibold tracking-[.12em] text-[var(--st-forest-ink)]">{item._id || "Unspecified"}</span>
+                      <span className="text-[9px] text-[var(--st-muted-ink)]">{item.bookings} {item.bookings === 1 ? "booking" : "bookings"}</span>
+                    </div>
+                    <p className="mt-2 break-words font-serif text-[clamp(22px,3vw,30px)] leading-none tracking-[-.03em] text-[var(--st-forest-ink)] tabular-nums">
+                      {formatAmount(item.total)} <span className="font-sans text-xs tracking-normal text-[var(--st-muted-ink)]">{item._id}</span>
+                    </p>
+                  </div>
                 ))}
-              </ul>
+              </div>
             ) : (
-              <p className="text-sm text-[var(--st-muted-ink)]">
-                No confirmed reservations in this period.
-              </p>
+              <p className="mt-5 rounded-xl border border-dashed border-[var(--st-line)] px-4 py-8 text-center text-xs text-[var(--st-muted-ink)]">Confirmed reservation value will appear when bookings are recorded.</p>
             )}
-          </section>
-        </div>
+            <p className="mt-3 text-[9px] leading-5 text-[var(--st-muted-ink)]">Values remain separated by currency; unlike-currency totals are not combined.</p>
+          </article>
+        </section>
 
-        {/* Payment ledger summary */}
-        <section
-          className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 shadow-sm"
-          aria-labelledby="payments-heading"
-        >
-          <div className="mb-3 flex items-center gap-2">
-            <Receipt
-              size={16}
-              className="text-[var(--st-coral-ink)]"
-              aria-hidden="true"
-            />
-            <h2
-              id="payments-heading"
-              className="font-serif text-lg tracking-[-0.02em] text-[var(--st-forest-ink)]"
-            >
-              Recorded payment ledger
-            </h2>
+        <section className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4 shadow-[var(--st-shadow-sm)] sm:p-5" aria-labelledby="ledger-heading">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--st-line)] pb-3">
+            <div>
+              <p className="font-mono text-[8px] uppercase tracking-[.15em] text-[var(--st-coral-ink)]">Offline records</p>
+              <h2 id="ledger-heading" className="mt-1 font-serif text-xl tracking-[-.03em] text-[var(--st-forest-ink)]">Payment ledger</h2>
+              <p className="mt-1 text-[9px] text-[var(--st-muted-ink)]">{paymentEntries.toLocaleString()} ledger entries · manually recorded amounts</p>
+            </div>
+            <a href="/admin/payments" className="inline-flex min-h-8 items-center gap-1 text-[9px] font-semibold text-[var(--st-forest-ink)] underline decoration-[var(--st-line)] underline-offset-4 hover:text-[var(--st-coral-ink)]">
+              Open ledger <ArrowUpRight size={12} aria-hidden="true" />
+            </a>
           </div>
           {data?.payments.length ? (
-            <>
-              <ul className="divide-y divide-[var(--st-line)]" role="list">
-                {data.payments.map((item) => (
-                  <li
-                    key={item._id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
-                  >
-                    <span className="capitalize text-[var(--st-forest-ink)]">
-                      {item._id.replaceAll("_", " ")}
-                    </span>
-                    <span className="text-xs text-[var(--st-muted-ink)]">
-                      {item.count}{" "}
-                      {item.count === 1 ? "ledger" : "ledgers"}
-                    </span>
-                    <span className="font-semibold tabular-nums text-[var(--st-forest-ink)]">
-                      Paid {item.paid.toFixed(2)} · refunded{" "}
-                      {item.refunded.toFixed(2)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 rounded-xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/40 px-4 py-2 text-xs leading-relaxed text-[var(--st-muted-ink)]">
-                Payment values are manually recorded offline amounts. They do
-                not indicate gateway settlement or initiate refunds.
-              </p>
-            </>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {data.payments.map((item) => (
+                <article key={item._id} className="min-w-0 rounded-xl border border-[var(--st-line)] bg-[var(--st-warm-paper)] p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-semibold text-[var(--st-forest-ink)]">{humanize(item._id)}</span>
+                    <span className="rounded-full bg-[var(--st-paper-muted)] px-2 py-1 font-mono text-[8px] text-[var(--st-muted-ink)]">{item.count} entries</span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    <div><p className="text-[8px] uppercase tracking-[.1em] text-[var(--st-muted-ink)]">Paid recorded</p><p className="mt-1 break-words text-sm font-semibold tabular-nums text-[var(--st-forest-ink)]">{formatAmount(item.paid)}</p></div>
+                    <div><p className="text-[8px] uppercase tracking-[.1em] text-[var(--st-muted-ink)]">Refunded recorded</p><p className="mt-1 break-words text-sm font-semibold tabular-nums text-[var(--st-coral-ink)]">{formatAmount(item.refunded)}</p></div>
+                  </div>
+                </article>
+              ))}
+            </div>
           ) : (
-            <p className="text-sm text-[var(--st-muted-ink)]">
-              No recorded payment ledger entries in this period.
-            </p>
+            <p className="py-7 text-center text-xs text-[var(--st-muted-ink)]">No payment ledger entries were recorded in this period.</p>
           )}
+          <p className="mt-3 rounded-xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/35 px-3 py-2.5 text-[9px] leading-5 text-[var(--st-muted-ink)]">
+            Ledger values are manually recorded offline amounts. They do not indicate payment-gateway settlement, bank reconciliation or an issued refund.
+          </p>
+        </section>
+
+        <section className="grid gap-3 sm:grid-cols-2" aria-label="Additional operating signals">
+          <article className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/40 p-4">
+            <div className="flex items-center gap-2 text-[var(--st-coral-ink)]"><Activity size={16} aria-hidden="true" /><p className="font-mono text-[8px] font-semibold uppercase tracking-[.14em]">Engagement signal</p></div>
+            <p className="mt-3 font-serif text-3xl leading-none text-[var(--st-forest-ink)] tabular-nums">{viewRate.toFixed(1)}</p>
+            <p className="mt-1 text-[10px] text-[var(--st-muted-ink)]">Page views per session</p>
+          </article>
+          <article className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-paper-muted)]/40 p-4">
+            <div className="flex items-center gap-2 text-[var(--st-coral-ink)]"><Users size={16} aria-hidden="true" /><p className="font-mono text-[8px] font-semibold uppercase tracking-[.14em]">Repeat activity</p></div>
+            <p className="mt-3 font-serif text-3xl leading-none text-[var(--st-forest-ink)] tabular-nums">{sessionRate.toFixed(1)}</p>
+            <p className="mt-1 text-[10px] text-[var(--st-muted-ink)]">Sessions per unique visitor</p>
+          </article>
         </section>
       </div>
     </DashboardEntryAnimation>
-      )}
-      <style jsx global>{`/* ==========================================================================
-   STILL / SOLA — Reports page
-   ========================================================================== */
-
-.page[data-sola-screen="admin-reports"] {
-  min-width: 0;
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-  color: var(--st-forest-ink, #17211b);
-}
-
-.page[data-sola-screen="admin-reports"] :focus-visible {
-  outline: 2px solid var(--st-volt-citron, #d9fb62);
-  outline-offset: 2px;
-}
-
-.page[data-sola-screen="admin-reports"] button,
-.page[data-sola-screen="admin-reports"] a {
-  min-height: 42px;
-}
-
-/* Dark mode --------------------------------------------------------------- */
-
-[data-theme="dark"] .page[data-sola-screen="admin-reports"] {
-  color: #f0f0e7;
-}
-
-/* Reduced motion ---------------------------------------------------------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .page[data-sola-screen="admin-reports"] * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* admin-reports: migrated page-specific rules from legacy global layers. */
-[data-sola-screen="admin-reports"] .admin-panel,[data-sola-screen="admin-reports"] .rounded-2xl{background:var(--panel,#FBFAF5)!important;border-color:var(--border,#D9DED3)!important;color:var(--text,#17211B)!important}
-[data-sola-screen="admin-reports"] .bg-white{background:var(--panel,#FBFAF5)!important}
-[data-sola-screen="admin-reports"] .bg-slate-50{background:var(--panel-2,#E8E7DC)!important}
-[data-sola-screen="admin-reports"] :where(th,td,p,h1,h2,span,b){color:var(--text,#17211B)}
-[data-sola-screen="admin-reports"] .text-slate-500{color:var(--sub,#58635A)!important}
-[data-sola-screen="admin-reports"] .border-slate-100{border-color:var(--border,#D9DED3)!important}
-[data-sola-screen="admin-reports"] .border-cyan-100{border-color:var(--border,#D9DED3)!important}
-.admin-theme [data-admin-route="/admin/reports"] .recharts-responsive-container{min-width:0;max-width:100%}
-`}</style>
-    </>
   );
 }
