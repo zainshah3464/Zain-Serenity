@@ -220,7 +220,7 @@ export default function EditRoom() {
     return (
       <div className="text-center py-20">
         <p className="text-[var(--st-status-danger-fg)]">{error}</p>
-        <button onClick={() => router.back()} className="mt-4 text-[var(--st-clay-coral)] hover:underline">
+        <button onClick={() => router.back()} className="mt-4 text-[var(--st-coral-ink)] hover:underline">
           Go back
         </button>
       </div>
@@ -236,7 +236,7 @@ export default function EditRoom() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => router.back()}
-          className="text-[var(--st-muted-ink)] hover:text-[var(--st-clay-coral)] p-2 rounded-full bg-[var(--st-soft-surface)]/50 backdrop-blur-sm border border-[var(--st-line)] transition"
+          className="text-[var(--st-muted-ink)] hover:text-[var(--st-coral-ink)] p-2 rounded-full bg-[var(--st-soft-surface)]/50 backdrop-blur-sm border border-[var(--st-line)] transition"
         >
           <ArrowLeft size={20} />
         </motion.button>
@@ -279,13 +279,13 @@ export default function EditRoom() {
           className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)] rounded-2xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
         >
           <h2 className="text-xl font-bold text-[var(--st-forest-ink)] flex items-center gap-2">
-            <FileText size={22} className="text-[var(--st-clay-coral)]" /> Basic Information
+            <FileText size={22} className="text-[var(--st-coral-ink)]" /> Basic Information
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1.5">
               <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                <BedDouble size={16} className="text-[var(--st-clay-coral)]" /> Room Name
+                <BedDouble size={16} className="text-[var(--st-coral-ink)]" /> Room Name
               </label>
               <input
                 type="text"
@@ -297,7 +297,7 @@ export default function EditRoom() {
             </div>
             <div className="space-y-1.5">
               <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-                <DollarSign size={16} className="text-[var(--st-clay-coral)]" /> Price per Night ({currency})
+                <DollarSign size={16} className="text-[var(--st-coral-ink)]" /> Price per Night ({currency})
               </label>
               <input
                 type="number"
@@ -323,7 +323,7 @@ export default function EditRoom() {
           {/* View Select – New field */}
           <div className="space-y-1.5">
             <label className="text-[var(--st-muted-ink)] text-sm font-medium flex items-center gap-1.5">
-              <Eye size={16} className="text-[var(--st-clay-coral)]" /> View
+              <Eye size={16} className="text-[var(--st-coral-ink)]" /> View
             </label>
             <select
               value={form.view}
@@ -430,7 +430,7 @@ export default function EditRoom() {
           className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)] rounded-2xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
         >
           <h2 className="text-xl font-bold text-[var(--st-forest-ink)] flex items-center gap-2">
-            <Info size={22} className="text-[var(--st-clay-coral)]" /> Settings
+            <Info size={22} className="text-[var(--st-coral-ink)]" /> Settings
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-1.5">
@@ -469,7 +469,7 @@ export default function EditRoom() {
                   whileHover={{ scale: 1.02 }}
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl border cursor-pointer transition ${
                     form.isNewRoom
-                      ? "bg-[var(--st-paper-muted)] border-[var(--st-line)] text-[var(--st-clay-coral)]"
+                      ? "bg-[var(--st-paper-muted)] border-[var(--st-line)] text-[var(--st-coral-ink)]"
                       : "bg-[var(--st-soft-surface)] border-[var(--st-line)] text-[var(--st-muted-ink)] hover:border-[var(--st-line)]"
                   }`}
                 >
@@ -479,7 +479,7 @@ export default function EditRoom() {
                     onChange={(e) => setForm({ ...form, isNewRoom: e.target.checked })}
                     className="sr-only"
                   />
-                  <Sparkles size={16} className={form.isNewRoom ? "text-[var(--st-clay-coral)]" : "text-[var(--st-moss-mineral)]"} />
+                  <Sparkles size={16} className={form.isNewRoom ? "text-[var(--st-coral-ink)]" : "text-[var(--st-moss-mineral)]"} />
                   Mark as New
                 </motion.label>
               </div>
@@ -495,7 +495,7 @@ export default function EditRoom() {
           className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)] rounded-2xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-6"
         >
           <h2 className="text-xl font-bold text-[var(--st-forest-ink)] flex items-center gap-2">
-            <ImageIcon size={22} className="text-[var(--st-clay-coral)]" /> Images
+            <ImageIcon size={22} className="text-[var(--st-coral-ink)]" /> Images
           </h2>
 
           {/* Existing Images */}
@@ -551,9 +551,9 @@ export default function EditRoom() {
                 className="absolute inset-0 opacity-0 cursor-pointer"
                 onChange={(e) => handleNewFiles(e.target.files)}
               />
-              <Upload className={`mb-1 ${dragOver ? "text-[var(--st-clay-coral)]" : "text-[var(--st-moss-mineral)]"}`} size={24} />
+              <Upload className={`mb-1 ${dragOver ? "text-[var(--st-coral-ink)]" : "text-[var(--st-moss-mineral)]"}`} size={24} />
               <p className="text-sm text-[var(--st-muted-ink)]">
-                <span className="text-[var(--st-clay-coral)] font-medium">Click to upload</span> or drag and drop
+                <span className="text-[var(--st-coral-ink)] font-medium">Click to upload</span> or drag and drop
               </p>
             </div>
             {newPreviews.length > 0 && (
@@ -591,7 +591,7 @@ export default function EditRoom() {
           className="bg-[var(--st-soft-surface)]/90 backdrop-blur-xl border border-[var(--st-line)] rounded-2xl p-6 md:p-8 shadow-md shadow-slate-200/50 space-y-4"
         >
           <h2 className="text-xl font-bold text-[var(--st-forest-ink)] flex items-center gap-2">
-            <List size={22} className="text-[var(--st-clay-coral)]" /> Amenities
+            <List size={22} className="text-[var(--st-coral-ink)]" /> Amenities
           </h2>
           <input
             type="text"
@@ -646,7 +646,7 @@ export default function EditRoom() {
                   }
                 }
               }}
-              className="bg-[var(--st-paper-muted)] text-[var(--st-clay-coral)] px-3 py-2 rounded-xl hover:bg-[var(--st-paper-muted)] transition text-sm font-medium"
+              className="bg-[var(--st-paper-muted)] text-[var(--st-coral-ink)] px-3 py-2 rounded-xl hover:bg-[var(--st-paper-muted)] transition text-sm font-medium"
             >
               <Plus size={16} />
             </button>
