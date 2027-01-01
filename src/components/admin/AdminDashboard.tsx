@@ -1092,11 +1092,11 @@ export default function AdminDashboard() {
   min-height: 30px;
   height: auto;
   overflow: visible;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   text-overflow: clip;
-  white-space: normal;
+  white-space: nowrap;
   font-size: clamp(1.05rem, 1.7vw, 1.875rem);
-  line-height: 1.1;
+  line-height: 1;
   letter-spacing: -0.04em;
 }
 `}</style>
