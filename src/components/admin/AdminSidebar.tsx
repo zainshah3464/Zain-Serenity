@@ -332,7 +332,10 @@ export default function AdminSidebar({
         transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
         ref={drawerRef}
         id="admin-mobile-navigation"
-        className="fixed left-0 top-0 z-50 h-dvh w-[280px] max-w-[calc(100vw-24px)] lg:hidden"
+        className={[
+          "fixed left-0 top-0 z-50 h-dvh w-[280px] max-w-[calc(100vw-24px)] lg:hidden",
+          isOpen ? "visible" : "invisible",
+        ].join(" ")}
         role="dialog"
         aria-modal={isOpen}
         aria-label="Mobile property navigation"
