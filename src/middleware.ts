@@ -15,10 +15,10 @@ export function middleware(request: NextRequest) {
   response.headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
   if (process.env.NODE_ENV === "production") response.headers.set("Content-Security-Policy", [
     "default-src 'self'", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'",
-    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https:", "font-src 'self' data: https://fonts.gstatic.com",
-    "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://api.cloudinary.com https://res.cloudinary.com https://*.cloudinary.com",
+    "connect-src 'self' blob: https://www.google-analytics.com https://analytics.google.com https://api.cloudinary.com https://res.cloudinary.com https://*.cloudinary.com",
     "media-src 'self' blob: https:", "worker-src 'self' blob:",
     "frame-src 'self' https://www.google.com https://maps.google.com",
   ].join("; "));

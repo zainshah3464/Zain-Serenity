@@ -263,8 +263,10 @@ export default function Footer() {
           </p>
           <p className="footer-credit">
             <span>Designed &amp; Developed by</span>
-            <strong className="footer-author">Syed Zain Ali Shah</strong>
+            <strong className="footer-author">Zain Shah</strong>
           </p>
+          <a className="footer-credit-link" href="mailto:zainshahas110@gmail.com">zainshahas110@gmail.com</a>
+          <a className="footer-credit-link" href="https://github.com/zainshah3464" target="_blank" rel="noreferrer">GitHub profile</a>
         </div>
       </motion.div>
     </motion.footer>
@@ -440,6 +442,8 @@ export default function Footer() {
   color:var(--st-warm-paper);
   font-weight:600;
 }
+.still-footer .footer-credit-link{color:rgba(241,239,230,.72);font:9px/1.7 var(--st-mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-decoration-color:var(--st-volt-citron);text-underline-offset:4px}
+.still-footer .footer-credit-link:hover{color:var(--st-volt-citron)}
 .still-footer :where(a,button) { -webkit-tap-highlight-color:transparent; }
 @media(max-width:1180px) {
   .still-footer .footer-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }

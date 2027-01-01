@@ -1,118 +1,77 @@
 "use client";
 
 
-import { useCallback, useEffect, useMemo, useRef, useState, Suspense, Component } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, Component } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useGLTF, OrbitControls, ContactShadows } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import * as THREE from "three";
-// Keep compressed model decoding on this origin: no third-party decoder CDN.
-useGLTF.setDecoderPath("/draco/");
 
-function ProceduralBedroom({ visible }: { visible: boolean }) {
-  return (
-    <group visible={visible} position={[0, -0.2, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.05, 0]} receiveShadow>
-        <planeGeometry args={[7, 7]} />
-        <meshStandardMaterial color="#b99b78" roughness={0.86} />
-      </mesh>
-      <mesh position={[0, 1, -3.25]} receiveShadow>
-        <boxGeometry args={[7, 4.1, 0.16]} />
-        <meshStandardMaterial color="#e8e0d2" roughness={0.92} />
-      </mesh>
-      <mesh position={[-3.4, 1, 0]} receiveShadow>
-        <boxGeometry args={[0.16, 4.1, 6.5]} />
-        <meshStandardMaterial color="#d8cbbb" roughness={0.92} />
-      </mesh>
-      <mesh position={[3.4, 1, 0]} receiveShadow>
-        <boxGeometry args={[0.16, 4.1, 6.5]} />
-        <meshStandardMaterial color="#d8cbbb" roughness={0.92} />
-      </mesh>
-      <mesh position={[0, 0.02, -1.72]} castShadow>
-        <boxGeometry args={[2.75, 1.65, 0.22]} />
-        <meshStandardMaterial color="#5c6754" roughness={0.82} />
-      </mesh>
-      <mesh position={[0, -0.63, 0.05]} castShadow receiveShadow>
-        <boxGeometry args={[2.55, 0.42, 3.05]} />
-        <meshStandardMaterial color="#6c5847" roughness={0.88} />
-      </mesh>
-      <mesh position={[0, -0.34, 0.05]} castShadow>
-        <boxGeometry args={[2.48, 0.3, 2.98]} />
-        <meshStandardMaterial color="#f0ece2" roughness={0.96} />
-      </mesh>
-      <mesh position={[0, -0.17, 0.55]} castShadow>
-        <boxGeometry args={[2.42, 0.13, 1.95]} />
-        <meshStandardMaterial color="#c8bda9" roughness={1} />
-      </mesh>
-      <mesh position={[-0.62, -0.13, -1.02]} castShadow>
-        <boxGeometry args={[0.92, 0.2, 0.55]} />
-        <meshStandardMaterial color="#f8f5ed" roughness={1} />
-      </mesh>
-      <mesh position={[0.62, -0.13, -1.02]} castShadow>
-        <boxGeometry args={[0.92, 0.2, 0.55]} />
-        <meshStandardMaterial color="#f8f5ed" roughness={1} />
-      </mesh>
-      {[-1.82, 1.82].map((x) => (
-        <group key={x} position={[x, -0.5, -1.05]}>
-          <mesh castShadow><boxGeometry args={[0.72, 0.72, 0.72]} /><meshStandardMaterial color="#8c745b" roughness={0.8} /></mesh>
-          <mesh position={[0, 0.52, 0]} castShadow><cylinderGeometry args={[0.12, 0.12, 0.55, 16]} /><meshStandardMaterial color="#5b5548" /></mesh>
-          <mesh position={[0, 0.86, 0]} castShadow><sphereGeometry args={[0.27, 20, 16]} /><meshStandardMaterial color="#e8d6a8" emissive="#b88b42" emissiveIntensity={0.18} /></mesh>
-        </group>
-      ))}
-      <mesh position={[0, 1.15, -3.14]} castShadow>
-        <boxGeometry args={[2.1, 1.55, 0.06]} />
-        <meshStandardMaterial color="#b4c5bd" roughness={0.28} metalness={0.08} />
-      </mesh>
-      <mesh position={[0, 1.15, -3.08]}>
-        <boxGeometry args={[1.92, 1.36, 0.025]} />
-        <meshStandardMaterial color="#9fb8b0" roughness={0.25} />
-      </mesh>
-      <mesh position={[0, 2.7, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.62, 0.025, 8, 48]} />
-        <meshStandardMaterial color="#b69a70" metalness={0.5} roughness={0.4} />
-      </mesh>
-    </group>
-  );
-}
+const ROOM_MODEL_URL = "/models/bedroom.glb";
 
-function BedModel({ onReady, allowMotion }: { onReady: () => void; allowMotion: boolean }) {
-  const { scene } = useGLTF("/models/bedroom.glb");
+
+function BedModel({ onReady, onError, onProgress, allowMotion }: { onReady: () => void; onError: (message?: string) => void; onProgress: (loaded: number, total: number) => void; allowMotion: boolean }) {
   const ref = useRef<THREE.Group>(null!);
-  const model = useMemo(() => scene.clone(true), [scene]);
+  const [loadedScene, setLoadedScene] = useState<THREE.Object3D | null>(null);
+  const model = useMemo(() => loadedScene?.clone(true) ?? null, [loadedScene]);
 
   useEffect(() => {
+    let cancelled = false;
+    const decoder = new DRACOLoader();
+    decoder.setDecoderPath("/draco/");
+    decoder.setWorkerLimit(4);
+    decoder.preload();
+
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(decoder);
+    loader.load(
+      ROOM_MODEL_URL,
+      (gltf) => {
+        if (!cancelled) setLoadedScene(gltf.scene);
+      },
+      (event) => { if (!cancelled) onProgress(event.loaded, event.total || 0); },
+      (error) => {
+        if (!cancelled) {
+          const message = error instanceof Error ? error.message : String(error);
+          console.error("[room-3d] Original GLB load/decode failed:", error);
+          onError(message);
+        }
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      decoder.dispose();
+    };
+  }, [onError, onProgress]);
+
+  useEffect(() => {
+    if (!model) return;
     model.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(model);
     const size = new THREE.Vector3();
     const center = new THREE.Vector3();
     bounds.getSize(size);
     bounds.getCenter(center);
-    const largestDimension = Math.max(size.x, size.y, size.z, 0.001);
+    const largestDimension = Math.max(size.x, size.y, size.z);
+    if (bounds.isEmpty() || !Number.isFinite(largestDimension) || largestDimension <= 0) {
+      onError();
+      return;
+    }
     const scale = 2.8 / largestDimension;
     model.scale.setScalar(scale);
     model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
     model.updateMatrixWorld(true);
     onReady();
-  }, [model, onReady]);
+  }, [model, onReady, onError]);
 
   useFrame(({ clock }) => {
     if (!ref.current || !allowMotion) return;
     ref.current.rotation.y = Math.sin(clock.getElapsedTime() * 0.15) * 0.035;
   });
 
-  return <group ref={ref}><primitive object={model} /></group>;
-}
-
-class ModelErrorBoundary extends Component<
-  { children: React.ReactNode; onError: () => void },
-  { hasError: boolean }
-> {
-  constructor(props: { children: React.ReactNode; onError: () => void }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-  static getDerivedStateFromError() { return { hasError: true }; }
-  componentDidCatch() { this.props.onError(); }
-  render() { return this.state.hasError ? null : this.props.children; }
+  return model ? <group ref={ref}><primitive object={model} /></group> : null;
 }
 
 class ViewerCanvasBoundary extends Component<
@@ -132,6 +91,8 @@ class ViewerCanvasBoundary extends Component<
 
 export default function Room3DViewer() {
   const [previewState, setPreviewState] = useState<"loading" | "ready" | "stalled" | "error">("loading");
+  const [modelError, setModelError] = useState("");
+  const [loadProgress, setLoadProgress] = useState(0);
   const [allowMotion, setAllowMotion] = useState(false);
 
   useEffect(() => {
@@ -141,79 +102,62 @@ export default function Room3DViewer() {
     preference.addEventListener("change", syncMotion);
     return () => preference.removeEventListener("change", syncMotion);
   }, []);
-  const handleReady = useCallback(() => setPreviewState("ready"), []);
-  const handleError = useCallback(() => setPreviewState("error"), []);
+  const handleReady = useCallback(() => { setModelError(""); setPreviewState("ready"); }, []);
+  const handleError = useCallback((message = "The original room model could not be decoded.") => { setModelError(message); setPreviewState("error"); }, []);
+  const handleProgress = useCallback((loaded: number, total: number) => { if (total > 0) setLoadProgress(Math.min(100, Math.round((loaded / total) * 100))); }, []);
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      setPreviewState((current) => current === "loading" ? "stalled" : current);
-    }, 8_000);
+    if (previewState !== "loading") return;
+    const timeout = window.setTimeout(() => setPreviewState("stalled"), 8_000);
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [previewState]);
 
   return (
     <>
       {(
-    <div className={`viewer min-w-0 isolate still-room-3d-viewer relative w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group`} data-preview-state={previewState}>
+    <div className={`viewer min-w-0 isolate still-room-3d-viewer relative w-full h-[320px] sm:h-[400px] md:h-[500px] rounded-3xl overflow-hidden border border-white/30 shadow-xl bg-[#e8e0d2] group`} data-preview-state={previewState} data-model-error={modelError || undefined} data-model-progress={loadProgress}>
       {previewState !== "ready" && (
-        <div className="still-room-3d-fallback pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_50%_35%,#f7f1e6_0%,#d8cbbb_100%)] px-6 text-center text-[#26342b]" role="img" aria-label="Room preview illustration">
-          <div className="flex h-36 w-56 items-end justify-center rounded-t-[5rem] border-8 border-[#b9a68d] bg-[#e9e0d2] shadow-xl">
-            <div className="mb-2 h-14 w-36 rounded-t-2xl bg-[#66745f] shadow-[0_8px_0_#8a745c]" />
-          </div>
-          <p className="text-sm font-semibold tracking-wide">A calm room, ready to welcome you</p>
-          <p className="max-w-sm text-xs text-[#526052]">The interactive preview is unavailable in this browser. Your room details and photography are still available.</p>
+        <div className="still-room-3d-fallback pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center gap-3 px-6 text-center" role="status" aria-live="polite">
+          {previewState !== "error" && <span className="h-8 w-8 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />}
+          <p className="text-sm font-semibold tracking-wide">
+            {previewState === "error" ? "Interactive preview unavailable" : previewState === "stalled" ? "The room model is taking longer than expected" : "Loading the room model"}
+          </p>
+          <p className="max-w-sm text-xs">
+            {previewState === "error" ? "The original room model could not be loaded in this browser. The room photography and booking details remain available above." : previewState === "stalled" ? "Original model is loading" + (loadProgress ? " · " + loadProgress + "% received" : "") + ". Room photography remains available above." : "The original room model is being prepared. Room photography remains available above."}
+          </p>
         </div>
       )}
       <ViewerCanvasBoundary onError={handleError}>
-      <Canvas camera={{ position: [4.8, 3.4, 6.2], fov: 42 }} dpr={[1, 1.5]} shadows gl={{ antialias: true, alpha: true }} style={{ background: "transparent" }}>
+      <Canvas camera={{ position: [4.8, 3.4, 6.2], fov: 42 }} dpr={1} gl={{ antialias: false, alpha: true, powerPreference: "low-power" }} style={{ background: "transparent" }}>
         <ambientLight intensity={0.8} />
-        <directionalLight position={[5, 8, 5]} intensity={1.35} castShadow shadow-mapSize={1024} />
+        <directionalLight position={[5, 8, 5]} intensity={1.2} />
         <hemisphereLight args={["#f1efe6", "#526052", 1.05]} />
-        <ContactShadows position={[0, -1.02, 0]} opacity={0.35} scale={8} blur={2.5} far={4} />
-        <ProceduralBedroom visible={previewState !== "ready"} />
-        <ModelErrorBoundary onError={handleError}>
-          <Suspense fallback={null}>
-            <BedModel onReady={handleReady} allowMotion={allowMotion} />
-          </Suspense>
-        </ModelErrorBoundary>
+        <BedModel onReady={handleReady} onError={handleError} onProgress={handleProgress} allowMotion={allowMotion} />
         <OrbitControls enableZoom enablePan={false} minDistance={3.2} maxDistance={9} target={[0, 0, 0]} autoRotate={allowMotion} autoRotateSpeed={0.45} minPolarAngle={0.12} maxPolarAngle={Math.PI / 2.02} enableDamping dampingFactor={0.06} />
       </Canvas>
       </ViewerCanvasBoundary>
-      <div className="absolute left-4 top-4 rounded-full border border-white/50 bg-white/75 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.16em] text-[#17211b] backdrop-blur-md" role="status" aria-live="polite" data-testid={previewState === "stalled" ? "room-3d-stalled" : undefined}>
+      <div className="absolute left-4 top-4 rounded-full border border-white/50 bg-white/75 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.16em] text-[#17211b] backdrop-blur-md" role="status" aria-live="polite" data-testid={previewState === "stalled" ? "room-3d-stalled" : undefined} data-model-phase={previewState}>
         {previewState === "ready" ? "Interactive 3D model" : previewState === "error" ? "Interactive room preview" : previewState === "stalled" ? "Interactive model is still loading · room preview remains usable" : "Preparing room preview"}
       </div>
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/75 px-4 py-1.5 text-xs text-[#17211b] shadow-sm backdrop-blur-md pointer-events-none">
-        Drag to rotate · Scroll to zoom
-      </div>
+      {previewState === "ready" && <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/75 px-4 py-1.5 text-xs text-[#17211b] shadow-sm backdrop-blur-md pointer-events-none">Drag to rotate · Scroll to zoom</div>}
     </div>
       )}
       <style jsx global>{`.still-room-detail .still-room-3d-viewer{ border-color:var(--st-line)!important; background:var(--st-paper-muted)!important; box-shadow:none!important; border-radius:18px!important; }
 html[data-theme="dark"] .still-room-detail .still-room-3d-viewer{ background:var(--st-deep-forest-2)!important; }
 .still-room-3d-fallback{
-  position:relative;overflow:hidden;
-  background-image:
-    linear-gradient(90deg,rgba(14,21,16,.78),rgba(14,21,16,.2)),
-    url("/images/gallery/gallery-2.jpg");
-  background-size:cover;background-position:center;
+  position:absolute;
+  inset:0;
+  z-index:1;
+  overflow:hidden;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 32%,#F5F2E9 0%,#DCE3D9 56%,#C4D0C5 100%);
+  color:#26342B;
+}
+html[data-theme="dark"] .still-room-3d-fallback{
+  background:radial-gradient(ellipse at 50% 32%,#35483C 0%,#1D2A22 58%,#111A14 100%);
   color:#F1EFE6;
 }
-.still-room-3d-fallback-copy{
-  width:min(100%,360px);padding:clamp(20px,3vw,30px);
-  border:1px solid rgba(241,239,230,.25);border-radius:17px;
-  background:rgba(14,21,16,.64);backdrop-filter:blur(12px);
-  box-shadow:0 18px 45px rgba(0,0,0,.18);
-}
-.still-room-3d-fallback-kicker{
-  display:block;margin:0 0 12px;color:var(--st-volt-citron);
-  font:8px var(--st-mono);letter-spacing:.18em;text-transform:uppercase;
-}
-.still-room-3d-fallback-copy h3{
-  margin:0 0 10px;color:#F1EFE6;
-  font:400 clamp(24px,3vw,33px)/1.05 var(--st-serif);
-}
-.still-room-3d-fallback-copy p{
-  margin:0;color:#D9DED3;font-size:11px;line-height:1.75;
-}
+
 .still-room-3d-viewer .still-room-3d-stalled{
   display:grid;justify-items:start;gap:12px;width:min(390px,calc(100vw - 64px));
   padding:26px;border:1px solid var(--st-line);border-radius:18px;

@@ -695,7 +695,7 @@ export default function NewRoom() {
                             type="button"
                             onClick={() => removeFile(idx)}
                             aria-label={`Remove image ${idx + 1}`}
-                            className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-[var(--st-clay-coral)] text-white opacity-0 shadow transition focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] group-hover:opacity-100"
+                            className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-[var(--st-status-danger-bg)] text-[var(--st-status-danger-fg)] border border-[var(--st-line)] opacity-0 shadow transition focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] group-hover:opacity-100"
                           >
                             <X size={13} aria-hidden="true" />
                           </button>
