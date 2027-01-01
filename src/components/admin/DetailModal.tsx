@@ -134,7 +134,7 @@ export default function DetailModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-shrink-0 rounded-full p-2 text-[#F1EFE6] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] active:scale-90"
+                className="flex-shrink-0 rounded-full p-2 text-[var(--st-action-primary-fg)] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] active:scale-90"
                 aria-label="Close detail view"
               >
                 <X size={20} aria-hidden="true" />
