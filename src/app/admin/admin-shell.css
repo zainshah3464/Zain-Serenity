@@ -31,6 +31,7 @@ html[data-theme="dark"] .still-admin-preloader {
 }
 
 .still-admin-preloader-logo {
+  position: relative;
   display: grid;
   width: min(100%, 560px);
   aspect-ratio: 4 / 1;
@@ -39,6 +40,8 @@ html[data-theme="dark"] .still-admin-preloader {
 }
 
 .still-admin-preloader-logo img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: auto;
@@ -46,6 +49,41 @@ html[data-theme="dark"] .still-admin-preloader {
   object-fit: contain;
 }
 
+
+
+/* The orbit is a page-owned layer over the static wordmark. Its own square
+   establishes the transform center, so rotation cannot translate the mark. */
+.still-admin-preloader-orbit {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 17.75%;
+  width: 18.333333%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, var(--st-muted-ink) 24%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.still-admin-preloader-orbit::after {
+  position: absolute;
+  inset: -2px;
+  box-sizing: border-box;
+  border: 3px solid transparent;
+  border-top-color: var(--st-forest-ink);
+  border-right-color: color-mix(in srgb, var(--st-forest-ink) 36%, transparent);
+  border-radius: inherit;
+  content: "";
+  animation: still-admin-orbit-spin 1.7s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes still-admin-orbit-spin {
+  to { transform: rotate(360deg); }
+}
 
 /* Keep the theme-specific lockups above the generic image display rule. */
 .still-admin-preloader-logo img.still-admin-loader-dark {
@@ -134,6 +172,7 @@ html[data-theme="dark"] .still-admin-preloader-copy {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .still-admin-preloader-orbit::after { animation: none; }
   .still-admin-preloader-indicator span {
     left: 0;
     width: 100%;
@@ -291,7 +330,7 @@ html[data-theme="dark"] .still-admin-preloader-copy {
 
 @media (max-width: 767px) {
   .admin-theme .still-admin-main {
-    padding: 14px;
+    padding: 8px;
   }
 }
 

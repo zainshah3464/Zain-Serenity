@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import {
   Search,
   Trash2,
@@ -386,7 +387,7 @@ export default function AdminUsers() {
       {(
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-users mx-auto w-full max-w-[1480px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-5 lg:px-8`}
+        className={`page min-w-0 isolate admin-route sola-page-users mx-auto w-full max-w-[1480px] space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-users"
       >
         {error && (
@@ -460,7 +461,19 @@ export default function AdminUsers() {
           />
         </section>
 
-        {/* Unified filters */}
+<AdminAtAGlance
+          title="Account health"
+          description="Account totals use the server summary; verification and access mix stay visible beside the user list."
+          metrics={[]}
+          breakdownTitle="Account access mix"
+          breakdown={[
+            { label: "Customers", value: stats.customers },
+            { label: "Administrators", value: stats.admins },
+
+          ]}
+        />
+
+                {/* Unified filters */}
         <section
           className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-4"
           aria-label="Account filters"

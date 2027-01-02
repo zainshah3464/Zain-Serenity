@@ -2,6 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import { useEffect, useState } from "react";
 import {
   Plus,
@@ -193,7 +194,7 @@ export default function PropertySettingsPage() {
       {(
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-settings mx-auto w-full max-w-[1280px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-5 lg:px-8`}
+        className={`page min-w-0 isolate admin-route sola-page-settings mx-auto w-full max-w-[1280px] space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-settings"
       >
         {/* Header */}
@@ -232,6 +233,22 @@ export default function PropertySettingsPage() {
             {success}
           </p>
         )}
+
+        <AdminAtAGlance
+          title="Property readiness"
+          description="A fast configuration check based on the settings currently loaded into this editor."
+          metrics={[
+            { label: "Property identity", value: settings.propertyName.trim() ? "Set" : "Missing", detail: settings.propertyName.trim() ? settings.propertyName : "Add a property name", tone: settings.propertyName.trim() ? "positive" : "attention" },
+            { label: "Guest contact", value: settings.contactEmail.trim() || settings.contactPhone.trim() ? "Available" : "Missing", detail: "Email or phone contact", tone: settings.contactEmail.trim() || settings.contactPhone.trim() ? "positive" : "attention" },
+            { label: "Active add-ons", value: settings.addOns.filter((item) => item.active).length, detail: settings.addOns.length + " optional services configured" },
+            { label: "About milestones", value: settings.aboutMilestones.length, detail: "Published story timeline entries" },
+          ]}
+          breakdownTitle="Optional service availability"
+          breakdown={[
+            { label: "Active", value: settings.addOns.filter((item) => item.active).length },
+            { label: "Paused", value: settings.addOns.filter((item) => !item.active).length },
+          ]}
+        />
 
         <form onSubmit={save} className="space-y-6">
           {/* Opening film scene */}

@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import { StatusBadge } from "@/components/admin/DashboardComponents";
 import { formatStayDate } from "@/lib/formatStayDate";
 import { formatCurrency } from "@/lib/formatCurrency";
@@ -312,7 +313,7 @@ export default function AdminBookings() {
 `}</style>
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-bookings mx-auto w-full max-w-[1560px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-5 lg:px-8`}
+        className={`page min-w-0 isolate admin-route sola-page-bookings mx-auto w-full max-w-[1560px] space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-bookings"
       >
         {/* Error banner */}
@@ -333,6 +334,8 @@ export default function AdminBookings() {
         )}
 
         {/* Header */}
+        
+
         <header className="admin-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--st-line)] pb-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
@@ -370,6 +373,22 @@ export default function AdminBookings() {
             </button>
           </div>
         </header>
+
+        <AdminAtAGlance
+          title="Reservation pulse"
+          description="Counts are based on the reservations loaded in this workspace and respond to the active filters."
+          metrics={[
+            { label: "Matching stays", value: filtered.length, detail: "Current search and date scope" },
+            { label: "Awaiting review", value: filtered.filter((booking) => booking.status === "pending").length, detail: "Need a confirmation decision", tone: "attention" },
+            { label: "Confirmed", value: filtered.filter((booking) => booking.status === "confirmed").length, detail: "Ready for arrival planning", tone: "positive" },
+            { label: "In-house", value: filtered.filter((booking) => booking.status === "checked_in").length, detail: "Guests currently checked in" },
+          ]}
+          breakdownTitle="Reservation status"
+          breakdown={STATUS_OPTIONS.filter((option) => option.value !== "all").map((option) => ({
+            label: option.label,
+            value: filtered.filter((booking) => booking.status === option.value).length,
+          }))}
+        />
 
         {/* Filters — single unified panel; adapts to screen */}
         <section

@@ -2,6 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import { useEffect, useRef, useState } from "react";
 import { CreditCard, RefreshCw, Plus, Search, X, Receipt } from "lucide-react";
 
@@ -266,7 +267,7 @@ export default function PaymentsPage() {
 `}</style>
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-payments mx-auto w-full max-w-[1480px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-5 lg:px-8`}
+        className={`page min-w-0 isolate admin-route sola-page-payments mx-auto w-full max-w-[1480px] space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-payments"
       >
         {error && (
@@ -285,7 +286,9 @@ export default function PaymentsPage() {
           </p>
         )}
 
-        {/* Header */}
+
+
+                {/* Header */}
         <header className="admin-header flex flex-wrap items-end justify-between gap-3 border-b border-[var(--st-line)] pb-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
@@ -317,6 +320,22 @@ export default function PaymentsPage() {
             />
           </button>
         </header>
+
+        <AdminAtAGlance
+          title="Ledger activity"
+          description="Operational counts stay separate from money totals, which remain grouped by currency below."
+          metrics={[
+            { label: "Reservations tracked", value: items.length, detail: "Payment ledger records" },
+            { label: "Visible after filters", value: filteredItems.length, detail: "Current search and status scope" },
+            { label: "Transactions", value: items.reduce((total, item) => total + item.payment.transactions.length, 0), detail: "Recorded entries, not gateway settlements" },
+            { label: "Currencies", value: Object.keys(totalsByCurrency).length, detail: "Kept separate to avoid invalid totals" },
+          ]}
+          breakdownTitle="Payment status"
+          breakdown={statusOptions.map((status) => ({
+            label: status.replaceAll("_", " "),
+            value: items.filter((item) => item.payment.status === status).length,
+          }))}
+        />
 
         {/* Totals per currency */}
         {Object.keys(totalsByCurrency).length > 0 && (

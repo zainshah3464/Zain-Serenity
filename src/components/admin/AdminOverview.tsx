@@ -300,8 +300,8 @@ export default function AdminOverview() {
   const paymentMethodsHaveData = Boolean(data?.payments.methods.length);
 
   return (
-    <div className="admin-overview mx-auto w-full max-w-[1680px] min-w-0 space-y-5">
-      <header className="flex flex-col justify-between gap-4 border-b border-[var(--st-line)] pb-5 sm:flex-row sm:items-end">
+    <div className="admin-overview mx-auto w-full max-w-[1680px] min-w-0 space-y-4 sm:space-y-5">
+      <header className="flex flex-col justify-between gap-3 border-b border-[var(--st-line)] pb-4 sm:flex-row sm:items-end sm:gap-4 sm:pb-5">
         <div className="min-w-0">
           <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">Property operations / Overview</p>
           <h1 className="mt-3 text-[clamp(38px,5vw,60px)] font-normal leading-[0.95] tracking-[-0.055em] text-[var(--st-forest-ink)]" style={{ fontFamily: "var(--st-serif)" }}>The property, <em className="text-[var(--st-coral-ink)]">at a glance.</em></h1>

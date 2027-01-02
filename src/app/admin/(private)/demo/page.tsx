@@ -33,7 +33,7 @@ const journey = [
 
 export default function DemoGuidePage() {
   return (
-    <div className="page admin-route sola-page-demo mx-auto w-full max-w-[1480px] min-w-0 space-y-5 py-2 sm:py-4" data-sola-screen="admin-demo">
+    <div className="page admin-route sola-page-demo mx-auto w-full max-w-[1480px] min-w-0 space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-4" data-sola-screen="admin-demo">
       <header className="relative isolate overflow-hidden rounded-[26px] border border-[var(--st-line)] bg-[var(--st-deep-forest)] text-[#F1EFE6] shadow-[var(--st-shadow-sm)]">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 -z-10 h-72 w-72 rounded-full border border-[#A8B2A4]/20 shadow-[0_0_0_28px_rgba(168,178,164,.045),0_0_0_64px_rgba(168,178,164,.035)]" />
         <div className="grid gap-7 p-5 sm:p-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)] xl:items-center xl:p-10">
@@ -52,7 +52,7 @@ export default function DemoGuidePage() {
               Walk through the guest journey and the operations behind it. This single-property workspace brings reservations, rooms, guest experience and property controls into one considered flow.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Link href="/admin/overview" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#D9FB62] px-5 py-3 text-xs font-semibold text-[#17211B] transition hover:-translate-y-0.5 hover:bg-[#C8E84F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FB62] focus-visible:ring-offset-2 focus-visible:ring-offset-[#17211B]">
+              <Link href="/admin/overview" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--st-action-primary-border)] bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-[10px] font-semibold !text-[var(--st-action-primary-fg)] transition hover:-translate-y-0.5 hover:border-[var(--st-action-primary-hover-bg)] hover:bg-[var(--st-action-primary-hover-bg)] hover:text-[var(--st-action-primary-hover-fg)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2">
                 Open property overview <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
               <span className="text-[10px] leading-5 text-[#A8B2A4]">Illustrative demo records are fictional.</span>
@@ -120,7 +120,7 @@ export default function DemoGuidePage() {
               <li className="flex gap-3"><span className="font-mono text-[10px] text-[var(--st-coral-ink)]">02</span><p className="text-xs leading-5 text-[var(--st-muted-ink)]">Follow a reservation through rooms, housekeeping and guest experience.</p></li>
               <li className="flex gap-3"><span className="font-mono text-[10px] text-[var(--st-coral-ink)]">03</span><p className="text-xs leading-5 text-[var(--st-muted-ink)]">Finish with property settings and the activity history.</p></li>
             </ol>
-            <Link href="/admin/overview" className="mt-5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-[var(--st-action-primary-border)] bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-[10px] font-semibold text-[var(--st-action-primary-fg)] transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]">
+            <Link href="/admin/overview" className="mt-5 w-full inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--st-action-primary-border)] bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-[10px] font-semibold !text-[var(--st-action-primary-fg)] transition hover:-translate-y-0.5 hover:border-[var(--st-action-primary-hover-bg)] hover:bg-[var(--st-action-primary-hover-bg)] hover:text-[var(--st-action-primary-hover-fg)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] focus-visible:ring-offset-2">
               Start with overview <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
           </section>

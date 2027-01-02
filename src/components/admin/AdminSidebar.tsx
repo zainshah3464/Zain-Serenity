@@ -103,7 +103,7 @@ function SidebarContent({
   return (
     <div className="flex h-full flex-col bg-[var(--st-sidebar-bg)] text-[var(--st-sidebar-text)]">
       {/* Brand */}
-      <div className="flex items-center justify-between border-b border-[var(--st-sidebar-border)] px-5 py-5">
+      <div className={`flex items-center justify-between border-b border-[var(--st-sidebar-border)] ${isMobile ? "px-4 py-3" : "px-5 py-5"}`}>
         <Link
           href="/admin"
           className="flex min-w-0 items-center"
@@ -133,12 +133,12 @@ function SidebarContent({
 
       {/* Nav */}
       <nav
-        className="flex-1 overflow-y-auto px-3 py-4"
+        className={`flex-1 overflow-y-auto ${isMobile ? "px-2.5 py-2.5" : "px-3 py-4"}`}
         aria-label="Property operations"
       >
         {navGroups.map((group) => (
-          <section key={group.label} className="mb-5 last:mb-0">
-            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--st-sidebar-muted)]">
+          <section key={group.label} className={`${isMobile ? "mb-3.5" : "mb-5"} last:mb-0`}>
+            <p className="mb-1.5 px-2.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--st-sidebar-muted)]">
               {group.label}
             </p>
             <ul className="space-y-0.5" role="list">
@@ -163,7 +163,9 @@ function SidebarContent({
                       aria-current={active ? "page" : undefined}
                       onClick={closeSidebar}
                       className={[
-                        "admin-sidebar-link group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
+                        isMobile
+                          ? "admin-sidebar-link group relative flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+                          : "admin-sidebar-link group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]",
                         active
                           ? "bg-[var(--st-sidebar-active-bg)] text-[var(--st-sidebar-active-text)]"
                           : "text-[var(--st-sidebar-text)]/85 hover:bg-[var(--st-sidebar-hover)] hover:text-[var(--st-sidebar-text)]",
@@ -171,14 +173,16 @@ function SidebarContent({
                     >
                       <span
                         className={[
-                          "grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors",
+                          isMobile
+                            ? "grid h-7 w-7 shrink-0 place-items-center rounded-md transition-colors"
+                            : "grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors",
                           active
                             ? "bg-[var(--st-sidebar-active-icon-bg)] text-[var(--st-sidebar-active-icon)]"
                             : "bg-[var(--st-sidebar-hover)] text-[var(--st-sidebar-muted)] group-hover:bg-[var(--st-sidebar-hover)] group-hover:text-[var(--st-sidebar-text)]",
                         ].join(" ")}
                         aria-hidden="true"
                       >
-                        <Icon size={17} strokeWidth={1.8} />
+                        <Icon size={isMobile ? 15 : 17} strokeWidth={1.8} />
                       </span>
                       <span className="min-w-0 flex-1 truncate font-medium">
                         {item.label}

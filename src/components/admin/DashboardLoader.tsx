@@ -14,7 +14,7 @@ export default function DashboardLoader() {
       <div className="still-admin-preloader-content">
         <div className="still-admin-preloader-logo" aria-hidden="true">
           <Image
-            src="/brand/still-animated-loader-horizontal.svg"
+            src="/brand/still-horizontal-light.svg"
             alt=""
             width={1200}
             height={300}
@@ -23,7 +23,7 @@ export default function DashboardLoader() {
             className="still-admin-loader-light"
           />
           <Image
-            src="/brand/still-animated-loader-reverse.svg"
+            src="/brand/still-horizontal-reverse.svg"
             alt=""
             width={1200}
             height={300}
@@ -31,6 +31,7 @@ export default function DashboardLoader() {
             unoptimized
             className="still-admin-loader-dark"
           />
+          <span className="still-admin-preloader-orbit" aria-hidden="true" />
         </div>
 
         <p className="still-admin-preloader-kicker">STILL / PROPERTY OPERATIONS</p>

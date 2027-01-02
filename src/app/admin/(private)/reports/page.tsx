@@ -122,7 +122,17 @@ export default function ReportsPage() {
 
   return (
     <DashboardEntryAnimation>
-      <div className="page admin-route sola-page-reports mx-auto w-full max-w-[1480px] min-w-0 space-y-5 py-2 sm:py-4" data-sola-screen="admin-reports">
+      <style jsx>{`
+        .sola-page-reports { color: var(--st-forest-ink); }
+        .sola-page-reports :global(h1),
+        .sola-page-reports :global(h2),
+        .sola-page-reports :global(h3),
+        .sola-page-reports :global(p),
+        .sola-page-reports :global(span),
+        .sola-page-reports :global(a) { text-shadow: none; }
+        .sola-page-reports :global(.recharts-cartesian-axis-tick-value) { fill: var(--st-muted-ink); }
+      `}</style>
+      <div className="page admin-route sola-page-reports mx-auto w-full max-w-[1480px] min-w-0 space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-4" data-sola-screen="admin-reports">
         {error && (
           <p role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--st-clay-coral)]/35 bg-[var(--st-clay-coral)]/10 px-4 py-3 text-xs text-[var(--st-forest-ink)]">
             {error}
@@ -145,7 +155,7 @@ export default function ReportsPage() {
             <button type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh reports" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] text-[var(--st-forest-ink)] transition hover:border-[var(--st-moss-mineral)] hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)] disabled:opacity-50">
               <RefreshCw size={16} className={loading ? "animate-spin" : ""} aria-hidden="true" />
             </button>
-            <a href="/api/admin/reports?format=csv" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-[10px] font-semibold text-[var(--st-action-primary-fg)] transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]">
+            <a href="/api/admin/reports?format=csv" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--st-action-primary-bg)] px-4 py-2.5 text-[10px] font-semibold !text-[var(--st-action-primary-fg)] transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]">
               <Download size={14} aria-hidden="true" /> Export CSV
             </a>
           </div>
