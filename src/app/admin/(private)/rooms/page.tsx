@@ -2,6 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import { StatusBadge } from "@/components/admin/DashboardComponents";
 
 import { useEffect, useState } from "react";
@@ -255,7 +256,7 @@ export default function AdminRooms() {
       {(
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-rooms mx-auto w-full max-w-[1560px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-5 lg:px-8`}
+        className={`page min-w-0 isolate admin-route sola-page-rooms mx-auto w-full max-w-[1560px] space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-rooms"
       >
         {error && (
@@ -347,7 +348,20 @@ export default function AdminRooms() {
           </section>
         )}
 
-        {/* Filters */}
+{stats && <AdminAtAGlance
+          title="Inventory health"
+          description="Live room availability and readiness from the existing inventory summary endpoint."
+          metrics={[]}
+          breakdownTitle="Room readiness"
+          breakdown={[
+            { label: "Booked", value: stats.booked },
+            { label: "Available", value: stats.availableRooms },
+            { label: "Maintenance", value: stats.maintenance },
+            { label: "Inactive", value: stats.inactive },
+          ]}
+        />}
+
+                {/* Filters */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
             <Search

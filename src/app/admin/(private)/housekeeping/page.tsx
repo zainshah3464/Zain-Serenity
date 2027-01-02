@@ -2,6 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import { useCallback, useEffect, useState } from "react";
 import {
   ClipboardCheck,
@@ -233,7 +234,7 @@ export default function HousekeepingPage() {
 }`}</style>
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-housekeeping mx-auto w-full max-w-[1560px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-5 lg:px-8`}
+        className={`page min-w-0 isolate admin-route sola-page-housekeeping mx-auto w-full max-w-[1560px] space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-housekeeping"
       >
         {/* Header */}
@@ -288,7 +289,23 @@ export default function HousekeepingPage() {
           </p>
         )}
 
-        {/* Create task form */}
+<AdminAtAGlance
+          title="Turnover board"
+          description="A quick read of every housekeeping task currently loaded from the operational queue."
+          metrics={[
+            { label: "Open tasks", value: openTasks, detail: "All work not yet inspected", tone: openTasks ? "attention" : "positive" },
+            { label: "Needs cleaning", value: tasks.filter((task) => task.status === "needs_cleaning").length, detail: "Awaiting staff pickup" },
+            { label: "In progress", value: tasks.filter((task) => task.status === "in_progress").length, detail: "Being worked on" },
+            { label: "Inspected", value: tasks.filter((task) => task.status === "inspected").length, detail: "Turnover complete", tone: "positive" },
+          ]}
+          breakdownTitle="Task status"
+          breakdown={COLUMN_ORDER.map((status) => ({
+            label: statusLabels[status],
+            value: tasks.filter((task) => task.status === status).length,
+          }))}
+        />
+
+                {/* Create task form */}
         <form
           onSubmit={createTask}
           className="grid gap-4 rounded-2xl border border-[var(--st-line)] bg-[var(--st-soft-surface)] p-5 md:grid-cols-2 lg:grid-cols-6 lg:items-end"

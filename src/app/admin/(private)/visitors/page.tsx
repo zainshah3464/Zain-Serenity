@@ -153,7 +153,7 @@ export default function VisitorsPage() {
 
   return (
     <DashboardEntryAnimation>
-      <div className="page admin-route sola-page-visitors mx-auto w-full max-w-[1480px] min-w-0 space-y-5 py-2 sm:py-4" data-sola-screen="admin-visitors">
+      <div className="page admin-route sola-page-visitors mx-auto w-full max-w-[1480px] min-w-0 space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-4" data-sola-screen="admin-visitors">
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--st-line)] pb-4">
           <div className="min-w-0">
             <p className="font-mono text-[9px] font-semibold uppercase tracking-[.17em] text-[var(--st-coral-ink)]">Insights / First-party measurement</p>

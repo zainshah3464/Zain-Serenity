@@ -2,6 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -42,6 +43,7 @@ export default function CancellationRequestsPage() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [ageReferenceTime, setAgeReferenceTime] = useState(0);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -54,6 +56,7 @@ export default function CancellationRequestsPage() {
       if (!response.ok) {
         throw new Error(data.error || "Unable to load requests.");
       }
+      setAgeReferenceTime(Date.now());
       setItems(Array.isArray(data) ? data : []);
     } catch (cause) {
       setError(
@@ -66,7 +69,7 @@ export default function CancellationRequestsPage() {
 
   useEffect(() => {
     const task = window.setTimeout(() => void refresh(), 0);
-    return () => window.clearTimeout(task);
+  return () => window.clearTimeout(task);
   }, [refresh]);
 
   async function decide(id: string, decision: "approve" | "reject") {
@@ -117,6 +120,24 @@ export default function CancellationRequestsPage() {
       setBusy("");
     }
   }
+
+  const requestAgeBreakdown = [
+    {
+      label: "Last 24 hours",
+      value: items.filter((item) => ageReferenceTime > 0 && ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime() <= 86_400_000).length,
+    },
+    {
+      label: "1–7 days",
+      value: items.filter((item) => {
+        const age = ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime();
+        return ageReferenceTime > 0 && age > 86_400_000 && age <= 7 * 86_400_000;
+      }).length,
+    },
+    {
+      label: "Over 7 days",
+      value: items.filter((item) => ageReferenceTime > 0 && ageReferenceTime - new Date(item.cancellationRequest.requestedAt).getTime() > 7 * 86_400_000).length,
+    },
+  ];
 
   if (loading && items.length === 0) return <AdminPageSkeleton />;
 
@@ -190,7 +211,7 @@ export default function CancellationRequestsPage() {
 `}</style>
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-cancellations mx-auto w-full max-w-[1320px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-5 lg:px-8`}
+        className={`page min-w-0 isolate admin-route sola-page-cancellations mx-auto w-full max-w-[1320px] space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-cancellations"
       >
         {/* ------------------------------------------------------------ */}
@@ -270,6 +291,19 @@ export default function CancellationRequestsPage() {
         </aside>
 
         {/* ------------------------------------------------------------ */}
+        <AdminAtAGlance
+          title="Cancellation queue"
+          description="Every record shown here is awaiting an explicit approval or decline decision."
+          metrics={[
+            { label: "Requests waiting", value: items.length, detail: "Open cancellation requests", tone: items.length ? "attention" : "positive" },
+            { label: "Latest request", value: items.length ? new Date(items[0].cancellationRequest.requestedAt).toLocaleDateString() : "—", detail: "Most recent request date" },
+            { label: "Unique rooms", value: new Set(items.map((item) => item.roomName)).size, detail: "Rooms represented in this queue" },
+            { label: "Guest contacts", value: items.filter((item) => Boolean(item.guest?.email)).length, detail: "Requests with an email contact" },
+          ]}
+          breakdownTitle="Request age"
+          breakdown={requestAgeBreakdown}
+        />
+
         {/* Request list                                                  */}
         {/* ------------------------------------------------------------ */}
         {items.length === 0 ? (

@@ -2,6 +2,7 @@
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 import DashboardEntryAnimation from "@/components/admin/DashboardEntryAnimation";
+import AdminAtAGlance from "@/components/admin/AdminAtAGlance";
 import { useCallback, useEffect, useState } from "react";
 import {
   Inbox,
@@ -181,10 +182,12 @@ export default function EnquiriesPage() {
 `}</style>
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-enquiries mx-auto w-full max-w-[1320px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-5 lg:px-8`}
+        className={`page min-w-0 isolate admin-route sola-page-enquiries mx-auto w-full max-w-[1320px] space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-enquiries"
       >
         {/* Header */}
+        
+
         <header className="admin-header border-b border-[var(--st-line)] pb-5">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--st-coral-ink)]">
             Guest relationships
@@ -200,6 +203,22 @@ export default function EnquiriesPage() {
             Review contact requests, track follow-ups and keep internal notes.
           </p>
         </header>
+
+        <AdminAtAGlance
+          title="Enquiry pipeline"
+          description="A snapshot of the current inbox, with open follow-ups called out first."
+          metrics={[
+            { label: "Visible enquiries", value: filtered.length, detail: "Current inbox and filter scope" },
+            { label: "New", value: filtered.filter((item) => item.status === "new").length, detail: "Not yet triaged", tone: "attention" },
+            { label: "Qualified", value: filtered.filter((item) => item.status === "qualified").length, detail: "Potentially ready to convert", tone: "positive" },
+            { label: "Closed", value: filtered.filter((item) => item.status === "closed").length, detail: "Follow-up completed" },
+          ]}
+          breakdownTitle="Enquiry stage"
+          breakdown={Object.entries(statusLabels).map(([value, label]) => ({
+            label,
+            value: filtered.filter((item) => item.status === value).length,
+          }))}
+        />
 
         {/* Toolbar */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

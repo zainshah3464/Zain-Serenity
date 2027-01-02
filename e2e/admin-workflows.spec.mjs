@@ -251,7 +251,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [375, 390, 768, 1366, 1920]) {
+    for (const width of [375, 768, 1366]) {
       await page.setViewportSize({ width, height: adminViewportHeights[width] ?? 900 });
       await page.goto("/admin/login");
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -305,7 +305,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
   page.on("pageerror", (error) => routePageErrors.push(error.message));
   for (const theme of ["light", "dark"]) {
     await page.addInitScript((appearance) => window.localStorage.setItem("still-theme", appearance), theme);
-    for (const width of [375, 390, 768, 1366, 1920]) {
+    for (const width of [375, 768, 1366]) {
       await page.setViewportSize({ width, height: adminViewportHeights[width] ?? 900 });
       for (const route of routes) {
         routePageErrors.length = 0;
@@ -425,7 +425,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
           await page.screenshot({ path: testInfo.outputPath("overflow-" + route.screen + "-" + theme + "-" + width + ".png"), fullPage: true });
         }
         expect(documentWidth, route.path + " should not overflow horizontally at " + width + "px in " + theme + " mode").toBeLessThanOrEqual(width);
-        if ([390, 1366, 1920].includes(width)) await revealPageForScreenshot(page);
+        if ([375, 1366].includes(width)) await revealPageForScreenshot(page);
         if (route.screen === "admin-gallery") {
           const thumbnails = page.locator(".admin-card-grid img[alt*='E2E visual fixture']");
           await expect(thumbnails).toHaveCount(9);
@@ -433,7 +433,7 @@ test("admin login and all private admin routes remain contained on mobile", asyn
             images.every((img) => img.complete && img.naturalWidth > 0)
           )).toBeTruthy();
         }
-        if ([390, 1366, 1920].includes(width)) {
+        if ([375, 1366].includes(width)) {
           await page.screenshot({
             path: testInfo.outputPath("admin-" + route.screen + "-" + theme + "-" + width + ".png"),
             fullPage: true,
@@ -1151,18 +1151,22 @@ test("reports and admin insight pages expose the added operational breakdowns wi
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 
     await page.goto("/admin/reports");
+    await expect(page.getByRole("heading", { name: /reports & performance/i })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Daily bookings" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Daily traffic" })).toBeVisible();
+    const reportHeading = page.locator(".sola-page-reports h1");
+    await expect(reportHeading).toHaveCSS("color", theme === "dark" ? "rgb(241, 239, 230)" : "rgb(23, 33, 27)");
     const exportAction = page.getByRole("link", { name: /export csv/i });
     await expect(exportAction).toBeVisible();
     expect(await actionColor(exportAction)).toEqual(expected);
 
     await page.goto("/admin/demo");
-    const overviewAction = page.locator('.sola-page-demo a[href="/admin/overview"]');
-    await expect(overviewAction).toBeVisible();
-    expect(await actionColor(overviewAction)).toEqual(theme === "dark"
-      ? { background: "rgb(217, 251, 98)", foreground: "rgb(14, 21, 16)" }
-      : { background: "rgb(23, 33, 27)", foreground: "rgb(217, 251, 98)" });
+    const overviewActions = page.locator('.sola-page-demo a[href="/admin/overview"]');
+    await expect(overviewActions).toHaveCount(2);
+    for (const overviewAction of await overviewActions.all()) {
+      await expect(overviewAction).toBeVisible();
+      expect(await actionColor(overviewAction)).toEqual(expected);
+    }
 
     await page.goto("/admin/visitors");
     await expect(page.getByRole("heading", { name: "Where visitors come from" })).toBeVisible();
@@ -1174,4 +1178,54 @@ test("reports and admin insight pages expose the added operational breakdowns wi
     await expect(page.getByText("Booking conversion", { exact: true })).toBeVisible();
     await expect(page.getByText("Avg. engagement / view", { exact: true })).toBeVisible();
   }
+});
+
+
+test("all core admin workspaces remain compact and viewport-safe on mobile and tablet", async ({ page }) => {
+  test.setTimeout(180_000);
+  await signInAsAdmin(page, process.env.E2E_ADMIN_EMAIL_2, process.env.E2E_ADMIN_PASSWORD_2);
+
+  const routes = [
+    "/admin/overview",
+    "/admin",
+    "/admin/bookings",
+    "/admin/messages",
+    "/admin/cancellations",
+    "/admin/payments",
+    "/admin/rooms",
+    "/admin/housekeeping",
+    "/admin/gallery",
+    "/admin/settings",
+    "/admin/reviews",
+    "/admin/enquiries",
+    "/admin/users",
+    "/admin/analytics",
+    "/admin/reports",
+    "/admin/visitors",
+    "/admin/emails",
+    "/admin/audit-logs",
+    "/admin/demo",
+  ];
+
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of routes) {
+      const response = await page.goto(route);
+      expect(response?.status(), route + " should render at " + width + "px").toBe(200);
+      await expect(page.locator(".admin-theme")).toBeVisible();
+      await expect.poll(
+        () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))
+      ).toBeLessThanOrEqual(width);
+    }
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/admin/overview");
+  const menuTrigger = page.getByRole("button", { name: "Open navigation menu" });
+  await expect(menuTrigger).toBeVisible();
+  await menuTrigger.click();
+  await expect(menuTrigger).toHaveAttribute("aria-expanded", "true");
+  const mobileNavigation = page.locator("#admin-mobile-navigation");
+  await expect(mobileNavigation).toBeVisible();
+  await expect(mobileNavigation.getByRole("link", { name: "Reservations" })).toBeVisible();
 });

@@ -277,7 +277,7 @@ export default function AuditPage() {
 `}</style>
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-route sola-page-audit mx-auto w-full max-w-[1480px] space-y-5 px-3 py-4 sm:px-5 sm:py-5 lg:px-8`}
+        className={`page min-w-0 isolate admin-route sola-page-audit mx-auto w-full max-w-[1480px] space-y-4 px-2 py-3 sm:space-y-5 sm:px-5 sm:py-5 lg:px-8`}
         data-sola-screen="admin-audit-logs"
       >
         {/* ------------------------------------------------------------ */}

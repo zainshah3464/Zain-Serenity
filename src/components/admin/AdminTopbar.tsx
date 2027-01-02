@@ -186,7 +186,7 @@ export default function AdminTopbar({
   return (
     <>
     <header
-      className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-[var(--st-line)] bg-[var(--st-soft-surface)]/85 px-3 py-3 shadow-sm backdrop-blur-xl sm:gap-3 sm:px-4 md:px-8"
+      className="sticky top-0 z-20 flex min-h-14 items-center justify-between gap-1.5 border-b border-[var(--st-line)] bg-[var(--st-soft-surface)]/90 px-2 py-2 shadow-sm backdrop-blur-xl sm:gap-3 sm:px-4 sm:py-3 md:px-8"
       role="banner"
     >
       {/* -------------------- Left -------------------- */}
@@ -240,7 +240,7 @@ export default function AdminTopbar({
       </div>
 
       {/* -------------------- Right -------------------- */}
-      <div className="flex items-center gap-1 sm:gap-2">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
         <ThemeToggle />
 
         {/* Notifications */}
@@ -262,7 +262,7 @@ export default function AdminTopbar({
             aria-haspopup="menu"
             aria-expanded={notifOpen}
             aria-controls="admin-notifications-menu"
-            className="relative grid h-11 w-11 place-items-center rounded-full text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
+            className="relative grid h-10 w-10 place-items-center rounded-full text-[var(--st-forest-ink)] transition hover:bg-[var(--st-paper-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--st-volt-citron)]"
           >
             <Bell size={18} aria-hidden="true" />
             {notificationCount > 0 && (

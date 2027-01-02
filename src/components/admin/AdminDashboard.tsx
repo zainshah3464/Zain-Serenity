@@ -231,7 +231,7 @@ export default function AdminDashboard() {
       {(
     <DashboardEntryAnimation>
       <div
-        className={`page min-w-0 isolate admin-dashboard-page mx-auto w-full max-w-[1640px] space-y-5 px-0 py-2 sm:space-y-6 sm:px-0 sm:py-3`}
+        className={`page min-w-0 isolate admin-dashboard-page mx-auto w-full max-w-[1640px] space-y-4 px-0 py-1 sm:space-y-5 sm:px-0 sm:py-2`}
         data-sola-screen="admin-dashboard"
       >
         {error && (
@@ -252,7 +252,7 @@ export default function AdminDashboard() {
           </p>
         )}
 
-        <div className="admin-content space-y-6 sm:space-y-8">
+        <div className="admin-content space-y-4 sm:space-y-6">
           {/* ============================================================ */}
           {/* Header                                                        */}
           {/* ============================================================ */}
